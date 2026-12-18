@@ -5,8 +5,10 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { consumeRateLimit } from "@/lib/rate-limit";
-import { logger } from "@/lib/logger";
+import { errorCode, logger } from "@/lib/logger";
 import { normalizePhoneDigits } from "@/lib/members/pre-registration-matching";
+import { preRegistrationRecipients } from "@/lib/members/pre-registration-review";
+import { clientIp } from "@/lib/client-ip";
 
 export type PreRegistrationState = { reference?: string; errors?: Record<string, string>; error?: string };
 
@@ -77,14 +79,14 @@ export async function submitPreRegistration(_previous: PreRegistrationState, for
   }
 
   const requestHeaders = await headers();
-  const ip = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = clientIp(requestHeaders) ?? "unknown";
   if (!consumeRateLimit(`pre-registration:${ip}`, 4, 60 * 60 * 1000).allowed) {
     return { error: "Trop de demandes depuis cet appareil. Réessayez plus tard ou contactez la paroisse." };
   }
 
   try {
     const [destination, origin] = await Promise.all([
-      prisma.paroisse.findFirst({ where: { id: data.requestedParishId, isActive: true }, select: { id: true, name: true } }),
+      prisma.paroisse.findFirst({ where: { id: data.requestedParishId, isActive: true }, select: { id: true, name: true, doyenneId: true } }),
       data.originParishId ? prisma.paroisse.findFirst({ where: { id: data.originParishId, isActive: true }, select: { id: true } }) : Promise.resolve(null),
     ]);
     if (!destination || (data.originParishId && !origin)) return { error: "La paroisse choisie n’est plus disponible. Actualisez la page et réessayez." };
@@ -137,25 +139,16 @@ export async function submitPreRegistration(_previous: PreRegistrationState, for
           requestedParishId: destination.id, consentedAt: new Date(),
         },
       });
-      const parishApprovers = await tx.userRole.findMany({
-        where: { endDate: null, role: { code: { in: ["ADMIN_PAROISSE", "CHEF"] } }, account: { status: "ACTIVE", person: { status: "ACTIVE" } } },
+      const approvers = await tx.userRole.findMany({
+        where: { endDate: null, role: { code: { in: ["ADMIN_PAROISSE", "CHEF", "ADMIN_DOYENNE", "SUPER_ADMIN"] } }, account: { status: "ACTIVE", person: { status: "ACTIVE" } } },
         select: { accountId: true, role: { select: { code: true } }, scopeType: true, scopeId: true },
       });
-      const teamIds = parishApprovers.filter((role) => role.role.code === "CHEF" && role.scopeType === "EQUIPE" && role.scopeId).map((role) => role.scopeId as string);
+      const teamIds = approvers.filter((role) => role.role.code === "CHEF" && role.scopeType === "EQUIPE" && role.scopeId).map((role) => role.scopeId as string);
       const matchingTeams = teamIds.length ? await tx.team.findMany({ where: { id: { in: teamIds }, section: { paroisseId: destination.id } }, select: { id: true } }) : [];
-      const teamSet = new Set(matchingTeams.map((team) => team.id));
-      const recipients = new Set(parishApprovers.filter((role) =>
-        (role.role.code === "ADMIN_PAROISSE" && role.scopeType === "PAROISSE" && role.scopeId === destination.id) ||
-        (role.role.code === "CHEF" && role.scopeId && teamSet.has(role.scopeId)),
-      ).map((role) => role.accountId));
-      if (status === "ARBITRATION") {
-        const diocesanAdmins = await tx.userRole.findMany({ where: { endDate: null, role: { code: "SUPER_ADMIN" }, account: { status: "ACTIVE" } }, select: { accountId: true } });
-        diocesanAdmins.forEach(({ accountId }) => recipients.add(accountId));
-      }
-      if (!recipients.size) {
-        const fallbackAdmins = await tx.userRole.findMany({ where: { endDate: null, role: { code: "SUPER_ADMIN" }, account: { status: "ACTIVE" } }, select: { accountId: true } });
-        fallbackAdmins.forEach(({ accountId }) => recipients.add(accountId));
-      }
+      const recipients = preRegistrationRecipients(
+        approvers.map((role) => ({ accountId: role.accountId, roleCode: role.role.code, scopeType: role.scopeType, scopeId: role.scopeId })),
+        destination, new Set(matchingTeams.map((team) => team.id)), status === "ARBITRATION",
+      );
       if (recipients.size) await tx.notification.createMany({ data: [...recipients].map((accountId) => ({
         accountId, type: status === "ARBITRATION" ? "PRE_REGISTRATION_ARBITRATION" : "PRE_REGISTRATION_PENDING",
         message: status === "ARBITRATION" ? `Une pré-inscription nécessite un contrôle de doublon (${referenceCode}).` : `Une pré-inscription attend une vérification paroissiale (${referenceCode}).`,
@@ -166,7 +159,7 @@ export async function submitPreRegistration(_previous: PreRegistrationState, for
     logger.info("pre_registration_received", { kind: data.kind, status });
     return { reference: referenceCode };
   } catch (error) {
-    logger.error("pre_registration_submission_failed", { error });
+    logger.error("pre_registration_submission_failed", { code: errorCode(error) });
     return { error: "La demande n’a pas pu être enregistrée. Réessayez ou contactez la paroisse choisie." };
   }
 }

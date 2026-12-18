@@ -6,6 +6,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../lib/generated/prisma/client";
 import { assertTestDatabaseUrl } from "../../scripts/test-db-guard";
 import { openChromePage } from "../support/chrome-page";
+import { decidePreRegistrationScript } from "../support/pre-registration-decision";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 const baseUrl = process.env.TEST_BASE_URL;
@@ -71,22 +72,10 @@ enabledTest("arbitrages diocésains LINK_EXISTING, FALSE_POSITIVE et REJECTED vi
     const submitDecision = async (fixture: typeof fixtures[number], decision: "LINK_EXISTING" | "CREATE_NEW" | "REJECT") => {
       await browser!.waitForText(fixture.registration.firstName + " " + fixture.registration.lastName);
       await browser!.waitForHydration();
-      await browser!.evaluate(`(() => {
-        const form = [...document.querySelectorAll('form')].find((item) => item.querySelector('[name="requestId"]')?.value === ${JSON.stringify(fixture.registration.id)});
-        if (!form) throw new Error('Formulaire d’arbitrage introuvable: ' + ${JSON.stringify(fixture.registration.id)});
-        const set = (name, value) => {
-          const field = form.querySelector('[name="' + name + '"]');
-          const proto = field instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
-          Object.getOwnPropertyDescriptor(proto, 'value').set.call(field, value);
-          field.dispatchEvent(new Event(field instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
-        };
-        set('sectionId', ${JSON.stringify(fixture.sectionId)});
-        set('note', 'Décision vérifiée par test');
-        ${decision === "CREATE_NEW" ? "set('matchedPersonId', '');" : ""}
-        const button = form.querySelector('button[name="decision"][value="' + ${JSON.stringify(decision)} + '"]');
-        if (!button || button.disabled) throw new Error('Action indisponible: ' + ${JSON.stringify(decision)});
-        button.click(); return true;
-      })()`);
+      const labels = { LINK_EXISTING: ["Rattacher à la personne", "Confirmer le rattachement"], CREATE_NEW: ["Confirmer un faux positif", "Confirmer le faux positif"], REJECT: ["Refuser la demande", "Confirmer le refus"] } as const;
+      const fields = { sectionId: fixture.sectionId, note: "Décision vérifiée par test", ...(decision === "CREATE_NEW" ? { matchedPersonId: "" } : {}) };
+      const [openLabel, confirmLabel] = labels[decision];
+      await browser!.evaluate(decidePreRegistrationScript(fixture.registration.id, fields, openLabel, confirmLabel));
       await waitForDecision(fixture.registration.id);
     };
 

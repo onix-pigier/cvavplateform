@@ -55,6 +55,7 @@ export async function getAdminContext(session: SessionPayload, requestedRole?: s
     canReadAudit: assignment.roleCode === "SUPER_ADMIN" && assignment.scopeType === "DIOCESE",
     canReviewPreRegistrations: (assignment.roleCode === "SUPER_ADMIN" && assignment.scopeType === "DIOCESE" && Boolean(assignment.scopeId))
       || (assignment.roleCode === "ADMIN_PAROISSE" && assignment.scopeType === "PAROISSE" && Boolean(assignment.scopeId))
+      || (assignment.roleCode === "ADMIN_DOYENNE" && assignment.scopeType === "DOYENNE" && Boolean(assignment.scopeId))
       || (assignment.roleCode === "CHEF" && assignment.scopeType === "EQUIPE" && Boolean(assignment.scopeId)),
   };
 }

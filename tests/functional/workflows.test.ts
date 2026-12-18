@@ -6,6 +6,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../lib/generated/prisma/client";
 import { assertTestDatabaseUrl } from "../../scripts/test-db-guard";
 import { openChromePage } from "../support/chrome-page";
+import { decidePreRegistrationScript } from "../support/pre-registration-decision";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 const baseUrl = process.env.TEST_BASE_URL;
@@ -56,9 +57,30 @@ async function api(path: string, cookie: string, init?: RequestInit) {
   });
 }
 
+// Supprime une pré-inscription de test et tout ce que sa décision a créé
+// (compte, personne, rôles, appartenance, audit, notifications).
+async function deletePreRegistrationChain(registrationIds: string[]) {
+  const registrations = await prisma.preRegistration.findMany({ where: { id: { in: registrationIds } }, select: { referenceCode: true, createdAccountId: true } });
+  const accountIds = registrations.flatMap((item) => item.createdAccountId ? [item.createdAccountId] : []);
+  const personIds = (await prisma.account.findMany({ where: { id: { in: accountIds } }, select: { personId: true } })).map((account) => account.personId);
+  await prisma.notification.deleteMany({ where: { OR: [{ accountId: { in: accountIds } }, ...registrations.map((item) => ({ message: { contains: item.referenceCode } }))] } });
+  await prisma.auditLog.deleteMany({ where: { OR: [{ accountId: { in: accountIds } }, { entityId: { in: [...registrationIds, ...accountIds] } }] } });
+  await prisma.preRegistration.deleteMany({ where: { id: { in: registrationIds } } });
+  await prisma.presence.deleteMany({ where: { personId: { in: personIds } } });
+  await prisma.activityParticipant.deleteMany({ where: { personId: { in: personIds } } });
+  await prisma.membershipCard.deleteMany({ where: { accountId: { in: accountIds } } });
+  await prisma.userRole.deleteMany({ where: { accountId: { in: accountIds } } });
+  await prisma.account.deleteMany({ where: { id: { in: accountIds } } });
+  await prisma.membership.deleteMany({ where: { personId: { in: personIds } } });
+  await prisma.tutor.deleteMany({ where: { minorPersonId: { in: personIds } } });
+  await prisma.personRegistryEntry.deleteMany({ where: { personId: { in: personIds } } });
+  await prisma.person.deleteMany({ where: { id: { in: personIds } } });
+}
+
 workflowTest("pré-inscription → décision → compte, activité → présence, demande → attestation", async () => {
   let browser: Awaited<ReturnType<typeof openChromePage>> | undefined;
   let browserFailed = false;
+  let registrationId: string | undefined;
   try {
     const parishId = "paroisse-doyenne-mgr-alphonse-kirmann-cathedrale-christ-roi";
     const parish = await prisma.paroisse.findUniqueOrThrow({ where: { id: parishId } });
@@ -109,6 +131,7 @@ workflowTest("pré-inscription → décision → compte, activité → présence
     await browser.waitForText("Votre demande est enregistrée.");
     const pendingRegistration = await prisma.preRegistration.findFirst({ where: { firstName: testFirstName, lastName: testLastName, phone: testPhone } });
     assert.ok(pendingRegistration, "la pré-inscription soumise depuis le formulaire doit être persistée");
+    registrationId = pendingRegistration.id;
     assert.equal(pendingRegistration.status, "PENDING");
     assert.equal(pendingRegistration.createdAccountId, null, "aucun compte ne doit exister avant la décision");
     assert.equal(await prisma.person.count({ where: { firstName: testFirstName, lastName: testLastName } }), 0);
@@ -133,19 +156,8 @@ workflowTest("pré-inscription → décision → compte, activité → présence
     await browser.navigate(`${baseUrl}/admin/pre-inscriptions`);
     await browser.waitForText(`${testFirstName} ${testLastName}`);
     await browser.waitForHydration();
-    await browser.evaluate(`(() => {
-      const form = [...document.querySelectorAll('form')].find((item) => item.querySelector('[name="requestId"]')?.value === ${JSON.stringify(pendingRegistration.id)});
-      if (!form) throw new Error('Formulaire de décision introuvable');
-      const setSelect = (name, value) => {
-        const select = form.querySelector('[name="' + name + '"]');
-        const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-        setter.call(select, value); select.dispatchEvent(new Event('change', { bubbles: true }));
-      };
-      const section = form.querySelector('[name="sectionId"]');
-      setSelect('sectionId', section.options[1]?.value ?? '');
-      form.querySelector('button[name="decision"][value="APPROVE"]').click();
-      return true;
-    })()`);
+    const sectionId = (await prisma.section.findFirstOrThrow({ where: { paroisseId: parishId, isActive: true }, orderBy: { name: "asc" } })).id;
+    await browser.evaluate(decidePreRegistrationScript(pendingRegistration.id, { sectionId }, "Approuver et créer", "Confirmer l’approbation"));
     const approvedText = await browser.waitForText("Compte créé · matricule :");
     const createdUsername = approvedText.match(/Compte créé · matricule\s*:\s*([^\s\n]+)/)?.[1];
     const temporaryPassword = await browser.evaluate<string>("document.querySelector('code')?.textContent ?? ''");
@@ -188,7 +200,9 @@ workflowTest("pré-inscription → décision → compte, activité → présence
     })()`);
     assert.equal(passwordForm.valid, true, `formulaire de changement de mot de passe invalide : ${JSON.stringify(passwordForm.fields)}`);
     await browser.evaluate(`document.querySelector('form').requestSubmit(document.querySelector('form button'))`);
-    await browser.waitForText("Votre espace personnel est prêt.");
+    // Après le premier mot de passe, redirection directe vers l'espace du rôle (comme une connexion normale).
+    await browser.waitForText("TABLEAU DE BORD PERSONNEL");
+    assert.match(await browser.evaluate("location.pathname") as string, /^\/militant\/dashboard$/);
     const updatedAccount = await prisma.account.findUniqueOrThrow({ where: { id: createdAccount.id } });
     assert.equal(updatedAccount.passwordChangeRequired, false, "la première connexion doit consommer le secret temporaire et imposer son remplacement");
 
@@ -691,7 +705,9 @@ workflowTest("pré-inscription → décision → compte, activité → présence
     browserFailed = true;
     throw error;
   } finally {
-    try { await browser?.close(browserFailed || process.env.CVAV_CAPTURE_TRACE === "1"); }
-    finally { await prisma.$disconnect(); }
+    try {
+      await browser?.close(browserFailed || process.env.CVAV_CAPTURE_TRACE === "1");
+      if (registrationId) await deletePreRegistrationChain([registrationId]);
+    } finally { await prisma.$disconnect(); }
   }
 });

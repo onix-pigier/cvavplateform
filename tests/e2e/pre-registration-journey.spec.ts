@@ -1,0 +1,369 @@
+import { randomBytes } from "node:crypto";
+import pg from "pg";
+import { expect as baseExpect, test, type Locator, type Page, type Request } from "@playwright/test";
+import { assertTestDatabaseUrl } from "../../scripts/test-db-guard";
+import { e2eHarness, login } from "../support/e2e-harness";
+
+// Parcours pré-inscription → examen → décision → compte militant → première
+// connexion, piloté par l'interface ; la base sert uniquement de témoin.
+const databaseUrl = process.env.TEST_DATABASE_URL;
+const baseUrl = process.env.TEST_BASE_URL;
+const password = process.env.CVAV_TEST_PASSWORD;
+assertTestDatabaseUrl(databaseUrl);
+if (!databaseUrl || !baseUrl || !password) throw new Error("Configuration E2E de test incomplète.");
+
+// Le serveur de test tourne en mode dev : la première visite d’une page la compile.
+const expect = baseExpect.configure({ timeout: 30_000 });
+const db = new pg.Client({ connectionString: databaseUrl });
+const shots = "test-results/pre-registration";
+const parishId = "paroisse-doyenne-mgr-alphonse-kirmann-cathedrale-christ-roi";
+const sectionName = "Section de test";
+const refused = "Vous n’êtes pas autorisé à traiter cette demande ou son arbitrage.";
+type Harness = ReturnType<typeof e2eHarness>;
+type Identity = { firstName: string; lastName: string; birthDate: string; sex: string; phone: string };
+
+// Données créées, supprimées en fin de fichier.
+const created = { requestIds: [] as string[], references: [] as string[] };
+
+test.beforeAll(async () => db.connect());
+test.afterAll(async () => {
+  const { rows: requests } = await db.query(`SELECT "createdAccountId" FROM pre_registrations WHERE id = ANY($1)`, [created.requestIds]);
+  const accountIds = requests.map((row) => row.createdAccountId).filter(Boolean);
+  const { rows: accounts } = await db.query(`SELECT "personId" FROM accounts WHERE id = ANY($1)`, [accountIds]);
+  const personIds = accounts.map((row) => row.personId);
+  await db.query(`DELETE FROM audit_logs WHERE "accountId" = ANY($1) OR "entityId" = ANY($2) OR "entityId" = ANY($1)`, [accountIds, created.requestIds]);
+  await db.query(`DELETE FROM notifications WHERE "accountId" = ANY($1) OR message LIKE ANY($2)`, [accountIds, created.references.map((reference) => `%${reference}%`)]);
+  await db.query(`DELETE FROM pre_registrations WHERE id = ANY($1)`, [created.requestIds]);
+  for (const table of ["membership_cards", "user_roles"]) await db.query(`DELETE FROM ${table} WHERE "accountId" = ANY($1)`, [accountIds]);
+  await db.query(`DELETE FROM accounts WHERE id = ANY($1)`, [accountIds]);
+  for (const [table, column] of [["memberships", "personId"], ["tutors", "minorPersonId"], ["person_registry_entries", "personId"]]) {
+    await db.query(`DELETE FROM ${table} WHERE "${column}" = ANY($1)`, [personIds]);
+  }
+  await db.query(`DELETE FROM persons WHERE id = ANY($1)`, [personIds]);
+  await db.end();
+});
+
+// Fin de test : erreurs navigateur et requêtes vers Google Fonts doivent être nulles.
+async function closeHarness(harness: Harness) {
+  await harness.close();
+  if (harness.errors.length) console.log(`Erreurs navigateur (${test.info().title}) :\n${harness.errors.join("\n")}`);
+  expect.soft(harness.errors, "aucune erreur de console ni de rendu attendue").toEqual([]);
+  expect.soft(harness.googleFontRequests, "aucune requête vers fonts.googleapis.com / fonts.gstatic.com").toEqual([]);
+}
+
+async function expectNoHorizontalOverflow(page: Page, step: string) {
+  const size = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  expect.soft(size.page, `débordement horizontal (${step}) : ${JSON.stringify(size)}`).toBeLessThanOrEqual(size.viewport);
+}
+
+async function shot(page: Page, name: string, device = "mobile") {
+  await expectNoHorizontalOverflow(page, name);
+  // caret « initial » : masquer le curseur modifie les champs et fausse l’hydratation.
+  await page.screenshot({ path: `${shots}/${device}-${name}.png`, fullPage: true, caret: "initial" });
+}
+
+// Identité unique : lettres seulement, téléphone jamais vu en base.
+function newIdentity(): Identity {
+  const letters = Array.from(randomBytes(6), (byte) => String.fromCharCode(97 + (byte % 26))).join("");
+  return { firstName: `Qa${letters}`, lastName: `Parcours${letters.slice(0, 3)}`, birthDate: "2001-03-14", sex: "F", phone: newPhone() };
+}
+
+function newPhone() {
+  return `+225 07${Array.from(randomBytes(8), (byte) => String(byte % 10)).join("")}`;
+}
+
+async function loginAs(page: Page, username: string) {
+  await login(page, baseUrl!, username, password!);
+  await page.waitForURL((url) => url.pathname !== "/login");
+}
+
+async function requestStatus(id: string) {
+  const { rows: [row] } = await db.query(`SELECT status, "createdAccountId", "decisionNote" FROM pre_registrations WHERE id = $1`, [id]);
+  return row;
+}
+
+async function notifiedUsernames(reference: string): Promise<string[]> {
+  const { rows } = await db.query(`SELECT a.username FROM notifications n JOIN accounts a ON a.id = n."accountId" WHERE n.message LIKE $1 ORDER BY 1`, [`%${reference}%`]);
+  return rows.map((row) => row.username);
+}
+
+async function submitPreRegistration(page: Page, step: string, identity = newIdentity()) {
+  await page.goto(`${baseUrl}/pre-inscription`);
+  await expect(page.getByRole("heading", { name: "Demander à rejoindre le mouvement" })).toBeVisible();
+  await page.getByLabel("Prénom(s) *").fill(identity.firstName);
+  await page.getByLabel("Nom *").fill(identity.lastName);
+  await page.getByLabel("Date de naissance *").fill(identity.birthDate);
+  await page.getByLabel("Sexe *").selectOption(identity.sex);
+  await page.getByLabel("Téléphone de contact *").fill(identity.phone);
+  await page.getByLabel("Paroisse souhaitée *").selectOption(parishId);
+  await page.getByLabel(/Je confirme l’exactitude/).check();
+  await shot(page, `${step}-01-formulaire`);
+  await page.getByRole("button", { name: "Envoyer la demande" }).click();
+  const confirmation = page.getByRole("status");
+  await expect(confirmation.getByText("Merci. Votre demande est enregistrée.")).toBeVisible();
+  const reference = (await confirmation.locator("strong.font-mono").innerText()).trim();
+  expect(reference).toMatch(/^PR-\d{4}-[0-9A-F]{8}$/);
+  await shot(page, `${step}-02-confirmation`);
+
+  const { rows: [request] } = await db.query(`SELECT id, status, "possibleDuplicate", "createdAccountId" FROM pre_registrations WHERE "referenceCode" = $1`, [reference]);
+  expect(request, "la demande doit être enregistrée en base").toBeTruthy();
+  created.requestIds.push(request.id);
+  created.references.push(reference);
+  expect(request.createdAccountId, "aucun compte à la soumission").toBeNull();
+  const { rows: [audit] } = await db.query(`SELECT count(*)::int AS n FROM audit_logs WHERE "entityType" = 'PRE_REGISTRATION' AND "entityId" = $1 AND action = 'SUBMIT'`, [request.id]);
+  expect.soft(audit.n, "la soumission doit être auditée").toBe(1);
+  return { ...identity, id: request.id as string, reference, status: request.status as string, possibleDuplicate: request.possibleDuplicate as boolean };
+}
+
+async function openQueue(page: Page) {
+  await page.goto(`${baseUrl}/admin/pre-inscriptions`);
+  await expect(page.getByRole("heading", { name: "Pré-inscriptions", level: 1 })).toBeVisible();
+}
+
+function requestCard(page: Page, reference: string) {
+  return page.getByRole("article").filter({ hasText: reference });
+}
+
+function queueCounter(page: Page) {
+  return page.getByText(/^\d+ dossiers? à examiner$/);
+}
+
+const counterText = (count: number) => `${count} dossier${count === 1 ? "" : "s"} à examiner`;
+
+// Rejoue l’action serveur envoyée par l’admin, avec la session d’autres
+// comptes. Sans l’identifiant de requête de l’admin : en dev, Next y rattache
+// un canal de débogage et écrirait dans le flux déjà fermé de son onglet.
+const notReplayed = ["cookie", "content-length", "x-forwarded-for", "x-nextjs-request-id", "x-nextjs-html-request-id"];
+async function replayAs(sent: Request, outsiders: Page[]) {
+  const headers = Object.fromEntries(Object.entries(sent.headers()).filter(([name]) => !notReplayed.includes(name)));
+  const responses: string[] = [];
+  for (const outsider of outsiders) {
+    const response = await outsider.context().request.fetch(sent.url(), { method: "POST", headers, data: sent.postDataBuffer() ?? undefined });
+    responses.push(await response.text());
+  }
+  return responses;
+}
+
+async function expectDecisionButtonsGone(card: Locator) {
+  for (const name of ["Approuver et créer", "Refuser la demande"]) await expect(card.getByRole("button", { name })).toHaveCount(0);
+}
+
+test("une demande approuvée par la paroisse donne un compte militant utilisable après changement du secret", async ({ browser }) => {
+  test.setTimeout(420_000);
+  const harness = e2eHarness(browser, baseUrl);
+  try {
+    // a. Soumission publique ; titre en Epilogue auto-hébergée.
+    const visitor = await harness.open();
+    const fontFiles: string[] = [];
+    visitor.on("response", (response) => { if (/\/_next\/static\/media\/.+\.woff2$/.test(response.url())) fontFiles.push(response.url()); });
+    const request = await submitPreRegistration(visitor, "a");
+    expect(request).toMatchObject({ status: "PENDING", possibleDuplicate: false });
+    const { rows: [people] } = await db.query(`SELECT count(*)::int AS n FROM persons WHERE "firstName" = $1 AND "lastName" = $2`, [request.firstName, request.lastName]);
+    expect(people.n, "aucune personne à la soumission").toBe(0);
+    const titleFont = await visitor.evaluate(async () => {
+      await document.fonts.ready;
+      return { family: getComputedStyle(document.querySelector("h1")!).fontFamily, loaded: [...document.fonts].filter((font) => /Epilogue/.test(font.family) && font.status === "loaded").length };
+    });
+    expect.soft(titleFont.family, "famille calculée du titre").toMatch(/Epilogue/);
+    expect.soft(titleFont.loaded, "police Epilogue chargée").toBeGreaterThan(0);
+    expect.soft(fontFiles.length, "fichier de police servi par l’application").toBeGreaterThan(0);
+
+    // Notifications d’un dossier ordinaire : paroisse, chefs de la paroisse, doyenné de la paroisse.
+    const notified = await notifiedUsernames(request.reference);
+    for (const username of ["test-admin-paroisse", "test-chef-equipe", "test-admin-doyenne"]) expect.soft(notified, `${username} notifié`).toContain(username);
+    for (const username of ["test-admin-autre-doyenne", "test-admin-autre-paroisse", "test-super-admin"]) expect.soft(notified, `${username} non notifié`).not.toContain(username);
+
+    // b. Hors périmètre : rien dans la file.
+    const outsiders: Page[] = [];
+    for (const username of ["test-admin-autre-paroisse", "test-admin-autre-doyenne"]) {
+      const page = await harness.open();
+      await loginAs(page, username);
+      await openQueue(page);
+      await page.waitForLoadState("networkidle");
+      await expect(page.getByText(request.reference)).toHaveCount(0);
+      await shot(page, `b-file-${username}`);
+      outsiders.push(page);
+    }
+
+    // c. Admin de la paroisse : validation, Annuler, Échap, puis approbation.
+    const admin = await harness.open();
+    await loginAs(admin, "test-admin-paroisse");
+    await openQueue(admin);
+    const card = requestCard(admin, request.reference);
+    await expect(card).toContainText(`${request.firstName} ${request.lastName}`);
+    await card.scrollIntoViewIfNeeded();
+    await shot(admin, "c-01-file-admin");
+
+    const approve = card.getByRole("button", { name: "Approuver et créer" });
+    const dialog = admin.getByRole("dialog", { name: "Approuver et créer le compte ?" });
+    await approve.click();
+    await expect(card.getByText("Erreur : choisissez la section réelle avant de décider.")).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    await card.getByLabel("Section réelle *").selectOption({ label: sectionName });
+    await approve.click();
+    await expect(dialog).toBeVisible();
+    await shot(admin, "c-02-confirmation-approbation");
+    await dialog.getByRole("button", { name: "Annuler" }).click();
+    await expect(dialog).toBeHidden();
+    await approve.click();
+    await expect(dialog).toBeVisible();
+    await admin.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    expect(await requestStatus(request.id), "Annuler et Échap ne décident rien").toMatchObject({ status: "PENDING", createdAccountId: null });
+
+    const pendingBefore = Number((await queueCounter(admin).innerText()).match(/\d+/)![0]);
+    await approve.click();
+    const decision = admin.waitForRequest((sent) => sent.method() === "POST" && Boolean(sent.headers()["next-action"]));
+    await dialog.getByRole("button", { name: "Confirmer l’approbation" }).click();
+    const outcome = card.getByRole("status");
+    await expect(outcome).toContainText("Compte créé · matricule :");
+    // Le compteur baisse sans rechargement, la carte décidée reste affichée.
+    await expect(queueCounter(admin)).toHaveText(counterText(pendingBefore - 1));
+    // Le contrôle de périmètre précède celui du statut : le rejeu doit être refusé.
+    const replies = await replayAs(await decision, outsiders);
+    expect.soft(replies, "action forcée par autre-paroisse puis autre-doyenne : refus attendu").toEqual([expect.stringContaining(refused), expect.stringContaining(refused)]);
+
+    await expectDecisionButtonsGone(card);
+    await expect(card.getByText("Compte créé", { exact: true })).toBeVisible();
+    const username = (await outcome.locator("strong").innerText()).replace(/^.*matricule :\s*/, "").trim();
+    const temporarySecret = (await outcome.locator("code").innerText()).trim();
+    expect(username).toMatch(/^CVAV-\d{4}-\d{6}$/);
+    expect(temporarySecret.length).toBeGreaterThanOrEqual(16);
+    await admin.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseUrl });
+    await outcome.getByRole("button", { name: "Copier le mot de passe" }).click();
+    await expect(outcome.getByText("Copié", { exact: true })).toBeVisible();
+    expect(await admin.evaluate(() => navigator.clipboard.readText())).toBe(temporarySecret);
+    await shot(admin, "c-03-secret-temporaire");
+
+    const { rows: [approved] } = await db.query(`
+      SELECT pr.status, a.username, a."passwordChangeRequired", a.status AS "accountStatus", a.id AS "accountId", p.id AS "personId",
+             p."firstName", p."lastName", to_char(p."birthDate", 'YYYY-MM-DD') AS "birthDate", p.phone
+      FROM pre_registrations pr JOIN accounts a ON a.id = pr."createdAccountId" JOIN persons p ON p.id = a."personId"
+      WHERE pr.id = $1`, [request.id]);
+    expect(approved, "l’approbation doit créer un compte lié à la demande").toBeTruthy();
+    expect(approved).toMatchObject({
+      status: "ACCOUNT_CREATED", username, passwordChangeRequired: true, accountStatus: "ACTIVE",
+      firstName: request.firstName, lastName: request.lastName, birthDate: request.birthDate, phone: request.phone,
+    });
+    const { rows: roles } = await db.query(`SELECT r.code, ur."scopeType", ur."scopeId" FROM user_roles ur JOIN roles r ON r.id = ur."roleId" WHERE ur."accountId" = $1 AND ur."endDate" IS NULL`, [approved.accountId]);
+    expect(roles).toEqual([{ code: "MILITANT", scopeType: "SELF", scopeId: approved.personId }]);
+    const { rows: memberships } = await db.query(`SELECT m."paroisseId", s.name AS section FROM memberships m JOIN sections s ON s.id = m."sectionId" WHERE m."personId" = $1 AND m."isActive"`, [approved.personId]);
+    expect(memberships).toEqual([{ paroisseId: parishId, section: sectionName }]);
+    const { rows: audits } = await db.query(`SELECT a.username, (l.before::text || l.after::text) LIKE $2 AS "leaksSecret" FROM audit_logs l JOIN accounts a ON a.id = l."accountId" WHERE l."entityId" = $1 AND l.action = 'APPROVE_AND_CREATE_ACCOUNT'`, [request.id, `%${temporarySecret}%`]);
+    expect.soft(audits, "approbation auditée au nom de l’admin, sans le secret").toEqual([{ username: "test-admin-paroisse", leaksSecret: false }]);
+
+    // Après actualisation, la demande quitte la file et le secret n’est plus affiché.
+    await openQueue(admin);
+    await expect(admin.getByText(request.reference)).toHaveCount(0);
+    await expect(admin.getByText(temporarySecret)).toHaveCount(0);
+
+    // d. Première connexion : secret temporaire → nouveau mot de passe → espace militant.
+    const member = await harness.open();
+    await login(member, baseUrl, username, temporarySecret);
+    await member.waitForURL(/\/change-password$/);
+    await expect(member.getByRole("heading", { name: "Choisissez votre mot de passe" })).toBeVisible();
+    await shot(member, "d-01-changement-secret");
+    const newSecret = `Qa-${randomBytes(9).toString("base64url")}-2026`;
+    await member.getByLabel("Nouveau mot de passe").fill(newSecret);
+    await member.getByLabel("Confirmer le mot de passe").fill(newSecret);
+    await member.getByRole("button", { name: "Enregistrer et continuer" }).click();
+    await member.waitForURL((url) => url.pathname !== "/change-password");
+    expect(new URL(member.url()).pathname, "redirection directe vers l’espace militant").toBe("/militant/dashboard");
+    await expect(member.getByRole("heading", { name: `Bonjour, ${request.firstName}.`, level: 1 })).toBeVisible();
+    await shot(member, "d-02-espace-militant");
+    const { rows: [changed] } = await db.query(`SELECT a."passwordChangeRequired", (SELECT count(*)::int FROM audit_logs l WHERE l."entityId" = a.id AND l.action = 'INITIAL_PASSWORD_CHANGED') AS audited FROM accounts a WHERE a.id = $1`, [approved.accountId]);
+    expect(changed).toEqual({ passwordChangeRequired: false, audited: 1 });
+
+    // L’ancien secret est refusé, le nouveau ouvre directement l’espace militant.
+    const again = await harness.open();
+    await login(again, baseUrl, username, temporarySecret);
+    await expect(again.getByText("Numéro de membre ou mot de passe incorrect.").first()).toBeVisible();
+    expect(new URL(again.url()).pathname).toBe("/login");
+    await shot(again, "d-03-ancien-secret-refuse");
+    await login(again, baseUrl, username, newSecret);
+    await again.waitForURL(/\/militant\/dashboard/);
+  } finally {
+    await closeHarness(harness);
+  }
+});
+
+test("l’admin du doyenné refuse une demande de son doyenné, avec un motif obligatoire", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const harness = e2eHarness(browser, baseUrl);
+  try {
+    const request = await submitPreRegistration(await harness.open(), "e");
+    expect(request).toMatchObject({ status: "PENDING", possibleDuplicate: false });
+    const deanery = await harness.open();
+    await loginAs(deanery, "test-admin-doyenne");
+    await openQueue(deanery);
+    const card = requestCard(deanery, request.reference);
+    await expect(card).toBeVisible();
+    await deanery.setViewportSize({ width: 1280, height: 800 });
+    await shot(deanery, "e-03-file-doyenne", "desktop");
+    await deanery.setViewportSize({ width: 360, height: 800 });
+
+    // Sans motif : erreur sous le champ, focus dessus, aucune boîte ni décision.
+    const reject = card.getByRole("button", { name: "Refuser la demande" });
+    const reason = card.getByLabel(/Motif de décision/);
+    const dialog = deanery.getByRole("dialog", { name: "Refuser cette demande ?" });
+    await reason.fill("   ");
+    await reject.click();
+    await expect(card.getByText("Erreur : indiquez le motif du refus (au moins 5 caractères).")).toBeVisible();
+    await expect(reason).toHaveAttribute("aria-invalid", "true");
+    await expect(reason).toBeFocused();
+    await expect(dialog).toHaveCount(0);
+    await shot(deanery, "e-04-motif-manquant");
+    expect(await requestStatus(request.id)).toMatchObject({ status: "PENDING" });
+
+    const motive = "Identité non confirmée par la paroisse";
+    await reason.fill(motive);
+    await reject.click();
+    await expect(dialog).toContainText(`Motif : « ${motive} »`);
+    await shot(deanery, "e-05-confirmation-refus");
+    await dialog.getByRole("button", { name: "Confirmer le refus" }).click();
+    await expect(card.getByRole("status")).toContainText(`Demande ${request.reference} refusée.`);
+    await expect(card.getByText("Refusée", { exact: true })).toBeVisible();
+    await expectDecisionButtonsGone(card);
+    await shot(deanery, "e-06-refus");
+
+    expect(await requestStatus(request.id)).toMatchObject({ status: "REJECTED", decisionNote: motive, createdAccountId: null });
+    const { rows: [people] } = await db.query(`SELECT count(*)::int AS n FROM persons WHERE "firstName" = $1 AND "lastName" = $2`, [request.firstName, request.lastName]);
+    expect(people.n).toBe(0);
+    const { rows: audits } = await db.query(`SELECT a.username, l.after->>'note' AS note FROM audit_logs l JOIN accounts a ON a.id = l."accountId" WHERE l."entityId" = $1 AND l.action = 'REJECT'`, [request.id]);
+    expect.soft(audits, "refus audité au nom de l’admin du doyenné, avec le motif").toEqual([{ username: "test-admin-doyenne", note: motive }]);
+  } finally {
+    await closeHarness(harness);
+  }
+});
+
+test("un doublon part en arbitrage diocésain : seuls les SUPER_ADMIN sont notifiés et la décision exige un motif", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const harness = e2eHarness(browser, baseUrl);
+  try {
+    const { rows: [known] } = await db.query(`SELECT p."firstName", p."lastName", to_char(p."birthDate", 'YYYY-MM-DD') AS "birthDate", p.sex FROM accounts a JOIN persons p ON p.id = a."personId" WHERE a.username = $1`, ["test-target-militant"]);
+    if (!known) throw new Error("Fixture test-target-militant absente.");
+    const request = await submitPreRegistration(await harness.open(), "f", { ...known, phone: newPhone() });
+    expect(request).toMatchObject({ status: "ARBITRATION", possibleDuplicate: true });
+
+    const { rows: recipients } = await db.query(`
+      SELECT a.username, EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur."roleId" WHERE ur."accountId" = a.id AND r.code = 'SUPER_ADMIN' AND ur."endDate" IS NULL) AS "superAdmin"
+      FROM notifications n JOIN accounts a ON a.id = n."accountId" WHERE n.message LIKE $1`, [`%${request.reference}%`]);
+    expect.soft(recipients.map((row) => row.username), "test-super-admin notifié").toContain("test-super-admin");
+    expect.soft(recipients.filter((row) => !row.superAdmin), "aucun destinataire hors SUPER_ADMIN").toEqual([]);
+
+    const diocese = await harness.open();
+    await loginAs(diocese, "test-super-admin");
+    await openQueue(diocese);
+    const card = requestCard(diocese, request.reference);
+    await expect(card).toBeVisible();
+    await card.getByLabel("Section réelle *").selectOption({ label: sectionName });
+    await card.getByRole("button", { name: "Confirmer un faux positif" }).click();
+    await expect(card.getByText("Erreur : indiquez le motif de la décision d’arbitrage (au moins 5 caractères).")).toBeVisible();
+    await expect(card.getByLabel(/Motif de décision/)).toBeFocused();
+    await expect(diocese.getByRole("dialog")).toHaveCount(0);
+    await shot(diocese, "f-03-arbitrage-motif-manquant");
+    expect(await requestStatus(request.id), "aucune décision sans motif").toMatchObject({ status: "ARBITRATION", createdAccountId: null });
+  } finally {
+    await closeHarness(harness);
+  }
+});
