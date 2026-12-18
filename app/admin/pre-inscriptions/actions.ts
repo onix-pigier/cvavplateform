@@ -3,30 +3,23 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { getSession, hashPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { isPossibleDuplicateCandidate } from "@/lib/members/pre-registration-matching";
+import { canDecideForParish, decisionErrorMessage, decisionSchema, isDiocesanArbiter, type RoleScope } from "@/lib/members/pre-registration-review";
+import { decisionNoteError } from "@/lib/members/decision-note";
+import { clientIp } from "@/lib/client-ip";
 
 export type ReviewState = { error?: string; success?: { username: string; temporaryPassword?: string; reference: string; proposalSubmitted?: boolean; proposalRejected?: boolean; arbitrationResolution?: "LINK_EXISTING" | "FALSE_POSITIVE" | "REJECTED" } };
 
-const decisionSchema = z.object({
-  requestId: z.string().uuid(),
-  decision: z.enum(["APPROVE", "REJECT", "PROPOSE", "LINK_EXISTING", "CREATE_NEW"]),
-  matchedPersonId: z.preprocess((value) => value == null || value === "" ? undefined : value, z.string().uuid().optional()),
-  sectionId: z.preprocess((value) => value === "" ? undefined : value, z.string().uuid().optional()),
-  teamId: z.preprocess((value) => value === "" ? undefined : value, z.string().uuid().optional()),
-  note: z.string().trim().max(500).optional(),
-});
-
-async function canReview(roles: { roleCode: string; scopeType: string; scopeId: string | null }[], parishId: string) {
-  const arbitration = roles.some((role) => role.roleCode === "SUPER_ADMIN" && role.scopeType === "DIOCESE");
-  const isParishAdmin = roles.some((role) => role.roleCode === "ADMIN_PAROISSE" && role.scopeType === "PAROISSE" && role.scopeId === parishId);
+async function canReview(roles: RoleScope[], parish: { id: string; doyenneId: string }) {
+  const arbitration = isDiocesanArbiter(roles);
+  const isParishAdmin = canDecideForParish(roles, parish);
   if (arbitration || isParishAdmin) return { allowed: true, arbitration, isParishAdmin, isChef: false, chefSectionIds: [] as string[] };
   const teamIds = roles.filter((role) => role.roleCode === "CHEF" && role.scopeType === "EQUIPE" && role.scopeId).map((role) => role.scopeId as string);
   if (teamIds.length) {
-    const teams = await prisma.team.findMany({ where: { id: { in: teamIds }, isActive: true, section: { paroisseId: parishId, isActive: true } }, select: { sectionId: true } });
+    const teams = await prisma.team.findMany({ where: { id: { in: teamIds }, isActive: true, section: { paroisseId: parish.id, isActive: true } }, select: { sectionId: true } });
     if (teams.length) return { allowed: true, arbitration: false, isParishAdmin: false, isChef: true, chefSectionIds: teams.map((team) => team.sectionId) };
   }
   return { allowed: false, arbitration: false, isParishAdmin: false, isChef: false, chefSectionIds: [] as string[] };
@@ -40,16 +33,17 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
     matchedPersonId: formData.get("matchedPersonId"),
     sectionId: formData.get("sectionId"), teamId: formData.get("teamId"), note: formData.get("note"),
   });
-  if (!parsed.success) return { error: "Les informations de décision sont invalides. Actualisez la page." };
+  if (!parsed.success) return { error: decisionErrorMessage(parsed.error) };
 
-  const request = await prisma.preRegistration.findUnique({ where: { id: parsed.data.requestId }, include: { requestedParish: { select: { id: true, name: true } } } });
+  const request = await prisma.preRegistration.findUnique({ where: { id: parsed.data.requestId }, include: { requestedParish: { select: { id: true, name: true, doyenneId: true } } } });
   if (!request) return { error: "Cette demande n’existe plus." };
-  const permission = await canReview(session.roles, request.requestedParishId);
+  const permission = await canReview(session.roles, request.requestedParish);
   if (!permission.allowed || (request.status === "ARBITRATION" && !permission.arbitration)) {
     return { error: "Vous n’êtes pas autorisé à traiter cette demande ou son arbitrage." };
   }
-  const headersList = await headers();
-  const ip = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const noteError = decisionNoteError(parsed.data.note, parsed.data.decision, request.status === "ARBITRATION");
+  if (noteError) return { error: noteError };
+  const ip = clientIp(await headers());
 
   // A diocesan arbitration is an explicit human decision: either link the
   // existing identity, or record a false positive and create a new identity.
@@ -58,7 +52,6 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
     if (!["LINK_EXISTING", "CREATE_NEW", "REJECT"].includes(parsed.data.decision)) {
       return { error: "Choisissez explicitement : rattacher à une personne existante, confirmer un faux positif ou rejeter le dossier." };
     }
-    if ((parsed.data.note?.trim().length ?? 0) < 5) return { error: "Le motif de l’arbitrage doit contenir au moins 5 caractères." };
     if (!parsed.data.sectionId) return { error: "Choisissez une section active de la paroisse avant de résoudre l’arbitrage." };
     const section = await prisma.section.findFirst({ where: { id: parsed.data.sectionId, paroisseId: request.requestedParishId, isActive: true }, select: { id: true } });
     if (!section) return { error: "La section choisie n’est pas active dans la paroisse demandée." };
@@ -152,13 +145,13 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
         await tx.preRegistration.update({ where: { id: request.id }, data: {
           status: "ACCOUNT_CREATED", createdAccountId: accountId, matchedPersonId: auditMatchId,
           arbitrationResolution: resolution, arbitratedByAccountId: session.accountId, arbitratedAt: new Date(),
-          reviewedById: session.accountId, reviewedAt: new Date(), decisionNote: parsed.data.note!.trim(),
+          reviewedById: session.accountId, reviewedAt: new Date(), decisionNote: parsed.data.note!,
         } });
         await tx.auditLog.create({ data: {
           accountId: session.accountId, action: resolution === "LINK_EXISTING" ? "PRE_REGISTRATION_ARBITRATION_LINK_EXISTING" : "PRE_REGISTRATION_ARBITRATION_FALSE_POSITIVE",
           entityType: "PRE_REGISTRATION", entityId: request.id,
           before: { status: "ARBITRATION", matchedPersonId: request.matchedPersonId },
-          after: { status: "ACCOUNT_CREATED", resolution, matchedPersonId: auditMatchId, createdAccountId: accountId, note: parsed.data.note!.trim() }, ipAddress: ip,
+          after: { status: "ACCOUNT_CREATED", resolution, matchedPersonId: auditMatchId, createdAccountId: accountId, note: parsed.data.note! }, ipAddress: ip,
         } });
         return { accountId, username, createdNewAccount, resolution };
       });
@@ -208,31 +201,30 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
       return true;
     });
     if (!proposed) return { error: "La demande vient d’être modifiée. Actualisez la liste." };
+    revalidatePath("/admin/pre-inscriptions");
     return { success: { username: "", reference: request.referenceCode, proposalSubmitted: true } };
   }
 
   if (request.status === "PENDING_PROPOSAL") {
-    if (!permission.isParishAdmin && !permission.arbitration) return { error: "Seul l’administrateur paroissial peut décider sur cette proposition." };
+    if (!permission.isParishAdmin && !permission.arbitration) return { error: "Seul l’administrateur de la paroisse ou de son doyenné peut décider sur cette proposition." };
     if (parsed.data.decision === "REJECT") {
       const rejected = await prisma.$transaction(async (tx) => {
         const changed = await tx.preRegistration.updateMany({ where: { id: request.id, status: "PENDING_PROPOSAL", createdAccountId: null }, data: {
-          status: "PENDING", proposalSectionId: null, proposalTeamId: null, proposalDecisionNote: parsed.data.note || "Proposition non retenue.",
+          status: "PENDING", proposalSectionId: null, proposalTeamId: null, proposalDecisionNote: parsed.data.note!,
           proposalReviewedById: session.accountId, proposalReviewedAt: new Date(),
         } });
         if (changed.count !== 1) return false;
-        await tx.auditLog.create({ data: { accountId: session.accountId, action: "REJECT_PRE_REGISTRATION_MEMBERSHIP_PROPOSAL", entityType: "PRE_REGISTRATION", entityId: request.id, before: { status: "PENDING_PROPOSAL", sectionId: request.proposalSectionId, teamId: request.proposalTeamId }, after: { status: "PENDING", note: parsed.data.note || null }, ipAddress: ip } });
+        await tx.auditLog.create({ data: { accountId: session.accountId, action: "REJECT_PRE_REGISTRATION_MEMBERSHIP_PROPOSAL", entityType: "PRE_REGISTRATION", entityId: request.id, before: { status: "PENDING_PROPOSAL", sectionId: request.proposalSectionId, teamId: request.proposalTeamId }, after: { status: "PENDING", note: parsed.data.note! }, ipAddress: ip } });
         return true;
       });
       if (!rejected) return { error: "La proposition vient d’être décidée. Actualisez la liste." };
+      revalidatePath("/admin/pre-inscriptions");
       return { success: { username: "", reference: request.referenceCode, proposalRejected: true } };
     }
   } else if (!["PENDING", "IN_REVIEW", "ARBITRATION"].includes(request.status)) return { error: "Cette demande a déjà été traitée." };
 
-  if (permission.isChef) return { error: "Le chef peut soumettre une proposition, mais la validation finale appartient à l’administrateur paroissial." };
+  if (permission.isChef) return { error: "Le chef peut soumettre une proposition, mais la validation finale appartient à l’administrateur de la paroisse ou du doyenné." };
   if (request.status === "PENDING_PROPOSAL" && parsed.data.decision !== "APPROVE") return { error: "Décision de proposition invalide." };
-  if (request.status === "ARBITRATION" && parsed.data.decision === "REJECT" && (parsed.data.note?.trim().length ?? 0) < 5) {
-    return { error: "Le motif du rejet en arbitrage doit contenir au moins 5 caractères." };
-  }
 
   try {
     if (parsed.data.decision === "REJECT") {
@@ -240,14 +232,15 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
         const result = await tx.preRegistration.updateMany({
           where: { id: request.id, status: request.status, createdAccountId: null },
           data: {
-            status: "REJECTED", decisionNote: parsed.data.note || "Demande non approuvée.", reviewedById: session.accountId, reviewedAt: new Date(),
+            status: "REJECTED", decisionNote: parsed.data.note!, reviewedById: session.accountId, reviewedAt: new Date(),
             ...(request.status === "ARBITRATION" ? { arbitrationResolution: "REJECTED" as const, arbitratedByAccountId: session.accountId, arbitratedAt: new Date() } : {}),
           },
         });
-        if (result.count === 1) await tx.auditLog.create({ data: { accountId: session.accountId, action: request.status === "ARBITRATION" ? "PRE_REGISTRATION_ARBITRATION_REJECT" : "REJECT", entityType: "PRE_REGISTRATION", entityId: request.id, before: { status: request.status }, after: { status: "REJECTED", arbitrationResolution: request.status === "ARBITRATION" ? "REJECTED" : null, note: parsed.data.note || null }, ipAddress: ip } });
+        if (result.count === 1) await tx.auditLog.create({ data: { accountId: session.accountId, action: request.status === "ARBITRATION" ? "PRE_REGISTRATION_ARBITRATION_REJECT" : "REJECT", entityType: "PRE_REGISTRATION", entityId: request.id, before: { status: request.status }, after: { status: "REJECTED", arbitrationResolution: request.status === "ARBITRATION" ? "REJECTED" : null, note: parsed.data.note! }, ipAddress: ip } });
         return result;
       });
       if (updated.count !== 1) return { error: "La demande a été modifiée par un autre responsable. Actualisez la liste." };
+      revalidatePath("/admin/pre-inscriptions");
       return { success: { username: "", reference: request.referenceCode, ...(request.status === "ARBITRATION" ? { arbitrationResolution: "REJECTED" as const } : {}) } };
     }
 
@@ -351,6 +344,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
       return { accountId, username, createdNewAccount };
     });
     logger.info("pre_registration_approved", { requestId: request.id, accountId: outcome.accountId, kind: request.kind });
+    revalidatePath("/admin/pre-inscriptions");
     return { success: { username: outcome.username, temporaryPassword: outcome.createdNewAccount ? temporaryPassword : undefined, reference: request.referenceCode } };
   } catch (error) {
     const code = error instanceof Error ? error.message : "UNKNOWN";

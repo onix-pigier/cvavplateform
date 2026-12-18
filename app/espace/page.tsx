@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { getSession } from "@/lib/auth";
+import { roleDestination } from "@/lib/role-home";
 
 const roleLabels: Record<string, string> = {
   SUPER_ADMIN: "Administration diocésaine", ADMIN_DOYENNE: "Administration du doyenné", ADMIN_PAROISSE: "Administration paroissiale",
@@ -9,11 +10,7 @@ const roleLabels: Record<string, string> = {
 };
 const scopeLabels: Record<string, string> = { DIOCESE: "Diocèse de Daloa", DOYENNE: "Doyenné rattaché", PAROISSE: "Paroisse rattachée", SECTION: "Section rattachée", EQUIPE: "Équipe rattachée", SELF: "Compte personnel" };
 
-function destination(roleCode: string, scopeId: string | null): Route {
-  if (roleCode === "MILITANT") return "/militant/dashboard";
-  if (roleCode === "PARRAIN_MARRAINE") return "/espace/profil";
-  return `/admin/dashboard?role=${encodeURIComponent(roleCode)}&scopeId=${encodeURIComponent(scopeId ?? "")}` as Route;
-}
+const destination = (roleCode: string, scopeId: string | null) => roleDestination(roleCode, scopeId) as Route;
 
 export default async function WorkspacePage() {
   const session = await getSession();

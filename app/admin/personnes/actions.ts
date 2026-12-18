@@ -8,6 +8,7 @@ import { authorize } from "@/lib/rbac/authorize";
 import { getAdminContext } from "@/lib/admin/context";
 import { getPersonRecord } from "@/lib/admin/portal-data";
 import { revalidatePath } from "next/cache";
+import { clientIp } from "@/lib/client-ip";
 
 export type CreatePersonState = { error?: string; errors?: Record<string, string>; created?: boolean };
 export type UpdatePersonState = { error?: string; errors?: Record<string, string>; updated?: boolean };
@@ -32,7 +33,7 @@ export async function updateOwnContact(_previous: UpdatePersonState, formData: F
   const before = await prisma.person.findUnique({ where: { id: session.personId }, select: { phone: true, email: true, addressLine: true, addressCity: true, addressPostalCode: true } });
   if (!before) return { error: "Votre profil est introuvable." };
   const after = { phone: parsed.data.phone ?? null, email: parsed.data.email ?? null, addressLine: parsed.data.addressLine ?? null, addressCity: parsed.data.addressCity ?? null, addressPostalCode: parsed.data.addressPostalCode ?? null };
-  const ipAddress = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ipAddress = clientIp(await headers());
   try {
     await prisma.$transaction(async (tx) => {
       await tx.person.update({ where: { id: session.personId }, data: after });
@@ -68,7 +69,7 @@ export async function updatePersonCivilIdentity(_previous: UpdatePersonState, fo
   if (!Number.isFinite(birthDate.getTime()) || birthDate > new Date() || birthDate.toISOString().slice(0, 10) !== data.birthDate) return { errors: { birthDate: "Indiquez une date de naissance valide." } };
   const duplicate = await prisma.person.findFirst({ where: { id: { not: data.personId }, firstName: { equals: data.firstName, mode: "insensitive" }, lastName: { equals: data.lastName, mode: "insensitive" }, birthDate }, select: { id: true } });
   if (duplicate) return { error: "Une autre personne possède déjà ces éléments d’identité. Vérifiez le registre avant de modifier." };
-  const ipAddress = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ipAddress = clientIp(await headers());
   try {
     await prisma.$transaction(async (tx) => {
       const before = await tx.person.findUniqueOrThrow({ where: { id: data.personId }, select: { firstName: true, lastName: true, birthDate: true } });
@@ -122,7 +123,7 @@ export async function createPersonRecord(_previous: CreatePersonState, formData:
   const duplicate = await prisma.person.findFirst({ where: { firstName: { equals: data.firstName, mode: "insensitive" }, lastName: { equals: data.lastName, mode: "insensitive" }, birthDate }, select: { id: true } });
   if (duplicate) return { error: "Une personne ayant ces éléments d’identité existe déjà. Vérifiez le dossier avant de continuer." };
   const requestHeaders = await headers();
-  const ipAddress = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ipAddress = clientIp(requestHeaders);
   try {
     await prisma.$transaction(async (tx) => {
       const person = await tx.person.create({ data: { firstName: data.firstName, lastName: data.lastName, birthDate, sex: data.sex, phone: data.phone ?? null, email: data.email ?? null } });
@@ -186,7 +187,7 @@ export async function createPersonMembership(_previous: CreateMembershipState, f
   const year = now.getUTCFullYear();
   const pastoralYear = `${year}-${year + 1}`;
   const requestHeaders = await headers();
-  const ipAddress = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ipAddress = clientIp(requestHeaders);
   try {
     await prisma.$transaction(async (tx) => {
       const person = await tx.person.findFirst({ where: { id: data.personId, status: "ACTIVE" }, select: { id: true } });
@@ -324,7 +325,7 @@ export async function createPersonMandate(_previous: MandateState, formData: For
   if (!permission.allowed) return { error: "L’autorisation d’enregistrer ce mandat a été refusée." };
   const now = new Date();
   const headersList = await headers();
-  const ipAddress = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ipAddress = clientIp(headersList);
   try {
     await prisma.$transaction(async (tx) => {
       const overlap = await tx.mandate.findFirst({ where: {
@@ -372,7 +373,7 @@ export async function endPersonMandate(_previous: MandateState, formData: FormDa
   const permission = await authorize({ resourceCode: "MANDAT", actionCode: "REVOKE", targetScopeType: mandate.scopeType, targetScopeId: mandate.scopeId });
   if (!permission.allowed) return { error: "L’autorisation de fin de mandat a été refusée." };
   const headersList = await headers();
-  const ipAddress = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ipAddress = clientIp(headersList);
   try {
     const result = await prisma.$transaction(async (tx) => {
       const updated = await tx.mandate.updateMany({ where: { id: data.mandateId, personId: data.personId, status: "ACTIVE" }, data: { status: "ENDED", endDate: now, updatedByAccountId: session.accountId } });
@@ -422,7 +423,7 @@ export async function createTeamLeadership(_previous: TeamLeadershipState, formD
   const year = new Date().getFullYear();
   const pastoralYear = `${year}-${year + 1}`;
   const headersList = await headers();
-  const ipAddress = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ipAddress = clientIp(headersList);
   try {
     await prisma.$transaction(async (tx) => {
       const existing = await tx.teamLeadership.findFirst({ where: { teamId: data.teamId, personId: data.personId, pastoralYear, endedAt: null }, select: { id: true } });
@@ -473,7 +474,7 @@ export async function endTeamLeadership(_previous: TeamLeadershipState, formData
   if (!permission.allowed) return { error: "L’autorisation de fin de responsabilité a été refusée." };
   const now = new Date();
   const headersList = await headers();
-  const ipAddress = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ipAddress = clientIp(headersList);
   try {
     const ended = await prisma.$transaction(async (tx) => {
       const result = await tx.teamLeadership.updateMany({ where: { id: leadership.id, endedAt: null }, data: { endedAt: now, updatedByAccountId: session.accountId } });
@@ -520,7 +521,7 @@ export async function proposePersonGrade(_previous: GradeProposalState, formData
   if (activeGrade && grade.order <= activeGrade.grade.order) return { error: "La proposition doit viser une étape supérieure au grade actuel." };
   if (pending) return { error: "Une proposition de grade est déjà en attente pour cette personne." };
   const requestHeaders = await headers();
-  const ipAddress = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ipAddress = clientIp(requestHeaders);
   try {
     await prisma.$transaction(async (tx) => {
       const proposal = await tx.gradeProposal.create({ data: { personId, gradeId, proposedByAccountId: session.accountId } });
@@ -560,7 +561,7 @@ export async function decideGradeProposal(_previous: GradeProposalState, formDat
   const activeMembership = proposal?.person.memberships[0];
   if (!proposal || proposal.status !== "PENDING" || proposal.grade.category !== "MILITANT" || !activeMembership || activeMembership.paroisseId !== data.parishId || !proposal.grade.isActive) return { error: "Cette proposition n’est plus valide dans votre paroisse." };
   const requestHeaders = await headers();
-  const ipAddress = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ipAddress = clientIp(requestHeaders);
   try {
     const decided = await prisma.$transaction(async (tx) => {
       const changed = await tx.gradeProposal.updateMany({ where: { id: proposal.id, status: "PENDING" }, data: { status: data.decision === "APPROVE" ? "APPROVED" : "REJECTED", decisionNote: data.note || null, decidedByAccountId: session.accountId, decidedAt: new Date() } });

@@ -7,14 +7,18 @@ import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 import { getAdminContext } from "@/lib/admin/context";
 import { scopeLabel } from "@/lib/admin/territory";
 import { normalizePhoneDigits } from "@/lib/members/pre-registration-matching";
+import { administeredDeaneryIds, administeredParishIds, isDiocesanArbiter } from "@/lib/members/pre-registration-review";
 
 export const dynamic = "force-dynamic";
 
 export default async function PreRegistrationPage() {
   const session = await getSession();
   if (!session) redirect("/login");
-  const isSuperAdmin = session.roles.some((role) => role.roleCode === "SUPER_ADMIN" && role.scopeType === "DIOCESE");
-  const adminParishIds = session.roles.filter((role) => role.roleCode === "ADMIN_PAROISSE" && role.scopeType === "PAROISSE" && role.scopeId).map((role) => role.scopeId as string);
+  const isSuperAdmin = isDiocesanArbiter(session.roles);
+  // Un admin de doyenné décide comme l'admin paroisse, pour les seules paroisses de son doyenné.
+  const deaneryIds = administeredDeaneryIds(session.roles);
+  const deaneryParishes = deaneryIds.length ? await prisma.paroisse.findMany({ where: { doyenneId: { in: deaneryIds } }, select: { id: true } }) : [];
+  const adminParishIds = [...new Set([...administeredParishIds(session.roles), ...deaneryParishes.map((parish) => parish.id)])];
   const isChef = session.roles.some((role) => role.roleCode === "CHEF" && role.scopeType === "EQUIPE" && role.scopeId);
   const chefTeamIds = session.roles.filter((role) => role.roleCode === "CHEF" && role.scopeType === "EQUIPE" && role.scopeId).map((role) => role.scopeId as string);
   const chefTeams = chefTeamIds.length ? await prisma.team.findMany({ where: { id: { in: chefTeamIds }, isActive: true }, select: { section: { select: { paroisseId: true } } } }) : [];

@@ -4,7 +4,8 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { consumeRateLimit } from "@/lib/rate-limit";
-import { logger } from "@/lib/logger";
+import { errorCode, logger } from "@/lib/logger";
+import { clientIp } from "@/lib/client-ip";
 
 export type ForgotPasswordState = { success?: boolean; error?: string; fieldError?: string };
 
@@ -17,7 +18,7 @@ export async function requestAccessReset(_previous: ForgotPasswordState, formDat
   if (!parsed.success) return { fieldError: parsed.error.issues[0]?.message ?? "Vérifiez le numéro saisi." };
 
   const identifier = parsed.data.toLocaleUpperCase("fr-FR");
-  const forwarded = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const forwarded = clientIp(await headers()) ?? "unknown";
   if (!consumeRateLimit(`access-reset:${forwarded}:${identifier}`, 3, 60 * 60 * 1000).allowed) {
     return { error: "Trop de demandes pour ce numéro. Réessayez plus tard ou contactez votre responsable CV-AV." };
   }
@@ -64,7 +65,7 @@ export async function requestAccessReset(_previous: ForgotPasswordState, formDat
     logger.info("account_access_request_received");
     return { success: true };
   } catch (error) {
-    logger.error("account_access_request_failed", { error });
+    logger.error("account_access_request_failed", { code: errorCode(error) });
     return { error: "Le service est momentanément indisponible. Contactez le responsable CV-AV de votre paroisse." };
   }
 }
