@@ -24,7 +24,7 @@ export function ParishCard({ parish, variant = "row" }: { parish: PublicParishCa
         <Link href={`/paroisses/${encodeURIComponent(parish.id)}`} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           <div className="relative">
             <PublicPhoto
-              src={coverPhoto ?? `/assets/public/paroisses/${parish.id}/couverture.webp`}
+              src={coverPhoto}
               alt={`Vue de la paroisse ${parish.name} à ${parish.ville.name}`}
               label={coverPhoto ? "Photo indisponible" : "Photo de la paroisse à ajouter"}
               placeholderPosition="center"

@@ -4,7 +4,8 @@ Ces règles contrôlent les pages publiques avant validation :
 
 - pas de dégradé, blob lumineux, glassmorphism ou `backdrop-blur` ;
 - pas de grille générique de fonctionnalités avec une icône dans chaque carré ;
-- les cartes sont réservées à une information qui doit être regroupée ; les annuaires privilégient les lignes, index et séparateurs ;
+- les cartes sont réservées à une information qui doit être regroupée ;
+- l’annuaire présente la vue d’ensemble des doyennés en bento (tuiles à coins asymétriques, voir `DESIGN.md`) et la liste détaillée des paroisses en lignes, index et séparateurs ;
 - les statistiques restent contextuelles et ne servent pas à remplir un hero ;
 - aucun nom, responsable, événement, photo ou lien social n’est inventé ;
 - une donnée absente doit avoir un état « à documenter » clair ;

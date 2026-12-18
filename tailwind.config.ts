@@ -13,6 +13,11 @@ import type { Config } from "tailwindcss";
  * NE PAS renommer les couleurs (primary, on-surface, surface-container...) :
  * les classes des écrans convertis s'y référent telles quelles.
  */
+// Epilogue est chargée en police variable (layout racine). L'espace privé
+// la fige à la graisse 600, celle de la face statique utilisée jusqu'ici :
+// les classes font-bold, font-medium… n'y changent donc pas le rendu.
+const epilogueTitre = '"wght" 600';
+
 export default {
   darkMode: "class",
   content: [
@@ -71,6 +76,15 @@ export default {
         "primary-container": "#1b2a4a",
         "inverse-on-surface": "#f0f1f3",
         "on-background": "#191c1e",
+        // Portail public (voir DESIGN.md) : familles ajoutées, aucune clé
+        // existante n'est modifiée. L'espace privé garde ses tokens.
+        sable: { 50: "#F5EADB", 100: "#EEDDC6", 200: "#E3C8A3" },
+        caramel: { 300: "#E2A86F", 400: "#D08A4A", 500: "#B96D32" },
+        laterite: { 700: "#7E3718", 800: "#5F2810" },
+        marine: { 700: "#22386B", 800: "#1A2C57", 900: "#13234A", 950: "#0B1633" },
+        ciel: { 100: "#E4EFFA", 200: "#CFE2F5", 300: "#9FC4EA" },
+        foulard: { 500: "#E8672C" },
+        feuille: { 600: "#2E7A4E", 700: "#174A2D" },
       },
       spacing: {
         gutter: "1.5rem",
@@ -84,19 +98,19 @@ export default {
         "gutter-mobile": "1rem",
       },
       fontFamily: {
-        "display-lg": ["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"],
-        "display-lg-mobile": ["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"],
+        "display-lg": [["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"], { fontVariationSettings: epilogueTitre }],
+        "display-lg-mobile": [["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"], { fontVariationSettings: epilogueTitre }],
         "body-lg": ["ui-sans-serif", "system-ui", "sans-serif"],
         "label-lg": ["ui-sans-serif", "system-ui", "sans-serif"],
         "body-sm": ["ui-sans-serif", "system-ui", "sans-serif"],
-        "headline-lg": ["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"],
+        "headline-lg": [["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"], { fontVariationSettings: epilogueTitre }],
         "label-sm": ["ui-sans-serif", "system-ui", "sans-serif"],
-        "title-md": ["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"],
-        "title-lg": ["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"],
-        "headline-lg-mobile": ["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"],
+        "title-md": [["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"], { fontVariationSettings: epilogueTitre }],
+        "title-lg": [["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"], { fontVariationSettings: epilogueTitre }],
+        "headline-lg-mobile": [["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"], { fontVariationSettings: epilogueTitre }],
         "label-md": ["ui-sans-serif", "system-ui", "sans-serif"],
-        "headline-md": ["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"],
-        "headline-sm": ["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"],
+        "headline-md": [["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"], { fontVariationSettings: epilogueTitre }],
+        "headline-sm": [["var(--font-epilogue)", "ui-sans-serif", "system-ui", "sans-serif"], { fontVariationSettings: epilogueTitre }],
         "body-md": ["ui-sans-serif", "system-ui", "sans-serif"],
         poppins: ["Poppins", "sans-serif"],
       },
@@ -126,6 +140,8 @@ export default {
       },
       boxShadow: {
         floating: "0 12px 36px rgba(7, 26, 59, 0.16)",
+        // Portail public : ombres décalées et floues, jamais de halo.
+        pose: "0 18px 40px -18px rgba(19, 35, 74, 0.45), 0 2px 6px rgba(19, 35, 74, 0.08)",
       },
       zIndex: {
         cookie: "60",

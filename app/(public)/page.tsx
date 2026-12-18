@@ -1,16 +1,18 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
-  ActivityCarousel,
-  DeaneryCard,
-  DioceseMap,
+  ActivityTicker,
+  DeaneryBento,
   LandingCookieConsent,
+  LandingHero,
   PortalFooter,
   PortalHeader,
   PublicContact,
-  PublicPhoto,
 } from "@/components/portal";
-import { getPublicDirectory } from "@/modules/organisation/public";
+import { ArrowIcon } from "@/components/portal/PortalIcons";
+import { getPublicDirectorySummary } from "@/modules/organisation/public";
+import { getPublicActivityTypes } from "@/modules/activities/public";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -25,100 +27,96 @@ const faqs = [
   ["Qui peut voir les informations de mon compte ?", "Les comptes sont personnels et les informations privées ne sont pas publiées dans l’annuaire. Les accès des responsables sont limités à leur rôle et à leur périmètre."],
 ];
 
+// Branches du parcours militant. Les tranches d'âge restent privées.
 const branches = [
-  { name: "Benjamin", text: "Un premier parcours au sein du mouvement." },
-  { name: "Cadet", text: "Un chemin qui prend de l’ampleur avec le groupe." },
-  { name: "Aîné", text: "Une place active dans la vie et le service." },
-  { name: "Meneur", text: "Un parcours distinct des fonctions de chef." },
+  { name: "Benjamin", text: "Un premier parcours au sein du mouvement.", tone: "bg-ciel-300", height: "sm:min-h-40" },
+  { name: "Cadet", text: "Un chemin qui prend de l’ampleur avec le groupe.", tone: "bg-ciel-200", height: "sm:min-h-48" },
+  { name: "Aîné", text: "Une place active dans la vie et le service.", tone: "bg-caramel-300", height: "sm:min-h-56" },
+  { name: "Meneur", text: "Un parcours distinct des fonctions de chef.", tone: "bg-foulard-500", height: "sm:min-h-64" },
 ];
 
 export default async function LandingPage() {
-  const directory = await getPublicDirectory();
-  const parishCount = directory.reduce((sum, doyenne) => sum + doyenne.paroisses.length, 0);
+  const [summary, activityTypes] = await Promise.all([getPublicDirectorySummary(), getPublicActivityTypes()]);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-surface text-on-surface">
+    <div className="portail min-h-screen overflow-x-clip">
       <PortalHeader />
       <main>
-        <section id="accueil" className="scroll-mt-24 bg-sand">
-          <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-4 py-8 sm:px-8 sm:py-12 lg:grid-cols-[0.92fr_1.08fr] lg:items-stretch lg:gap-12 lg:px-12 lg:py-14">
-            <div className="flex flex-col justify-center py-4 sm:py-8 lg:py-12">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-secondary">Cœurs Vaillants – Âmes Vaillantes · Diocèse de Daloa</p>
-              <h1 className="mt-5 max-w-2xl font-display-lg text-display-lg leading-[1.08] text-primary sm:text-6xl">Grandir, servir et avancer ensemble.</h1>
-              <p className="mt-6 max-w-xl text-base leading-7 text-on-surface-variant sm:text-lg sm:leading-8">Découvrez le mouvement, retrouvez les paroisses du diocèse et prenez contact avec une équipe près de chez vous.</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/paroisses" className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 font-semibold text-on-primary transition-colors hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Trouver une paroisse</Link>
-                <Link href="/pre-inscription" className="inline-flex min-h-12 items-center justify-center rounded-full border border-primary/25 bg-surface-container-lowest px-6 font-semibold text-primary transition-colors hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Demander une adhésion</Link>
-                <Link href="#mouvement" className="inline-flex min-h-12 items-center justify-center rounded-full border border-primary/25 px-6 font-semibold text-primary transition-colors hover:bg-surface-container-lowest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Découvrir le mouvement</Link>
-              </div>
-              <div className="mt-10 grid max-w-lg grid-cols-2 gap-5 border-t border-outline-variant pt-5 sm:grid-cols-3">
-                <div><strong className="block text-2xl tabular-nums text-primary">{directory.length}</strong><span className="text-sm text-on-surface-variant">doyennés référencés</span></div>
-                <div><strong className="block text-2xl tabular-nums text-primary">{parishCount}</strong><span className="text-sm text-on-surface-variant">paroisses listées</span></div>
-                <div className="col-span-2 sm:col-span-1"><span className="text-sm leading-6 text-on-surface-variant">Données présentées selon leur niveau de vérification.</span></div>
-              </div>
+        <LandingHero activityTypes={activityTypes} />
+        <ActivityTicker types={activityTypes} />
+
+        <section id="mouvement" className="scroll-mt-20 bg-marine-900 text-sable-50">
+          <div className="mx-auto w-full max-w-[1440px] px-4 py-16 sm:px-8 lg:px-12 lg:py-24">
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+              <h2 className="text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] lg:col-span-6">Du premier pas au rôle de meneur.</h2>
+              <p className="max-w-xl text-[17px] leading-relaxed text-ciel-200 lg:col-span-5 lg:col-start-8">Chaque jeune avance de branche en branche. Le grade est un repère de parcours : il ne se confond pas avec les fonctions de chef et ne donne pas, à lui seul, d’accès d’administration.</p>
             </div>
-            <figure className="relative min-h-[22rem] overflow-hidden rounded-feature bg-surface-container-low sm:min-h-[30rem] lg:min-h-[36rem]">
-              <div className="absolute inset-0">
-                <PublicPhoto src="/assets/public/landing/hero-bg.jpeg" alt="Visuel d’accueil du mouvement CV-AV" label="Visuel principal indisponible" className="h-full w-full" sizes="(max-width: 1024px) 100vw, 56vw" priority />
-              </div>
-              <figcaption className="absolute inset-x-4 bottom-4 rounded-card bg-primary p-4 text-on-primary sm:inset-x-6 sm:bottom-6 sm:p-5">
-                <span className="text-xs font-semibold uppercase tracking-[0.15em] text-tertiary-fixed">Une présence dans le diocèse</span>
-                <span className="mt-1 block text-sm leading-6 text-primary-fixed">Un annuaire pour s’orienter, un espace privé pour chaque membre.</span>
-              </figcaption>
-            </figure>
+            <ol className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:items-end sm:gap-2" aria-label="Branches du mouvement">
+              {branches.map((branch, index) => (
+                <li key={branch.name} className={`flex flex-col justify-end p-5 text-marine-950 ${branch.tone} ${branch.height} ${index === 0 ? "rounded-[24px_8px_8px_24px]" : index === branches.length - 1 ? "rounded-[8px_24px_24px_8px]" : "rounded-[8px]"}`}>
+                  <h3 className="text-2xl font-extrabold">{branch.name}</h3>
+                  <p className="mt-1 text-[15px] font-medium leading-snug">{branch.text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        <section id="mouvement" className="scroll-mt-24 mx-auto w-full max-w-[1440px] px-4 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end lg:gap-16">
-            <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Le mouvement</p><h2 className="mt-4 max-w-xl font-display-lg text-display-lg text-primary">Une aventure humaine, portée par les paroisses.</h2></div>
-            <p className="max-w-2xl text-base leading-7 text-on-surface-variant sm:text-lg sm:leading-8">Le portail rassemble les repères publics du CV-AV dans le diocèse de Daloa. Les informations d’organisation restent distinctes des données personnelles des membres.</p>
-          </div>
-          <div className="mt-12 grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-            <Link href="/paroisses" className="group flex min-h-[19rem] flex-col justify-between rounded-feature bg-primary p-6 text-on-primary transition-colors hover:bg-primary-container sm:p-9">
-              <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-tertiary-fixed">Annuaire territorial</p><h3 className="mt-5 max-w-lg font-headline-lg text-headline-lg sm:text-4xl">Commencez par votre paroisse.</h3></div>
-              <span className="flex items-center justify-between gap-4 border-t border-primary-fixed-dim/40 pt-4 text-sm text-primary-fixed"><span>Parcourir les doyennés et les paroisses</span><span className="text-xl transition-transform group-hover:translate-x-1" aria-hidden="true">→</span></span>
+        <section id="activites" className="scroll-mt-20 mx-auto grid w-full max-w-[1440px] gap-8 px-4 py-16 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-12 lg:py-24">
+          <div className="lg:col-span-4">
+            <h2 className="text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-marine-950">Des souvenirs à partager.</h2>
+            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-marine-800">Quelques images des activités et rencontres du mouvement dans le diocèse de Daloa.</p>
+            <Link href="/pre-inscription" className="mt-8 inline-flex min-h-[52px] items-center gap-3 rounded-full bg-marine-900 pl-6 pr-2 font-semibold text-sable-50 transition-colors hover:bg-marine-700">
+              Rejoindre une équipe
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-foulard-500 text-marine-950"><ArrowIcon /></span>
             </Link>
-            <div className="flex flex-col justify-between rounded-feature border border-outline-variant bg-surface-container-low p-6 sm:p-9">
-              <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Espace membre</p><h3 className="mt-5 max-w-md font-headline-lg text-headline-lg text-primary">Un accès personnel, selon votre rôle.</h3><p className="mt-4 max-w-md leading-7 text-on-surface-variant">Les responsables et les membres utilisent leurs propres comptes. Les droits suivent leur fonction et leur rattachement.</p></div>
-              <Link href="/login" className="mt-8 inline-flex min-h-11 items-center self-start rounded-full border border-primary/25 px-5 font-semibold text-primary transition-colors hover:bg-surface-container-lowest">Accéder à mon espace <span className="ml-3" aria-hidden="true">↗</span></Link>
+          </div>
+          <div className="grid grid-cols-[1.45fr_1fr] items-end gap-3 sm:gap-4 lg:col-span-8">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[32px_32px_32px_8px] bg-sable-200">
+              <Image src="/assets/public/landing/carourssel_1.jpeg" alt="Des jeunes CV-AV en uniforme et foulard, rassemblés en plein air" fill sizes="(max-width: 1024px) 58vw, 38vw" className="object-cover" />
+            </div>
+            <div className="relative aspect-[3/4] overflow-hidden rounded-[8px_32px_32px_32px] bg-sable-200">
+              <Image src="/assets/public/landing/carourssel_3.jpeg" alt="Des jeunes CV-AV en uniforme, assis autour d’une table de travail" fill sizes="(max-width: 1024px) 40vw, 26vw" className="object-cover" />
             </div>
           </div>
         </section>
 
-        <section id="parcours" className="scroll-mt-24 bg-surface-container-low">
-          <div className="mx-auto w-full max-w-[1440px] px-4 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
-            <div className="grid gap-6 md:grid-cols-[1fr_0.8fr] md:items-end"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Les parcours</p><h2 className="mt-4 max-w-2xl font-display-lg text-display-lg text-primary">Des repères selon les âges et les responsabilités.</h2></div><p className="max-w-lg text-sm leading-6 text-on-surface-variant">Les grades et les fonctions de chef sont des notions différentes. Un grade ne confère pas, à lui seul, un accès d’administration.</p></div>
-            <div className="mt-10 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {branches.map((branch, index) => <article key={branch.name} className="flex min-h-48 flex-col justify-between rounded-card border border-outline-variant bg-surface-container-lowest p-5 sm:p-6"><span className="text-xs font-semibold tabular-nums text-secondary">0{index + 1}</span><div><h3 className="font-headline-md text-headline-md text-primary">{branch.name}</h3><p className="mt-2 text-sm leading-6 text-on-surface-variant">{branch.text}</p></div></article>)}
+        <section id="territoire" aria-label="Annuaire des doyennés" className="scroll-mt-20 mx-auto w-full max-w-[1440px] px-4 pb-16 sm:px-8 lg:px-12 lg:pb-24">
+          <DeaneryBento summary={summary} showDirectoryLink />
+        </section>
+
+        <section id="faq" className="scroll-mt-20 border-t border-marine-900/10">
+          <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-4 py-16 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-12 lg:py-24">
+            <div className="lg:col-span-4">
+              <h2 className="text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-marine-950">Avant de nous écrire.</h2>
+              <p className="mt-5 max-w-md text-[17px] leading-relaxed text-marine-800">Les repères essentiels pour les familles, les jeunes et les responsables.</p>
+            </div>
+            <div className="border-t-2 border-marine-900 lg:col-span-7 lg:col-start-6">
+              {faqs.map(([question, answer]) => (
+                <details key={question} className="group border-b border-marine-900/15">
+                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-[18px] font-bold text-marine-950 marker:hidden [&::-webkit-details-marker]:hidden">
+                    <span>{question}</span>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sable-100 text-marine-950 transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" className="h-5 w-5"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                    </span>
+                  </summary>
+                  <p className="max-w-2xl pb-6 pr-12 text-[17px] leading-relaxed text-marine-800">{answer}</p>
+                </details>
+              ))}
             </div>
           </div>
         </section>
 
-        <section id="activites" className="scroll-mt-24 mx-auto w-full max-w-[1440px] px-4 py-16 sm:px-8 sm:py-24 lg:px-12">
-          <div className="mb-8 grid gap-4 sm:grid-cols-[1fr_0.7fr] sm:items-end"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">La vie du mouvement</p><h2 className="mt-4 max-w-2xl font-display-lg text-display-lg text-primary">Des souvenirs à partager.</h2></div><p className="max-w-lg text-sm leading-6 text-on-surface-variant">Les photos sont à ajouter dans le dossier public indiqué dans le projet. Seuls les visuels autorisés doivent être publiés.</p></div>
-          <ActivityCarousel />
-        </section>
-
-        <section id="territoire" className="scroll-mt-24 bg-sand">
-          <div className="mx-auto grid w-full max-w-[1440px] gap-6 px-4 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.92fr_1.08fr] lg:items-start lg:px-12 lg:py-24">
-            <DioceseMap doyennes={directory} />
-            <div className="rounded-feature border border-outline-variant bg-surface-container-lowest p-5 sm:p-7">
-              <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Parcourir le territoire</p><h2 className="mt-3 font-display-lg text-display-lg text-primary">Les doyennés.</h2></div><Link href="/paroisses" className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">Tout l’annuaire <span className="ml-2" aria-hidden="true">↗</span></Link></div>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">{directory.map((doyenne) => <DeaneryCard key={doyenne.id} id={doyenne.id} name={doyenne.name} parishCount={doyenne.paroisses.length} hasUnverifiedParishes={doyenne.paroisses.some((paroisse) => paroisse.confidence !== "CONFIRMED_CURRENT")} />)}</div>
+        <section id="contact" className="scroll-mt-20 bg-sable-100">
+          <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-4 py-16 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-12 lg:py-24">
+            <div className="lg:col-span-4">
+              <h2 className="text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-marine-950">Votre prochaine étape commence ici.</h2>
+              <p className="mt-5 max-w-md text-[17px] leading-relaxed text-marine-800">Une question sur le mouvement, une paroisse ou une demande pour rejoindre une équipe ? Écrivez-nous, sans créer de compte membre.</p>
+              <p className="mt-6 max-w-md rounded-[20px_20px_20px_6px] bg-sable-50 p-4 text-[15px] leading-relaxed text-marine-800">Votre message est transmis au responsable concerné. Les coordonnées privées ne sont pas affichées dans l’annuaire.</p>
             </div>
-          </div>
-        </section>
-
-        <section id="faq" className="scroll-mt-24 mx-auto grid w-full max-w-[1440px] gap-10 px-4 py-16 sm:px-8 sm:py-24 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20 lg:px-12">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Questions fréquentes</p><h2 className="mt-4 max-w-lg font-display-lg text-display-lg text-primary">Avant de nous écrire.</h2><p className="mt-5 max-w-md leading-7 text-on-surface-variant">Les repères essentiels pour les familles, les jeunes et les responsables.</p></div>
-          <div className="border-t border-outline-variant">{faqs.map(([question, answer]) => <details key={question} className="group border-b border-outline-variant"><summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 font-semibold text-primary marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><span>{question}</span><span className="text-xl font-normal text-secondary transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary><p className="max-w-2xl pb-5 pr-8 leading-7 text-on-surface-variant">{answer}</p></details>)}</div>
-        </section>
-
-        <section id="contact" className="scroll-mt-24 bg-surface-container-low">
-          <div className="mx-auto grid w-full max-w-[1440px] gap-8 px-4 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16 lg:px-12 lg:py-24">
-            <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Contact</p><h2 className="mt-4 max-w-lg font-display-lg text-display-lg text-primary">Votre prochaine étape commence ici.</h2><p className="mt-5 max-w-md leading-7 text-on-surface-variant">Une question sur le mouvement, une paroisse ou une demande pour rejoindre une équipe ? Écrivez-nous, sans créer de compte membre.</p><p className="mt-6 border-l-2 border-tertiary-fixed-dim pl-4 text-sm leading-6 text-on-surface-variant">Votre message est transmis au responsable concerné. Les coordonnées privées ne sont pas affichées dans l’annuaire.</p></div>
-            <div className="rounded-feature border border-outline-variant bg-surface-container-lowest p-5 sm:p-8"><PublicContact /></div>
+            <div className="rounded-[32px_32px_8px_32px] bg-white p-5 shadow-pose sm:p-8 lg:col-span-7 lg:col-start-6">
+              <PublicContact />
+            </div>
           </div>
         </section>
       </main>

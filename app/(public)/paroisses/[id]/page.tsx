@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ConfidenceBadge, DirectoryFooter, DirectoryHeader, PublicPhoto } from "@/components/portal";
+import { ConfidenceBadge, PortalFooter, PortalHeader, PublicPhoto } from "@/components/portal";
 import { getPublicParoisse } from "@/modules/organisation/public";
 import { getParishCoverPhoto } from "@/lib/portal/public-photos";
 
@@ -36,11 +36,11 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
 
   return (
     <div className="flex min-h-screen flex-col bg-surface text-on-surface">
-      <DirectoryHeader />
+      <PortalHeader current="paroisses" />
       <main className="flex-1">
         <section className="relative isolate min-h-[760px] overflow-hidden bg-primary text-white sm:min-h-[700px]">
           <div className="absolute inset-0" aria-hidden="true">
-            <PublicPhoto src={coverPhoto ?? `/assets/public/paroisses/${paroisse.id}/couverture.webp`} alt="" label={coverPhoto ? "Photo indisponible" : "Photo de couverture à ajouter"} placeholderPosition="center" className="h-full w-full" fit="contain" containBackdrop backgroundClassName="bg-primary" sizes="100vw" priority />
+            <PublicPhoto src={coverPhoto} alt="" label={coverPhoto ? "Photo indisponible" : "Photo de couverture à ajouter"} placeholderPosition="center" className="h-full w-full" fit="contain" containBackdrop backgroundClassName="bg-primary" sizes="100vw" priority />
           </div>
           <div className="pointer-events-none absolute inset-0 bg-primary/55" aria-hidden="true" />
           <div className="relative mx-auto flex min-h-[760px] w-full max-w-[1600px] flex-col px-4 py-6 sm:min-h-[700px] sm:px-8 sm:py-8 lg:px-12 lg:py-10">
@@ -98,7 +98,7 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
           </div>
         </div>
       </main>
-      <DirectoryFooter />
+      <PortalFooter />
     </div>
   );
 }

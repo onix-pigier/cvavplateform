@@ -1,10 +1,8 @@
+export { ActivityTicker } from "./ActivityTicker";
 export { ConfidenceBadge } from "./ConfidenceBadge";
-export { ActivityCarousel } from "./ActivityCarousel";
-export { DirectoryFooter } from "./DirectoryFooter";
-export { DirectoryHeader } from "./DirectoryHeader";
-export { DeaneryCard } from "./DirectoryCard";
-export { DioceseMap } from "./DioceseMap";
+export { DeaneryBento } from "./DeaneryBento";
 export { LandingCookieConsent } from "./LandingCookieConsent";
+export { LandingHero } from "./LandingHero";
 export { NewsletterForm } from "./NewsletterForm";
 export { ParishCard } from "./ParishCard";
 export { PublicContact } from "./PublicContact";

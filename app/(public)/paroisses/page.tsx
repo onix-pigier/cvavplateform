@@ -1,64 +1,114 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { DirectoryFooter, DirectoryHeader, ParishCard } from "@/components/portal";
-import { getPublicDirectory } from "@/modules/organisation/public";
+import { DeaneryBento, PortalFooter, PortalHeader } from "@/components/portal";
+import { confidenceDotClass, confidenceLabels } from "@/components/portal/ConfidenceBadge";
+import { ArrowIcon } from "@/components/portal/PortalIcons";
+import { getPublicDirectoryIndex } from "@/modules/organisation/public";
+import { matchesDirectoryQuery, summarizeDirectory } from "@/lib/portal/directory";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Annuaire des paroisses | CV-AV Daloa",
-  description: "Recherchez les doyennés et paroisses du diocèse de Daloa, consultez les équipes documentées et leur niveau de confirmation.",
+  description: "Recherchez les doyennés et paroisses du diocèse de Daloa et consultez le niveau de vérification de chaque paroisse.",
 };
 type SearchParams = Promise<{ q?: string; doyenneId?: string }>;
 
+function plural(count: number, word: string) {
+  return `${count} ${word}${count > 1 ? "s" : ""}`;
+}
+
 export default async function ParoissesPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const directory = await getPublicDirectory();
-  const query = params.q?.trim().toLocaleLowerCase("fr-FR") ?? "";
-  const selectedDoyenneId = params.doyenneId ?? "";
-  const activeDoyennes = directory.filter((doyenne) => !selectedDoyenneId || doyenne.id === selectedDoyenneId);
-  const visibleByDeanery = activeDoyennes.map((doyenne) => ({
-    ...doyenne,
-    visibleParishes: doyenne.paroisses.filter((parish) => !query || `${parish.name} ${parish.ville.name} ${doyenne.name}`.toLocaleLowerCase("fr-FR").includes(query)),
-  }));
-  const totalParishes = directory.reduce((total, doyenne) => total + doyenne.paroisses.length, 0);
-  const resultCount = visibleByDeanery.reduce((sum, doyenne) => sum + doyenne.visibleParishes.length, 0);
+  const directory = await getPublicDirectoryIndex();
+  const summary = summarizeDirectory(directory);
+  const query = typeof params.q === "string" ? params.q.trim() : "";
+  const selectedDoyenne = directory.find((doyenne) => doyenne.id === params.doyenneId) ?? null;
+  const groups = directory
+    .filter((doyenne) => !selectedDoyenne || doyenne.id === selectedDoyenne.id)
+    .map((doyenne) => ({
+      ...doyenne,
+      visibleParishes: doyenne.paroisses.filter((parish) => matchesDirectoryQuery(query, { parish: parish.name, ville: parish.ville.name, doyenne: doyenne.name })),
+    }))
+    .filter((doyenne) => doyenne.visibleParishes.length > 0);
+  const resultCount = groups.reduce((sum, doyenne) => sum + doyenne.visibleParishes.length, 0);
+  const filtered = Boolean(query || selectedDoyenne);
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-on-surface">
-      <DirectoryHeader />
+    <div className="portail flex min-h-screen flex-col overflow-x-clip">
+      <PortalHeader current="paroisses" />
       <main className="flex-1">
-        <section className="bg-sand">
-          <div className="mx-auto grid w-full max-w-[1440px] gap-8 px-4 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1fr_0.65fr] lg:items-end lg:px-12 lg:py-16">
-            <div><Link href="/" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">← Portail du mouvement</Link><p className="mt-7 text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Annuaire territorial · Diocèse de Daloa</p><h1 className="mt-3 max-w-3xl font-display-lg text-display-lg text-primary sm:text-6xl">Doyennés et paroisses.</h1><p className="mt-4 max-w-2xl leading-7 text-on-surface-variant">Parcourez les paroisses, consultez les équipes documentées et vérifiez le niveau de mise à jour des informations.</p></div>
-            <div className="grid grid-cols-2 gap-4 rounded-feature border border-outline-variant bg-surface-container-lowest p-5 sm:p-6"><div><strong className="block text-3xl tabular-nums text-primary">{directory.length}</strong><span className="text-sm text-on-surface-variant">doyennés</span></div><div><strong className="block text-3xl tabular-nums text-primary">{totalParishes}</strong><span className="text-sm text-on-surface-variant">paroisses listées</span></div><p className="col-span-2 border-t border-outline-variant pt-3 text-xs leading-5 text-on-surface-variant">Les fiches indiquent lorsqu’un rattachement doit encore être confirmé.</p></div>
+        <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-8 lg:px-12 lg:pt-8">
+          <DeaneryBento key={query} summary={summary} headingLevel={1} initialQuery={query} />
+        </div>
+
+        <section id="liste" aria-labelledby="liste-titre" className="scroll-mt-20 mx-auto w-full max-w-[1440px] px-4 py-16 sm:px-8 lg:px-12 lg:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 id="liste-titre" className="text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-marine-950">
+                {query ? `Paroisses pour « ${query} »` : selectedDoyenne ? selectedDoyenne.name : "Toutes les paroisses"}
+              </h2>
+              <p className="mt-3 text-[17px] tabular-nums text-marine-800" aria-live="polite">
+                {resultCount > 0 ? `${plural(resultCount, "paroisse")} dans ${plural(groups.length, "doyenné")}` : "Aucune paroisse ne correspond."}
+              </p>
+            </div>
+            {filtered && (
+              <Link href="/paroisses#liste" className="inline-flex min-h-11 items-center rounded-full border-2 border-marine-900/80 px-5 font-semibold text-marine-900 transition-colors hover:bg-marine-900 hover:text-sable-50">
+                Afficher toutes les paroisses
+              </Link>
+            )}
           </div>
-        </section>
 
-        <section id="recherche" className="scroll-mt-24 mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-8 lg:px-12">
-          <form className="grid gap-3 rounded-feature border border-outline-variant bg-surface-container-lowest p-3 sm:p-4 md:grid-cols-[minmax(0,1fr)_minmax(14rem,0.65fr)_auto]" action="/paroisses" method="get" role="search">
-            <div className="min-w-0"><label className="mb-1.5 block px-1 text-xs font-semibold text-primary" htmlFor="q">Rechercher dans l’annuaire</label><input id="q" name="q" defaultValue={params.q} placeholder="Paroisse, ville ou doyenné" className="min-h-12 w-full rounded-card border border-outline bg-surface px-4 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" /></div>
-            <div><label className="mb-1.5 block px-1 text-xs font-semibold text-primary" htmlFor="doyenneId">Doyenné</label><select id="doyenneId" name="doyenneId" defaultValue={selectedDoyenneId} className="min-h-12 w-full rounded-card border border-outline bg-surface px-4 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"><option value="">Tous les doyennés</option>{directory.map((doyenne) => <option key={doyenne.id} value={doyenne.id}>{doyenne.name}</option>)}</select></div>
-            <div className="flex items-end"><button className="min-h-12 w-full rounded-full bg-primary px-6 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:w-auto" type="submit">Rechercher</button></div>
-          </form>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm"><p className="text-on-surface-variant"><strong className="text-primary">{resultCount}</strong> résultat{resultCount === 1 ? "" : "s"}</p>{(query || selectedDoyenneId) && <Link href="/paroisses" className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">Effacer les filtres</Link>}</div>
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-2" aria-label="Accès aux doyennés">{directory.map((doyenne) => <Link key={doyenne.id} href={`/doyennes/${encodeURIComponent(doyenne.id)}`} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-outline-variant bg-surface-container-lowest px-4 text-sm font-medium text-primary transition-colors hover:border-primary/40 hover:bg-surface-container-low">{doyenne.name}<span className="ml-2 tabular-nums text-on-surface-variant">{doyenne.paroisses.length}</span></Link>)}</div>
-        </section>
+          {directory.length === 0 && (
+            <p className="mt-10 max-w-xl rounded-[24px_24px_24px_8px] bg-sable-100 p-6 text-[17px] leading-relaxed">L’annuaire n’est pas encore publié. Pour trouver une équipe, écrivez-nous depuis la page d’accueil.</p>
+          )}
 
-        <div className="mx-auto grid w-full max-w-[1440px] gap-8 px-4 pb-16 sm:px-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:px-12 lg:pb-24">
-          <aside className="h-fit rounded-feature border border-outline-variant bg-surface-container-lowest p-5 lg:sticky lg:top-5"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Explorer</p><nav className="mt-3" aria-label="Doyennés"><Link href="/paroisses" className={`flex min-h-11 items-center border-b border-outline-variant text-sm ${!selectedDoyenneId ? "font-semibold text-primary" : "text-on-surface-variant hover:text-primary"}`}>Tous les doyennés</Link>{directory.map((doyenne) => <Link key={doyenne.id} href={`/doyennes/${encodeURIComponent(doyenne.id)}`} className={`flex min-h-11 items-center justify-between gap-3 border-b border-outline-variant text-sm last:border-0 ${selectedDoyenneId === doyenne.id ? "font-semibold text-primary" : "text-on-surface-variant hover:text-primary"}`}><span>{doyenne.name}</span><span className="tabular-nums text-xs">{doyenne.paroisses.length}</span></Link>)}</nav><p className="mt-5 text-xs leading-5 text-on-surface-variant">Une fiche détaillée précise la source et la fiabilité du rattachement.</p></aside>
+          {directory.length > 0 && resultCount === 0 && (
+            <div className="mt-10 max-w-xl rounded-[24px_24px_24px_8px] bg-sable-100 p-6">
+              <p className="text-[17px] leading-relaxed">Essayez le nom de la ville, une autre orthographe ou le nom du doyenné.</p>
+              <Link href="/paroisses#liste" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-foulard-500 decoration-2 underline-offset-[6px]">Afficher tout l’annuaire <ArrowIcon className="h-4 w-4" /></Link>
+            </div>
+          )}
 
-          <div className="min-w-0 space-y-8">
-            {visibleByDeanery.map((doyenne, index) => doyenne.visibleParishes.length > 0 && (
-              <section key={doyenne.id} id={`doyenne-${doyenne.id}`} className="scroll-mt-6 overflow-hidden rounded-feature border border-outline-variant bg-surface-container-lowest">
-                <header className="flex flex-wrap items-end justify-between gap-4 border-b border-outline-variant bg-surface-container-low p-5 sm:p-7"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Doyenné · {String(index + 1).padStart(2, "0")}</p><h2 className="mt-2 font-headline-lg text-headline-lg text-primary">{doyenne.name}</h2><p className="mt-1 text-sm text-on-surface-variant">{doyenne.visibleParishes.length} paroisse{doyenne.visibleParishes.length === 1 ? "" : "s"} dans les résultats</p></div><Link href={`/doyennes/${encodeURIComponent(doyenne.id)}`} className="inline-flex min-h-11 items-center rounded-full border border-primary/20 bg-surface-container-lowest px-4 text-sm font-semibold text-primary transition-colors hover:border-primary/50">Voir le doyenné <span className="ml-2" aria-hidden="true">↗</span></Link></header>
-                <div className="grid gap-4 p-3 sm:grid-cols-2 sm:p-5">{doyenne.visibleParishes.map((parish) => <ParishCard key={parish.id} parish={parish} variant="photo" />)}</div>
+          <div className="mt-6">
+            {groups.map((doyenne) => (
+              <section key={doyenne.id} aria-labelledby={`groupe-${doyenne.id}`} className="pt-10">
+                <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b-2 border-marine-900 pb-3">
+                  <h3 id={`groupe-${doyenne.id}`} className="text-[22px] font-extrabold leading-tight text-marine-950 sm:text-[26px]">
+                    {doyenne.name} <span className="text-[17px] font-medium tabular-nums text-marine-700">· {plural(doyenne.visibleParishes.length, "paroisse")}</span>
+                  </h3>
+                  <Link href={`/doyennes/${encodeURIComponent(doyenne.id)}`} className="inline-flex min-h-11 items-center gap-2 font-semibold text-marine-900 underline-offset-[6px] hover:underline">
+                    Fiche du doyenné <ArrowIcon className="h-4 w-4" />
+                  </Link>
+                </div>
+                <ul>
+                  {doyenne.visibleParishes.map((parish) => (
+                    <li key={parish.id}>
+                      <Link
+                        href={`/paroisses/${encodeURIComponent(parish.id)}`}
+                        className="group grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-marine-900/15 py-3 transition-colors hover:bg-sable-100 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,1fr)_auto] sm:px-2"
+                      >
+                        <span className="text-[17px] font-bold text-marine-950 group-hover:underline group-hover:decoration-foulard-500 group-hover:decoration-2 group-hover:underline-offset-4">{parish.name}</span>
+                        <span className="col-start-1 row-start-2 text-[15px] text-marine-800 sm:col-start-auto sm:row-start-auto">
+                          {parish.ville.name}
+                          <span className="sm:hidden"> · {confidenceLabels[parish.confidence]}</span>
+                        </span>
+                        <span className="hidden items-center gap-2 text-[15px] text-marine-800 sm:flex">
+                          <span className={`h-2 w-2 shrink-0 rounded-full ${confidenceDotClass[parish.confidence]}`} aria-hidden="true" />
+                          {confidenceLabels[parish.confidence]}
+                        </span>
+                        <span className="col-start-2 row-span-2 row-start-1 grid h-11 w-11 place-items-center rounded-full bg-sable-100 text-marine-950 transition-colors group-hover:bg-foulard-500 sm:col-start-auto sm:row-span-1 sm:row-start-auto" aria-hidden="true">
+                          <ArrowIcon />
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </section>
             ))}
-            {resultCount === 0 && <div className="rounded-feature border border-outline-variant bg-surface-container-lowest p-8 sm:p-12"><h2 className="font-headline-md text-headline-md text-primary">Aucune paroisse trouvée.</h2><p className="mt-2 max-w-lg leading-6 text-on-surface-variant">Essayez un autre nom, une autre ville ou retirez le filtre de doyenné.</p><Link href="/paroisses" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-on-primary">Afficher tout l’annuaire</Link></div>}
           </div>
-        </div>
+        </section>
       </main>
-      <DirectoryFooter />
+      <PortalFooter />
     </div>
   );
 }

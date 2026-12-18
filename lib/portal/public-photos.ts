@@ -1,3 +1,5 @@
+import type { DataConfidence } from "@/lib/generated/prisma/enums";
+
 /**
  * Photos publiques fournies par l'équipe, associées uniquement lorsque le
  * nom du fichier correspond sans ambiguïté à une entrée du seed.
@@ -15,6 +17,12 @@ const parishCoverById: Record<string, string> = {
   "paroisse-doyenne-pere-paul-pageaud-notre-dame-de-lourdes": "Notre-Dame de Lourdes Issia.jpg",
   "paroisse-doyenne-pere-paul-pageaud-saint-kizito": "Saint-Kizito Issia.jpg",
   "paroisse-doyenne-pere-paul-pageaud-saint-jacques": "Saint-Jacques Saïoua.jpg",
+  "paroisse-doyenne-jean-paul-benoit-sainte-marie-mere-de-dieu": "Sainte-Marie Mère de Dieu Daloa.jpg",
+  "paroisse-doyenne-jean-paul-benoit-saint-martin": "Saint-Martin Daloa.jpg",
+  "paroisse-doyenne-jean-paul-benoit-saint-luc": "Saint-Luc  Daloa.png",
+  "paroisse-doyenne-mgr-maurice-konan-kouassi-saint-augustin": "Saint-Augustin Bouaflé.jpg",
+  "paroisse-doyenne-mgr-maurice-konan-kouassi-divine-misericorde": "Divine Miséricorde Bouaflé.jpg",
+  "paroisse-doyenne-mgr-pierre-marie-coty-saint-michel-archange": "Saint-Michel-Archange Sinfra.jpg",
 };
 
 const deaneryPortraitById: Record<string, { file: string; subject: string }> = {
@@ -38,4 +46,32 @@ export function getDeaneryPortrait(doyenneId: string) {
   return portrait
     ? { ...portrait, src: assetPath("/assets/public/doyenne", portrait.file) }
     : null;
+}
+
+export type DeaneryCover = { src: string; kind: "portrait" | "eglise"; alt: string };
+export type DeaneryCoverParish = { id: string; name: string; confidence: DataConfidence; villeName?: string };
+
+const confidenceRank: Record<DataConfidence, number> = {
+  CONFIRMED_CURRENT: 0,
+  OFFICIAL_HISTORICAL: 1,
+  HISTORICAL_TO_VERIFY: 2,
+  TO_DOCUMENT: 3,
+};
+
+/**
+ * Couverture d'un doyenné : le portrait de son patron s'il existe, sinon la
+ * photo d'église d'une de ses paroisses (la mieux documentée d'abord), sinon null.
+ */
+export function getDeaneryCover(doyenneId: string, parishes: readonly DeaneryCoverParish[]): DeaneryCover | null {
+  const portrait = getDeaneryPortrait(doyenneId);
+  if (portrait) return { src: portrait.src, kind: "portrait", alt: `Portrait de ${portrait.subject}` };
+
+  const parish = parishes
+    .filter((candidate) => parishCoverById[candidate.id])
+    .sort((a, b) => confidenceRank[a.confidence] - confidenceRank[b.confidence] || a.name.localeCompare(b.name, "fr"))[0];
+  if (!parish) return null;
+
+  const src = getParishCoverPhoto(parish.id)!;
+  const place = parish.villeName ? ` (${parish.villeName})` : "";
+  return { src, kind: "eglise", alt: `Église de la paroisse ${parish.name}${place}` };
 }

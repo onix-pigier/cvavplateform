@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DirectoryFooter, DirectoryHeader, ParishCard, PublicPhoto } from "@/components/portal";
+import { PortalFooter, PortalHeader, ParishCard, PublicPhoto } from "@/components/portal";
 import { getPublicDoyenne } from "@/modules/organisation/public";
 import { getDeaneryPortrait } from "@/lib/portal/public-photos";
 
@@ -24,7 +24,7 @@ export default async function DoyenneDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="flex min-h-screen flex-col bg-surface text-on-surface">
-      <DirectoryHeader />
+      <PortalHeader current="paroisses" />
       <main className="flex-1">
         <section className="relative isolate overflow-hidden bg-sand">
           {portrait && <div className="pointer-events-none absolute inset-y-0 right-0 w-[46%]" aria-hidden="true"><PublicPhoto src={portrait.src} alt="" label="" className="h-full w-full" fit="contain" backgroundClassName="bg-transparent" imageClassName="object-right" sizes="(max-width: 768px) 46vw, 700px" priority /></div>}
@@ -55,7 +55,7 @@ export default async function DoyenneDetailPage({ params }: { params: Promise<{ 
           </aside>
         </section>
       </main>
-      <DirectoryFooter />
+      <PortalFooter />
     </div>
   );
 }
