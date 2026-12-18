@@ -25,8 +25,29 @@ export async function requestAccessReset(_previous: ForgotPasswordState, formDat
   try {
     await prisma.$transaction(async (tx) => {
       const request = await tx.accountAccessRequest.create({ data: { submittedIdentifier: identifier } });
-      const admins = await tx.account.findMany({
-        where: { status: "ACTIVE", person: { status: "ACTIVE" }, userRoles: { some: { endDate: null, role: { code: "SUPER_ADMIN" } } } },
+      const now = new Date();
+      const memberAccount = await tx.account.findUnique({
+        where: { username: identifier },
+        select: {
+          status: true,
+          person: { select: { status: true, memberships: { where: { isActive: true, startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] }, select: { paroisseId: true }, take: 2 } } },
+        },
+      });
+      const parishId = memberAccount?.status === "ACTIVE" && memberAccount.person.status === "ACTIVE" && memberAccount.person.memberships.length === 1
+        ? memberAccount.person.memberships[0]?.paroisseId
+        : undefined;
+      const parishAdmins = parishId ? await tx.account.findMany({
+        where: {
+          status: "ACTIVE",
+          person: { status: "ACTIVE" },
+          userRoles: { some: { scopeType: "PAROISSE", scopeId: parishId, startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }], role: { code: "ADMIN_PAROISSE" } } },
+        },
+        select: { id: true },
+      }) : [];
+      // Unknown/unattached identifiers still receive the same public response.
+      // If no parish administrator is assigned, the diocesan team is the fallback.
+      const admins = parishAdmins.length ? parishAdmins : await tx.account.findMany({
+        where: { status: "ACTIVE", person: { status: "ACTIVE" }, userRoles: { some: { startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }], role: { code: "SUPER_ADMIN" } } } },
         select: { id: true },
       });
       if (admins.length) {

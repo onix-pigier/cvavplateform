@@ -19,6 +19,7 @@ export interface LoginState {
 export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const username = String(formData.get("username") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const nextUrl = String(formData.get("next") ?? "");
 
   if (!username || !password) {
     return {
@@ -72,10 +73,24 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   const now = new Date();
   const assignments = await prisma.userRole.findMany({ where: { accountId: account.id, startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] }, include: { role: true } });
   await createSession(account.id);
+  // Only accept same-origin relative destinations. URL parsing also rejects
+  // protocol-relative and backslash-based external redirects.
+  let safeNext: string | null = null;
+  if (nextUrl && !nextUrl.startsWith("//") && !nextUrl.includes("\\")) {
+    try {
+      const destination = new URL(nextUrl, "https://cvav.invalid");
+      if (destination.origin === "https://cvav.invalid" && destination.pathname !== "/login" && destination.pathname !== "/change-password") {
+        safeNext = `${destination.pathname}${destination.search}${destination.hash}`;
+      }
+    } catch {
+      // Invalid destination: continue with the role-based default below.
+    }
+  }
+  if (safeNext) redirect(safeNext as Route);
   if (assignments.length === 1) {
     const assignment = assignments[0];
     if (assignment?.role.code === "MILITANT") redirect("/militant/dashboard");
-    const adminCodes = new Set(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE", "CHEF", "AUMONIER_DIOCESE", "AUMONIER_DOYENNE", "AUMONIER_PAROISSE", "PARRAIN_MARRAINE"]);
+    const adminCodes = new Set(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE", "CHEF", "AUMONIER_DIOCESE", "AUMONIER_DOYENNE", "AUMONIER_PAROISSE"]);
     if (assignment && adminCodes.has(assignment.role.code)) redirect(`/admin/dashboard?role=${encodeURIComponent(assignment.role.code)}&scopeId=${encodeURIComponent(assignment.scopeId ?? "")}`);
   }
   redirect("/espace");

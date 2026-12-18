@@ -2,14 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import type { Route } from "next";
 import { useActionState, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { PublicPhoto } from "@/components/portal/PublicPhoto";
 import { loginAction, type LoginState } from "./actions";
 
 const initialState: LoginState = {};
 
-export default function LoginPage() {
+function LoginForm() {
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next") ?? "";
   const [state, formAction, pending] = useActionState(loginAction, initialState);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -65,6 +69,7 @@ export default function LoginPage() {
               onSubmit={() => setDismissServerFieldErrors(false)}
               className="mt-7 space-y-5 sm:mt-8"
             >
+              <input type="hidden" name="next" value={next} />
               <div>
                 <label htmlFor="username" className="block text-sm font-semibold text-primary">
                   Numéro de membre
@@ -185,4 +190,8 @@ export default function LoginPage() {
       </div>
     </main>
   );
+}
+
+export default function LoginPage() {
+  return <Suspense fallback={<main className="min-h-screen bg-sand" aria-label="Chargement de la connexion" />}><LoginForm /></Suspense>;
 }

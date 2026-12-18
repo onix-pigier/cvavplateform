@@ -11,6 +11,7 @@ const scopeLabels: Record<string, string> = { DIOCESE: "Diocèse de Daloa", DOYE
 
 function destination(roleCode: string, scopeId: string | null): Route {
   if (roleCode === "MILITANT") return "/militant/dashboard";
+  if (roleCode === "PARRAIN_MARRAINE") return "/espace/profil";
   return `/admin/dashboard?role=${encodeURIComponent(roleCode)}&scopeId=${encodeURIComponent(scopeId ?? "")}` as Route;
 }
 
