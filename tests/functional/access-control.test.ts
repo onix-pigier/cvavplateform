@@ -85,6 +85,7 @@ accessTest("les accès croisés entre rôles et périmètres sont refusés", asy
       body: JSON.stringify({
         name: `Test accès croisé ${randomUUID()}`,
         activityTypeId: activityType.id,
+        rosterMode: "EXPLICIT",
         startDate: "2026-11-14T09:00:00.000Z",
         endDate: "2026-11-14T11:00:00.000Z",
         location: "Équipe hors périmètre",
@@ -96,7 +97,7 @@ accessTest("les accès croisés entre rôles et périmètres sont refusés", asy
     const activity = await activityResponse.json() as { data: { id: string } };
     const presenceResponse = await api(`/api/activities/${activity.data.id}/presences`, chef.cookie, {
       method: "POST",
-      body: JSON.stringify({ personId: targetMember.account.personId, present: true }),
+      body: JSON.stringify({ participantId: randomUUID(), status: "PRESENT" }),
     });
     assert.equal(presenceResponse.status, 403, await presenceResponse.text());
     assert.equal(await prisma!.presence.count({ where: { activityId: activity.data.id } }), 0, "aucune présence hors scope ne doit être écrite");
