@@ -11,6 +11,17 @@ import { getActivityRoster, listActivityPresences, ActivitiesForbiddenError, Act
 
 export const dynamic = "force-dynamic";
 
+const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
+const timeFormat = new Intl.DateTimeFormat("fr-FR", { timeStyle: "short" });
+
+/** « 20 décembre 2026 · 09:00 – 11:00 », ou deux dates complètes si l'activité dure plusieurs jours. */
+function formatActivityPeriod(start: Date, end: Date) {
+  const startDay = dateFormat.format(start);
+  const endDay = dateFormat.format(end);
+  if (startDay === endDay) return `${startDay} · ${timeFormat.format(start)} – ${timeFormat.format(end)}`;
+  return `${startDay} · ${timeFormat.format(start)} – ${endDay} · ${timeFormat.format(end)}`;
+}
+
 export default async function ActivityAttendancePage({ params, searchParams }: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ role?: string; scopeId?: string }>;
@@ -32,12 +43,11 @@ export default async function ActivityAttendancePage({ params, searchParams }: {
     || (roster.activity.rosterStatus === null && roster.activity.rosterMode === null);
   const attendance = showAttendance ? await listActivityPresences(id) : null;
   const returnTo = `role=${encodeURIComponent(context.assignment.roleCode)}&scopeId=${encodeURIComponent(context.assignment.scopeId ?? "")}`;
-  const start = roster.activity.startDate.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
-  const end = roster.activity.endDate.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+  const period = formatActivityPeriod(roster.activity.startDate, roster.activity.endDate);
 
   return <ScopedAdminShell roleCode={context.assignment.roleCode} roleLabel={context.roleLabel} scopeLabel={scopeLabel(context.assignment.scopeType)} userName={context.userName} scopeId={context.assignment.scopeId} canCreateMilitants={context.canCreateMilitants} canReviewPreRegistrations={context.canReviewPreRegistrations} canReadOrganisation={context.canReadOrganisation} canReadPeople={context.canReadPeople} canReadActivities={context.canReadActivities} canReadRequests={context.canReadRequests} canReadAudit={context.canReadAudit}>
     <div className="mx-auto max-w-5xl"><Link href={`/admin/activites?${returnTo}`} className="text-sm font-semibold text-primary hover:underline">← Registre des activités</Link>
-      <header className="mt-5 rounded-3xl bg-primary p-6 text-on-primary sm:p-8"><p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary-fixed">{roster.activity.activityType.name} · {scopeLabel(roster.activity.scopeType)}</p><h1 className="mt-3 max-w-3xl font-display-lg text-display-lg">{roster.activity.name}</h1><p className="mt-3 text-sm text-primary-fixed">{start} – {end}{roster.activity.location ? ` · ${roster.activity.location}` : ""}</p><p className="mt-1 text-sm text-primary-fixed">Périmètre : {scopeLabel(context.assignment.scopeType)}</p></header>
+      <header className="mt-5 rounded-3xl bg-primary p-6 text-on-primary sm:p-8"><p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary-fixed">{roster.activity.activityType.name} · {scopeLabel(roster.activity.scopeType)}</p><h1 className="mt-3 max-w-3xl text-balance font-display-lg text-display-lg-mobile sm:text-display-lg">{roster.activity.name}</h1><p className="mt-3 text-sm text-primary-fixed">{period}{roster.activity.location ? ` · ${roster.activity.location}` : ""}</p><p className="mt-1 text-sm text-primary-fixed">Périmètre : {scopeLabel(context.assignment.scopeType)}</p></header>
       {attendance ? <AttendanceSheet
         activityId={id}
         initialMembers={attendance.members}

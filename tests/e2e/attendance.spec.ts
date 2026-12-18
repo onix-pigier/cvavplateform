@@ -41,12 +41,13 @@ test("la feuille d’émargement d’un roster gelé fonctionne à 360 px", asyn
     const overflow = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
     expect(overflow.page, `débordement horizontal à 360px: ${JSON.stringify(overflow)}`).toBeLessThanOrEqual(overflow.viewport);
 
-    const status = page.getByRole("combobox", { name: `Statut de ${target.firstName} ${target.lastName}` });
+    // Présent s'enregistre en un seul geste, sans bouton de validation.
+    const status = page.getByRole("group", { name: `Statut de ${target.firstName} ${target.lastName}` });
     await expect(status).toBeVisible();
-    await status.selectOption("PRESENT");
-    await page.getByRole("button", { name: "Enregistrer" }).click();
+    await status.getByText("Présent", { exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Pointage enregistré." })).toBeVisible();
-    await expect(page.getByText("Présent", { exact: true }).first()).toBeVisible();
+    await expect(status.getByRole("radio", { name: "Présent" })).toBeChecked();
+    await expect(page.getByRole("button", { name: /Enregistrer le pointage/ })).toHaveCount(0);
     const { rows: [saved] } = await prisma.query(`SELECT present, status, "participantId", "recordedById" FROM presences WHERE "activityId"=$1 AND "personId"=$2`, [activityId, target.id]);
     expect(saved?.present).toBe(true);
     expect(saved?.status).toBe("PRESENT");

@@ -20,6 +20,7 @@
     "test:db:integration": "node --import tsx scripts/run-test-db-suite.ts integration",
     "test:db:functional": "node --import tsx scripts/run-test-db-suite.ts functional",
     "test:e2e:attendance": "node --import tsx scripts/run-test-db-suite.ts attendance",
+    "test:e2e": "node --import tsx scripts/run-test-db-suite.ts e2e",
     "test:db:verify": "npm run test:db:setup && npm run test:db:integration && npm run test:db:functional",
     "test": "npm run test:unit && npm run test:security && npm run test:regression && npm run test:fuzz",
     "test:ci": "npm test && node --import tsx tests/support/require-ci-env.ts && npm run test:integration && npm run test:functional && npm run test:contract",
