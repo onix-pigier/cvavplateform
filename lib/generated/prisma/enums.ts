@@ -55,6 +55,15 @@ export const PreRegistrationStatus = {
 export type PreRegistrationStatus = (typeof PreRegistrationStatus)[keyof typeof PreRegistrationStatus]
 
 
+export const PreRegistrationArbitrationResolution = {
+  LINK_EXISTING: 'LINK_EXISTING',
+  FALSE_POSITIVE: 'FALSE_POSITIVE',
+  REJECTED: 'REJECTED'
+} as const
+
+export type PreRegistrationArbitrationResolution = (typeof PreRegistrationArbitrationResolution)[keyof typeof PreRegistrationArbitrationResolution]
+
+
 export const ScopeType = {
   DIOCESE: 'DIOCESE',
   DOYENNE: 'DOYENNE',
@@ -293,6 +302,54 @@ export const MediaVisibility = {
 } as const
 
 export type MediaVisibility = (typeof MediaVisibility)[keyof typeof MediaVisibility]
+
+
+export const ActivityRosterMode = {
+  AUTOMATIC: 'AUTOMATIC',
+  EXPLICIT: 'EXPLICIT'
+} as const
+
+export type ActivityRosterMode = (typeof ActivityRosterMode)[keyof typeof ActivityRosterMode]
+
+
+export const ActivityRosterStatus = {
+  NOT_OPEN: 'NOT_OPEN',
+  OPEN: 'OPEN',
+  FROZEN: 'FROZEN',
+  CLOSED: 'CLOSED'
+} as const
+
+export type ActivityRosterStatus = (typeof ActivityRosterStatus)[keyof typeof ActivityRosterStatus]
+
+
+export const RosterCompleteness = {
+  COMPLETE: 'COMPLETE',
+  PARTIAL: 'PARTIAL',
+  UNKNOWN: 'UNKNOWN'
+} as const
+
+export type RosterCompleteness = (typeof RosterCompleteness)[keyof typeof RosterCompleteness]
+
+
+export const ParticipantStatus = {
+  EXPECTED: 'EXPECTED',
+  REGISTERED: 'REGISTERED',
+  CONFIRMED: 'CONFIRMED',
+  WITHDRAWN: 'WITHDRAWN',
+  REMOVED: 'REMOVED'
+} as const
+
+export type ParticipantStatus = (typeof ParticipantStatus)[keyof typeof ParticipantStatus]
+
+
+export const AttendanceStatus = {
+  PRESENT: 'PRESENT',
+  ABSENT: 'ABSENT',
+  LATE: 'LATE',
+  EXCUSED: 'EXCUSED'
+} as const
+
+export type AttendanceStatus = (typeof AttendanceStatus)[keyof typeof AttendanceStatus]
 
 
 export const DataConfidence = {

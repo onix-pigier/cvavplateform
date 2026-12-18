@@ -34,6 +34,16 @@ export type ActivityMinAggregateOutputType = {
   scopeType: $Enums.ScopeType | null
   scopeId: string | null
   status: $Enums.ActivityStatus | null
+  authorizationRequired: boolean | null
+  authorizingRequestId: string | null
+  rosterMode: $Enums.ActivityRosterMode | null
+  rosterStatus: $Enums.ActivityRosterStatus | null
+  rosterCompleteness: $Enums.RosterCompleteness | null
+  rosterFrozenAt: Date | null
+  rosterFrozenByAccountId: string | null
+  rosterDeadlineAt: Date | null
+  rosterClosedAt: Date | null
+  rosterClosedByAccountId: string | null
   responsibleId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -49,6 +59,16 @@ export type ActivityMaxAggregateOutputType = {
   scopeType: $Enums.ScopeType | null
   scopeId: string | null
   status: $Enums.ActivityStatus | null
+  authorizationRequired: boolean | null
+  authorizingRequestId: string | null
+  rosterMode: $Enums.ActivityRosterMode | null
+  rosterStatus: $Enums.ActivityRosterStatus | null
+  rosterCompleteness: $Enums.RosterCompleteness | null
+  rosterFrozenAt: Date | null
+  rosterFrozenByAccountId: string | null
+  rosterDeadlineAt: Date | null
+  rosterClosedAt: Date | null
+  rosterClosedByAccountId: string | null
   responsibleId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -64,6 +84,16 @@ export type ActivityCountAggregateOutputType = {
   scopeType: number
   scopeId: number
   status: number
+  authorizationRequired: number
+  authorizingRequestId: number
+  rosterMode: number
+  rosterStatus: number
+  rosterCompleteness: number
+  rosterFrozenAt: number
+  rosterFrozenByAccountId: number
+  rosterDeadlineAt: number
+  rosterClosedAt: number
+  rosterClosedByAccountId: number
   responsibleId: number
   createdAt: number
   updatedAt: number
@@ -81,6 +111,16 @@ export type ActivityMinAggregateInputType = {
   scopeType?: true
   scopeId?: true
   status?: true
+  authorizationRequired?: true
+  authorizingRequestId?: true
+  rosterMode?: true
+  rosterStatus?: true
+  rosterCompleteness?: true
+  rosterFrozenAt?: true
+  rosterFrozenByAccountId?: true
+  rosterDeadlineAt?: true
+  rosterClosedAt?: true
+  rosterClosedByAccountId?: true
   responsibleId?: true
   createdAt?: true
   updatedAt?: true
@@ -96,6 +136,16 @@ export type ActivityMaxAggregateInputType = {
   scopeType?: true
   scopeId?: true
   status?: true
+  authorizationRequired?: true
+  authorizingRequestId?: true
+  rosterMode?: true
+  rosterStatus?: true
+  rosterCompleteness?: true
+  rosterFrozenAt?: true
+  rosterFrozenByAccountId?: true
+  rosterDeadlineAt?: true
+  rosterClosedAt?: true
+  rosterClosedByAccountId?: true
   responsibleId?: true
   createdAt?: true
   updatedAt?: true
@@ -111,6 +161,16 @@ export type ActivityCountAggregateInputType = {
   scopeType?: true
   scopeId?: true
   status?: true
+  authorizationRequired?: true
+  authorizingRequestId?: true
+  rosterMode?: true
+  rosterStatus?: true
+  rosterCompleteness?: true
+  rosterFrozenAt?: true
+  rosterFrozenByAccountId?: true
+  rosterDeadlineAt?: true
+  rosterClosedAt?: true
+  rosterClosedByAccountId?: true
   responsibleId?: true
   createdAt?: true
   updatedAt?: true
@@ -199,6 +259,16 @@ export type ActivityGroupByOutputType = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status: $Enums.ActivityStatus
+  authorizationRequired: boolean
+  authorizingRequestId: string | null
+  rosterMode: $Enums.ActivityRosterMode | null
+  rosterStatus: $Enums.ActivityRosterStatus | null
+  rosterCompleteness: $Enums.RosterCompleteness | null
+  rosterFrozenAt: Date | null
+  rosterFrozenByAccountId: string | null
+  rosterDeadlineAt: Date | null
+  rosterClosedAt: Date | null
+  rosterClosedByAccountId: string | null
   responsibleId: string | null
   createdAt: Date
   updatedAt: Date
@@ -235,12 +305,27 @@ export type ActivityWhereInput = {
   scopeType?: Prisma.EnumScopeTypeFilter<"Activity"> | $Enums.ScopeType
   scopeId?: Prisma.StringFilter<"Activity"> | string
   status?: Prisma.EnumActivityStatusFilter<"Activity"> | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFilter<"Activity"> | boolean
+  authorizingRequestId?: Prisma.StringNullableFilter<"Activity"> | string | null
+  rosterMode?: Prisma.EnumActivityRosterModeNullableFilter<"Activity"> | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.EnumActivityRosterStatusNullableFilter<"Activity"> | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.EnumRosterCompletenessNullableFilter<"Activity"> | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.DateTimeNullableFilter<"Activity"> | Date | string | null
+  rosterFrozenByAccountId?: Prisma.StringNullableFilter<"Activity"> | string | null
+  rosterDeadlineAt?: Prisma.DateTimeNullableFilter<"Activity"> | Date | string | null
+  rosterClosedAt?: Prisma.DateTimeNullableFilter<"Activity"> | Date | string | null
+  rosterClosedByAccountId?: Prisma.StringNullableFilter<"Activity"> | string | null
   responsibleId?: Prisma.StringNullableFilter<"Activity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
   activityType?: Prisma.XOR<Prisma.ActivityTypeScalarRelationFilter, Prisma.ActivityTypeWhereInput>
+  authorizingRequest?: Prisma.XOR<Prisma.CertificateRequestNullableScalarRelationFilter, Prisma.CertificateRequestWhereInput> | null
+  participants?: Prisma.ActivityParticipantListRelationFilter
+  rosterFrozenBy?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
+  rosterClosedBy?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   responsible?: Prisma.XOR<Prisma.PersonNullableScalarRelationFilter, Prisma.PersonWhereInput> | null
   presences?: Prisma.PresenceListRelationFilter
+  authorizationRequests?: Prisma.CertificateRequestListRelationFilter
   transactions?: Prisma.FinancialTransactionListRelationFilter
   pilgrimageLogistics?: Prisma.XOR<Prisma.PilgrimageLogisticsNullableScalarRelationFilter, Prisma.PilgrimageLogisticsWhereInput> | null
   ceremonySession?: Prisma.XOR<Prisma.CeremonySessionNullableScalarRelationFilter, Prisma.CeremonySessionWhereInput> | null
@@ -256,12 +341,27 @@ export type ActivityOrderByWithRelationInput = {
   scopeType?: Prisma.SortOrder
   scopeId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  authorizationRequired?: Prisma.SortOrder
+  authorizingRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterMode?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterCompleteness?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterFrozenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterFrozenByAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterDeadlineAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterClosedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterClosedByAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
   responsibleId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   activityType?: Prisma.ActivityTypeOrderByWithRelationInput
+  authorizingRequest?: Prisma.CertificateRequestOrderByWithRelationInput
+  participants?: Prisma.ActivityParticipantOrderByRelationAggregateInput
+  rosterFrozenBy?: Prisma.AccountOrderByWithRelationInput
+  rosterClosedBy?: Prisma.AccountOrderByWithRelationInput
   responsible?: Prisma.PersonOrderByWithRelationInput
   presences?: Prisma.PresenceOrderByRelationAggregateInput
+  authorizationRequests?: Prisma.CertificateRequestOrderByRelationAggregateInput
   transactions?: Prisma.FinancialTransactionOrderByRelationAggregateInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsOrderByWithRelationInput
   ceremonySession?: Prisma.CeremonySessionOrderByWithRelationInput
@@ -269,6 +369,7 @@ export type ActivityOrderByWithRelationInput = {
 
 export type ActivityWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  authorizingRequestId?: string
   AND?: Prisma.ActivityWhereInput | Prisma.ActivityWhereInput[]
   OR?: Prisma.ActivityWhereInput[]
   NOT?: Prisma.ActivityWhereInput | Prisma.ActivityWhereInput[]
@@ -280,16 +381,30 @@ export type ActivityWhereUniqueInput = Prisma.AtLeast<{
   scopeType?: Prisma.EnumScopeTypeFilter<"Activity"> | $Enums.ScopeType
   scopeId?: Prisma.StringFilter<"Activity"> | string
   status?: Prisma.EnumActivityStatusFilter<"Activity"> | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFilter<"Activity"> | boolean
+  rosterMode?: Prisma.EnumActivityRosterModeNullableFilter<"Activity"> | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.EnumActivityRosterStatusNullableFilter<"Activity"> | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.EnumRosterCompletenessNullableFilter<"Activity"> | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.DateTimeNullableFilter<"Activity"> | Date | string | null
+  rosterFrozenByAccountId?: Prisma.StringNullableFilter<"Activity"> | string | null
+  rosterDeadlineAt?: Prisma.DateTimeNullableFilter<"Activity"> | Date | string | null
+  rosterClosedAt?: Prisma.DateTimeNullableFilter<"Activity"> | Date | string | null
+  rosterClosedByAccountId?: Prisma.StringNullableFilter<"Activity"> | string | null
   responsibleId?: Prisma.StringNullableFilter<"Activity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
   activityType?: Prisma.XOR<Prisma.ActivityTypeScalarRelationFilter, Prisma.ActivityTypeWhereInput>
+  authorizingRequest?: Prisma.XOR<Prisma.CertificateRequestNullableScalarRelationFilter, Prisma.CertificateRequestWhereInput> | null
+  participants?: Prisma.ActivityParticipantListRelationFilter
+  rosterFrozenBy?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
+  rosterClosedBy?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   responsible?: Prisma.XOR<Prisma.PersonNullableScalarRelationFilter, Prisma.PersonWhereInput> | null
   presences?: Prisma.PresenceListRelationFilter
+  authorizationRequests?: Prisma.CertificateRequestListRelationFilter
   transactions?: Prisma.FinancialTransactionListRelationFilter
   pilgrimageLogistics?: Prisma.XOR<Prisma.PilgrimageLogisticsNullableScalarRelationFilter, Prisma.PilgrimageLogisticsWhereInput> | null
   ceremonySession?: Prisma.XOR<Prisma.CeremonySessionNullableScalarRelationFilter, Prisma.CeremonySessionWhereInput> | null
-}, "id">
+}, "id" | "authorizingRequestId">
 
 export type ActivityOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -301,6 +416,16 @@ export type ActivityOrderByWithAggregationInput = {
   scopeType?: Prisma.SortOrder
   scopeId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  authorizationRequired?: Prisma.SortOrder
+  authorizingRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterMode?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterCompleteness?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterFrozenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterFrozenByAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterDeadlineAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterClosedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rosterClosedByAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
   responsibleId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -322,6 +447,16 @@ export type ActivityScalarWhereWithAggregatesInput = {
   scopeType?: Prisma.EnumScopeTypeWithAggregatesFilter<"Activity"> | $Enums.ScopeType
   scopeId?: Prisma.StringWithAggregatesFilter<"Activity"> | string
   status?: Prisma.EnumActivityStatusWithAggregatesFilter<"Activity"> | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolWithAggregatesFilter<"Activity"> | boolean
+  authorizingRequestId?: Prisma.StringNullableWithAggregatesFilter<"Activity"> | string | null
+  rosterMode?: Prisma.EnumActivityRosterModeNullableWithAggregatesFilter<"Activity"> | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.EnumActivityRosterStatusNullableWithAggregatesFilter<"Activity"> | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.EnumRosterCompletenessNullableWithAggregatesFilter<"Activity"> | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Activity"> | Date | string | null
+  rosterFrozenByAccountId?: Prisma.StringNullableWithAggregatesFilter<"Activity"> | string | null
+  rosterDeadlineAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Activity"> | Date | string | null
+  rosterClosedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Activity"> | Date | string | null
+  rosterClosedByAccountId?: Prisma.StringNullableWithAggregatesFilter<"Activity"> | string | null
   responsibleId?: Prisma.StringNullableWithAggregatesFilter<"Activity"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Activity"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Activity"> | Date | string
@@ -336,11 +471,23 @@ export type ActivityCreateInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   activityType: Prisma.ActivityTypeCreateNestedOneWithoutActivitiesInput
+  authorizingRequest?: Prisma.CertificateRequestCreateNestedOneWithoutAuthorizesActivityInput
+  participants?: Prisma.ActivityParticipantCreateNestedManyWithoutActivityInput
+  rosterFrozenBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersFrozenInput
+  rosterClosedBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersClosedInput
   responsible?: Prisma.PersonCreateNestedOneWithoutResponsibleActivitiesInput
   presences?: Prisma.PresenceCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestCreateNestedManyWithoutActivityInput
   transactions?: Prisma.FinancialTransactionCreateNestedManyWithoutActivityInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsCreateNestedOneWithoutActivityInput
   ceremonySession?: Prisma.CeremonySessionCreateNestedOneWithoutActivityInput
@@ -356,10 +503,22 @@ export type ActivityUncheckedCreateInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
   responsibleId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  participants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutActivityInput
   presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutActivityInput
   transactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutActivityInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedCreateNestedOneWithoutActivityInput
   ceremonySession?: Prisma.CeremonySessionUncheckedCreateNestedOneWithoutActivityInput
@@ -374,11 +533,23 @@ export type ActivityUpdateInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activityType?: Prisma.ActivityTypeUpdateOneRequiredWithoutActivitiesNestedInput
+  authorizingRequest?: Prisma.CertificateRequestUpdateOneWithoutAuthorizesActivityNestedInput
+  participants?: Prisma.ActivityParticipantUpdateManyWithoutActivityNestedInput
+  rosterFrozenBy?: Prisma.AccountUpdateOneWithoutActivityRostersFrozenNestedInput
+  rosterClosedBy?: Prisma.AccountUpdateOneWithoutActivityRostersClosedNestedInput
   responsible?: Prisma.PersonUpdateOneWithoutResponsibleActivitiesNestedInput
   presences?: Prisma.PresenceUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUpdateManyWithoutActivityNestedInput
   transactions?: Prisma.FinancialTransactionUpdateManyWithoutActivityNestedInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUpdateOneWithoutActivityNestedInput
   ceremonySession?: Prisma.CeremonySessionUpdateOneWithoutActivityNestedInput
@@ -394,10 +565,22 @@ export type ActivityUncheckedUpdateInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutActivityNestedInput
   presences?: Prisma.PresenceUncheckedUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedUpdateManyWithoutActivityNestedInput
   transactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutActivityNestedInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedUpdateOneWithoutActivityNestedInput
   ceremonySession?: Prisma.CeremonySessionUncheckedUpdateOneWithoutActivityNestedInput
@@ -413,6 +596,16 @@ export type ActivityCreateManyInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
   responsibleId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -427,6 +620,13 @@ export type ActivityUpdateManyMutationInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -441,6 +641,16 @@ export type ActivityUncheckedUpdateManyInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -466,6 +676,16 @@ export type ActivityCountOrderByAggregateInput = {
   scopeType?: Prisma.SortOrder
   scopeId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  authorizationRequired?: Prisma.SortOrder
+  authorizingRequestId?: Prisma.SortOrder
+  rosterMode?: Prisma.SortOrder
+  rosterStatus?: Prisma.SortOrder
+  rosterCompleteness?: Prisma.SortOrder
+  rosterFrozenAt?: Prisma.SortOrder
+  rosterFrozenByAccountId?: Prisma.SortOrder
+  rosterDeadlineAt?: Prisma.SortOrder
+  rosterClosedAt?: Prisma.SortOrder
+  rosterClosedByAccountId?: Prisma.SortOrder
   responsibleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -481,6 +701,16 @@ export type ActivityMaxOrderByAggregateInput = {
   scopeType?: Prisma.SortOrder
   scopeId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  authorizationRequired?: Prisma.SortOrder
+  authorizingRequestId?: Prisma.SortOrder
+  rosterMode?: Prisma.SortOrder
+  rosterStatus?: Prisma.SortOrder
+  rosterCompleteness?: Prisma.SortOrder
+  rosterFrozenAt?: Prisma.SortOrder
+  rosterFrozenByAccountId?: Prisma.SortOrder
+  rosterDeadlineAt?: Prisma.SortOrder
+  rosterClosedAt?: Prisma.SortOrder
+  rosterClosedByAccountId?: Prisma.SortOrder
   responsibleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -496,6 +726,16 @@ export type ActivityMinOrderByAggregateInput = {
   scopeType?: Prisma.SortOrder
   scopeId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  authorizationRequired?: Prisma.SortOrder
+  authorizingRequestId?: Prisma.SortOrder
+  rosterMode?: Prisma.SortOrder
+  rosterStatus?: Prisma.SortOrder
+  rosterCompleteness?: Prisma.SortOrder
+  rosterFrozenAt?: Prisma.SortOrder
+  rosterFrozenByAccountId?: Prisma.SortOrder
+  rosterDeadlineAt?: Prisma.SortOrder
+  rosterClosedAt?: Prisma.SortOrder
+  rosterClosedByAccountId?: Prisma.SortOrder
   responsibleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -553,6 +793,90 @@ export type ActivityUncheckedUpdateManyWithoutResponsibleNestedInput = {
   deleteMany?: Prisma.ActivityScalarWhereInput | Prisma.ActivityScalarWhereInput[]
 }
 
+export type ActivityCreateNestedManyWithoutRosterFrozenByInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutRosterFrozenByInput, Prisma.ActivityUncheckedCreateWithoutRosterFrozenByInput> | Prisma.ActivityCreateWithoutRosterFrozenByInput[] | Prisma.ActivityUncheckedCreateWithoutRosterFrozenByInput[]
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutRosterFrozenByInput | Prisma.ActivityCreateOrConnectWithoutRosterFrozenByInput[]
+  createMany?: Prisma.ActivityCreateManyRosterFrozenByInputEnvelope
+  connect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+}
+
+export type ActivityCreateNestedManyWithoutRosterClosedByInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutRosterClosedByInput, Prisma.ActivityUncheckedCreateWithoutRosterClosedByInput> | Prisma.ActivityCreateWithoutRosterClosedByInput[] | Prisma.ActivityUncheckedCreateWithoutRosterClosedByInput[]
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutRosterClosedByInput | Prisma.ActivityCreateOrConnectWithoutRosterClosedByInput[]
+  createMany?: Prisma.ActivityCreateManyRosterClosedByInputEnvelope
+  connect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+}
+
+export type ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutRosterFrozenByInput, Prisma.ActivityUncheckedCreateWithoutRosterFrozenByInput> | Prisma.ActivityCreateWithoutRosterFrozenByInput[] | Prisma.ActivityUncheckedCreateWithoutRosterFrozenByInput[]
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutRosterFrozenByInput | Prisma.ActivityCreateOrConnectWithoutRosterFrozenByInput[]
+  createMany?: Prisma.ActivityCreateManyRosterFrozenByInputEnvelope
+  connect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+}
+
+export type ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutRosterClosedByInput, Prisma.ActivityUncheckedCreateWithoutRosterClosedByInput> | Prisma.ActivityCreateWithoutRosterClosedByInput[] | Prisma.ActivityUncheckedCreateWithoutRosterClosedByInput[]
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutRosterClosedByInput | Prisma.ActivityCreateOrConnectWithoutRosterClosedByInput[]
+  createMany?: Prisma.ActivityCreateManyRosterClosedByInputEnvelope
+  connect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+}
+
+export type ActivityUpdateManyWithoutRosterFrozenByNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutRosterFrozenByInput, Prisma.ActivityUncheckedCreateWithoutRosterFrozenByInput> | Prisma.ActivityCreateWithoutRosterFrozenByInput[] | Prisma.ActivityUncheckedCreateWithoutRosterFrozenByInput[]
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutRosterFrozenByInput | Prisma.ActivityCreateOrConnectWithoutRosterFrozenByInput[]
+  upsert?: Prisma.ActivityUpsertWithWhereUniqueWithoutRosterFrozenByInput | Prisma.ActivityUpsertWithWhereUniqueWithoutRosterFrozenByInput[]
+  createMany?: Prisma.ActivityCreateManyRosterFrozenByInputEnvelope
+  set?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  disconnect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  delete?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  connect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  update?: Prisma.ActivityUpdateWithWhereUniqueWithoutRosterFrozenByInput | Prisma.ActivityUpdateWithWhereUniqueWithoutRosterFrozenByInput[]
+  updateMany?: Prisma.ActivityUpdateManyWithWhereWithoutRosterFrozenByInput | Prisma.ActivityUpdateManyWithWhereWithoutRosterFrozenByInput[]
+  deleteMany?: Prisma.ActivityScalarWhereInput | Prisma.ActivityScalarWhereInput[]
+}
+
+export type ActivityUpdateManyWithoutRosterClosedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutRosterClosedByInput, Prisma.ActivityUncheckedCreateWithoutRosterClosedByInput> | Prisma.ActivityCreateWithoutRosterClosedByInput[] | Prisma.ActivityUncheckedCreateWithoutRosterClosedByInput[]
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutRosterClosedByInput | Prisma.ActivityCreateOrConnectWithoutRosterClosedByInput[]
+  upsert?: Prisma.ActivityUpsertWithWhereUniqueWithoutRosterClosedByInput | Prisma.ActivityUpsertWithWhereUniqueWithoutRosterClosedByInput[]
+  createMany?: Prisma.ActivityCreateManyRosterClosedByInputEnvelope
+  set?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  disconnect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  delete?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  connect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  update?: Prisma.ActivityUpdateWithWhereUniqueWithoutRosterClosedByInput | Prisma.ActivityUpdateWithWhereUniqueWithoutRosterClosedByInput[]
+  updateMany?: Prisma.ActivityUpdateManyWithWhereWithoutRosterClosedByInput | Prisma.ActivityUpdateManyWithWhereWithoutRosterClosedByInput[]
+  deleteMany?: Prisma.ActivityScalarWhereInput | Prisma.ActivityScalarWhereInput[]
+}
+
+export type ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutRosterFrozenByInput, Prisma.ActivityUncheckedCreateWithoutRosterFrozenByInput> | Prisma.ActivityCreateWithoutRosterFrozenByInput[] | Prisma.ActivityUncheckedCreateWithoutRosterFrozenByInput[]
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutRosterFrozenByInput | Prisma.ActivityCreateOrConnectWithoutRosterFrozenByInput[]
+  upsert?: Prisma.ActivityUpsertWithWhereUniqueWithoutRosterFrozenByInput | Prisma.ActivityUpsertWithWhereUniqueWithoutRosterFrozenByInput[]
+  createMany?: Prisma.ActivityCreateManyRosterFrozenByInputEnvelope
+  set?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  disconnect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  delete?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  connect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  update?: Prisma.ActivityUpdateWithWhereUniqueWithoutRosterFrozenByInput | Prisma.ActivityUpdateWithWhereUniqueWithoutRosterFrozenByInput[]
+  updateMany?: Prisma.ActivityUpdateManyWithWhereWithoutRosterFrozenByInput | Prisma.ActivityUpdateManyWithWhereWithoutRosterFrozenByInput[]
+  deleteMany?: Prisma.ActivityScalarWhereInput | Prisma.ActivityScalarWhereInput[]
+}
+
+export type ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutRosterClosedByInput, Prisma.ActivityUncheckedCreateWithoutRosterClosedByInput> | Prisma.ActivityCreateWithoutRosterClosedByInput[] | Prisma.ActivityUncheckedCreateWithoutRosterClosedByInput[]
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutRosterClosedByInput | Prisma.ActivityCreateOrConnectWithoutRosterClosedByInput[]
+  upsert?: Prisma.ActivityUpsertWithWhereUniqueWithoutRosterClosedByInput | Prisma.ActivityUpsertWithWhereUniqueWithoutRosterClosedByInput[]
+  createMany?: Prisma.ActivityCreateManyRosterClosedByInputEnvelope
+  set?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  disconnect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  delete?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  connect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  update?: Prisma.ActivityUpdateWithWhereUniqueWithoutRosterClosedByInput | Prisma.ActivityUpdateWithWhereUniqueWithoutRosterClosedByInput[]
+  updateMany?: Prisma.ActivityUpdateManyWithWhereWithoutRosterClosedByInput | Prisma.ActivityUpdateManyWithWhereWithoutRosterClosedByInput[]
+  deleteMany?: Prisma.ActivityScalarWhereInput | Prisma.ActivityScalarWhereInput[]
+}
+
 export type ActivityCreateNestedManyWithoutActivityTypeInput = {
   create?: Prisma.XOR<Prisma.ActivityCreateWithoutActivityTypeInput, Prisma.ActivityUncheckedCreateWithoutActivityTypeInput> | Prisma.ActivityCreateWithoutActivityTypeInput[] | Prisma.ActivityUncheckedCreateWithoutActivityTypeInput[]
   connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutActivityTypeInput | Prisma.ActivityCreateOrConnectWithoutActivityTypeInput[]
@@ -597,6 +921,14 @@ export type ActivityUncheckedUpdateManyWithoutActivityTypeNestedInput = {
 
 export type EnumActivityStatusFieldUpdateOperationsInput = {
   set?: $Enums.ActivityStatus
+}
+
+export type NullableEnumActivityRosterStatusFieldUpdateOperationsInput = {
+  set?: $Enums.ActivityRosterStatus | null
+}
+
+export type NullableEnumRosterCompletenessFieldUpdateOperationsInput = {
+  set?: $Enums.RosterCompleteness | null
 }
 
 export type ActivityCreateNestedOneWithoutPilgrimageLogisticsInput = {
@@ -659,6 +991,68 @@ export type ActivityUpdateOneWithoutTransactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ActivityUpdateToOneWithWhereWithoutTransactionsInput, Prisma.ActivityUpdateWithoutTransactionsInput>, Prisma.ActivityUncheckedUpdateWithoutTransactionsInput>
 }
 
+export type ActivityCreateNestedOneWithoutAuthorizationRequestsInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutAuthorizationRequestsInput, Prisma.ActivityUncheckedCreateWithoutAuthorizationRequestsInput>
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutAuthorizationRequestsInput
+  connect?: Prisma.ActivityWhereUniqueInput
+}
+
+export type ActivityCreateNestedOneWithoutAuthorizingRequestInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutAuthorizingRequestInput, Prisma.ActivityUncheckedCreateWithoutAuthorizingRequestInput>
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutAuthorizingRequestInput
+  connect?: Prisma.ActivityWhereUniqueInput
+}
+
+export type ActivityUncheckedCreateNestedOneWithoutAuthorizingRequestInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutAuthorizingRequestInput, Prisma.ActivityUncheckedCreateWithoutAuthorizingRequestInput>
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutAuthorizingRequestInput
+  connect?: Prisma.ActivityWhereUniqueInput
+}
+
+export type ActivityUpdateOneWithoutAuthorizationRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutAuthorizationRequestsInput, Prisma.ActivityUncheckedCreateWithoutAuthorizationRequestsInput>
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutAuthorizationRequestsInput
+  upsert?: Prisma.ActivityUpsertWithoutAuthorizationRequestsInput
+  disconnect?: Prisma.ActivityWhereInput | boolean
+  delete?: Prisma.ActivityWhereInput | boolean
+  connect?: Prisma.ActivityWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ActivityUpdateToOneWithWhereWithoutAuthorizationRequestsInput, Prisma.ActivityUpdateWithoutAuthorizationRequestsInput>, Prisma.ActivityUncheckedUpdateWithoutAuthorizationRequestsInput>
+}
+
+export type ActivityUpdateOneWithoutAuthorizingRequestNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutAuthorizingRequestInput, Prisma.ActivityUncheckedCreateWithoutAuthorizingRequestInput>
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutAuthorizingRequestInput
+  upsert?: Prisma.ActivityUpsertWithoutAuthorizingRequestInput
+  disconnect?: Prisma.ActivityWhereInput | boolean
+  delete?: Prisma.ActivityWhereInput | boolean
+  connect?: Prisma.ActivityWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ActivityUpdateToOneWithWhereWithoutAuthorizingRequestInput, Prisma.ActivityUpdateWithoutAuthorizingRequestInput>, Prisma.ActivityUncheckedUpdateWithoutAuthorizingRequestInput>
+}
+
+export type ActivityUncheckedUpdateOneWithoutAuthorizingRequestNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutAuthorizingRequestInput, Prisma.ActivityUncheckedCreateWithoutAuthorizingRequestInput>
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutAuthorizingRequestInput
+  upsert?: Prisma.ActivityUpsertWithoutAuthorizingRequestInput
+  disconnect?: Prisma.ActivityWhereInput | boolean
+  delete?: Prisma.ActivityWhereInput | boolean
+  connect?: Prisma.ActivityWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ActivityUpdateToOneWithWhereWithoutAuthorizingRequestInput, Prisma.ActivityUpdateWithoutAuthorizingRequestInput>, Prisma.ActivityUncheckedUpdateWithoutAuthorizingRequestInput>
+}
+
+export type ActivityCreateNestedOneWithoutParticipantsInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutParticipantsInput, Prisma.ActivityUncheckedCreateWithoutParticipantsInput>
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutParticipantsInput
+  connect?: Prisma.ActivityWhereUniqueInput
+}
+
+export type ActivityUpdateOneRequiredWithoutParticipantsNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutParticipantsInput, Prisma.ActivityUncheckedCreateWithoutParticipantsInput>
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutParticipantsInput
+  upsert?: Prisma.ActivityUpsertWithoutParticipantsInput
+  connect?: Prisma.ActivityWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ActivityUpdateToOneWithWhereWithoutParticipantsInput, Prisma.ActivityUpdateWithoutParticipantsInput>, Prisma.ActivityUncheckedUpdateWithoutParticipantsInput>
+}
+
 export type ActivityCreateWithoutResponsibleInput = {
   id?: string
   name: string
@@ -668,10 +1062,22 @@ export type ActivityCreateWithoutResponsibleInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   activityType: Prisma.ActivityTypeCreateNestedOneWithoutActivitiesInput
+  authorizingRequest?: Prisma.CertificateRequestCreateNestedOneWithoutAuthorizesActivityInput
+  participants?: Prisma.ActivityParticipantCreateNestedManyWithoutActivityInput
+  rosterFrozenBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersFrozenInput
+  rosterClosedBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersClosedInput
   presences?: Prisma.PresenceCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestCreateNestedManyWithoutActivityInput
   transactions?: Prisma.FinancialTransactionCreateNestedManyWithoutActivityInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsCreateNestedOneWithoutActivityInput
   ceremonySession?: Prisma.CeremonySessionCreateNestedOneWithoutActivityInput
@@ -687,9 +1093,21 @@ export type ActivityUncheckedCreateWithoutResponsibleInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  participants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutActivityInput
   presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutActivityInput
   transactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutActivityInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedCreateNestedOneWithoutActivityInput
   ceremonySession?: Prisma.CeremonySessionUncheckedCreateNestedOneWithoutActivityInput
@@ -734,9 +1152,191 @@ export type ActivityScalarWhereInput = {
   scopeType?: Prisma.EnumScopeTypeFilter<"Activity"> | $Enums.ScopeType
   scopeId?: Prisma.StringFilter<"Activity"> | string
   status?: Prisma.EnumActivityStatusFilter<"Activity"> | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFilter<"Activity"> | boolean
+  authorizingRequestId?: Prisma.StringNullableFilter<"Activity"> | string | null
+  rosterMode?: Prisma.EnumActivityRosterModeNullableFilter<"Activity"> | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.EnumActivityRosterStatusNullableFilter<"Activity"> | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.EnumRosterCompletenessNullableFilter<"Activity"> | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.DateTimeNullableFilter<"Activity"> | Date | string | null
+  rosterFrozenByAccountId?: Prisma.StringNullableFilter<"Activity"> | string | null
+  rosterDeadlineAt?: Prisma.DateTimeNullableFilter<"Activity"> | Date | string | null
+  rosterClosedAt?: Prisma.DateTimeNullableFilter<"Activity"> | Date | string | null
+  rosterClosedByAccountId?: Prisma.StringNullableFilter<"Activity"> | string | null
   responsibleId?: Prisma.StringNullableFilter<"Activity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
+}
+
+export type ActivityCreateWithoutRosterFrozenByInput = {
+  id?: string
+  name: string
+  startDate: Date | string
+  endDate: Date | string
+  location?: string | null
+  scopeType: $Enums.ScopeType
+  scopeId: string
+  status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activityType: Prisma.ActivityTypeCreateNestedOneWithoutActivitiesInput
+  authorizingRequest?: Prisma.CertificateRequestCreateNestedOneWithoutAuthorizesActivityInput
+  participants?: Prisma.ActivityParticipantCreateNestedManyWithoutActivityInput
+  rosterClosedBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersClosedInput
+  responsible?: Prisma.PersonCreateNestedOneWithoutResponsibleActivitiesInput
+  presences?: Prisma.PresenceCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestCreateNestedManyWithoutActivityInput
+  transactions?: Prisma.FinancialTransactionCreateNestedManyWithoutActivityInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsCreateNestedOneWithoutActivityInput
+  ceremonySession?: Prisma.CeremonySessionCreateNestedOneWithoutActivityInput
+}
+
+export type ActivityUncheckedCreateWithoutRosterFrozenByInput = {
+  id?: string
+  name: string
+  activityTypeId: string
+  startDate: Date | string
+  endDate: Date | string
+  location?: string | null
+  scopeType: $Enums.ScopeType
+  scopeId: string
+  status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
+  responsibleId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  participants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutActivityInput
+  presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutActivityInput
+  transactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutActivityInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedCreateNestedOneWithoutActivityInput
+  ceremonySession?: Prisma.CeremonySessionUncheckedCreateNestedOneWithoutActivityInput
+}
+
+export type ActivityCreateOrConnectWithoutRosterFrozenByInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutRosterFrozenByInput, Prisma.ActivityUncheckedCreateWithoutRosterFrozenByInput>
+}
+
+export type ActivityCreateManyRosterFrozenByInputEnvelope = {
+  data: Prisma.ActivityCreateManyRosterFrozenByInput | Prisma.ActivityCreateManyRosterFrozenByInput[]
+  skipDuplicates?: boolean
+}
+
+export type ActivityCreateWithoutRosterClosedByInput = {
+  id?: string
+  name: string
+  startDate: Date | string
+  endDate: Date | string
+  location?: string | null
+  scopeType: $Enums.ScopeType
+  scopeId: string
+  status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activityType: Prisma.ActivityTypeCreateNestedOneWithoutActivitiesInput
+  authorizingRequest?: Prisma.CertificateRequestCreateNestedOneWithoutAuthorizesActivityInput
+  participants?: Prisma.ActivityParticipantCreateNestedManyWithoutActivityInput
+  rosterFrozenBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersFrozenInput
+  responsible?: Prisma.PersonCreateNestedOneWithoutResponsibleActivitiesInput
+  presences?: Prisma.PresenceCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestCreateNestedManyWithoutActivityInput
+  transactions?: Prisma.FinancialTransactionCreateNestedManyWithoutActivityInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsCreateNestedOneWithoutActivityInput
+  ceremonySession?: Prisma.CeremonySessionCreateNestedOneWithoutActivityInput
+}
+
+export type ActivityUncheckedCreateWithoutRosterClosedByInput = {
+  id?: string
+  name: string
+  activityTypeId: string
+  startDate: Date | string
+  endDate: Date | string
+  location?: string | null
+  scopeType: $Enums.ScopeType
+  scopeId: string
+  status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  responsibleId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  participants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutActivityInput
+  presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutActivityInput
+  transactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutActivityInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedCreateNestedOneWithoutActivityInput
+  ceremonySession?: Prisma.CeremonySessionUncheckedCreateNestedOneWithoutActivityInput
+}
+
+export type ActivityCreateOrConnectWithoutRosterClosedByInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutRosterClosedByInput, Prisma.ActivityUncheckedCreateWithoutRosterClosedByInput>
+}
+
+export type ActivityCreateManyRosterClosedByInputEnvelope = {
+  data: Prisma.ActivityCreateManyRosterClosedByInput | Prisma.ActivityCreateManyRosterClosedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type ActivityUpsertWithWhereUniqueWithoutRosterFrozenByInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  update: Prisma.XOR<Prisma.ActivityUpdateWithoutRosterFrozenByInput, Prisma.ActivityUncheckedUpdateWithoutRosterFrozenByInput>
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutRosterFrozenByInput, Prisma.ActivityUncheckedCreateWithoutRosterFrozenByInput>
+}
+
+export type ActivityUpdateWithWhereUniqueWithoutRosterFrozenByInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  data: Prisma.XOR<Prisma.ActivityUpdateWithoutRosterFrozenByInput, Prisma.ActivityUncheckedUpdateWithoutRosterFrozenByInput>
+}
+
+export type ActivityUpdateManyWithWhereWithoutRosterFrozenByInput = {
+  where: Prisma.ActivityScalarWhereInput
+  data: Prisma.XOR<Prisma.ActivityUpdateManyMutationInput, Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByInput>
+}
+
+export type ActivityUpsertWithWhereUniqueWithoutRosterClosedByInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  update: Prisma.XOR<Prisma.ActivityUpdateWithoutRosterClosedByInput, Prisma.ActivityUncheckedUpdateWithoutRosterClosedByInput>
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutRosterClosedByInput, Prisma.ActivityUncheckedCreateWithoutRosterClosedByInput>
+}
+
+export type ActivityUpdateWithWhereUniqueWithoutRosterClosedByInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  data: Prisma.XOR<Prisma.ActivityUpdateWithoutRosterClosedByInput, Prisma.ActivityUncheckedUpdateWithoutRosterClosedByInput>
+}
+
+export type ActivityUpdateManyWithWhereWithoutRosterClosedByInput = {
+  where: Prisma.ActivityScalarWhereInput
+  data: Prisma.XOR<Prisma.ActivityUpdateManyMutationInput, Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByInput>
 }
 
 export type ActivityCreateWithoutActivityTypeInput = {
@@ -748,10 +1348,22 @@ export type ActivityCreateWithoutActivityTypeInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  authorizingRequest?: Prisma.CertificateRequestCreateNestedOneWithoutAuthorizesActivityInput
+  participants?: Prisma.ActivityParticipantCreateNestedManyWithoutActivityInput
+  rosterFrozenBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersFrozenInput
+  rosterClosedBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersClosedInput
   responsible?: Prisma.PersonCreateNestedOneWithoutResponsibleActivitiesInput
   presences?: Prisma.PresenceCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestCreateNestedManyWithoutActivityInput
   transactions?: Prisma.FinancialTransactionCreateNestedManyWithoutActivityInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsCreateNestedOneWithoutActivityInput
   ceremonySession?: Prisma.CeremonySessionCreateNestedOneWithoutActivityInput
@@ -766,10 +1378,22 @@ export type ActivityUncheckedCreateWithoutActivityTypeInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
   responsibleId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  participants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutActivityInput
   presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutActivityInput
   transactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutActivityInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedCreateNestedOneWithoutActivityInput
   ceremonySession?: Prisma.CeremonySessionUncheckedCreateNestedOneWithoutActivityInput
@@ -810,11 +1434,23 @@ export type ActivityCreateWithoutPilgrimageLogisticsInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   activityType: Prisma.ActivityTypeCreateNestedOneWithoutActivitiesInput
+  authorizingRequest?: Prisma.CertificateRequestCreateNestedOneWithoutAuthorizesActivityInput
+  participants?: Prisma.ActivityParticipantCreateNestedManyWithoutActivityInput
+  rosterFrozenBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersFrozenInput
+  rosterClosedBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersClosedInput
   responsible?: Prisma.PersonCreateNestedOneWithoutResponsibleActivitiesInput
   presences?: Prisma.PresenceCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestCreateNestedManyWithoutActivityInput
   transactions?: Prisma.FinancialTransactionCreateNestedManyWithoutActivityInput
   ceremonySession?: Prisma.CeremonySessionCreateNestedOneWithoutActivityInput
 }
@@ -829,10 +1465,22 @@ export type ActivityUncheckedCreateWithoutPilgrimageLogisticsInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
   responsibleId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  participants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutActivityInput
   presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutActivityInput
   transactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutActivityInput
   ceremonySession?: Prisma.CeremonySessionUncheckedCreateNestedOneWithoutActivityInput
 }
@@ -862,11 +1510,23 @@ export type ActivityUpdateWithoutPilgrimageLogisticsInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activityType?: Prisma.ActivityTypeUpdateOneRequiredWithoutActivitiesNestedInput
+  authorizingRequest?: Prisma.CertificateRequestUpdateOneWithoutAuthorizesActivityNestedInput
+  participants?: Prisma.ActivityParticipantUpdateManyWithoutActivityNestedInput
+  rosterFrozenBy?: Prisma.AccountUpdateOneWithoutActivityRostersFrozenNestedInput
+  rosterClosedBy?: Prisma.AccountUpdateOneWithoutActivityRostersClosedNestedInput
   responsible?: Prisma.PersonUpdateOneWithoutResponsibleActivitiesNestedInput
   presences?: Prisma.PresenceUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUpdateManyWithoutActivityNestedInput
   transactions?: Prisma.FinancialTransactionUpdateManyWithoutActivityNestedInput
   ceremonySession?: Prisma.CeremonySessionUpdateOneWithoutActivityNestedInput
 }
@@ -881,10 +1541,22 @@ export type ActivityUncheckedUpdateWithoutPilgrimageLogisticsInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutActivityNestedInput
   presences?: Prisma.PresenceUncheckedUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedUpdateManyWithoutActivityNestedInput
   transactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutActivityNestedInput
   ceremonySession?: Prisma.CeremonySessionUncheckedUpdateOneWithoutActivityNestedInput
 }
@@ -898,10 +1570,22 @@ export type ActivityCreateWithoutPresencesInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   activityType: Prisma.ActivityTypeCreateNestedOneWithoutActivitiesInput
+  authorizingRequest?: Prisma.CertificateRequestCreateNestedOneWithoutAuthorizesActivityInput
+  participants?: Prisma.ActivityParticipantCreateNestedManyWithoutActivityInput
+  rosterFrozenBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersFrozenInput
+  rosterClosedBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersClosedInput
   responsible?: Prisma.PersonCreateNestedOneWithoutResponsibleActivitiesInput
+  authorizationRequests?: Prisma.CertificateRequestCreateNestedManyWithoutActivityInput
   transactions?: Prisma.FinancialTransactionCreateNestedManyWithoutActivityInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsCreateNestedOneWithoutActivityInput
   ceremonySession?: Prisma.CeremonySessionCreateNestedOneWithoutActivityInput
@@ -917,9 +1601,21 @@ export type ActivityUncheckedCreateWithoutPresencesInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
   responsibleId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  participants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutActivityInput
   transactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutActivityInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedCreateNestedOneWithoutActivityInput
   ceremonySession?: Prisma.CeremonySessionUncheckedCreateNestedOneWithoutActivityInput
@@ -950,10 +1646,22 @@ export type ActivityUpdateWithoutPresencesInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activityType?: Prisma.ActivityTypeUpdateOneRequiredWithoutActivitiesNestedInput
+  authorizingRequest?: Prisma.CertificateRequestUpdateOneWithoutAuthorizesActivityNestedInput
+  participants?: Prisma.ActivityParticipantUpdateManyWithoutActivityNestedInput
+  rosterFrozenBy?: Prisma.AccountUpdateOneWithoutActivityRostersFrozenNestedInput
+  rosterClosedBy?: Prisma.AccountUpdateOneWithoutActivityRostersClosedNestedInput
   responsible?: Prisma.PersonUpdateOneWithoutResponsibleActivitiesNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUpdateManyWithoutActivityNestedInput
   transactions?: Prisma.FinancialTransactionUpdateManyWithoutActivityNestedInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUpdateOneWithoutActivityNestedInput
   ceremonySession?: Prisma.CeremonySessionUpdateOneWithoutActivityNestedInput
@@ -969,9 +1677,21 @@ export type ActivityUncheckedUpdateWithoutPresencesInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedUpdateManyWithoutActivityNestedInput
   transactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutActivityNestedInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedUpdateOneWithoutActivityNestedInput
   ceremonySession?: Prisma.CeremonySessionUncheckedUpdateOneWithoutActivityNestedInput
@@ -986,11 +1706,23 @@ export type ActivityCreateWithoutCeremonySessionInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   activityType: Prisma.ActivityTypeCreateNestedOneWithoutActivitiesInput
+  authorizingRequest?: Prisma.CertificateRequestCreateNestedOneWithoutAuthorizesActivityInput
+  participants?: Prisma.ActivityParticipantCreateNestedManyWithoutActivityInput
+  rosterFrozenBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersFrozenInput
+  rosterClosedBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersClosedInput
   responsible?: Prisma.PersonCreateNestedOneWithoutResponsibleActivitiesInput
   presences?: Prisma.PresenceCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestCreateNestedManyWithoutActivityInput
   transactions?: Prisma.FinancialTransactionCreateNestedManyWithoutActivityInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsCreateNestedOneWithoutActivityInput
 }
@@ -1005,10 +1737,22 @@ export type ActivityUncheckedCreateWithoutCeremonySessionInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
   responsibleId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  participants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutActivityInput
   presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutActivityInput
   transactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutActivityInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedCreateNestedOneWithoutActivityInput
 }
@@ -1038,11 +1782,23 @@ export type ActivityUpdateWithoutCeremonySessionInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activityType?: Prisma.ActivityTypeUpdateOneRequiredWithoutActivitiesNestedInput
+  authorizingRequest?: Prisma.CertificateRequestUpdateOneWithoutAuthorizesActivityNestedInput
+  participants?: Prisma.ActivityParticipantUpdateManyWithoutActivityNestedInput
+  rosterFrozenBy?: Prisma.AccountUpdateOneWithoutActivityRostersFrozenNestedInput
+  rosterClosedBy?: Prisma.AccountUpdateOneWithoutActivityRostersClosedNestedInput
   responsible?: Prisma.PersonUpdateOneWithoutResponsibleActivitiesNestedInput
   presences?: Prisma.PresenceUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUpdateManyWithoutActivityNestedInput
   transactions?: Prisma.FinancialTransactionUpdateManyWithoutActivityNestedInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUpdateOneWithoutActivityNestedInput
 }
@@ -1057,10 +1813,22 @@ export type ActivityUncheckedUpdateWithoutCeremonySessionInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutActivityNestedInput
   presences?: Prisma.PresenceUncheckedUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedUpdateManyWithoutActivityNestedInput
   transactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutActivityNestedInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedUpdateOneWithoutActivityNestedInput
 }
@@ -1074,11 +1842,23 @@ export type ActivityCreateWithoutTransactionsInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   activityType: Prisma.ActivityTypeCreateNestedOneWithoutActivitiesInput
+  authorizingRequest?: Prisma.CertificateRequestCreateNestedOneWithoutAuthorizesActivityInput
+  participants?: Prisma.ActivityParticipantCreateNestedManyWithoutActivityInput
+  rosterFrozenBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersFrozenInput
+  rosterClosedBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersClosedInput
   responsible?: Prisma.PersonCreateNestedOneWithoutResponsibleActivitiesInput
   presences?: Prisma.PresenceCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestCreateNestedManyWithoutActivityInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsCreateNestedOneWithoutActivityInput
   ceremonySession?: Prisma.CeremonySessionCreateNestedOneWithoutActivityInput
 }
@@ -1093,10 +1873,22 @@ export type ActivityUncheckedCreateWithoutTransactionsInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
   responsibleId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  participants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutActivityInput
   presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutActivityInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedCreateNestedOneWithoutActivityInput
   ceremonySession?: Prisma.CeremonySessionUncheckedCreateNestedOneWithoutActivityInput
 }
@@ -1126,11 +1918,23 @@ export type ActivityUpdateWithoutTransactionsInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activityType?: Prisma.ActivityTypeUpdateOneRequiredWithoutActivitiesNestedInput
+  authorizingRequest?: Prisma.CertificateRequestUpdateOneWithoutAuthorizesActivityNestedInput
+  participants?: Prisma.ActivityParticipantUpdateManyWithoutActivityNestedInput
+  rosterFrozenBy?: Prisma.AccountUpdateOneWithoutActivityRostersFrozenNestedInput
+  rosterClosedBy?: Prisma.AccountUpdateOneWithoutActivityRostersClosedNestedInput
   responsible?: Prisma.PersonUpdateOneWithoutResponsibleActivitiesNestedInput
   presences?: Prisma.PresenceUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUpdateManyWithoutActivityNestedInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUpdateOneWithoutActivityNestedInput
   ceremonySession?: Prisma.CeremonySessionUpdateOneWithoutActivityNestedInput
 }
@@ -1145,10 +1949,430 @@ export type ActivityUncheckedUpdateWithoutTransactionsInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutActivityNestedInput
+  presences?: Prisma.PresenceUncheckedUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedUpdateManyWithoutActivityNestedInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedUpdateOneWithoutActivityNestedInput
+  ceremonySession?: Prisma.CeremonySessionUncheckedUpdateOneWithoutActivityNestedInput
+}
+
+export type ActivityCreateWithoutAuthorizationRequestsInput = {
+  id?: string
+  name: string
+  startDate: Date | string
+  endDate: Date | string
+  location?: string | null
+  scopeType: $Enums.ScopeType
+  scopeId: string
+  status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activityType: Prisma.ActivityTypeCreateNestedOneWithoutActivitiesInput
+  authorizingRequest?: Prisma.CertificateRequestCreateNestedOneWithoutAuthorizesActivityInput
+  participants?: Prisma.ActivityParticipantCreateNestedManyWithoutActivityInput
+  rosterFrozenBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersFrozenInput
+  rosterClosedBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersClosedInput
+  responsible?: Prisma.PersonCreateNestedOneWithoutResponsibleActivitiesInput
+  presences?: Prisma.PresenceCreateNestedManyWithoutActivityInput
+  transactions?: Prisma.FinancialTransactionCreateNestedManyWithoutActivityInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsCreateNestedOneWithoutActivityInput
+  ceremonySession?: Prisma.CeremonySessionCreateNestedOneWithoutActivityInput
+}
+
+export type ActivityUncheckedCreateWithoutAuthorizationRequestsInput = {
+  id?: string
+  name: string
+  activityTypeId: string
+  startDate: Date | string
+  endDate: Date | string
+  location?: string | null
+  scopeType: $Enums.ScopeType
+  scopeId: string
+  status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
+  responsibleId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  participants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutActivityInput
+  presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutActivityInput
+  transactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutActivityInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedCreateNestedOneWithoutActivityInput
+  ceremonySession?: Prisma.CeremonySessionUncheckedCreateNestedOneWithoutActivityInput
+}
+
+export type ActivityCreateOrConnectWithoutAuthorizationRequestsInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutAuthorizationRequestsInput, Prisma.ActivityUncheckedCreateWithoutAuthorizationRequestsInput>
+}
+
+export type ActivityCreateWithoutAuthorizingRequestInput = {
+  id?: string
+  name: string
+  startDate: Date | string
+  endDate: Date | string
+  location?: string | null
+  scopeType: $Enums.ScopeType
+  scopeId: string
+  status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activityType: Prisma.ActivityTypeCreateNestedOneWithoutActivitiesInput
+  participants?: Prisma.ActivityParticipantCreateNestedManyWithoutActivityInput
+  rosterFrozenBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersFrozenInput
+  rosterClosedBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersClosedInput
+  responsible?: Prisma.PersonCreateNestedOneWithoutResponsibleActivitiesInput
+  presences?: Prisma.PresenceCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestCreateNestedManyWithoutActivityInput
+  transactions?: Prisma.FinancialTransactionCreateNestedManyWithoutActivityInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsCreateNestedOneWithoutActivityInput
+  ceremonySession?: Prisma.CeremonySessionCreateNestedOneWithoutActivityInput
+}
+
+export type ActivityUncheckedCreateWithoutAuthorizingRequestInput = {
+  id?: string
+  name: string
+  activityTypeId: string
+  startDate: Date | string
+  endDate: Date | string
+  location?: string | null
+  scopeType: $Enums.ScopeType
+  scopeId: string
+  status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
+  responsibleId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  participants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutActivityInput
+  presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutActivityInput
+  transactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutActivityInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedCreateNestedOneWithoutActivityInput
+  ceremonySession?: Prisma.CeremonySessionUncheckedCreateNestedOneWithoutActivityInput
+}
+
+export type ActivityCreateOrConnectWithoutAuthorizingRequestInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutAuthorizingRequestInput, Prisma.ActivityUncheckedCreateWithoutAuthorizingRequestInput>
+}
+
+export type ActivityUpsertWithoutAuthorizationRequestsInput = {
+  update: Prisma.XOR<Prisma.ActivityUpdateWithoutAuthorizationRequestsInput, Prisma.ActivityUncheckedUpdateWithoutAuthorizationRequestsInput>
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutAuthorizationRequestsInput, Prisma.ActivityUncheckedCreateWithoutAuthorizationRequestsInput>
+  where?: Prisma.ActivityWhereInput
+}
+
+export type ActivityUpdateToOneWithWhereWithoutAuthorizationRequestsInput = {
+  where?: Prisma.ActivityWhereInput
+  data: Prisma.XOR<Prisma.ActivityUpdateWithoutAuthorizationRequestsInput, Prisma.ActivityUncheckedUpdateWithoutAuthorizationRequestsInput>
+}
+
+export type ActivityUpdateWithoutAuthorizationRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
+  scopeId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityType?: Prisma.ActivityTypeUpdateOneRequiredWithoutActivitiesNestedInput
+  authorizingRequest?: Prisma.CertificateRequestUpdateOneWithoutAuthorizesActivityNestedInput
+  participants?: Prisma.ActivityParticipantUpdateManyWithoutActivityNestedInput
+  rosterFrozenBy?: Prisma.AccountUpdateOneWithoutActivityRostersFrozenNestedInput
+  rosterClosedBy?: Prisma.AccountUpdateOneWithoutActivityRostersClosedNestedInput
+  responsible?: Prisma.PersonUpdateOneWithoutResponsibleActivitiesNestedInput
+  presences?: Prisma.PresenceUpdateManyWithoutActivityNestedInput
+  transactions?: Prisma.FinancialTransactionUpdateManyWithoutActivityNestedInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUpdateOneWithoutActivityNestedInput
+  ceremonySession?: Prisma.CeremonySessionUpdateOneWithoutActivityNestedInput
+}
+
+export type ActivityUncheckedUpdateWithoutAuthorizationRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  activityTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
+  scopeId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutActivityNestedInput
+  presences?: Prisma.PresenceUncheckedUpdateManyWithoutActivityNestedInput
+  transactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutActivityNestedInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedUpdateOneWithoutActivityNestedInput
+  ceremonySession?: Prisma.CeremonySessionUncheckedUpdateOneWithoutActivityNestedInput
+}
+
+export type ActivityUpsertWithoutAuthorizingRequestInput = {
+  update: Prisma.XOR<Prisma.ActivityUpdateWithoutAuthorizingRequestInput, Prisma.ActivityUncheckedUpdateWithoutAuthorizingRequestInput>
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutAuthorizingRequestInput, Prisma.ActivityUncheckedCreateWithoutAuthorizingRequestInput>
+  where?: Prisma.ActivityWhereInput
+}
+
+export type ActivityUpdateToOneWithWhereWithoutAuthorizingRequestInput = {
+  where?: Prisma.ActivityWhereInput
+  data: Prisma.XOR<Prisma.ActivityUpdateWithoutAuthorizingRequestInput, Prisma.ActivityUncheckedUpdateWithoutAuthorizingRequestInput>
+}
+
+export type ActivityUpdateWithoutAuthorizingRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
+  scopeId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityType?: Prisma.ActivityTypeUpdateOneRequiredWithoutActivitiesNestedInput
+  participants?: Prisma.ActivityParticipantUpdateManyWithoutActivityNestedInput
+  rosterFrozenBy?: Prisma.AccountUpdateOneWithoutActivityRostersFrozenNestedInput
+  rosterClosedBy?: Prisma.AccountUpdateOneWithoutActivityRostersClosedNestedInput
+  responsible?: Prisma.PersonUpdateOneWithoutResponsibleActivitiesNestedInput
+  presences?: Prisma.PresenceUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUpdateManyWithoutActivityNestedInput
+  transactions?: Prisma.FinancialTransactionUpdateManyWithoutActivityNestedInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUpdateOneWithoutActivityNestedInput
+  ceremonySession?: Prisma.CeremonySessionUpdateOneWithoutActivityNestedInput
+}
+
+export type ActivityUncheckedUpdateWithoutAuthorizingRequestInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  activityTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
+  scopeId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutActivityNestedInput
+  presences?: Prisma.PresenceUncheckedUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedUpdateManyWithoutActivityNestedInput
+  transactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutActivityNestedInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedUpdateOneWithoutActivityNestedInput
+  ceremonySession?: Prisma.CeremonySessionUncheckedUpdateOneWithoutActivityNestedInput
+}
+
+export type ActivityCreateWithoutParticipantsInput = {
+  id?: string
+  name: string
+  startDate: Date | string
+  endDate: Date | string
+  location?: string | null
+  scopeType: $Enums.ScopeType
+  scopeId: string
+  status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activityType: Prisma.ActivityTypeCreateNestedOneWithoutActivitiesInput
+  authorizingRequest?: Prisma.CertificateRequestCreateNestedOneWithoutAuthorizesActivityInput
+  rosterFrozenBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersFrozenInput
+  rosterClosedBy?: Prisma.AccountCreateNestedOneWithoutActivityRostersClosedInput
+  responsible?: Prisma.PersonCreateNestedOneWithoutResponsibleActivitiesInput
+  presences?: Prisma.PresenceCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestCreateNestedManyWithoutActivityInput
+  transactions?: Prisma.FinancialTransactionCreateNestedManyWithoutActivityInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsCreateNestedOneWithoutActivityInput
+  ceremonySession?: Prisma.CeremonySessionCreateNestedOneWithoutActivityInput
+}
+
+export type ActivityUncheckedCreateWithoutParticipantsInput = {
+  id?: string
+  name: string
+  activityTypeId: string
+  startDate: Date | string
+  endDate: Date | string
+  location?: string | null
+  scopeType: $Enums.ScopeType
+  scopeId: string
+  status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
+  responsibleId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutActivityInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutActivityInput
+  transactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutActivityInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedCreateNestedOneWithoutActivityInput
+  ceremonySession?: Prisma.CeremonySessionUncheckedCreateNestedOneWithoutActivityInput
+}
+
+export type ActivityCreateOrConnectWithoutParticipantsInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutParticipantsInput, Prisma.ActivityUncheckedCreateWithoutParticipantsInput>
+}
+
+export type ActivityUpsertWithoutParticipantsInput = {
+  update: Prisma.XOR<Prisma.ActivityUpdateWithoutParticipantsInput, Prisma.ActivityUncheckedUpdateWithoutParticipantsInput>
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutParticipantsInput, Prisma.ActivityUncheckedCreateWithoutParticipantsInput>
+  where?: Prisma.ActivityWhereInput
+}
+
+export type ActivityUpdateToOneWithWhereWithoutParticipantsInput = {
+  where?: Prisma.ActivityWhereInput
+  data: Prisma.XOR<Prisma.ActivityUpdateWithoutParticipantsInput, Prisma.ActivityUncheckedUpdateWithoutParticipantsInput>
+}
+
+export type ActivityUpdateWithoutParticipantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
+  scopeId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityType?: Prisma.ActivityTypeUpdateOneRequiredWithoutActivitiesNestedInput
+  authorizingRequest?: Prisma.CertificateRequestUpdateOneWithoutAuthorizesActivityNestedInput
+  rosterFrozenBy?: Prisma.AccountUpdateOneWithoutActivityRostersFrozenNestedInput
+  rosterClosedBy?: Prisma.AccountUpdateOneWithoutActivityRostersClosedNestedInput
+  responsible?: Prisma.PersonUpdateOneWithoutResponsibleActivitiesNestedInput
+  presences?: Prisma.PresenceUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUpdateManyWithoutActivityNestedInput
+  transactions?: Prisma.FinancialTransactionUpdateManyWithoutActivityNestedInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUpdateOneWithoutActivityNestedInput
+  ceremonySession?: Prisma.CeremonySessionUpdateOneWithoutActivityNestedInput
+}
+
+export type ActivityUncheckedUpdateWithoutParticipantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  activityTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
+  scopeId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   presences?: Prisma.PresenceUncheckedUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedUpdateManyWithoutActivityNestedInput
+  transactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutActivityNestedInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedUpdateOneWithoutActivityNestedInput
   ceremonySession?: Prisma.CeremonySessionUncheckedUpdateOneWithoutActivityNestedInput
 }
@@ -1163,6 +2387,16 @@ export type ActivityCreateManyResponsibleInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1176,10 +2410,22 @@ export type ActivityUpdateWithoutResponsibleInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activityType?: Prisma.ActivityTypeUpdateOneRequiredWithoutActivitiesNestedInput
+  authorizingRequest?: Prisma.CertificateRequestUpdateOneWithoutAuthorizesActivityNestedInput
+  participants?: Prisma.ActivityParticipantUpdateManyWithoutActivityNestedInput
+  rosterFrozenBy?: Prisma.AccountUpdateOneWithoutActivityRostersFrozenNestedInput
+  rosterClosedBy?: Prisma.AccountUpdateOneWithoutActivityRostersClosedNestedInput
   presences?: Prisma.PresenceUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUpdateManyWithoutActivityNestedInput
   transactions?: Prisma.FinancialTransactionUpdateManyWithoutActivityNestedInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUpdateOneWithoutActivityNestedInput
   ceremonySession?: Prisma.CeremonySessionUpdateOneWithoutActivityNestedInput
@@ -1195,9 +2441,21 @@ export type ActivityUncheckedUpdateWithoutResponsibleInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutActivityNestedInput
   presences?: Prisma.PresenceUncheckedUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedUpdateManyWithoutActivityNestedInput
   transactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutActivityNestedInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedUpdateOneWithoutActivityNestedInput
   ceremonySession?: Prisma.CeremonySessionUncheckedUpdateOneWithoutActivityNestedInput
@@ -1213,6 +2471,232 @@ export type ActivityUncheckedUpdateManyWithoutResponsibleInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ActivityCreateManyRosterFrozenByInput = {
+  id?: string
+  name: string
+  activityTypeId: string
+  startDate: Date | string
+  endDate: Date | string
+  location?: string | null
+  scopeType: $Enums.ScopeType
+  scopeId: string
+  status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
+  responsibleId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ActivityCreateManyRosterClosedByInput = {
+  id?: string
+  name: string
+  activityTypeId: string
+  startDate: Date | string
+  endDate: Date | string
+  location?: string | null
+  scopeType: $Enums.ScopeType
+  scopeId: string
+  status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  responsibleId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ActivityUpdateWithoutRosterFrozenByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
+  scopeId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityType?: Prisma.ActivityTypeUpdateOneRequiredWithoutActivitiesNestedInput
+  authorizingRequest?: Prisma.CertificateRequestUpdateOneWithoutAuthorizesActivityNestedInput
+  participants?: Prisma.ActivityParticipantUpdateManyWithoutActivityNestedInput
+  rosterClosedBy?: Prisma.AccountUpdateOneWithoutActivityRostersClosedNestedInput
+  responsible?: Prisma.PersonUpdateOneWithoutResponsibleActivitiesNestedInput
+  presences?: Prisma.PresenceUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUpdateManyWithoutActivityNestedInput
+  transactions?: Prisma.FinancialTransactionUpdateManyWithoutActivityNestedInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUpdateOneWithoutActivityNestedInput
+  ceremonySession?: Prisma.CeremonySessionUpdateOneWithoutActivityNestedInput
+}
+
+export type ActivityUncheckedUpdateWithoutRosterFrozenByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  activityTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
+  scopeId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutActivityNestedInput
+  presences?: Prisma.PresenceUncheckedUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedUpdateManyWithoutActivityNestedInput
+  transactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutActivityNestedInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedUpdateOneWithoutActivityNestedInput
+  ceremonySession?: Prisma.CeremonySessionUncheckedUpdateOneWithoutActivityNestedInput
+}
+
+export type ActivityUncheckedUpdateManyWithoutRosterFrozenByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  activityTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
+  scopeId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ActivityUpdateWithoutRosterClosedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
+  scopeId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityType?: Prisma.ActivityTypeUpdateOneRequiredWithoutActivitiesNestedInput
+  authorizingRequest?: Prisma.CertificateRequestUpdateOneWithoutAuthorizesActivityNestedInput
+  participants?: Prisma.ActivityParticipantUpdateManyWithoutActivityNestedInput
+  rosterFrozenBy?: Prisma.AccountUpdateOneWithoutActivityRostersFrozenNestedInput
+  responsible?: Prisma.PersonUpdateOneWithoutResponsibleActivitiesNestedInput
+  presences?: Prisma.PresenceUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUpdateManyWithoutActivityNestedInput
+  transactions?: Prisma.FinancialTransactionUpdateManyWithoutActivityNestedInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUpdateOneWithoutActivityNestedInput
+  ceremonySession?: Prisma.CeremonySessionUpdateOneWithoutActivityNestedInput
+}
+
+export type ActivityUncheckedUpdateWithoutRosterClosedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  activityTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
+  scopeId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutActivityNestedInput
+  presences?: Prisma.PresenceUncheckedUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedUpdateManyWithoutActivityNestedInput
+  transactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutActivityNestedInput
+  pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedUpdateOneWithoutActivityNestedInput
+  ceremonySession?: Prisma.CeremonySessionUncheckedUpdateOneWithoutActivityNestedInput
+}
+
+export type ActivityUncheckedUpdateManyWithoutRosterClosedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  activityTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
+  scopeId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1226,6 +2710,16 @@ export type ActivityCreateManyActivityTypeInput = {
   scopeType: $Enums.ScopeType
   scopeId: string
   status?: $Enums.ActivityStatus
+  authorizationRequired?: boolean
+  authorizingRequestId?: string | null
+  rosterMode?: $Enums.ActivityRosterMode | null
+  rosterStatus?: $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Date | string | null
+  rosterFrozenByAccountId?: string | null
+  rosterDeadlineAt?: Date | string | null
+  rosterClosedAt?: Date | string | null
+  rosterClosedByAccountId?: string | null
   responsibleId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1240,10 +2734,22 @@ export type ActivityUpdateWithoutActivityTypeInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  authorizingRequest?: Prisma.CertificateRequestUpdateOneWithoutAuthorizesActivityNestedInput
+  participants?: Prisma.ActivityParticipantUpdateManyWithoutActivityNestedInput
+  rosterFrozenBy?: Prisma.AccountUpdateOneWithoutActivityRostersFrozenNestedInput
+  rosterClosedBy?: Prisma.AccountUpdateOneWithoutActivityRostersClosedNestedInput
   responsible?: Prisma.PersonUpdateOneWithoutResponsibleActivitiesNestedInput
   presences?: Prisma.PresenceUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUpdateManyWithoutActivityNestedInput
   transactions?: Prisma.FinancialTransactionUpdateManyWithoutActivityNestedInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUpdateOneWithoutActivityNestedInput
   ceremonySession?: Prisma.CeremonySessionUpdateOneWithoutActivityNestedInput
@@ -1258,10 +2764,22 @@ export type ActivityUncheckedUpdateWithoutActivityTypeInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutActivityNestedInput
   presences?: Prisma.PresenceUncheckedUpdateManyWithoutActivityNestedInput
+  authorizationRequests?: Prisma.CertificateRequestUncheckedUpdateManyWithoutActivityNestedInput
   transactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutActivityNestedInput
   pilgrimageLogistics?: Prisma.PilgrimageLogisticsUncheckedUpdateOneWithoutActivityNestedInput
   ceremonySession?: Prisma.CeremonySessionUncheckedUpdateOneWithoutActivityNestedInput
@@ -1276,6 +2794,16 @@ export type ActivityUncheckedUpdateManyWithoutActivityTypeInput = {
   scopeType?: Prisma.EnumScopeTypeFieldUpdateOperationsInput | $Enums.ScopeType
   scopeId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  authorizationRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  authorizingRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  rosterStatus?: Prisma.NullableEnumActivityRosterStatusFieldUpdateOperationsInput | $Enums.ActivityRosterStatus | null
+  rosterCompleteness?: Prisma.NullableEnumRosterCompletenessFieldUpdateOperationsInput | $Enums.RosterCompleteness | null
+  rosterFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterFrozenByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rosterDeadlineAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rosterClosedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   responsibleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1287,12 +2815,16 @@ export type ActivityUncheckedUpdateManyWithoutActivityTypeInput = {
  */
 
 export type ActivityCountOutputType = {
+  participants: number
   presences: number
+  authorizationRequests: number
   transactions: number
 }
 
 export type ActivityCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  participants?: boolean | ActivityCountOutputTypeCountParticipantsArgs
   presences?: boolean | ActivityCountOutputTypeCountPresencesArgs
+  authorizationRequests?: boolean | ActivityCountOutputTypeCountAuthorizationRequestsArgs
   transactions?: boolean | ActivityCountOutputTypeCountTransactionsArgs
 }
 
@@ -1309,8 +2841,22 @@ export type ActivityCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ext
 /**
  * ActivityCountOutputType without action
  */
+export type ActivityCountOutputTypeCountParticipantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ActivityParticipantWhereInput
+}
+
+/**
+ * ActivityCountOutputType without action
+ */
 export type ActivityCountOutputTypeCountPresencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PresenceWhereInput
+}
+
+/**
+ * ActivityCountOutputType without action
+ */
+export type ActivityCountOutputTypeCountAuthorizationRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CertificateRequestWhereInput
 }
 
 /**
@@ -1331,12 +2877,27 @@ export type ActivitySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   scopeType?: boolean
   scopeId?: boolean
   status?: boolean
+  authorizationRequired?: boolean
+  authorizingRequestId?: boolean
+  rosterMode?: boolean
+  rosterStatus?: boolean
+  rosterCompleteness?: boolean
+  rosterFrozenAt?: boolean
+  rosterFrozenByAccountId?: boolean
+  rosterDeadlineAt?: boolean
+  rosterClosedAt?: boolean
+  rosterClosedByAccountId?: boolean
   responsibleId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   activityType?: boolean | Prisma.ActivityTypeDefaultArgs<ExtArgs>
+  authorizingRequest?: boolean | Prisma.Activity$authorizingRequestArgs<ExtArgs>
+  participants?: boolean | Prisma.Activity$participantsArgs<ExtArgs>
+  rosterFrozenBy?: boolean | Prisma.Activity$rosterFrozenByArgs<ExtArgs>
+  rosterClosedBy?: boolean | Prisma.Activity$rosterClosedByArgs<ExtArgs>
   responsible?: boolean | Prisma.Activity$responsibleArgs<ExtArgs>
   presences?: boolean | Prisma.Activity$presencesArgs<ExtArgs>
+  authorizationRequests?: boolean | Prisma.Activity$authorizationRequestsArgs<ExtArgs>
   transactions?: boolean | Prisma.Activity$transactionsArgs<ExtArgs>
   pilgrimageLogistics?: boolean | Prisma.Activity$pilgrimageLogisticsArgs<ExtArgs>
   ceremonySession?: boolean | Prisma.Activity$ceremonySessionArgs<ExtArgs>
@@ -1353,10 +2914,23 @@ export type ActivitySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   scopeType?: boolean
   scopeId?: boolean
   status?: boolean
+  authorizationRequired?: boolean
+  authorizingRequestId?: boolean
+  rosterMode?: boolean
+  rosterStatus?: boolean
+  rosterCompleteness?: boolean
+  rosterFrozenAt?: boolean
+  rosterFrozenByAccountId?: boolean
+  rosterDeadlineAt?: boolean
+  rosterClosedAt?: boolean
+  rosterClosedByAccountId?: boolean
   responsibleId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   activityType?: boolean | Prisma.ActivityTypeDefaultArgs<ExtArgs>
+  authorizingRequest?: boolean | Prisma.Activity$authorizingRequestArgs<ExtArgs>
+  rosterFrozenBy?: boolean | Prisma.Activity$rosterFrozenByArgs<ExtArgs>
+  rosterClosedBy?: boolean | Prisma.Activity$rosterClosedByArgs<ExtArgs>
   responsible?: boolean | Prisma.Activity$responsibleArgs<ExtArgs>
 }, ExtArgs["result"]["activity"]>
 
@@ -1370,10 +2944,23 @@ export type ActivitySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   scopeType?: boolean
   scopeId?: boolean
   status?: boolean
+  authorizationRequired?: boolean
+  authorizingRequestId?: boolean
+  rosterMode?: boolean
+  rosterStatus?: boolean
+  rosterCompleteness?: boolean
+  rosterFrozenAt?: boolean
+  rosterFrozenByAccountId?: boolean
+  rosterDeadlineAt?: boolean
+  rosterClosedAt?: boolean
+  rosterClosedByAccountId?: boolean
   responsibleId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   activityType?: boolean | Prisma.ActivityTypeDefaultArgs<ExtArgs>
+  authorizingRequest?: boolean | Prisma.Activity$authorizingRequestArgs<ExtArgs>
+  rosterFrozenBy?: boolean | Prisma.Activity$rosterFrozenByArgs<ExtArgs>
+  rosterClosedBy?: boolean | Prisma.Activity$rosterClosedByArgs<ExtArgs>
   responsible?: boolean | Prisma.Activity$responsibleArgs<ExtArgs>
 }, ExtArgs["result"]["activity"]>
 
@@ -1387,16 +2974,31 @@ export type ActivitySelectScalar = {
   scopeType?: boolean
   scopeId?: boolean
   status?: boolean
+  authorizationRequired?: boolean
+  authorizingRequestId?: boolean
+  rosterMode?: boolean
+  rosterStatus?: boolean
+  rosterCompleteness?: boolean
+  rosterFrozenAt?: boolean
+  rosterFrozenByAccountId?: boolean
+  rosterDeadlineAt?: boolean
+  rosterClosedAt?: boolean
+  rosterClosedByAccountId?: boolean
   responsibleId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "activityTypeId" | "startDate" | "endDate" | "location" | "scopeType" | "scopeId" | "status" | "responsibleId" | "createdAt" | "updatedAt", ExtArgs["result"]["activity"]>
+export type ActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "activityTypeId" | "startDate" | "endDate" | "location" | "scopeType" | "scopeId" | "status" | "authorizationRequired" | "authorizingRequestId" | "rosterMode" | "rosterStatus" | "rosterCompleteness" | "rosterFrozenAt" | "rosterFrozenByAccountId" | "rosterDeadlineAt" | "rosterClosedAt" | "rosterClosedByAccountId" | "responsibleId" | "createdAt" | "updatedAt", ExtArgs["result"]["activity"]>
 export type ActivityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activityType?: boolean | Prisma.ActivityTypeDefaultArgs<ExtArgs>
+  authorizingRequest?: boolean | Prisma.Activity$authorizingRequestArgs<ExtArgs>
+  participants?: boolean | Prisma.Activity$participantsArgs<ExtArgs>
+  rosterFrozenBy?: boolean | Prisma.Activity$rosterFrozenByArgs<ExtArgs>
+  rosterClosedBy?: boolean | Prisma.Activity$rosterClosedByArgs<ExtArgs>
   responsible?: boolean | Prisma.Activity$responsibleArgs<ExtArgs>
   presences?: boolean | Prisma.Activity$presencesArgs<ExtArgs>
+  authorizationRequests?: boolean | Prisma.Activity$authorizationRequestsArgs<ExtArgs>
   transactions?: boolean | Prisma.Activity$transactionsArgs<ExtArgs>
   pilgrimageLogistics?: boolean | Prisma.Activity$pilgrimageLogisticsArgs<ExtArgs>
   ceremonySession?: boolean | Prisma.Activity$ceremonySessionArgs<ExtArgs>
@@ -1404,10 +3006,16 @@ export type ActivityInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
 }
 export type ActivityIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activityType?: boolean | Prisma.ActivityTypeDefaultArgs<ExtArgs>
+  authorizingRequest?: boolean | Prisma.Activity$authorizingRequestArgs<ExtArgs>
+  rosterFrozenBy?: boolean | Prisma.Activity$rosterFrozenByArgs<ExtArgs>
+  rosterClosedBy?: boolean | Prisma.Activity$rosterClosedByArgs<ExtArgs>
   responsible?: boolean | Prisma.Activity$responsibleArgs<ExtArgs>
 }
 export type ActivityIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activityType?: boolean | Prisma.ActivityTypeDefaultArgs<ExtArgs>
+  authorizingRequest?: boolean | Prisma.Activity$authorizingRequestArgs<ExtArgs>
+  rosterFrozenBy?: boolean | Prisma.Activity$rosterFrozenByArgs<ExtArgs>
+  rosterClosedBy?: boolean | Prisma.Activity$rosterClosedByArgs<ExtArgs>
   responsible?: boolean | Prisma.Activity$responsibleArgs<ExtArgs>
 }
 
@@ -1415,8 +3023,13 @@ export type $ActivityPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   name: "Activity"
   objects: {
     activityType: Prisma.$ActivityTypePayload<ExtArgs>
+    authorizingRequest: Prisma.$CertificateRequestPayload<ExtArgs> | null
+    participants: Prisma.$ActivityParticipantPayload<ExtArgs>[]
+    rosterFrozenBy: Prisma.$AccountPayload<ExtArgs> | null
+    rosterClosedBy: Prisma.$AccountPayload<ExtArgs> | null
     responsible: Prisma.$PersonPayload<ExtArgs> | null
     presences: Prisma.$PresencePayload<ExtArgs>[]
+    authorizationRequests: Prisma.$CertificateRequestPayload<ExtArgs>[]
     transactions: Prisma.$FinancialTransactionPayload<ExtArgs>[]
     pilgrimageLogistics: Prisma.$PilgrimageLogisticsPayload<ExtArgs> | null
     ceremonySession: Prisma.$CeremonySessionPayload<ExtArgs> | null
@@ -1431,6 +3044,19 @@ export type $ActivityPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     scopeType: $Enums.ScopeType
     scopeId: string
     status: $Enums.ActivityStatus
+    authorizationRequired: boolean
+    /**
+     * Seule une demande approuvée explicitement devient l'autorisation applicable.
+     */
+    authorizingRequestId: string | null
+    rosterMode: $Enums.ActivityRosterMode | null
+    rosterStatus: $Enums.ActivityRosterStatus | null
+    rosterCompleteness: $Enums.RosterCompleteness | null
+    rosterFrozenAt: Date | null
+    rosterFrozenByAccountId: string | null
+    rosterDeadlineAt: Date | null
+    rosterClosedAt: Date | null
+    rosterClosedByAccountId: string | null
     responsibleId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1829,8 +3455,13 @@ readonly fields: ActivityFieldRefs;
 export interface Prisma__ActivityClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   activityType<T extends Prisma.ActivityTypeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ActivityTypeDefaultArgs<ExtArgs>>): Prisma.Prisma__ActivityTypeClient<runtime.Types.Result.GetResult<Prisma.$ActivityTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  authorizingRequest<T extends Prisma.Activity$authorizingRequestArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$authorizingRequestArgs<ExtArgs>>): Prisma.Prisma__CertificateRequestClient<runtime.Types.Result.GetResult<Prisma.$CertificateRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  participants<T extends Prisma.Activity$participantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$participantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  rosterFrozenBy<T extends Prisma.Activity$rosterFrozenByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$rosterFrozenByArgs<ExtArgs>>): Prisma.Prisma__AccountClient<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  rosterClosedBy<T extends Prisma.Activity$rosterClosedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$rosterClosedByArgs<ExtArgs>>): Prisma.Prisma__AccountClient<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   responsible<T extends Prisma.Activity$responsibleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$responsibleArgs<ExtArgs>>): Prisma.Prisma__PersonClient<runtime.Types.Result.GetResult<Prisma.$PersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   presences<T extends Prisma.Activity$presencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$presencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PresencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  authorizationRequests<T extends Prisma.Activity$authorizationRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$authorizationRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificateRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transactions<T extends Prisma.Activity$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FinancialTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pilgrimageLogistics<T extends Prisma.Activity$pilgrimageLogisticsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$pilgrimageLogisticsArgs<ExtArgs>>): Prisma.Prisma__PilgrimageLogisticsClient<runtime.Types.Result.GetResult<Prisma.$PilgrimageLogisticsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   ceremonySession<T extends Prisma.Activity$ceremonySessionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$ceremonySessionArgs<ExtArgs>>): Prisma.Prisma__CeremonySessionClient<runtime.Types.Result.GetResult<Prisma.$CeremonySessionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -1872,6 +3503,16 @@ export interface ActivityFieldRefs {
   readonly scopeType: Prisma.FieldRef<"Activity", 'ScopeType'>
   readonly scopeId: Prisma.FieldRef<"Activity", 'String'>
   readonly status: Prisma.FieldRef<"Activity", 'ActivityStatus'>
+  readonly authorizationRequired: Prisma.FieldRef<"Activity", 'Boolean'>
+  readonly authorizingRequestId: Prisma.FieldRef<"Activity", 'String'>
+  readonly rosterMode: Prisma.FieldRef<"Activity", 'ActivityRosterMode'>
+  readonly rosterStatus: Prisma.FieldRef<"Activity", 'ActivityRosterStatus'>
+  readonly rosterCompleteness: Prisma.FieldRef<"Activity", 'RosterCompleteness'>
+  readonly rosterFrozenAt: Prisma.FieldRef<"Activity", 'DateTime'>
+  readonly rosterFrozenByAccountId: Prisma.FieldRef<"Activity", 'String'>
+  readonly rosterDeadlineAt: Prisma.FieldRef<"Activity", 'DateTime'>
+  readonly rosterClosedAt: Prisma.FieldRef<"Activity", 'DateTime'>
+  readonly rosterClosedByAccountId: Prisma.FieldRef<"Activity", 'String'>
   readonly responsibleId: Prisma.FieldRef<"Activity", 'String'>
   readonly createdAt: Prisma.FieldRef<"Activity", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Activity", 'DateTime'>
@@ -2276,6 +3917,87 @@ export type ActivityDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * Activity.authorizingRequest
+ */
+export type Activity$authorizingRequestArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CertificateRequest
+   */
+  select?: Prisma.CertificateRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CertificateRequest
+   */
+  omit?: Prisma.CertificateRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateRequestInclude<ExtArgs> | null
+  where?: Prisma.CertificateRequestWhereInput
+}
+
+/**
+ * Activity.participants
+ */
+export type Activity$participantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ActivityParticipant
+   */
+  select?: Prisma.ActivityParticipantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ActivityParticipant
+   */
+  omit?: Prisma.ActivityParticipantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityParticipantInclude<ExtArgs> | null
+  where?: Prisma.ActivityParticipantWhereInput
+  orderBy?: Prisma.ActivityParticipantOrderByWithRelationInput | Prisma.ActivityParticipantOrderByWithRelationInput[]
+  cursor?: Prisma.ActivityParticipantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ActivityParticipantScalarFieldEnum | Prisma.ActivityParticipantScalarFieldEnum[]
+}
+
+/**
+ * Activity.rosterFrozenBy
+ */
+export type Activity$rosterFrozenByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Account
+   */
+  select?: Prisma.AccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Account
+   */
+  omit?: Prisma.AccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountInclude<ExtArgs> | null
+  where?: Prisma.AccountWhereInput
+}
+
+/**
+ * Activity.rosterClosedBy
+ */
+export type Activity$rosterClosedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Account
+   */
+  select?: Prisma.AccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Account
+   */
+  omit?: Prisma.AccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountInclude<ExtArgs> | null
+  where?: Prisma.AccountWhereInput
+}
+
+/**
  * Activity.responsible
  */
 export type Activity$responsibleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2316,6 +4038,30 @@ export type Activity$presencesArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.PresenceScalarFieldEnum | Prisma.PresenceScalarFieldEnum[]
+}
+
+/**
+ * Activity.authorizationRequests
+ */
+export type Activity$authorizationRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CertificateRequest
+   */
+  select?: Prisma.CertificateRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CertificateRequest
+   */
+  omit?: Prisma.CertificateRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateRequestInclude<ExtArgs> | null
+  where?: Prisma.CertificateRequestWhereInput
+  orderBy?: Prisma.CertificateRequestOrderByWithRelationInput | Prisma.CertificateRequestOrderByWithRelationInput[]
+  cursor?: Prisma.CertificateRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CertificateRequestScalarFieldEnum | Prisma.CertificateRequestScalarFieldEnum[]
 }
 
 /**

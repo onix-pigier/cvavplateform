@@ -64,9 +64,7 @@ export type Ville = Prisma.VilleModel
 export type Paroisse = Prisma.ParoisseModel
 /**
  * Model Section
- * D-074 : fusionne l'ancienne entité SousSection. Le statut de
- * reconnaissance remplace la dimension pédagogique précédemment (et
- * erronément) attribuée à la sous-section.
+ * 
  */
 export type Section = Prisma.SectionModel
 /**
@@ -201,8 +199,7 @@ export type Activity = Prisma.ActivityModel
 export type PilgrimageLogistics = Prisma.PilgrimageLogisticsModel
 /**
  * Model Presence
- * Toujours saisie par un Chef (ou via carte NFC, D-066), jamais
- * auto-déclarée par le militant.
+ * 
  */
 export type Presence = Prisma.PresenceModel
 /**
@@ -361,3 +358,8 @@ export type Action = Prisma.ActionModel
  * partir du UserRole/Mandat de l'utilisateur connecté (Volume 11 §11.3).
  */
 export type Permission = Prisma.PermissionModel
+/**
+ * Model ActivityParticipant
+ * 
+ */
+export type ActivityParticipant = Prisma.ActivityParticipantModel

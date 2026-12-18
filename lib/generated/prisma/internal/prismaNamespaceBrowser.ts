@@ -104,7 +104,8 @@ export const ModelName = {
   Backup: 'Backup',
   Resource: 'Resource',
   Action: 'Action',
-  Permission: 'Permission'
+  Permission: 'Permission',
+  ActivityParticipant: 'ActivityParticipant'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -415,6 +416,10 @@ export const PreRegistrationScalarFieldEnum = {
   requestedParishId: 'requestedParishId',
   consentedAt: 'consentedAt',
   possibleDuplicate: 'possibleDuplicate',
+  matchedPersonId: 'matchedPersonId',
+  arbitrationResolution: 'arbitrationResolution',
+  arbitratedByAccountId: 'arbitratedByAccountId',
+  arbitratedAt: 'arbitratedAt',
   decisionNote: 'decisionNote',
   proposalSectionId: 'proposalSectionId',
   proposalTeamId: 'proposalTeamId',
@@ -462,7 +467,10 @@ export type MembershipCardScalarFieldEnum = (typeof MembershipCardScalarFieldEnu
 export const ActivityTypeScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  requiresValidation: 'requiresValidation'
+  requiresValidation: 'requiresValidation',
+  requiresAuthorization: 'requiresAuthorization',
+  defaultRosterMode: 'defaultRosterMode',
+  closureDelayMinutes: 'closureDelayMinutes'
 } as const
 
 export type ActivityTypeScalarFieldEnum = (typeof ActivityTypeScalarFieldEnum)[keyof typeof ActivityTypeScalarFieldEnum]
@@ -478,6 +486,16 @@ export const ActivityScalarFieldEnum = {
   scopeType: 'scopeType',
   scopeId: 'scopeId',
   status: 'status',
+  authorizationRequired: 'authorizationRequired',
+  authorizingRequestId: 'authorizingRequestId',
+  rosterMode: 'rosterMode',
+  rosterStatus: 'rosterStatus',
+  rosterCompleteness: 'rosterCompleteness',
+  rosterFrozenAt: 'rosterFrozenAt',
+  rosterFrozenByAccountId: 'rosterFrozenByAccountId',
+  rosterDeadlineAt: 'rosterDeadlineAt',
+  rosterClosedAt: 'rosterClosedAt',
+  rosterClosedByAccountId: 'rosterClosedByAccountId',
   responsibleId: 'responsibleId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -506,7 +524,10 @@ export const PresenceScalarFieldEnum = {
   justification: 'justification',
   recordedById: 'recordedById',
   source: 'source',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  participantId: 'participantId',
+  status: 'status',
+  updatedAt: 'updatedAt'
 } as const
 
 export type PresenceScalarFieldEnum = (typeof PresenceScalarFieldEnum)[keyof typeof PresenceScalarFieldEnum]
@@ -607,6 +628,7 @@ export type FinancialTransactionScalarFieldEnum = (typeof FinancialTransactionSc
 
 export const RequestTypeScalarFieldEnum = {
   id: 'id',
+  code: 'code',
   name: 'name',
   requiredValidationLevel: 'requiredValidationLevel',
   generatesCertificate: 'generatesCertificate'
@@ -621,6 +643,7 @@ export const CertificateRequestScalarFieldEnum = {
   requiredValidationLevel: 'requiredValidationLevel',
   requesterId: 'requesterId',
   createdById: 'createdById',
+  activityId: 'activityId',
   status: 'status',
   level1ValidatorId: 'level1ValidatorId',
   level2ValidatorId: 'level2ValidatorId',
@@ -641,6 +664,7 @@ export const CertificateValidationStepScalarFieldEnum = {
   status: 'status',
   validatedByPersonId: 'validatedByPersonId',
   comment: 'comment',
+  overridden: 'overridden',
   validatedAt: 'validatedAt',
   createdAt: 'createdAt'
 } as const
@@ -875,6 +899,33 @@ export const PermissionScalarFieldEnum = {
 } as const
 
 export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof typeof PermissionScalarFieldEnum]
+
+
+export const ActivityParticipantScalarFieldEnum = {
+  id: 'id',
+  activityId: 'activityId',
+  personId: 'personId',
+  sourceMembershipId: 'sourceMembershipId',
+  status: 'status',
+  registeredAt: 'registeredAt',
+  confirmedAt: 'confirmedAt',
+  withdrawnAt: 'withdrawnAt',
+  territorySnapshotAt: 'territorySnapshotAt',
+  dioceseId: 'dioceseId',
+  deaneryId: 'deaneryId',
+  parishId: 'parishId',
+  sectionId: 'sectionId',
+  teamId: 'teamId',
+  dioceseNameSnapshot: 'dioceseNameSnapshot',
+  deaneryNameSnapshot: 'deaneryNameSnapshot',
+  parishNameSnapshot: 'parishNameSnapshot',
+  sectionNameSnapshot: 'sectionNameSnapshot',
+  teamNameSnapshot: 'teamNameSnapshot',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ActivityParticipantScalarFieldEnum = (typeof ActivityParticipantScalarFieldEnum)[keyof typeof ActivityParticipantScalarFieldEnum]
 
 
 export const SortOrder = {

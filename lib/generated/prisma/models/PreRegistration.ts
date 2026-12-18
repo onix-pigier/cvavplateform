@@ -46,6 +46,10 @@ export type PreRegistrationMinAggregateOutputType = {
   requestedParishId: string | null
   consentedAt: Date | null
   possibleDuplicate: boolean | null
+  matchedPersonId: string | null
+  arbitrationResolution: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId: string | null
+  arbitratedAt: Date | null
   decisionNote: string | null
   proposalSectionId: string | null
   proposalTeamId: string | null
@@ -82,6 +86,10 @@ export type PreRegistrationMaxAggregateOutputType = {
   requestedParishId: string | null
   consentedAt: Date | null
   possibleDuplicate: boolean | null
+  matchedPersonId: string | null
+  arbitrationResolution: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId: string | null
+  arbitratedAt: Date | null
   decisionNote: string | null
   proposalSectionId: string | null
   proposalTeamId: string | null
@@ -118,6 +126,10 @@ export type PreRegistrationCountAggregateOutputType = {
   requestedParishId: number
   consentedAt: number
   possibleDuplicate: number
+  matchedPersonId: number
+  arbitrationResolution: number
+  arbitratedByAccountId: number
+  arbitratedAt: number
   decisionNote: number
   proposalSectionId: number
   proposalTeamId: number
@@ -156,6 +168,10 @@ export type PreRegistrationMinAggregateInputType = {
   requestedParishId?: true
   consentedAt?: true
   possibleDuplicate?: true
+  matchedPersonId?: true
+  arbitrationResolution?: true
+  arbitratedByAccountId?: true
+  arbitratedAt?: true
   decisionNote?: true
   proposalSectionId?: true
   proposalTeamId?: true
@@ -192,6 +208,10 @@ export type PreRegistrationMaxAggregateInputType = {
   requestedParishId?: true
   consentedAt?: true
   possibleDuplicate?: true
+  matchedPersonId?: true
+  arbitrationResolution?: true
+  arbitratedByAccountId?: true
+  arbitratedAt?: true
   decisionNote?: true
   proposalSectionId?: true
   proposalTeamId?: true
@@ -228,6 +248,10 @@ export type PreRegistrationCountAggregateInputType = {
   requestedParishId?: true
   consentedAt?: true
   possibleDuplicate?: true
+  matchedPersonId?: true
+  arbitrationResolution?: true
+  arbitratedByAccountId?: true
+  arbitratedAt?: true
   decisionNote?: true
   proposalSectionId?: true
   proposalTeamId?: true
@@ -337,6 +361,10 @@ export type PreRegistrationGroupByOutputType = {
   requestedParishId: string
   consentedAt: Date
   possibleDuplicate: boolean
+  matchedPersonId: string | null
+  arbitrationResolution: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId: string | null
+  arbitratedAt: Date | null
   decisionNote: string | null
   proposalSectionId: string | null
   proposalTeamId: string | null
@@ -394,6 +422,10 @@ export type PreRegistrationWhereInput = {
   requestedParishId?: Prisma.StringFilter<"PreRegistration"> | string
   consentedAt?: Prisma.DateTimeFilter<"PreRegistration"> | Date | string
   possibleDuplicate?: Prisma.BoolFilter<"PreRegistration"> | boolean
+  matchedPersonId?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
+  arbitrationResolution?: Prisma.EnumPreRegistrationArbitrationResolutionNullableFilter<"PreRegistration"> | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
+  arbitratedAt?: Prisma.DateTimeNullableFilter<"PreRegistration"> | Date | string | null
   decisionNote?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
   proposalSectionId?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
   proposalTeamId?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
@@ -409,6 +441,8 @@ export type PreRegistrationWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"PreRegistration"> | Date | string
   originParish?: Prisma.XOR<Prisma.ParoisseNullableScalarRelationFilter, Prisma.ParoisseWhereInput> | null
   requestedParish?: Prisma.XOR<Prisma.ParoisseScalarRelationFilter, Prisma.ParoisseWhereInput>
+  matchedPerson?: Prisma.XOR<Prisma.PersonNullableScalarRelationFilter, Prisma.PersonWhereInput> | null
+  arbitratedBy?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   reviewedBy?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   createdAccount?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
 }
@@ -434,6 +468,10 @@ export type PreRegistrationOrderByWithRelationInput = {
   requestedParishId?: Prisma.SortOrder
   consentedAt?: Prisma.SortOrder
   possibleDuplicate?: Prisma.SortOrder
+  matchedPersonId?: Prisma.SortOrderInput | Prisma.SortOrder
+  arbitrationResolution?: Prisma.SortOrderInput | Prisma.SortOrder
+  arbitratedByAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  arbitratedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   decisionNote?: Prisma.SortOrderInput | Prisma.SortOrder
   proposalSectionId?: Prisma.SortOrderInput | Prisma.SortOrder
   proposalTeamId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -449,6 +487,8 @@ export type PreRegistrationOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   originParish?: Prisma.ParoisseOrderByWithRelationInput
   requestedParish?: Prisma.ParoisseOrderByWithRelationInput
+  matchedPerson?: Prisma.PersonOrderByWithRelationInput
+  arbitratedBy?: Prisma.AccountOrderByWithRelationInput
   reviewedBy?: Prisma.AccountOrderByWithRelationInput
   createdAccount?: Prisma.AccountOrderByWithRelationInput
 }
@@ -477,6 +517,10 @@ export type PreRegistrationWhereUniqueInput = Prisma.AtLeast<{
   requestedParishId?: Prisma.StringFilter<"PreRegistration"> | string
   consentedAt?: Prisma.DateTimeFilter<"PreRegistration"> | Date | string
   possibleDuplicate?: Prisma.BoolFilter<"PreRegistration"> | boolean
+  matchedPersonId?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
+  arbitrationResolution?: Prisma.EnumPreRegistrationArbitrationResolutionNullableFilter<"PreRegistration"> | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
+  arbitratedAt?: Prisma.DateTimeNullableFilter<"PreRegistration"> | Date | string | null
   decisionNote?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
   proposalSectionId?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
   proposalTeamId?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
@@ -492,6 +536,8 @@ export type PreRegistrationWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"PreRegistration"> | Date | string
   originParish?: Prisma.XOR<Prisma.ParoisseNullableScalarRelationFilter, Prisma.ParoisseWhereInput> | null
   requestedParish?: Prisma.XOR<Prisma.ParoisseScalarRelationFilter, Prisma.ParoisseWhereInput>
+  matchedPerson?: Prisma.XOR<Prisma.PersonNullableScalarRelationFilter, Prisma.PersonWhereInput> | null
+  arbitratedBy?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   reviewedBy?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   createdAccount?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
 }, "id" | "referenceCode">
@@ -517,6 +563,10 @@ export type PreRegistrationOrderByWithAggregationInput = {
   requestedParishId?: Prisma.SortOrder
   consentedAt?: Prisma.SortOrder
   possibleDuplicate?: Prisma.SortOrder
+  matchedPersonId?: Prisma.SortOrderInput | Prisma.SortOrder
+  arbitrationResolution?: Prisma.SortOrderInput | Prisma.SortOrder
+  arbitratedByAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  arbitratedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   decisionNote?: Prisma.SortOrderInput | Prisma.SortOrder
   proposalSectionId?: Prisma.SortOrderInput | Prisma.SortOrder
   proposalTeamId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -559,6 +609,10 @@ export type PreRegistrationScalarWhereWithAggregatesInput = {
   requestedParishId?: Prisma.StringWithAggregatesFilter<"PreRegistration"> | string
   consentedAt?: Prisma.DateTimeWithAggregatesFilter<"PreRegistration"> | Date | string
   possibleDuplicate?: Prisma.BoolWithAggregatesFilter<"PreRegistration"> | boolean
+  matchedPersonId?: Prisma.StringNullableWithAggregatesFilter<"PreRegistration"> | string | null
+  arbitrationResolution?: Prisma.EnumPreRegistrationArbitrationResolutionNullableWithAggregatesFilter<"PreRegistration"> | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.StringNullableWithAggregatesFilter<"PreRegistration"> | string | null
+  arbitratedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PreRegistration"> | Date | string | null
   decisionNote?: Prisma.StringNullableWithAggregatesFilter<"PreRegistration"> | string | null
   proposalSectionId?: Prisma.StringNullableWithAggregatesFilter<"PreRegistration"> | string | null
   proposalTeamId?: Prisma.StringNullableWithAggregatesFilter<"PreRegistration"> | string | null
@@ -593,6 +647,8 @@ export type PreRegistrationCreateInput = {
   originMemberNumber?: string | null
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -606,6 +662,8 @@ export type PreRegistrationCreateInput = {
   updatedAt?: Date | string
   originParish?: Prisma.ParoisseCreateNestedOneWithoutPreRegistrationsOriginInput
   requestedParish: Prisma.ParoisseCreateNestedOneWithoutPreRegistrationsRequestedInput
+  matchedPerson?: Prisma.PersonCreateNestedOneWithoutPreRegistrationMatchesInput
+  arbitratedBy?: Prisma.AccountCreateNestedOneWithoutPreRegistrationArbitrationsInput
   reviewedBy?: Prisma.AccountCreateNestedOneWithoutPreRegistrationReviewsInput
   createdAccount?: Prisma.AccountCreateNestedOneWithoutPreRegistrationCreatedInput
 }
@@ -631,6 +689,10 @@ export type PreRegistrationUncheckedCreateInput = {
   requestedParishId: string
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  matchedPersonId?: string | null
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: string | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -665,6 +727,8 @@ export type PreRegistrationUpdateInput = {
   originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -678,6 +742,8 @@ export type PreRegistrationUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   originParish?: Prisma.ParoisseUpdateOneWithoutPreRegistrationsOriginNestedInput
   requestedParish?: Prisma.ParoisseUpdateOneRequiredWithoutPreRegistrationsRequestedNestedInput
+  matchedPerson?: Prisma.PersonUpdateOneWithoutPreRegistrationMatchesNestedInput
+  arbitratedBy?: Prisma.AccountUpdateOneWithoutPreRegistrationArbitrationsNestedInput
   reviewedBy?: Prisma.AccountUpdateOneWithoutPreRegistrationReviewsNestedInput
   createdAccount?: Prisma.AccountUpdateOneWithoutPreRegistrationCreatedNestedInput
 }
@@ -703,6 +769,10 @@ export type PreRegistrationUncheckedUpdateInput = {
   requestedParishId?: Prisma.StringFieldUpdateOperationsInput | string
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchedPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -739,6 +809,10 @@ export type PreRegistrationCreateManyInput = {
   requestedParishId: string
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  matchedPersonId?: string | null
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: string | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -773,6 +847,8 @@ export type PreRegistrationUpdateManyMutationInput = {
   originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -807,6 +883,10 @@ export type PreRegistrationUncheckedUpdateManyInput = {
   requestedParishId?: Prisma.StringFieldUpdateOperationsInput | string
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchedPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -853,6 +933,10 @@ export type PreRegistrationCountOrderByAggregateInput = {
   requestedParishId?: Prisma.SortOrder
   consentedAt?: Prisma.SortOrder
   possibleDuplicate?: Prisma.SortOrder
+  matchedPersonId?: Prisma.SortOrder
+  arbitrationResolution?: Prisma.SortOrder
+  arbitratedByAccountId?: Prisma.SortOrder
+  arbitratedAt?: Prisma.SortOrder
   decisionNote?: Prisma.SortOrder
   proposalSectionId?: Prisma.SortOrder
   proposalTeamId?: Prisma.SortOrder
@@ -889,6 +973,10 @@ export type PreRegistrationMaxOrderByAggregateInput = {
   requestedParishId?: Prisma.SortOrder
   consentedAt?: Prisma.SortOrder
   possibleDuplicate?: Prisma.SortOrder
+  matchedPersonId?: Prisma.SortOrder
+  arbitrationResolution?: Prisma.SortOrder
+  arbitratedByAccountId?: Prisma.SortOrder
+  arbitratedAt?: Prisma.SortOrder
   decisionNote?: Prisma.SortOrder
   proposalSectionId?: Prisma.SortOrder
   proposalTeamId?: Prisma.SortOrder
@@ -925,6 +1013,10 @@ export type PreRegistrationMinOrderByAggregateInput = {
   requestedParishId?: Prisma.SortOrder
   consentedAt?: Prisma.SortOrder
   possibleDuplicate?: Prisma.SortOrder
+  matchedPersonId?: Prisma.SortOrder
+  arbitrationResolution?: Prisma.SortOrder
+  arbitratedByAccountId?: Prisma.SortOrder
+  arbitratedAt?: Prisma.SortOrder
   decisionNote?: Prisma.SortOrder
   proposalSectionId?: Prisma.SortOrder
   proposalTeamId?: Prisma.SortOrder
@@ -1024,6 +1116,48 @@ export type PreRegistrationUncheckedUpdateManyWithoutOriginParishNestedInput = {
   deleteMany?: Prisma.PreRegistrationScalarWhereInput | Prisma.PreRegistrationScalarWhereInput[]
 }
 
+export type PreRegistrationCreateNestedManyWithoutMatchedPersonInput = {
+  create?: Prisma.XOR<Prisma.PreRegistrationCreateWithoutMatchedPersonInput, Prisma.PreRegistrationUncheckedCreateWithoutMatchedPersonInput> | Prisma.PreRegistrationCreateWithoutMatchedPersonInput[] | Prisma.PreRegistrationUncheckedCreateWithoutMatchedPersonInput[]
+  connectOrCreate?: Prisma.PreRegistrationCreateOrConnectWithoutMatchedPersonInput | Prisma.PreRegistrationCreateOrConnectWithoutMatchedPersonInput[]
+  createMany?: Prisma.PreRegistrationCreateManyMatchedPersonInputEnvelope
+  connect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+}
+
+export type PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput = {
+  create?: Prisma.XOR<Prisma.PreRegistrationCreateWithoutMatchedPersonInput, Prisma.PreRegistrationUncheckedCreateWithoutMatchedPersonInput> | Prisma.PreRegistrationCreateWithoutMatchedPersonInput[] | Prisma.PreRegistrationUncheckedCreateWithoutMatchedPersonInput[]
+  connectOrCreate?: Prisma.PreRegistrationCreateOrConnectWithoutMatchedPersonInput | Prisma.PreRegistrationCreateOrConnectWithoutMatchedPersonInput[]
+  createMany?: Prisma.PreRegistrationCreateManyMatchedPersonInputEnvelope
+  connect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+}
+
+export type PreRegistrationUpdateManyWithoutMatchedPersonNestedInput = {
+  create?: Prisma.XOR<Prisma.PreRegistrationCreateWithoutMatchedPersonInput, Prisma.PreRegistrationUncheckedCreateWithoutMatchedPersonInput> | Prisma.PreRegistrationCreateWithoutMatchedPersonInput[] | Prisma.PreRegistrationUncheckedCreateWithoutMatchedPersonInput[]
+  connectOrCreate?: Prisma.PreRegistrationCreateOrConnectWithoutMatchedPersonInput | Prisma.PreRegistrationCreateOrConnectWithoutMatchedPersonInput[]
+  upsert?: Prisma.PreRegistrationUpsertWithWhereUniqueWithoutMatchedPersonInput | Prisma.PreRegistrationUpsertWithWhereUniqueWithoutMatchedPersonInput[]
+  createMany?: Prisma.PreRegistrationCreateManyMatchedPersonInputEnvelope
+  set?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  disconnect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  delete?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  connect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  update?: Prisma.PreRegistrationUpdateWithWhereUniqueWithoutMatchedPersonInput | Prisma.PreRegistrationUpdateWithWhereUniqueWithoutMatchedPersonInput[]
+  updateMany?: Prisma.PreRegistrationUpdateManyWithWhereWithoutMatchedPersonInput | Prisma.PreRegistrationUpdateManyWithWhereWithoutMatchedPersonInput[]
+  deleteMany?: Prisma.PreRegistrationScalarWhereInput | Prisma.PreRegistrationScalarWhereInput[]
+}
+
+export type PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput = {
+  create?: Prisma.XOR<Prisma.PreRegistrationCreateWithoutMatchedPersonInput, Prisma.PreRegistrationUncheckedCreateWithoutMatchedPersonInput> | Prisma.PreRegistrationCreateWithoutMatchedPersonInput[] | Prisma.PreRegistrationUncheckedCreateWithoutMatchedPersonInput[]
+  connectOrCreate?: Prisma.PreRegistrationCreateOrConnectWithoutMatchedPersonInput | Prisma.PreRegistrationCreateOrConnectWithoutMatchedPersonInput[]
+  upsert?: Prisma.PreRegistrationUpsertWithWhereUniqueWithoutMatchedPersonInput | Prisma.PreRegistrationUpsertWithWhereUniqueWithoutMatchedPersonInput[]
+  createMany?: Prisma.PreRegistrationCreateManyMatchedPersonInputEnvelope
+  set?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  disconnect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  delete?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  connect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  update?: Prisma.PreRegistrationUpdateWithWhereUniqueWithoutMatchedPersonInput | Prisma.PreRegistrationUpdateWithWhereUniqueWithoutMatchedPersonInput[]
+  updateMany?: Prisma.PreRegistrationUpdateManyWithWhereWithoutMatchedPersonInput | Prisma.PreRegistrationUpdateManyWithWhereWithoutMatchedPersonInput[]
+  deleteMany?: Prisma.PreRegistrationScalarWhereInput | Prisma.PreRegistrationScalarWhereInput[]
+}
+
 export type PreRegistrationCreateNestedManyWithoutReviewedByInput = {
   create?: Prisma.XOR<Prisma.PreRegistrationCreateWithoutReviewedByInput, Prisma.PreRegistrationUncheckedCreateWithoutReviewedByInput> | Prisma.PreRegistrationCreateWithoutReviewedByInput[] | Prisma.PreRegistrationUncheckedCreateWithoutReviewedByInput[]
   connectOrCreate?: Prisma.PreRegistrationCreateOrConnectWithoutReviewedByInput | Prisma.PreRegistrationCreateOrConnectWithoutReviewedByInput[]
@@ -1038,6 +1172,13 @@ export type PreRegistrationCreateNestedManyWithoutCreatedAccountInput = {
   connect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
 }
 
+export type PreRegistrationCreateNestedManyWithoutArbitratedByInput = {
+  create?: Prisma.XOR<Prisma.PreRegistrationCreateWithoutArbitratedByInput, Prisma.PreRegistrationUncheckedCreateWithoutArbitratedByInput> | Prisma.PreRegistrationCreateWithoutArbitratedByInput[] | Prisma.PreRegistrationUncheckedCreateWithoutArbitratedByInput[]
+  connectOrCreate?: Prisma.PreRegistrationCreateOrConnectWithoutArbitratedByInput | Prisma.PreRegistrationCreateOrConnectWithoutArbitratedByInput[]
+  createMany?: Prisma.PreRegistrationCreateManyArbitratedByInputEnvelope
+  connect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+}
+
 export type PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput = {
   create?: Prisma.XOR<Prisma.PreRegistrationCreateWithoutReviewedByInput, Prisma.PreRegistrationUncheckedCreateWithoutReviewedByInput> | Prisma.PreRegistrationCreateWithoutReviewedByInput[] | Prisma.PreRegistrationUncheckedCreateWithoutReviewedByInput[]
   connectOrCreate?: Prisma.PreRegistrationCreateOrConnectWithoutReviewedByInput | Prisma.PreRegistrationCreateOrConnectWithoutReviewedByInput[]
@@ -1049,6 +1190,13 @@ export type PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput =
   create?: Prisma.XOR<Prisma.PreRegistrationCreateWithoutCreatedAccountInput, Prisma.PreRegistrationUncheckedCreateWithoutCreatedAccountInput> | Prisma.PreRegistrationCreateWithoutCreatedAccountInput[] | Prisma.PreRegistrationUncheckedCreateWithoutCreatedAccountInput[]
   connectOrCreate?: Prisma.PreRegistrationCreateOrConnectWithoutCreatedAccountInput | Prisma.PreRegistrationCreateOrConnectWithoutCreatedAccountInput[]
   createMany?: Prisma.PreRegistrationCreateManyCreatedAccountInputEnvelope
+  connect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+}
+
+export type PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput = {
+  create?: Prisma.XOR<Prisma.PreRegistrationCreateWithoutArbitratedByInput, Prisma.PreRegistrationUncheckedCreateWithoutArbitratedByInput> | Prisma.PreRegistrationCreateWithoutArbitratedByInput[] | Prisma.PreRegistrationUncheckedCreateWithoutArbitratedByInput[]
+  connectOrCreate?: Prisma.PreRegistrationCreateOrConnectWithoutArbitratedByInput | Prisma.PreRegistrationCreateOrConnectWithoutArbitratedByInput[]
+  createMany?: Prisma.PreRegistrationCreateManyArbitratedByInputEnvelope
   connect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
 }
 
@@ -1080,6 +1228,20 @@ export type PreRegistrationUpdateManyWithoutCreatedAccountNestedInput = {
   deleteMany?: Prisma.PreRegistrationScalarWhereInput | Prisma.PreRegistrationScalarWhereInput[]
 }
 
+export type PreRegistrationUpdateManyWithoutArbitratedByNestedInput = {
+  create?: Prisma.XOR<Prisma.PreRegistrationCreateWithoutArbitratedByInput, Prisma.PreRegistrationUncheckedCreateWithoutArbitratedByInput> | Prisma.PreRegistrationCreateWithoutArbitratedByInput[] | Prisma.PreRegistrationUncheckedCreateWithoutArbitratedByInput[]
+  connectOrCreate?: Prisma.PreRegistrationCreateOrConnectWithoutArbitratedByInput | Prisma.PreRegistrationCreateOrConnectWithoutArbitratedByInput[]
+  upsert?: Prisma.PreRegistrationUpsertWithWhereUniqueWithoutArbitratedByInput | Prisma.PreRegistrationUpsertWithWhereUniqueWithoutArbitratedByInput[]
+  createMany?: Prisma.PreRegistrationCreateManyArbitratedByInputEnvelope
+  set?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  disconnect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  delete?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  connect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  update?: Prisma.PreRegistrationUpdateWithWhereUniqueWithoutArbitratedByInput | Prisma.PreRegistrationUpdateWithWhereUniqueWithoutArbitratedByInput[]
+  updateMany?: Prisma.PreRegistrationUpdateManyWithWhereWithoutArbitratedByInput | Prisma.PreRegistrationUpdateManyWithWhereWithoutArbitratedByInput[]
+  deleteMany?: Prisma.PreRegistrationScalarWhereInput | Prisma.PreRegistrationScalarWhereInput[]
+}
+
 export type PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput = {
   create?: Prisma.XOR<Prisma.PreRegistrationCreateWithoutReviewedByInput, Prisma.PreRegistrationUncheckedCreateWithoutReviewedByInput> | Prisma.PreRegistrationCreateWithoutReviewedByInput[] | Prisma.PreRegistrationUncheckedCreateWithoutReviewedByInput[]
   connectOrCreate?: Prisma.PreRegistrationCreateOrConnectWithoutReviewedByInput | Prisma.PreRegistrationCreateOrConnectWithoutReviewedByInput[]
@@ -1108,12 +1270,30 @@ export type PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput =
   deleteMany?: Prisma.PreRegistrationScalarWhereInput | Prisma.PreRegistrationScalarWhereInput[]
 }
 
+export type PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput = {
+  create?: Prisma.XOR<Prisma.PreRegistrationCreateWithoutArbitratedByInput, Prisma.PreRegistrationUncheckedCreateWithoutArbitratedByInput> | Prisma.PreRegistrationCreateWithoutArbitratedByInput[] | Prisma.PreRegistrationUncheckedCreateWithoutArbitratedByInput[]
+  connectOrCreate?: Prisma.PreRegistrationCreateOrConnectWithoutArbitratedByInput | Prisma.PreRegistrationCreateOrConnectWithoutArbitratedByInput[]
+  upsert?: Prisma.PreRegistrationUpsertWithWhereUniqueWithoutArbitratedByInput | Prisma.PreRegistrationUpsertWithWhereUniqueWithoutArbitratedByInput[]
+  createMany?: Prisma.PreRegistrationCreateManyArbitratedByInputEnvelope
+  set?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  disconnect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  delete?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  connect?: Prisma.PreRegistrationWhereUniqueInput | Prisma.PreRegistrationWhereUniqueInput[]
+  update?: Prisma.PreRegistrationUpdateWithWhereUniqueWithoutArbitratedByInput | Prisma.PreRegistrationUpdateWithWhereUniqueWithoutArbitratedByInput[]
+  updateMany?: Prisma.PreRegistrationUpdateManyWithWhereWithoutArbitratedByInput | Prisma.PreRegistrationUpdateManyWithWhereWithoutArbitratedByInput[]
+  deleteMany?: Prisma.PreRegistrationScalarWhereInput | Prisma.PreRegistrationScalarWhereInput[]
+}
+
 export type EnumPreRegistrationKindFieldUpdateOperationsInput = {
   set?: $Enums.PreRegistrationKind
 }
 
 export type EnumPreRegistrationStatusFieldUpdateOperationsInput = {
   set?: $Enums.PreRegistrationStatus
+}
+
+export type NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput = {
+  set?: $Enums.PreRegistrationArbitrationResolution | null
 }
 
 export type PreRegistrationCreateWithoutRequestedParishInput = {
@@ -1135,6 +1315,8 @@ export type PreRegistrationCreateWithoutRequestedParishInput = {
   originMemberNumber?: string | null
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -1147,6 +1329,8 @@ export type PreRegistrationCreateWithoutRequestedParishInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   originParish?: Prisma.ParoisseCreateNestedOneWithoutPreRegistrationsOriginInput
+  matchedPerson?: Prisma.PersonCreateNestedOneWithoutPreRegistrationMatchesInput
+  arbitratedBy?: Prisma.AccountCreateNestedOneWithoutPreRegistrationArbitrationsInput
   reviewedBy?: Prisma.AccountCreateNestedOneWithoutPreRegistrationReviewsInput
   createdAccount?: Prisma.AccountCreateNestedOneWithoutPreRegistrationCreatedInput
 }
@@ -1171,6 +1355,10 @@ export type PreRegistrationUncheckedCreateWithoutRequestedParishInput = {
   originMemberNumber?: string | null
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  matchedPersonId?: string | null
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: string | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -1215,6 +1403,8 @@ export type PreRegistrationCreateWithoutOriginParishInput = {
   originMemberNumber?: string | null
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -1227,6 +1417,8 @@ export type PreRegistrationCreateWithoutOriginParishInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   requestedParish: Prisma.ParoisseCreateNestedOneWithoutPreRegistrationsRequestedInput
+  matchedPerson?: Prisma.PersonCreateNestedOneWithoutPreRegistrationMatchesInput
+  arbitratedBy?: Prisma.AccountCreateNestedOneWithoutPreRegistrationArbitrationsInput
   reviewedBy?: Prisma.AccountCreateNestedOneWithoutPreRegistrationReviewsInput
   createdAccount?: Prisma.AccountCreateNestedOneWithoutPreRegistrationCreatedInput
 }
@@ -1251,6 +1443,10 @@ export type PreRegistrationUncheckedCreateWithoutOriginParishInput = {
   requestedParishId: string
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  matchedPersonId?: string | null
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: string | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -1316,6 +1512,10 @@ export type PreRegistrationScalarWhereInput = {
   requestedParishId?: Prisma.StringFilter<"PreRegistration"> | string
   consentedAt?: Prisma.DateTimeFilter<"PreRegistration"> | Date | string
   possibleDuplicate?: Prisma.BoolFilter<"PreRegistration"> | boolean
+  matchedPersonId?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
+  arbitrationResolution?: Prisma.EnumPreRegistrationArbitrationResolutionNullableFilter<"PreRegistration"> | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
+  arbitratedAt?: Prisma.DateTimeNullableFilter<"PreRegistration"> | Date | string | null
   decisionNote?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
   proposalSectionId?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
   proposalTeamId?: Prisma.StringNullableFilter<"PreRegistration"> | string | null
@@ -1347,6 +1547,110 @@ export type PreRegistrationUpdateManyWithWhereWithoutOriginParishInput = {
   data: Prisma.XOR<Prisma.PreRegistrationUpdateManyMutationInput, Prisma.PreRegistrationUncheckedUpdateManyWithoutOriginParishInput>
 }
 
+export type PreRegistrationCreateWithoutMatchedPersonInput = {
+  id?: string
+  referenceCode: string
+  kind: $Enums.PreRegistrationKind
+  status?: $Enums.PreRegistrationStatus
+  firstName: string
+  lastName: string
+  birthDate: Date | string
+  sex: $Enums.Sex
+  phone: string
+  email?: string | null
+  guardianFirstName?: string | null
+  guardianLastName?: string | null
+  guardianPhone?: string | null
+  guardianEmail?: string | null
+  guardianRelationship?: string | null
+  originMemberNumber?: string | null
+  consentedAt: Date | string
+  possibleDuplicate?: boolean
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Date | string | null
+  decisionNote?: string | null
+  proposalSectionId?: string | null
+  proposalTeamId?: string | null
+  proposalById?: string | null
+  proposalSubmittedAt?: Date | string | null
+  proposalDecisionNote?: string | null
+  proposalReviewedById?: string | null
+  proposalReviewedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  originParish?: Prisma.ParoisseCreateNestedOneWithoutPreRegistrationsOriginInput
+  requestedParish: Prisma.ParoisseCreateNestedOneWithoutPreRegistrationsRequestedInput
+  arbitratedBy?: Prisma.AccountCreateNestedOneWithoutPreRegistrationArbitrationsInput
+  reviewedBy?: Prisma.AccountCreateNestedOneWithoutPreRegistrationReviewsInput
+  createdAccount?: Prisma.AccountCreateNestedOneWithoutPreRegistrationCreatedInput
+}
+
+export type PreRegistrationUncheckedCreateWithoutMatchedPersonInput = {
+  id?: string
+  referenceCode: string
+  kind: $Enums.PreRegistrationKind
+  status?: $Enums.PreRegistrationStatus
+  firstName: string
+  lastName: string
+  birthDate: Date | string
+  sex: $Enums.Sex
+  phone: string
+  email?: string | null
+  guardianFirstName?: string | null
+  guardianLastName?: string | null
+  guardianPhone?: string | null
+  guardianEmail?: string | null
+  guardianRelationship?: string | null
+  originParishId?: string | null
+  originMemberNumber?: string | null
+  requestedParishId: string
+  consentedAt: Date | string
+  possibleDuplicate?: boolean
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: string | null
+  arbitratedAt?: Date | string | null
+  decisionNote?: string | null
+  proposalSectionId?: string | null
+  proposalTeamId?: string | null
+  proposalById?: string | null
+  proposalSubmittedAt?: Date | string | null
+  proposalDecisionNote?: string | null
+  proposalReviewedById?: string | null
+  proposalReviewedAt?: Date | string | null
+  reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  createdAccountId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PreRegistrationCreateOrConnectWithoutMatchedPersonInput = {
+  where: Prisma.PreRegistrationWhereUniqueInput
+  create: Prisma.XOR<Prisma.PreRegistrationCreateWithoutMatchedPersonInput, Prisma.PreRegistrationUncheckedCreateWithoutMatchedPersonInput>
+}
+
+export type PreRegistrationCreateManyMatchedPersonInputEnvelope = {
+  data: Prisma.PreRegistrationCreateManyMatchedPersonInput | Prisma.PreRegistrationCreateManyMatchedPersonInput[]
+  skipDuplicates?: boolean
+}
+
+export type PreRegistrationUpsertWithWhereUniqueWithoutMatchedPersonInput = {
+  where: Prisma.PreRegistrationWhereUniqueInput
+  update: Prisma.XOR<Prisma.PreRegistrationUpdateWithoutMatchedPersonInput, Prisma.PreRegistrationUncheckedUpdateWithoutMatchedPersonInput>
+  create: Prisma.XOR<Prisma.PreRegistrationCreateWithoutMatchedPersonInput, Prisma.PreRegistrationUncheckedCreateWithoutMatchedPersonInput>
+}
+
+export type PreRegistrationUpdateWithWhereUniqueWithoutMatchedPersonInput = {
+  where: Prisma.PreRegistrationWhereUniqueInput
+  data: Prisma.XOR<Prisma.PreRegistrationUpdateWithoutMatchedPersonInput, Prisma.PreRegistrationUncheckedUpdateWithoutMatchedPersonInput>
+}
+
+export type PreRegistrationUpdateManyWithWhereWithoutMatchedPersonInput = {
+  where: Prisma.PreRegistrationScalarWhereInput
+  data: Prisma.XOR<Prisma.PreRegistrationUpdateManyMutationInput, Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonInput>
+}
+
 export type PreRegistrationCreateWithoutReviewedByInput = {
   id?: string
   referenceCode: string
@@ -1366,6 +1670,8 @@ export type PreRegistrationCreateWithoutReviewedByInput = {
   originMemberNumber?: string | null
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -1379,6 +1685,8 @@ export type PreRegistrationCreateWithoutReviewedByInput = {
   updatedAt?: Date | string
   originParish?: Prisma.ParoisseCreateNestedOneWithoutPreRegistrationsOriginInput
   requestedParish: Prisma.ParoisseCreateNestedOneWithoutPreRegistrationsRequestedInput
+  matchedPerson?: Prisma.PersonCreateNestedOneWithoutPreRegistrationMatchesInput
+  arbitratedBy?: Prisma.AccountCreateNestedOneWithoutPreRegistrationArbitrationsInput
   createdAccount?: Prisma.AccountCreateNestedOneWithoutPreRegistrationCreatedInput
 }
 
@@ -1403,6 +1711,10 @@ export type PreRegistrationUncheckedCreateWithoutReviewedByInput = {
   requestedParishId: string
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  matchedPersonId?: string | null
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: string | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -1446,6 +1758,8 @@ export type PreRegistrationCreateWithoutCreatedAccountInput = {
   originMemberNumber?: string | null
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -1459,6 +1773,8 @@ export type PreRegistrationCreateWithoutCreatedAccountInput = {
   updatedAt?: Date | string
   originParish?: Prisma.ParoisseCreateNestedOneWithoutPreRegistrationsOriginInput
   requestedParish: Prisma.ParoisseCreateNestedOneWithoutPreRegistrationsRequestedInput
+  matchedPerson?: Prisma.PersonCreateNestedOneWithoutPreRegistrationMatchesInput
+  arbitratedBy?: Prisma.AccountCreateNestedOneWithoutPreRegistrationArbitrationsInput
   reviewedBy?: Prisma.AccountCreateNestedOneWithoutPreRegistrationReviewsInput
 }
 
@@ -1483,6 +1799,10 @@ export type PreRegistrationUncheckedCreateWithoutCreatedAccountInput = {
   requestedParishId: string
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  matchedPersonId?: string | null
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: string | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -1504,6 +1824,94 @@ export type PreRegistrationCreateOrConnectWithoutCreatedAccountInput = {
 
 export type PreRegistrationCreateManyCreatedAccountInputEnvelope = {
   data: Prisma.PreRegistrationCreateManyCreatedAccountInput | Prisma.PreRegistrationCreateManyCreatedAccountInput[]
+  skipDuplicates?: boolean
+}
+
+export type PreRegistrationCreateWithoutArbitratedByInput = {
+  id?: string
+  referenceCode: string
+  kind: $Enums.PreRegistrationKind
+  status?: $Enums.PreRegistrationStatus
+  firstName: string
+  lastName: string
+  birthDate: Date | string
+  sex: $Enums.Sex
+  phone: string
+  email?: string | null
+  guardianFirstName?: string | null
+  guardianLastName?: string | null
+  guardianPhone?: string | null
+  guardianEmail?: string | null
+  guardianRelationship?: string | null
+  originMemberNumber?: string | null
+  consentedAt: Date | string
+  possibleDuplicate?: boolean
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Date | string | null
+  decisionNote?: string | null
+  proposalSectionId?: string | null
+  proposalTeamId?: string | null
+  proposalById?: string | null
+  proposalSubmittedAt?: Date | string | null
+  proposalDecisionNote?: string | null
+  proposalReviewedById?: string | null
+  proposalReviewedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  originParish?: Prisma.ParoisseCreateNestedOneWithoutPreRegistrationsOriginInput
+  requestedParish: Prisma.ParoisseCreateNestedOneWithoutPreRegistrationsRequestedInput
+  matchedPerson?: Prisma.PersonCreateNestedOneWithoutPreRegistrationMatchesInput
+  reviewedBy?: Prisma.AccountCreateNestedOneWithoutPreRegistrationReviewsInput
+  createdAccount?: Prisma.AccountCreateNestedOneWithoutPreRegistrationCreatedInput
+}
+
+export type PreRegistrationUncheckedCreateWithoutArbitratedByInput = {
+  id?: string
+  referenceCode: string
+  kind: $Enums.PreRegistrationKind
+  status?: $Enums.PreRegistrationStatus
+  firstName: string
+  lastName: string
+  birthDate: Date | string
+  sex: $Enums.Sex
+  phone: string
+  email?: string | null
+  guardianFirstName?: string | null
+  guardianLastName?: string | null
+  guardianPhone?: string | null
+  guardianEmail?: string | null
+  guardianRelationship?: string | null
+  originParishId?: string | null
+  originMemberNumber?: string | null
+  requestedParishId: string
+  consentedAt: Date | string
+  possibleDuplicate?: boolean
+  matchedPersonId?: string | null
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Date | string | null
+  decisionNote?: string | null
+  proposalSectionId?: string | null
+  proposalTeamId?: string | null
+  proposalById?: string | null
+  proposalSubmittedAt?: Date | string | null
+  proposalDecisionNote?: string | null
+  proposalReviewedById?: string | null
+  proposalReviewedAt?: Date | string | null
+  reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  createdAccountId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PreRegistrationCreateOrConnectWithoutArbitratedByInput = {
+  where: Prisma.PreRegistrationWhereUniqueInput
+  create: Prisma.XOR<Prisma.PreRegistrationCreateWithoutArbitratedByInput, Prisma.PreRegistrationUncheckedCreateWithoutArbitratedByInput>
+}
+
+export type PreRegistrationCreateManyArbitratedByInputEnvelope = {
+  data: Prisma.PreRegistrationCreateManyArbitratedByInput | Prisma.PreRegistrationCreateManyArbitratedByInput[]
   skipDuplicates?: boolean
 }
 
@@ -1539,6 +1947,22 @@ export type PreRegistrationUpdateManyWithWhereWithoutCreatedAccountInput = {
   data: Prisma.XOR<Prisma.PreRegistrationUpdateManyMutationInput, Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountInput>
 }
 
+export type PreRegistrationUpsertWithWhereUniqueWithoutArbitratedByInput = {
+  where: Prisma.PreRegistrationWhereUniqueInput
+  update: Prisma.XOR<Prisma.PreRegistrationUpdateWithoutArbitratedByInput, Prisma.PreRegistrationUncheckedUpdateWithoutArbitratedByInput>
+  create: Prisma.XOR<Prisma.PreRegistrationCreateWithoutArbitratedByInput, Prisma.PreRegistrationUncheckedCreateWithoutArbitratedByInput>
+}
+
+export type PreRegistrationUpdateWithWhereUniqueWithoutArbitratedByInput = {
+  where: Prisma.PreRegistrationWhereUniqueInput
+  data: Prisma.XOR<Prisma.PreRegistrationUpdateWithoutArbitratedByInput, Prisma.PreRegistrationUncheckedUpdateWithoutArbitratedByInput>
+}
+
+export type PreRegistrationUpdateManyWithWhereWithoutArbitratedByInput = {
+  where: Prisma.PreRegistrationScalarWhereInput
+  data: Prisma.XOR<Prisma.PreRegistrationUpdateManyMutationInput, Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByInput>
+}
+
 export type PreRegistrationCreateManyRequestedParishInput = {
   id?: string
   referenceCode: string
@@ -1559,6 +1983,10 @@ export type PreRegistrationCreateManyRequestedParishInput = {
   originMemberNumber?: string | null
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  matchedPersonId?: string | null
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: string | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -1594,6 +2022,10 @@ export type PreRegistrationCreateManyOriginParishInput = {
   requestedParishId: string
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  matchedPersonId?: string | null
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: string | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -1628,6 +2060,8 @@ export type PreRegistrationUpdateWithoutRequestedParishInput = {
   originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1640,6 +2074,8 @@ export type PreRegistrationUpdateWithoutRequestedParishInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   originParish?: Prisma.ParoisseUpdateOneWithoutPreRegistrationsOriginNestedInput
+  matchedPerson?: Prisma.PersonUpdateOneWithoutPreRegistrationMatchesNestedInput
+  arbitratedBy?: Prisma.AccountUpdateOneWithoutPreRegistrationArbitrationsNestedInput
   reviewedBy?: Prisma.AccountUpdateOneWithoutPreRegistrationReviewsNestedInput
   createdAccount?: Prisma.AccountUpdateOneWithoutPreRegistrationCreatedNestedInput
 }
@@ -1664,6 +2100,10 @@ export type PreRegistrationUncheckedUpdateWithoutRequestedParishInput = {
   originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchedPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1699,6 +2139,10 @@ export type PreRegistrationUncheckedUpdateManyWithoutRequestedParishInput = {
   originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchedPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1733,6 +2177,8 @@ export type PreRegistrationUpdateWithoutOriginParishInput = {
   originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1745,6 +2191,8 @@ export type PreRegistrationUpdateWithoutOriginParishInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requestedParish?: Prisma.ParoisseUpdateOneRequiredWithoutPreRegistrationsRequestedNestedInput
+  matchedPerson?: Prisma.PersonUpdateOneWithoutPreRegistrationMatchesNestedInput
+  arbitratedBy?: Prisma.AccountUpdateOneWithoutPreRegistrationArbitrationsNestedInput
   reviewedBy?: Prisma.AccountUpdateOneWithoutPreRegistrationReviewsNestedInput
   createdAccount?: Prisma.AccountUpdateOneWithoutPreRegistrationCreatedNestedInput
 }
@@ -1769,6 +2217,10 @@ export type PreRegistrationUncheckedUpdateWithoutOriginParishInput = {
   requestedParishId?: Prisma.StringFieldUpdateOperationsInput | string
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchedPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1804,6 +2256,166 @@ export type PreRegistrationUncheckedUpdateManyWithoutOriginParishInput = {
   requestedParishId?: Prisma.StringFieldUpdateOperationsInput | string
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchedPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposalDecisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalReviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PreRegistrationCreateManyMatchedPersonInput = {
+  id?: string
+  referenceCode: string
+  kind: $Enums.PreRegistrationKind
+  status?: $Enums.PreRegistrationStatus
+  firstName: string
+  lastName: string
+  birthDate: Date | string
+  sex: $Enums.Sex
+  phone: string
+  email?: string | null
+  guardianFirstName?: string | null
+  guardianLastName?: string | null
+  guardianPhone?: string | null
+  guardianEmail?: string | null
+  guardianRelationship?: string | null
+  originParishId?: string | null
+  originMemberNumber?: string | null
+  requestedParishId: string
+  consentedAt: Date | string
+  possibleDuplicate?: boolean
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: string | null
+  arbitratedAt?: Date | string | null
+  decisionNote?: string | null
+  proposalSectionId?: string | null
+  proposalTeamId?: string | null
+  proposalById?: string | null
+  proposalSubmittedAt?: Date | string | null
+  proposalDecisionNote?: string | null
+  proposalReviewedById?: string | null
+  proposalReviewedAt?: Date | string | null
+  reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  createdAccountId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PreRegistrationUpdateWithoutMatchedPersonInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPreRegistrationKindFieldUpdateOperationsInput | $Enums.PreRegistrationKind
+  status?: Prisma.EnumPreRegistrationStatusFieldUpdateOperationsInput | $Enums.PreRegistrationStatus
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sex?: Prisma.EnumSexFieldUpdateOperationsInput | $Enums.Sex
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposalDecisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalReviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  originParish?: Prisma.ParoisseUpdateOneWithoutPreRegistrationsOriginNestedInput
+  requestedParish?: Prisma.ParoisseUpdateOneRequiredWithoutPreRegistrationsRequestedNestedInput
+  arbitratedBy?: Prisma.AccountUpdateOneWithoutPreRegistrationArbitrationsNestedInput
+  reviewedBy?: Prisma.AccountUpdateOneWithoutPreRegistrationReviewsNestedInput
+  createdAccount?: Prisma.AccountUpdateOneWithoutPreRegistrationCreatedNestedInput
+}
+
+export type PreRegistrationUncheckedUpdateWithoutMatchedPersonInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPreRegistrationKindFieldUpdateOperationsInput | $Enums.PreRegistrationKind
+  status?: Prisma.EnumPreRegistrationStatusFieldUpdateOperationsInput | $Enums.PreRegistrationStatus
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sex?: Prisma.EnumSexFieldUpdateOperationsInput | $Enums.Sex
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originParishId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestedParishId?: Prisma.StringFieldUpdateOperationsInput | string
+  consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposalDecisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalReviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PreRegistrationUncheckedUpdateManyWithoutMatchedPersonInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPreRegistrationKindFieldUpdateOperationsInput | $Enums.PreRegistrationKind
+  status?: Prisma.EnumPreRegistrationStatusFieldUpdateOperationsInput | $Enums.PreRegistrationStatus
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sex?: Prisma.EnumSexFieldUpdateOperationsInput | $Enums.Sex
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originParishId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestedParishId?: Prisma.StringFieldUpdateOperationsInput | string
+  consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1840,6 +2452,10 @@ export type PreRegistrationCreateManyReviewedByInput = {
   requestedParishId: string
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  matchedPersonId?: string | null
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: string | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -1875,6 +2491,10 @@ export type PreRegistrationCreateManyCreatedAccountInput = {
   requestedParishId: string
   consentedAt: Date | string
   possibleDuplicate?: boolean
+  matchedPersonId?: string | null
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: string | null
+  arbitratedAt?: Date | string | null
   decisionNote?: string | null
   proposalSectionId?: string | null
   proposalTeamId?: string | null
@@ -1885,6 +2505,45 @@ export type PreRegistrationCreateManyCreatedAccountInput = {
   proposalReviewedAt?: Date | string | null
   reviewedById?: string | null
   reviewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PreRegistrationCreateManyArbitratedByInput = {
+  id?: string
+  referenceCode: string
+  kind: $Enums.PreRegistrationKind
+  status?: $Enums.PreRegistrationStatus
+  firstName: string
+  lastName: string
+  birthDate: Date | string
+  sex: $Enums.Sex
+  phone: string
+  email?: string | null
+  guardianFirstName?: string | null
+  guardianLastName?: string | null
+  guardianPhone?: string | null
+  guardianEmail?: string | null
+  guardianRelationship?: string | null
+  originParishId?: string | null
+  originMemberNumber?: string | null
+  requestedParishId: string
+  consentedAt: Date | string
+  possibleDuplicate?: boolean
+  matchedPersonId?: string | null
+  arbitrationResolution?: $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Date | string | null
+  decisionNote?: string | null
+  proposalSectionId?: string | null
+  proposalTeamId?: string | null
+  proposalById?: string | null
+  proposalSubmittedAt?: Date | string | null
+  proposalDecisionNote?: string | null
+  proposalReviewedById?: string | null
+  proposalReviewedAt?: Date | string | null
+  reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  createdAccountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1908,6 +2567,8 @@ export type PreRegistrationUpdateWithoutReviewedByInput = {
   originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1921,6 +2582,8 @@ export type PreRegistrationUpdateWithoutReviewedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   originParish?: Prisma.ParoisseUpdateOneWithoutPreRegistrationsOriginNestedInput
   requestedParish?: Prisma.ParoisseUpdateOneRequiredWithoutPreRegistrationsRequestedNestedInput
+  matchedPerson?: Prisma.PersonUpdateOneWithoutPreRegistrationMatchesNestedInput
+  arbitratedBy?: Prisma.AccountUpdateOneWithoutPreRegistrationArbitrationsNestedInput
   createdAccount?: Prisma.AccountUpdateOneWithoutPreRegistrationCreatedNestedInput
 }
 
@@ -1945,6 +2608,10 @@ export type PreRegistrationUncheckedUpdateWithoutReviewedByInput = {
   requestedParishId?: Prisma.StringFieldUpdateOperationsInput | string
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchedPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1980,6 +2647,10 @@ export type PreRegistrationUncheckedUpdateManyWithoutReviewedByInput = {
   requestedParishId?: Prisma.StringFieldUpdateOperationsInput | string
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchedPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2013,6 +2684,8 @@ export type PreRegistrationUpdateWithoutCreatedAccountInput = {
   originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2026,6 +2699,8 @@ export type PreRegistrationUpdateWithoutCreatedAccountInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   originParish?: Prisma.ParoisseUpdateOneWithoutPreRegistrationsOriginNestedInput
   requestedParish?: Prisma.ParoisseUpdateOneRequiredWithoutPreRegistrationsRequestedNestedInput
+  matchedPerson?: Prisma.PersonUpdateOneWithoutPreRegistrationMatchesNestedInput
+  arbitratedBy?: Prisma.AccountUpdateOneWithoutPreRegistrationArbitrationsNestedInput
   reviewedBy?: Prisma.AccountUpdateOneWithoutPreRegistrationReviewsNestedInput
 }
 
@@ -2050,6 +2725,10 @@ export type PreRegistrationUncheckedUpdateWithoutCreatedAccountInput = {
   requestedParishId?: Prisma.StringFieldUpdateOperationsInput | string
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchedPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2085,6 +2764,10 @@ export type PreRegistrationUncheckedUpdateManyWithoutCreatedAccountInput = {
   requestedParishId?: Prisma.StringFieldUpdateOperationsInput | string
   consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchedPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedByAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2095,6 +2778,123 @@ export type PreRegistrationUncheckedUpdateManyWithoutCreatedAccountInput = {
   proposalReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PreRegistrationUpdateWithoutArbitratedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPreRegistrationKindFieldUpdateOperationsInput | $Enums.PreRegistrationKind
+  status?: Prisma.EnumPreRegistrationStatusFieldUpdateOperationsInput | $Enums.PreRegistrationStatus
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sex?: Prisma.EnumSexFieldUpdateOperationsInput | $Enums.Sex
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposalDecisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalReviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  originParish?: Prisma.ParoisseUpdateOneWithoutPreRegistrationsOriginNestedInput
+  requestedParish?: Prisma.ParoisseUpdateOneRequiredWithoutPreRegistrationsRequestedNestedInput
+  matchedPerson?: Prisma.PersonUpdateOneWithoutPreRegistrationMatchesNestedInput
+  reviewedBy?: Prisma.AccountUpdateOneWithoutPreRegistrationReviewsNestedInput
+  createdAccount?: Prisma.AccountUpdateOneWithoutPreRegistrationCreatedNestedInput
+}
+
+export type PreRegistrationUncheckedUpdateWithoutArbitratedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPreRegistrationKindFieldUpdateOperationsInput | $Enums.PreRegistrationKind
+  status?: Prisma.EnumPreRegistrationStatusFieldUpdateOperationsInput | $Enums.PreRegistrationStatus
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sex?: Prisma.EnumSexFieldUpdateOperationsInput | $Enums.Sex
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originParishId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestedParishId?: Prisma.StringFieldUpdateOperationsInput | string
+  consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchedPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposalDecisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalReviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PreRegistrationUncheckedUpdateManyWithoutArbitratedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumPreRegistrationKindFieldUpdateOperationsInput | $Enums.PreRegistrationKind
+  status?: Prisma.EnumPreRegistrationStatusFieldUpdateOperationsInput | $Enums.PreRegistrationStatus
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sex?: Prisma.EnumSexFieldUpdateOperationsInput | $Enums.Sex
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originParishId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originMemberNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestedParishId?: Prisma.StringFieldUpdateOperationsInput | string
+  consentedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  possibleDuplicate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchedPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  arbitrationResolution?: Prisma.NullableEnumPreRegistrationArbitrationResolutionFieldUpdateOperationsInput | $Enums.PreRegistrationArbitrationResolution | null
+  arbitratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalSectionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalTeamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  proposalDecisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalReviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proposalReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2122,6 +2922,10 @@ export type PreRegistrationSelect<ExtArgs extends runtime.Types.Extensions.Inter
   requestedParishId?: boolean
   consentedAt?: boolean
   possibleDuplicate?: boolean
+  matchedPersonId?: boolean
+  arbitrationResolution?: boolean
+  arbitratedByAccountId?: boolean
+  arbitratedAt?: boolean
   decisionNote?: boolean
   proposalSectionId?: boolean
   proposalTeamId?: boolean
@@ -2137,6 +2941,8 @@ export type PreRegistrationSelect<ExtArgs extends runtime.Types.Extensions.Inter
   updatedAt?: boolean
   originParish?: boolean | Prisma.PreRegistration$originParishArgs<ExtArgs>
   requestedParish?: boolean | Prisma.ParoisseDefaultArgs<ExtArgs>
+  matchedPerson?: boolean | Prisma.PreRegistration$matchedPersonArgs<ExtArgs>
+  arbitratedBy?: boolean | Prisma.PreRegistration$arbitratedByArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.PreRegistration$reviewedByArgs<ExtArgs>
   createdAccount?: boolean | Prisma.PreRegistration$createdAccountArgs<ExtArgs>
 }, ExtArgs["result"]["preRegistration"]>
@@ -2162,6 +2968,10 @@ export type PreRegistrationSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   requestedParishId?: boolean
   consentedAt?: boolean
   possibleDuplicate?: boolean
+  matchedPersonId?: boolean
+  arbitrationResolution?: boolean
+  arbitratedByAccountId?: boolean
+  arbitratedAt?: boolean
   decisionNote?: boolean
   proposalSectionId?: boolean
   proposalTeamId?: boolean
@@ -2177,6 +2987,8 @@ export type PreRegistrationSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   updatedAt?: boolean
   originParish?: boolean | Prisma.PreRegistration$originParishArgs<ExtArgs>
   requestedParish?: boolean | Prisma.ParoisseDefaultArgs<ExtArgs>
+  matchedPerson?: boolean | Prisma.PreRegistration$matchedPersonArgs<ExtArgs>
+  arbitratedBy?: boolean | Prisma.PreRegistration$arbitratedByArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.PreRegistration$reviewedByArgs<ExtArgs>
   createdAccount?: boolean | Prisma.PreRegistration$createdAccountArgs<ExtArgs>
 }, ExtArgs["result"]["preRegistration"]>
@@ -2202,6 +3014,10 @@ export type PreRegistrationSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   requestedParishId?: boolean
   consentedAt?: boolean
   possibleDuplicate?: boolean
+  matchedPersonId?: boolean
+  arbitrationResolution?: boolean
+  arbitratedByAccountId?: boolean
+  arbitratedAt?: boolean
   decisionNote?: boolean
   proposalSectionId?: boolean
   proposalTeamId?: boolean
@@ -2217,6 +3033,8 @@ export type PreRegistrationSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   updatedAt?: boolean
   originParish?: boolean | Prisma.PreRegistration$originParishArgs<ExtArgs>
   requestedParish?: boolean | Prisma.ParoisseDefaultArgs<ExtArgs>
+  matchedPerson?: boolean | Prisma.PreRegistration$matchedPersonArgs<ExtArgs>
+  arbitratedBy?: boolean | Prisma.PreRegistration$arbitratedByArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.PreRegistration$reviewedByArgs<ExtArgs>
   createdAccount?: boolean | Prisma.PreRegistration$createdAccountArgs<ExtArgs>
 }, ExtArgs["result"]["preRegistration"]>
@@ -2242,6 +3060,10 @@ export type PreRegistrationSelectScalar = {
   requestedParishId?: boolean
   consentedAt?: boolean
   possibleDuplicate?: boolean
+  matchedPersonId?: boolean
+  arbitrationResolution?: boolean
+  arbitratedByAccountId?: boolean
+  arbitratedAt?: boolean
   decisionNote?: boolean
   proposalSectionId?: boolean
   proposalTeamId?: boolean
@@ -2257,22 +3079,28 @@ export type PreRegistrationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PreRegistrationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "referenceCode" | "kind" | "status" | "firstName" | "lastName" | "birthDate" | "sex" | "phone" | "email" | "guardianFirstName" | "guardianLastName" | "guardianPhone" | "guardianEmail" | "guardianRelationship" | "originParishId" | "originMemberNumber" | "requestedParishId" | "consentedAt" | "possibleDuplicate" | "decisionNote" | "proposalSectionId" | "proposalTeamId" | "proposalById" | "proposalSubmittedAt" | "proposalDecisionNote" | "proposalReviewedById" | "proposalReviewedAt" | "reviewedById" | "reviewedAt" | "createdAccountId" | "createdAt" | "updatedAt", ExtArgs["result"]["preRegistration"]>
+export type PreRegistrationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "referenceCode" | "kind" | "status" | "firstName" | "lastName" | "birthDate" | "sex" | "phone" | "email" | "guardianFirstName" | "guardianLastName" | "guardianPhone" | "guardianEmail" | "guardianRelationship" | "originParishId" | "originMemberNumber" | "requestedParishId" | "consentedAt" | "possibleDuplicate" | "matchedPersonId" | "arbitrationResolution" | "arbitratedByAccountId" | "arbitratedAt" | "decisionNote" | "proposalSectionId" | "proposalTeamId" | "proposalById" | "proposalSubmittedAt" | "proposalDecisionNote" | "proposalReviewedById" | "proposalReviewedAt" | "reviewedById" | "reviewedAt" | "createdAccountId" | "createdAt" | "updatedAt", ExtArgs["result"]["preRegistration"]>
 export type PreRegistrationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   originParish?: boolean | Prisma.PreRegistration$originParishArgs<ExtArgs>
   requestedParish?: boolean | Prisma.ParoisseDefaultArgs<ExtArgs>
+  matchedPerson?: boolean | Prisma.PreRegistration$matchedPersonArgs<ExtArgs>
+  arbitratedBy?: boolean | Prisma.PreRegistration$arbitratedByArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.PreRegistration$reviewedByArgs<ExtArgs>
   createdAccount?: boolean | Prisma.PreRegistration$createdAccountArgs<ExtArgs>
 }
 export type PreRegistrationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   originParish?: boolean | Prisma.PreRegistration$originParishArgs<ExtArgs>
   requestedParish?: boolean | Prisma.ParoisseDefaultArgs<ExtArgs>
+  matchedPerson?: boolean | Prisma.PreRegistration$matchedPersonArgs<ExtArgs>
+  arbitratedBy?: boolean | Prisma.PreRegistration$arbitratedByArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.PreRegistration$reviewedByArgs<ExtArgs>
   createdAccount?: boolean | Prisma.PreRegistration$createdAccountArgs<ExtArgs>
 }
 export type PreRegistrationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   originParish?: boolean | Prisma.PreRegistration$originParishArgs<ExtArgs>
   requestedParish?: boolean | Prisma.ParoisseDefaultArgs<ExtArgs>
+  matchedPerson?: boolean | Prisma.PreRegistration$matchedPersonArgs<ExtArgs>
+  arbitratedBy?: boolean | Prisma.PreRegistration$arbitratedByArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.PreRegistration$reviewedByArgs<ExtArgs>
   createdAccount?: boolean | Prisma.PreRegistration$createdAccountArgs<ExtArgs>
 }
@@ -2282,6 +3110,8 @@ export type $PreRegistrationPayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     originParish: Prisma.$ParoissePayload<ExtArgs> | null
     requestedParish: Prisma.$ParoissePayload<ExtArgs>
+    matchedPerson: Prisma.$PersonPayload<ExtArgs> | null
+    arbitratedBy: Prisma.$AccountPayload<ExtArgs> | null
     reviewedBy: Prisma.$AccountPayload<ExtArgs> | null
     createdAccount: Prisma.$AccountPayload<ExtArgs> | null
   }
@@ -2306,6 +3136,13 @@ export type $PreRegistrationPayload<ExtArgs extends runtime.Types.Extensions.Int
     requestedParishId: string
     consentedAt: Date
     possibleDuplicate: boolean
+    /**
+     * Personne candidate retenue ; avec FALSE_POSITIVE, elle reste l'hypothèse écartée.
+     */
+    matchedPersonId: string | null
+    arbitrationResolution: $Enums.PreRegistrationArbitrationResolution | null
+    arbitratedByAccountId: string | null
+    arbitratedAt: Date | null
     decisionNote: string | null
     proposalSectionId: string | null
     proposalTeamId: string | null
@@ -2715,6 +3552,8 @@ export interface Prisma__PreRegistrationClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   originParish<T extends Prisma.PreRegistration$originParishArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PreRegistration$originParishArgs<ExtArgs>>): Prisma.Prisma__ParoisseClient<runtime.Types.Result.GetResult<Prisma.$ParoissePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   requestedParish<T extends Prisma.ParoisseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParoisseDefaultArgs<ExtArgs>>): Prisma.Prisma__ParoisseClient<runtime.Types.Result.GetResult<Prisma.$ParoissePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  matchedPerson<T extends Prisma.PreRegistration$matchedPersonArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PreRegistration$matchedPersonArgs<ExtArgs>>): Prisma.Prisma__PersonClient<runtime.Types.Result.GetResult<Prisma.$PersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  arbitratedBy<T extends Prisma.PreRegistration$arbitratedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PreRegistration$arbitratedByArgs<ExtArgs>>): Prisma.Prisma__AccountClient<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   reviewedBy<T extends Prisma.PreRegistration$reviewedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PreRegistration$reviewedByArgs<ExtArgs>>): Prisma.Prisma__AccountClient<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdAccount<T extends Prisma.PreRegistration$createdAccountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PreRegistration$createdAccountArgs<ExtArgs>>): Prisma.Prisma__AccountClient<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -2766,6 +3605,10 @@ export interface PreRegistrationFieldRefs {
   readonly requestedParishId: Prisma.FieldRef<"PreRegistration", 'String'>
   readonly consentedAt: Prisma.FieldRef<"PreRegistration", 'DateTime'>
   readonly possibleDuplicate: Prisma.FieldRef<"PreRegistration", 'Boolean'>
+  readonly matchedPersonId: Prisma.FieldRef<"PreRegistration", 'String'>
+  readonly arbitrationResolution: Prisma.FieldRef<"PreRegistration", 'PreRegistrationArbitrationResolution'>
+  readonly arbitratedByAccountId: Prisma.FieldRef<"PreRegistration", 'String'>
+  readonly arbitratedAt: Prisma.FieldRef<"PreRegistration", 'DateTime'>
   readonly decisionNote: Prisma.FieldRef<"PreRegistration", 'String'>
   readonly proposalSectionId: Prisma.FieldRef<"PreRegistration", 'String'>
   readonly proposalTeamId: Prisma.FieldRef<"PreRegistration", 'String'>
@@ -3196,6 +4039,44 @@ export type PreRegistration$originParishArgs<ExtArgs extends runtime.Types.Exten
    */
   include?: Prisma.ParoisseInclude<ExtArgs> | null
   where?: Prisma.ParoisseWhereInput
+}
+
+/**
+ * PreRegistration.matchedPerson
+ */
+export type PreRegistration$matchedPersonArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Person
+   */
+  select?: Prisma.PersonSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Person
+   */
+  omit?: Prisma.PersonOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PersonInclude<ExtArgs> | null
+  where?: Prisma.PersonWhereInput
+}
+
+/**
+ * PreRegistration.arbitratedBy
+ */
+export type PreRegistration$arbitratedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Account
+   */
+  select?: Prisma.AccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Account
+   */
+  omit?: Prisma.AccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountInclude<ExtArgs> | null
+  where?: Prisma.AccountWhereInput
 }
 
 /**

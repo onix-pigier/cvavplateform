@@ -450,7 +450,8 @@ export const ModelName = {
   Backup: 'Backup',
   Resource: 'Resource',
   Action: 'Action',
-  Permission: 'Permission'
+  Permission: 'Permission',
+  ActivityParticipant: 'ActivityParticipant'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -466,7 +467,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "diocese" | "doyenne" | "ville" | "paroisse" | "section" | "team" | "teamLeadership" | "person" | "account" | "personRegistryEntry" | "role" | "userRole" | "fonction" | "governanceBody" | "mandate" | "grade" | "gradeHistory" | "gradeProposal" | "chefQualification" | "membership" | "preRegistration" | "tutor" | "membershipCard" | "activityType" | "activity" | "pilgrimageLogistics" | "presence" | "ceremonySession" | "ceremonyCandidate" | "spiritualOpinionRecord" | "feeGrid" | "contribution" | "payment" | "financialTransaction" | "requestType" | "certificateRequest" | "certificateValidationStep" | "certificate" | "documentRecord" | "libraryDocument" | "mediaAsset" | "notification" | "accountAccessRequest" | "broadcast" | "healthProfile" | "healthProfileConsent" | "dioceseSettings" | "publicContactRequest" | "newsletterSubscription" | "auditLog" | "backup" | "resource" | "action" | "permission"
+    modelProps: "diocese" | "doyenne" | "ville" | "paroisse" | "section" | "team" | "teamLeadership" | "person" | "account" | "personRegistryEntry" | "role" | "userRole" | "fonction" | "governanceBody" | "mandate" | "grade" | "gradeHistory" | "gradeProposal" | "chefQualification" | "membership" | "preRegistration" | "tutor" | "membershipCard" | "activityType" | "activity" | "pilgrimageLogistics" | "presence" | "ceremonySession" | "ceremonyCandidate" | "spiritualOpinionRecord" | "feeGrid" | "contribution" | "payment" | "financialTransaction" | "requestType" | "certificateRequest" | "certificateValidationStep" | "certificate" | "documentRecord" | "libraryDocument" | "mediaAsset" | "notification" | "accountAccessRequest" | "broadcast" | "healthProfile" | "healthProfileConsent" | "dioceseSettings" | "publicContactRequest" | "newsletterSubscription" | "auditLog" | "backup" | "resource" | "action" | "permission" | "activityParticipant"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4466,6 +4467,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ActivityParticipant: {
+      payload: Prisma.$ActivityParticipantPayload<ExtArgs>
+      fields: Prisma.ActivityParticipantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ActivityParticipantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityParticipantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ActivityParticipantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityParticipantPayload>
+        }
+        findFirst: {
+          args: Prisma.ActivityParticipantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityParticipantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ActivityParticipantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityParticipantPayload>
+        }
+        findMany: {
+          args: Prisma.ActivityParticipantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityParticipantPayload>[]
+        }
+        create: {
+          args: Prisma.ActivityParticipantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityParticipantPayload>
+        }
+        createMany: {
+          args: Prisma.ActivityParticipantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ActivityParticipantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityParticipantPayload>[]
+        }
+        delete: {
+          args: Prisma.ActivityParticipantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityParticipantPayload>
+        }
+        update: {
+          args: Prisma.ActivityParticipantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityParticipantPayload>
+        }
+        deleteMany: {
+          args: Prisma.ActivityParticipantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ActivityParticipantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ActivityParticipantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityParticipantPayload>[]
+        }
+        upsert: {
+          args: Prisma.ActivityParticipantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivityParticipantPayload>
+        }
+        aggregate: {
+          args: Prisma.ActivityParticipantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateActivityParticipant>
+        }
+        groupBy: {
+          args: Prisma.ActivityParticipantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivityParticipantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ActivityParticipantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivityParticipantCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4797,6 +4872,10 @@ export const PreRegistrationScalarFieldEnum = {
   requestedParishId: 'requestedParishId',
   consentedAt: 'consentedAt',
   possibleDuplicate: 'possibleDuplicate',
+  matchedPersonId: 'matchedPersonId',
+  arbitrationResolution: 'arbitrationResolution',
+  arbitratedByAccountId: 'arbitratedByAccountId',
+  arbitratedAt: 'arbitratedAt',
   decisionNote: 'decisionNote',
   proposalSectionId: 'proposalSectionId',
   proposalTeamId: 'proposalTeamId',
@@ -4844,7 +4923,10 @@ export type MembershipCardScalarFieldEnum = (typeof MembershipCardScalarFieldEnu
 export const ActivityTypeScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  requiresValidation: 'requiresValidation'
+  requiresValidation: 'requiresValidation',
+  requiresAuthorization: 'requiresAuthorization',
+  defaultRosterMode: 'defaultRosterMode',
+  closureDelayMinutes: 'closureDelayMinutes'
 } as const
 
 export type ActivityTypeScalarFieldEnum = (typeof ActivityTypeScalarFieldEnum)[keyof typeof ActivityTypeScalarFieldEnum]
@@ -4860,6 +4942,16 @@ export const ActivityScalarFieldEnum = {
   scopeType: 'scopeType',
   scopeId: 'scopeId',
   status: 'status',
+  authorizationRequired: 'authorizationRequired',
+  authorizingRequestId: 'authorizingRequestId',
+  rosterMode: 'rosterMode',
+  rosterStatus: 'rosterStatus',
+  rosterCompleteness: 'rosterCompleteness',
+  rosterFrozenAt: 'rosterFrozenAt',
+  rosterFrozenByAccountId: 'rosterFrozenByAccountId',
+  rosterDeadlineAt: 'rosterDeadlineAt',
+  rosterClosedAt: 'rosterClosedAt',
+  rosterClosedByAccountId: 'rosterClosedByAccountId',
   responsibleId: 'responsibleId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -4888,7 +4980,10 @@ export const PresenceScalarFieldEnum = {
   justification: 'justification',
   recordedById: 'recordedById',
   source: 'source',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  participantId: 'participantId',
+  status: 'status',
+  updatedAt: 'updatedAt'
 } as const
 
 export type PresenceScalarFieldEnum = (typeof PresenceScalarFieldEnum)[keyof typeof PresenceScalarFieldEnum]
@@ -4989,6 +5084,7 @@ export type FinancialTransactionScalarFieldEnum = (typeof FinancialTransactionSc
 
 export const RequestTypeScalarFieldEnum = {
   id: 'id',
+  code: 'code',
   name: 'name',
   requiredValidationLevel: 'requiredValidationLevel',
   generatesCertificate: 'generatesCertificate'
@@ -5003,6 +5099,7 @@ export const CertificateRequestScalarFieldEnum = {
   requiredValidationLevel: 'requiredValidationLevel',
   requesterId: 'requesterId',
   createdById: 'createdById',
+  activityId: 'activityId',
   status: 'status',
   level1ValidatorId: 'level1ValidatorId',
   level2ValidatorId: 'level2ValidatorId',
@@ -5023,6 +5120,7 @@ export const CertificateValidationStepScalarFieldEnum = {
   status: 'status',
   validatedByPersonId: 'validatedByPersonId',
   comment: 'comment',
+  overridden: 'overridden',
   validatedAt: 'validatedAt',
   createdAt: 'createdAt'
 } as const
@@ -5257,6 +5355,33 @@ export const PermissionScalarFieldEnum = {
 } as const
 
 export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof typeof PermissionScalarFieldEnum]
+
+
+export const ActivityParticipantScalarFieldEnum = {
+  id: 'id',
+  activityId: 'activityId',
+  personId: 'personId',
+  sourceMembershipId: 'sourceMembershipId',
+  status: 'status',
+  registeredAt: 'registeredAt',
+  confirmedAt: 'confirmedAt',
+  withdrawnAt: 'withdrawnAt',
+  territorySnapshotAt: 'territorySnapshotAt',
+  dioceseId: 'dioceseId',
+  deaneryId: 'deaneryId',
+  parishId: 'parishId',
+  sectionId: 'sectionId',
+  teamId: 'teamId',
+  dioceseNameSnapshot: 'dioceseNameSnapshot',
+  deaneryNameSnapshot: 'deaneryNameSnapshot',
+  parishNameSnapshot: 'parishNameSnapshot',
+  sectionNameSnapshot: 'sectionNameSnapshot',
+  teamNameSnapshot: 'teamNameSnapshot',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ActivityParticipantScalarFieldEnum = (typeof ActivityParticipantScalarFieldEnum)[keyof typeof ActivityParticipantScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -5566,6 +5691,20 @@ export type ListEnumPreRegistrationStatusFieldRefInput<$PrismaModel> = FieldRefI
 
 
 /**
+ * Reference to a field of type 'PreRegistrationArbitrationResolution'
+ */
+export type EnumPreRegistrationArbitrationResolutionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PreRegistrationArbitrationResolution'>
+    
+
+
+/**
+ * Reference to a field of type 'PreRegistrationArbitrationResolution[]'
+ */
+export type ListEnumPreRegistrationArbitrationResolutionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PreRegistrationArbitrationResolution[]'>
+    
+
+
+/**
  * Reference to a field of type 'CardStatus'
  */
 export type EnumCardStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CardStatus'>
@@ -5576,6 +5715,20 @@ export type EnumCardStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
  * Reference to a field of type 'CardStatus[]'
  */
 export type ListEnumCardStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CardStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ActivityRosterMode'
+ */
+export type EnumActivityRosterModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActivityRosterMode'>
+    
+
+
+/**
+ * Reference to a field of type 'ActivityRosterMode[]'
+ */
+export type ListEnumActivityRosterModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActivityRosterMode[]'>
     
 
 
@@ -5594,6 +5747,34 @@ export type ListEnumActivityStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'ActivityRosterStatus'
+ */
+export type EnumActivityRosterStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActivityRosterStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ActivityRosterStatus[]'
+ */
+export type ListEnumActivityRosterStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ActivityRosterStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'RosterCompleteness'
+ */
+export type EnumRosterCompletenessFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RosterCompleteness'>
+    
+
+
+/**
+ * Reference to a field of type 'RosterCompleteness[]'
+ */
+export type ListEnumRosterCompletenessFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RosterCompleteness[]'>
+    
+
+
+/**
  * Reference to a field of type 'AttendanceSource'
  */
 export type EnumAttendanceSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceSource'>
@@ -5604,6 +5785,20 @@ export type EnumAttendanceSourceFieldRefInput<$PrismaModel> = FieldRefInputType<
  * Reference to a field of type 'AttendanceSource[]'
  */
 export type ListEnumAttendanceSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceSource[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AttendanceStatus'
+ */
+export type EnumAttendanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AttendanceStatus[]'
+ */
+export type ListEnumAttendanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceStatus[]'>
     
 
 
@@ -5860,6 +6055,20 @@ export type ListEnumBackupTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 
 
 /**
+ * Reference to a field of type 'ParticipantStatus'
+ */
+export type EnumParticipantStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ParticipantStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ParticipantStatus[]'
+ */
+export type ListEnumParticipantStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ParticipantStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -6077,6 +6286,7 @@ export type GlobalOmitConfig = {
   resource?: Prisma.ResourceOmit
   action?: Prisma.ActionOmit
   permission?: Prisma.PermissionOmit
+  activityParticipant?: Prisma.ActivityParticipantOmit
 }
 
 /* Types for Logging */

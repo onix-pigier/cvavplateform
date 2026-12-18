@@ -20,46 +20,82 @@ export type ActivityTypeModel = runtime.Types.Result.DefaultSelection<Prisma.$Ac
 
 export type AggregateActivityType = {
   _count: ActivityTypeCountAggregateOutputType | null
+  _avg: ActivityTypeAvgAggregateOutputType | null
+  _sum: ActivityTypeSumAggregateOutputType | null
   _min: ActivityTypeMinAggregateOutputType | null
   _max: ActivityTypeMaxAggregateOutputType | null
+}
+
+export type ActivityTypeAvgAggregateOutputType = {
+  closureDelayMinutes: number | null
+}
+
+export type ActivityTypeSumAggregateOutputType = {
+  closureDelayMinutes: number | null
 }
 
 export type ActivityTypeMinAggregateOutputType = {
   id: string | null
   name: string | null
   requiresValidation: boolean | null
+  requiresAuthorization: boolean | null
+  defaultRosterMode: $Enums.ActivityRosterMode | null
+  closureDelayMinutes: number | null
 }
 
 export type ActivityTypeMaxAggregateOutputType = {
   id: string | null
   name: string | null
   requiresValidation: boolean | null
+  requiresAuthorization: boolean | null
+  defaultRosterMode: $Enums.ActivityRosterMode | null
+  closureDelayMinutes: number | null
 }
 
 export type ActivityTypeCountAggregateOutputType = {
   id: number
   name: number
   requiresValidation: number
+  requiresAuthorization: number
+  defaultRosterMode: number
+  closureDelayMinutes: number
   _all: number
 }
 
+
+export type ActivityTypeAvgAggregateInputType = {
+  closureDelayMinutes?: true
+}
+
+export type ActivityTypeSumAggregateInputType = {
+  closureDelayMinutes?: true
+}
 
 export type ActivityTypeMinAggregateInputType = {
   id?: true
   name?: true
   requiresValidation?: true
+  requiresAuthorization?: true
+  defaultRosterMode?: true
+  closureDelayMinutes?: true
 }
 
 export type ActivityTypeMaxAggregateInputType = {
   id?: true
   name?: true
   requiresValidation?: true
+  requiresAuthorization?: true
+  defaultRosterMode?: true
+  closureDelayMinutes?: true
 }
 
 export type ActivityTypeCountAggregateInputType = {
   id?: true
   name?: true
   requiresValidation?: true
+  requiresAuthorization?: true
+  defaultRosterMode?: true
+  closureDelayMinutes?: true
   _all?: true
 }
 
@@ -101,6 +137,18 @@ export type ActivityTypeAggregateArgs<ExtArgs extends runtime.Types.Extensions.I
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: ActivityTypeAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: ActivityTypeSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: ActivityTypeMinAggregateInputType
@@ -131,6 +179,8 @@ export type ActivityTypeGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   _count?: ActivityTypeCountAggregateInputType | true
+  _avg?: ActivityTypeAvgAggregateInputType
+  _sum?: ActivityTypeSumAggregateInputType
   _min?: ActivityTypeMinAggregateInputType
   _max?: ActivityTypeMaxAggregateInputType
 }
@@ -139,7 +189,12 @@ export type ActivityTypeGroupByOutputType = {
   id: string
   name: string
   requiresValidation: boolean
+  requiresAuthorization: boolean
+  defaultRosterMode: $Enums.ActivityRosterMode | null
+  closureDelayMinutes: number | null
   _count: ActivityTypeCountAggregateOutputType | null
+  _avg: ActivityTypeAvgAggregateOutputType | null
+  _sum: ActivityTypeSumAggregateOutputType | null
   _min: ActivityTypeMinAggregateOutputType | null
   _max: ActivityTypeMaxAggregateOutputType | null
 }
@@ -166,6 +221,9 @@ export type ActivityTypeWhereInput = {
   id?: Prisma.StringFilter<"ActivityType"> | string
   name?: Prisma.StringFilter<"ActivityType"> | string
   requiresValidation?: Prisma.BoolFilter<"ActivityType"> | boolean
+  requiresAuthorization?: Prisma.BoolFilter<"ActivityType"> | boolean
+  defaultRosterMode?: Prisma.EnumActivityRosterModeNullableFilter<"ActivityType"> | $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: Prisma.IntNullableFilter<"ActivityType"> | number | null
   activities?: Prisma.ActivityListRelationFilter
 }
 
@@ -173,6 +231,9 @@ export type ActivityTypeOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   requiresValidation?: Prisma.SortOrder
+  requiresAuthorization?: Prisma.SortOrder
+  defaultRosterMode?: Prisma.SortOrderInput | Prisma.SortOrder
+  closureDelayMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
   activities?: Prisma.ActivityOrderByRelationAggregateInput
 }
 
@@ -183,6 +244,9 @@ export type ActivityTypeWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ActivityTypeWhereInput[]
   NOT?: Prisma.ActivityTypeWhereInput | Prisma.ActivityTypeWhereInput[]
   requiresValidation?: Prisma.BoolFilter<"ActivityType"> | boolean
+  requiresAuthorization?: Prisma.BoolFilter<"ActivityType"> | boolean
+  defaultRosterMode?: Prisma.EnumActivityRosterModeNullableFilter<"ActivityType"> | $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: Prisma.IntNullableFilter<"ActivityType"> | number | null
   activities?: Prisma.ActivityListRelationFilter
 }, "id" | "name">
 
@@ -190,9 +254,14 @@ export type ActivityTypeOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   requiresValidation?: Prisma.SortOrder
+  requiresAuthorization?: Prisma.SortOrder
+  defaultRosterMode?: Prisma.SortOrderInput | Prisma.SortOrder
+  closureDelayMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ActivityTypeCountOrderByAggregateInput
+  _avg?: Prisma.ActivityTypeAvgOrderByAggregateInput
   _max?: Prisma.ActivityTypeMaxOrderByAggregateInput
   _min?: Prisma.ActivityTypeMinOrderByAggregateInput
+  _sum?: Prisma.ActivityTypeSumOrderByAggregateInput
 }
 
 export type ActivityTypeScalarWhereWithAggregatesInput = {
@@ -202,12 +271,18 @@ export type ActivityTypeScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"ActivityType"> | string
   name?: Prisma.StringWithAggregatesFilter<"ActivityType"> | string
   requiresValidation?: Prisma.BoolWithAggregatesFilter<"ActivityType"> | boolean
+  requiresAuthorization?: Prisma.BoolWithAggregatesFilter<"ActivityType"> | boolean
+  defaultRosterMode?: Prisma.EnumActivityRosterModeNullableWithAggregatesFilter<"ActivityType"> | $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: Prisma.IntNullableWithAggregatesFilter<"ActivityType"> | number | null
 }
 
 export type ActivityTypeCreateInput = {
   id?: string
   name: string
   requiresValidation?: boolean
+  requiresAuthorization?: boolean
+  defaultRosterMode?: $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: number | null
   activities?: Prisma.ActivityCreateNestedManyWithoutActivityTypeInput
 }
 
@@ -215,6 +290,9 @@ export type ActivityTypeUncheckedCreateInput = {
   id?: string
   name: string
   requiresValidation?: boolean
+  requiresAuthorization?: boolean
+  defaultRosterMode?: $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: number | null
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActivityTypeInput
 }
 
@@ -222,6 +300,9 @@ export type ActivityTypeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   requiresValidation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresAuthorization?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultRosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activities?: Prisma.ActivityUpdateManyWithoutActivityTypeNestedInput
 }
 
@@ -229,6 +310,9 @@ export type ActivityTypeUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   requiresValidation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresAuthorization?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultRosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActivityTypeNestedInput
 }
 
@@ -236,41 +320,79 @@ export type ActivityTypeCreateManyInput = {
   id?: string
   name: string
   requiresValidation?: boolean
+  requiresAuthorization?: boolean
+  defaultRosterMode?: $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: number | null
 }
 
 export type ActivityTypeUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   requiresValidation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresAuthorization?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultRosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ActivityTypeUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   requiresValidation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresAuthorization?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultRosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ActivityTypeCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   requiresValidation?: Prisma.SortOrder
+  requiresAuthorization?: Prisma.SortOrder
+  defaultRosterMode?: Prisma.SortOrder
+  closureDelayMinutes?: Prisma.SortOrder
+}
+
+export type ActivityTypeAvgOrderByAggregateInput = {
+  closureDelayMinutes?: Prisma.SortOrder
 }
 
 export type ActivityTypeMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   requiresValidation?: Prisma.SortOrder
+  requiresAuthorization?: Prisma.SortOrder
+  defaultRosterMode?: Prisma.SortOrder
+  closureDelayMinutes?: Prisma.SortOrder
 }
 
 export type ActivityTypeMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   requiresValidation?: Prisma.SortOrder
+  requiresAuthorization?: Prisma.SortOrder
+  defaultRosterMode?: Prisma.SortOrder
+  closureDelayMinutes?: Prisma.SortOrder
+}
+
+export type ActivityTypeSumOrderByAggregateInput = {
+  closureDelayMinutes?: Prisma.SortOrder
 }
 
 export type ActivityTypeScalarRelationFilter = {
   is?: Prisma.ActivityTypeWhereInput
   isNot?: Prisma.ActivityTypeWhereInput
+}
+
+export type NullableEnumActivityRosterModeFieldUpdateOperationsInput = {
+  set?: $Enums.ActivityRosterMode | null
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type ActivityTypeCreateNestedOneWithoutActivitiesInput = {
@@ -291,12 +413,18 @@ export type ActivityTypeCreateWithoutActivitiesInput = {
   id?: string
   name: string
   requiresValidation?: boolean
+  requiresAuthorization?: boolean
+  defaultRosterMode?: $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: number | null
 }
 
 export type ActivityTypeUncheckedCreateWithoutActivitiesInput = {
   id?: string
   name: string
   requiresValidation?: boolean
+  requiresAuthorization?: boolean
+  defaultRosterMode?: $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: number | null
 }
 
 export type ActivityTypeCreateOrConnectWithoutActivitiesInput = {
@@ -319,12 +447,18 @@ export type ActivityTypeUpdateWithoutActivitiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   requiresValidation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresAuthorization?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultRosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ActivityTypeUncheckedUpdateWithoutActivitiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   requiresValidation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresAuthorization?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultRosterMode?: Prisma.NullableEnumActivityRosterModeFieldUpdateOperationsInput | $Enums.ActivityRosterMode | null
+  closureDelayMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 
@@ -362,6 +496,9 @@ export type ActivityTypeSelect<ExtArgs extends runtime.Types.Extensions.Internal
   id?: boolean
   name?: boolean
   requiresValidation?: boolean
+  requiresAuthorization?: boolean
+  defaultRosterMode?: boolean
+  closureDelayMinutes?: boolean
   activities?: boolean | Prisma.ActivityType$activitiesArgs<ExtArgs>
   _count?: boolean | Prisma.ActivityTypeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["activityType"]>
@@ -370,21 +507,30 @@ export type ActivityTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   name?: boolean
   requiresValidation?: boolean
+  requiresAuthorization?: boolean
+  defaultRosterMode?: boolean
+  closureDelayMinutes?: boolean
 }, ExtArgs["result"]["activityType"]>
 
 export type ActivityTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   requiresValidation?: boolean
+  requiresAuthorization?: boolean
+  defaultRosterMode?: boolean
+  closureDelayMinutes?: boolean
 }, ExtArgs["result"]["activityType"]>
 
 export type ActivityTypeSelectScalar = {
   id?: boolean
   name?: boolean
   requiresValidation?: boolean
+  requiresAuthorization?: boolean
+  defaultRosterMode?: boolean
+  closureDelayMinutes?: boolean
 }
 
-export type ActivityTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "requiresValidation", ExtArgs["result"]["activityType"]>
+export type ActivityTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "requiresValidation" | "requiresAuthorization" | "defaultRosterMode" | "closureDelayMinutes", ExtArgs["result"]["activityType"]>
 export type ActivityTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activities?: boolean | Prisma.ActivityType$activitiesArgs<ExtArgs>
   _count?: boolean | Prisma.ActivityTypeCountOutputTypeDefaultArgs<ExtArgs>
@@ -401,6 +547,9 @@ export type $ActivityTypePayload<ExtArgs extends runtime.Types.Extensions.Intern
     id: string
     name: string
     requiresValidation: boolean
+    requiresAuthorization: boolean
+    defaultRosterMode: $Enums.ActivityRosterMode | null
+    closureDelayMinutes: number | null
   }, ExtArgs["result"]["activityType"]>
   composites: {}
 }
@@ -828,6 +977,9 @@ export interface ActivityTypeFieldRefs {
   readonly id: Prisma.FieldRef<"ActivityType", 'String'>
   readonly name: Prisma.FieldRef<"ActivityType", 'String'>
   readonly requiresValidation: Prisma.FieldRef<"ActivityType", 'Boolean'>
+  readonly requiresAuthorization: Prisma.FieldRef<"ActivityType", 'Boolean'>
+  readonly defaultRosterMode: Prisma.FieldRef<"ActivityType", 'ActivityRosterMode'>
+  readonly closureDelayMinutes: Prisma.FieldRef<"ActivityType", 'Int'>
 }
     
 
