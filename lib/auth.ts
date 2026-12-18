@@ -97,7 +97,8 @@ export async function buildSessionPayload(accountId: string): Promise<SessionPay
   };
 }
 
-export async function createSession(accountId: string): Promise<void> {
+/** Ouvre la session et renvoie son contenu (rôles), pour choisir la destination. */
+export async function createSession(accountId: string): Promise<SessionPayload> {
   const payload = await buildSessionPayload(accountId);
   const token = await new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
@@ -115,6 +116,7 @@ export async function createSession(accountId: string): Promise<void> {
     path: "/",
     maxAge: SESSION_DURATION_SECONDS,
   });
+  return payload;
 }
 
 /** Issues a short-lived, restricted session used only to replace an initial credential. */

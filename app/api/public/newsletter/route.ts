@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { jsonData, jsonError } from "@/lib/http";
-import { logger } from "@/lib/logger";
+import { errorCode, logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { consumeRateLimit } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/client-ip";
 
 const newsletterSchema = z.object({
   email: z.string().trim().email().max(160),
@@ -11,7 +12,7 @@ const newsletterSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = clientIp(request.headers) ?? "unknown";
   const rate = consumeRateLimit(`public-newsletter:${ip}`, 3, 60 * 60 * 1000);
   if (!rate.allowed) return jsonError("RATE_LIMITED", "Trop de demandes. Réessayez plus tard.", 429, request);
 
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
     logger.info("newsletter_subscription_received");
     return jsonData({ accepted: true }, undefined, { status: 201 });
   } catch (error) {
-    logger.error("newsletter_subscription_failed", { error });
+    logger.error("newsletter_subscription_failed", { code: errorCode(error) });
     return jsonError("NEWSLETTER_UNAVAILABLE", "L’inscription est momentanément indisponible.", 503, request);
   }
 }

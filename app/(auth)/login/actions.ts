@@ -5,8 +5,16 @@ import type { Route } from "next";
 import { prisma } from "@/lib/prisma";
 import { createPasswordChangeSession, createSession, hashPassword, verifyPassword } from "@/lib/auth";
 import { randomBytes } from "node:crypto";
-import { consumeRateLimit } from "@/lib/rate-limit";
+import { headers } from "next/headers";
+import { consumeLoginAttempt } from "@/lib/login-throttle";
+import { clientIp } from "@/lib/client-ip";
 import { logger } from "@/lib/logger";
+import { roleHomePath, safeNextPath } from "@/lib/role-home";
+
+// Empreinte factice (calculée une fois) : un compte absent ou inactif coûte le
+// même calcul bcrypt qu'un mauvais mot de passe, sans écart de temps révélateur.
+let dummyHash: Promise<string> | undefined;
+const getDummyHash = () => (dummyHash ??= hashPassword(randomBytes(32).toString("base64url")));
 
 export interface LoginState {
   error?: string;
@@ -30,11 +38,13 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     };
   }
 
-  const rate = consumeRateLimit(`login:${username.toLocaleLowerCase("fr-FR")}`, 5, 15 * 60 * 1000);
-  if (!rate.allowed) return { error: "Trop de tentatives. Réessayez dans quelques minutes." };
+  if (!consumeLoginAttempt(clientIp(await headers()) ?? "unknown", username)) {
+    return { error: "Trop de tentatives. Réessayez dans quelques minutes." };
+  }
 
   const account = await prisma.account.findUnique({ where: { username } });
   if (!account || account.status !== "ACTIVE") {
+    await verifyPassword(password, await getDummyHash());
     logger.warn("login_rejected", { reason: "invalid_account" });
     return {
       fieldErrors: {
@@ -70,28 +80,9 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     redirect("/change-password" as Route);
   }
 
-  const now = new Date();
-  const assignments = await prisma.userRole.findMany({ where: { accountId: account.id, startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] }, include: { role: true } });
-  await createSession(account.id);
-  // Only accept same-origin relative destinations. URL parsing also rejects
-  // protocol-relative and backslash-based external redirects.
-  let safeNext: string | null = null;
-  if (nextUrl && !nextUrl.startsWith("//") && !nextUrl.includes("\\")) {
-    try {
-      const destination = new URL(nextUrl, "https://cvav.invalid");
-      if (destination.origin === "https://cvav.invalid" && destination.pathname !== "/login" && destination.pathname !== "/change-password") {
-        safeNext = `${destination.pathname}${destination.search}${destination.hash}`;
-      }
-    } catch {
-      // Invalid destination: continue with the role-based default below.
-    }
-  }
+  const session = await createSession(account.id);
+  // ?next= n'est suivi que vers un espace interne (chemin normalisé vérifié).
+  const safeNext = safeNextPath(nextUrl);
   if (safeNext) redirect(safeNext as Route);
-  if (assignments.length === 1) {
-    const assignment = assignments[0];
-    if (assignment?.role.code === "MILITANT") redirect("/militant/dashboard");
-    const adminCodes = new Set(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE", "CHEF", "AUMONIER_DIOCESE", "AUMONIER_DOYENNE", "AUMONIER_PAROISSE"]);
-    if (assignment && adminCodes.has(assignment.role.code)) redirect(`/admin/dashboard?role=${encodeURIComponent(assignment.role.code)}&scopeId=${encodeURIComponent(assignment.scopeId ?? "")}`);
-  }
-  redirect("/espace");
+  redirect(roleHomePath(session.roles) as Route);
 }

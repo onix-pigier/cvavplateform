@@ -29,3 +29,12 @@ export const logger = {
   warn: (message: string, context?: LogContext) => write("warn", message, context),
   error: (message: string, context?: LogContext) => write("error", message, context),
 };
+
+/**
+ * Code d'erreur journalisable sans données personnelles : le code Prisma
+ * (ex. P2002) ou le nom de l'erreur, jamais son message (qui peut citer des valeurs saisies).
+ */
+export function errorCode(error: unknown): string {
+  if (error && typeof error === "object" && "code" in error && typeof error.code === "string") return error.code;
+  return error instanceof Error ? error.name : "UNKNOWN";
+}

@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { jsonData, jsonError } from "@/lib/http";
-import { logger } from "@/lib/logger";
+import { errorCode, logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { consumeRateLimit } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/client-ip";
 
 const contactSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -15,7 +16,7 @@ const contactSchema = z.object({
 });
 
 function clientKey(request: Request) {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  return clientIp(request.headers) ?? "unknown";
 }
 
 export async function POST(request: Request) {
@@ -46,7 +47,7 @@ export async function POST(request: Request) {
     logger.info("public_contact_received", { subject: input.subject });
     return jsonData({ accepted: true }, undefined, { status: 201 });
   } catch (error) {
-    logger.error("public_contact_failed", { error });
+    logger.error("public_contact_failed", { code: errorCode(error) });
     return jsonError("CONTACT_UNAVAILABLE", "Le formulaire est momentanément indisponible.", 503, request);
   }
 }

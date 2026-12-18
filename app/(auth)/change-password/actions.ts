@@ -1,9 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import type { Route } from "next";
 import { z } from "zod";
 import { createSession, getPasswordChangeSession, hashPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { roleHomePath } from "@/lib/role-home";
 
 export type ChangePasswordState = { error?: string };
 
@@ -39,6 +41,7 @@ export async function changeInitialPassword(_previous: ChangePasswordState, form
   });
 
   if (!changed) return { error: "Le secret temporaire a déjà été utilisé ou votre compte a changé. Reconnectez-vous." };
-  await createSession(setupSession.accountId);
-  redirect("/espace");
+  // Même destination qu'une connexion normale, sans repasser par /espace.
+  const session = await createSession(setupSession.accountId);
+  redirect(roleHomePath(session.roles) as Route);
 }
