@@ -1,6 +1,7 @@
 {
   "name": "cvav-platform",
   "version": "0.1.0",
+  "type": "module",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -24,7 +25,7 @@
     "test:ci": "npm test && node --import tsx tests/support/require-ci-env.ts && npm run test:integration && npm run test:functional && npm run test:contract",
     "test:unit": "node --import tsx --test tests/unit/*.test.ts",
     "test:integration": "node --import tsx --test tests/integration/*.test.ts",
-    "test:functional": "node --import tsx --test tests/functional/*.test.ts",
+    "test:functional": "node --import tsx --test --test-concurrency=1 tests/functional/*.test.ts",
     "test:security": "node --import tsx --test tests/security/*.test.ts",
     "test:regression": "node --import tsx --test tests/regression/*.test.ts",
     "test:fuzz": "node --import tsx --test tests/fuzz/*.test.ts",

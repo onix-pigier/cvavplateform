@@ -1,8 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  agentRules: false,
   typedRoutes: true,
   poweredByHeader: false,
+  allowedDevOrigins: ["192.168.1.16"],
+  images: {
+    qualities: [75, 90],
+  },
   async headers() {
     return [{
       source: "/(.*)",
