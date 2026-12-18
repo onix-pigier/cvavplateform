@@ -47,6 +47,7 @@ export async function middleware(req: NextRequest) {
 
   const isMilitantRoute = pathname.startsWith("/militant");
   const isAdminRoute = pathname.startsWith("/admin");
+  const isScreensGallery = pathname === "/ecrans" || pathname.startsWith("/ecrans/");
   const isPasswordChangeRoute = pathname === "/change-password";
 
   if (session?.mustChangePassword) {
@@ -60,6 +61,15 @@ export async function middleware(req: NextRequest) {
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("next", `${pathname}${req.nextUrl.search}`);
     return NextResponse.redirect(loginUrl);
+  }
+
+  // Galerie des maquettes : administrateurs uniquement (revérifié en base
+  // par app/ecrans/layout.tsx).
+  if (isScreensGallery) {
+    if (!session) return NextResponse.redirect(new URL("/login", req.url));
+    if (!hasAnyRole(session, ["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"])) {
+      return NextResponse.redirect(new URL("/espace", req.url));
+    }
   }
 
   if (isAdminRoute) {
@@ -85,5 +95,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/militant/:path*", "/admin/:path*", "/espace/:path*", "/api/:path*", "/change-password"],
+  matcher: ["/militant/:path*", "/admin/:path*", "/ecrans", "/ecrans/:path*", "/espace/:path*", "/api/:path*", "/change-password"],
 };
