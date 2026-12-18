@@ -12,14 +12,16 @@ if (!databaseUrl || !baseUrl || !secret || secret.length < 32) throw new Error("
 const prisma = new pg.Client({ connectionString: databaseUrl });
 test.beforeAll(async () => prisma.connect());
 
-test("AttendanceSheet reste utilisable à 360 px et enregistre le pointage", async ({ page, context }) => {
+test("la feuille d’émargement d’un roster gelé fonctionne à 360 px", async ({ page, context }) => {
   const { rows: [account] } = await prisma.query(`SELECT a.id, a."personId", a.username, a."sessionVersion", a."passwordChangeRequired", json_agg(json_build_object('roleCode', r.code, 'scopeType', ur."scopeType", 'scopeId', ur."scopeId")) AS roles FROM accounts a JOIN user_roles ur ON ur."accountId" = a.id JOIN roles r ON r.id = ur."roleId" WHERE a.username = $1 AND ur."endDate" IS NULL GROUP BY a.id`, ["test-chef-equipe"]);
   const { rows: [target] } = await prisma.query(`SELECT p.id, p."firstName", p."lastName", m."teamId" FROM accounts a JOIN persons p ON p.id = a."personId" JOIN memberships m ON m."personId" = p.id WHERE a.username = $1 AND m."isActive" = true AND m."endDate" IS NULL LIMIT 1`, ["test-target-militant"]);
   const { rows: [activityType] } = await prisma.query(`SELECT id FROM activity_types WHERE name = $1`, ["Réunion"]);
   if (!account || !target || !activityType || !target.teamId) throw new Error("Fixtures Playwright manquantes dans app_test.");
   const name = `Présence mobile ${randomUUID().slice(0, 8)}`;
   const activityId = randomUUID();
-  await prisma.query(`INSERT INTO activities (id, name, "activityTypeId", "startDate", "endDate", location, "scopeType", "scopeId", status, "createdAt", "updatedAt") VALUES ($1,$2,$3,$4,$5,$6,'EQUIPE',$7,'PLANNED',now(),now())`, [activityId, name, activityType.id, new Date("2026-11-14T09:00:00.000Z"), new Date("2026-11-14T11:00:00.000Z"), "Équipe de test", target.teamId]);
+  const participantId = randomUUID();
+  await prisma.query(`INSERT INTO activities (id, name, "activityTypeId", "startDate", "endDate", location, "scopeType", "scopeId", status, "rosterMode", "rosterStatus", "rosterCompleteness", "createdAt", "updatedAt") VALUES ($1,$2,$3,$4,$5,$6,'EQUIPE',$7,'PLANNED','EXPLICIT','FROZEN','COMPLETE',now(),now())`, [activityId, name, activityType.id, new Date("2026-11-14T09:00:00.000Z"), new Date("2026-11-14T11:00:00.000Z"), "Équipe de test", target.teamId]);
+  await prisma.query(`INSERT INTO activity_participants (id, "activityId", "personId", status, "territorySnapshotAt", "teamId", "createdAt", "updatedAt") VALUES ($1,$2,$3,'CONFIRMED',now(),$4,now(),now())`, [participantId, activityId, target.id, target.teamId]);
 
   try {
     const token = await new SignJWT({
@@ -39,16 +41,21 @@ test("AttendanceSheet reste utilisable à 360 px et enregistre le pointage", asy
     const overflow = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
     expect(overflow.page, `débordement horizontal à 360px: ${JSON.stringify(overflow)}`).toBeLessThanOrEqual(overflow.viewport);
 
-    const presentButton = page.getByRole("button", { name: `Marquer ${target.firstName} ${target.lastName} présent` });
-    await expect(presentButton).toBeVisible();
-    await presentButton.click();
+    // Présent s'enregistre en un seul geste, sans bouton de validation.
+    const status = page.getByRole("group", { name: `Statut de ${target.firstName} ${target.lastName}` });
+    await expect(status).toBeVisible();
+    await status.getByText("Présent", { exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Pointage enregistré." })).toBeVisible();
-    await expect(page.getByText("Présent", { exact: true }).first()).toBeVisible();
-    const { rows: [saved] } = await prisma.query(`SELECT present, "recordedById" FROM presences WHERE "activityId"=$1 AND "personId"=$2`, [activityId, target.id]);
+    await expect(status.getByRole("radio", { name: "Présent" })).toBeChecked();
+    await expect(page.getByRole("button", { name: /Enregistrer le pointage/ })).toHaveCount(0);
+    const { rows: [saved] } = await prisma.query(`SELECT present, status, "participantId", "recordedById" FROM presences WHERE "activityId"=$1 AND "personId"=$2`, [activityId, target.id]);
     expect(saved?.present).toBe(true);
+    expect(saved?.status).toBe("PRESENT");
+    expect(saved?.participantId).toBe(participantId);
     expect(saved?.recordedById).toBe(account.id);
   } finally {
     await prisma.query(`DELETE FROM presences WHERE "activityId"=$1`, [activityId]);
+    await prisma.query(`DELETE FROM activity_participants WHERE "activityId"=$1`, [activityId]);
     await prisma.query(`DELETE FROM activities WHERE id=$1`, [activityId]);
   }
 });

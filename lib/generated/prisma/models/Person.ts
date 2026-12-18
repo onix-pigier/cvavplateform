@@ -247,6 +247,7 @@ export type PersonWhereInput = {
   status?: Prisma.EnumPersonStatusFilter<"Person"> | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFilter<"Person"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Person"> | Date | string
+  activityParticipants?: Prisma.ActivityParticipantListRelationFilter
   account?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   memberships?: Prisma.MembershipListRelationFilter
   teamLeaderships?: Prisma.TeamLeadershipListRelationFilter
@@ -272,6 +273,7 @@ export type PersonWhereInput = {
   healthProfile?: Prisma.XOR<Prisma.HealthProfileNullableScalarRelationFilter, Prisma.HealthProfileWhereInput> | null
   mediaAssets?: Prisma.MediaAssetListRelationFilter
   registryEntries?: Prisma.PersonRegistryEntryListRelationFilter
+  preRegistrationMatches?: Prisma.PreRegistrationListRelationFilter
 }
 
 export type PersonOrderByWithRelationInput = {
@@ -288,6 +290,7 @@ export type PersonOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  activityParticipants?: Prisma.ActivityParticipantOrderByRelationAggregateInput
   account?: Prisma.AccountOrderByWithRelationInput
   memberships?: Prisma.MembershipOrderByRelationAggregateInput
   teamLeaderships?: Prisma.TeamLeadershipOrderByRelationAggregateInput
@@ -313,6 +316,7 @@ export type PersonOrderByWithRelationInput = {
   healthProfile?: Prisma.HealthProfileOrderByWithRelationInput
   mediaAssets?: Prisma.MediaAssetOrderByRelationAggregateInput
   registryEntries?: Prisma.PersonRegistryEntryOrderByRelationAggregateInput
+  preRegistrationMatches?: Prisma.PreRegistrationOrderByRelationAggregateInput
 }
 
 export type PersonWhereUniqueInput = Prisma.AtLeast<{
@@ -332,6 +336,7 @@ export type PersonWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumPersonStatusFilter<"Person"> | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFilter<"Person"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Person"> | Date | string
+  activityParticipants?: Prisma.ActivityParticipantListRelationFilter
   account?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
   memberships?: Prisma.MembershipListRelationFilter
   teamLeaderships?: Prisma.TeamLeadershipListRelationFilter
@@ -357,6 +362,7 @@ export type PersonWhereUniqueInput = Prisma.AtLeast<{
   healthProfile?: Prisma.XOR<Prisma.HealthProfileNullableScalarRelationFilter, Prisma.HealthProfileWhereInput> | null
   mediaAssets?: Prisma.MediaAssetListRelationFilter
   registryEntries?: Prisma.PersonRegistryEntryListRelationFilter
+  preRegistrationMatches?: Prisma.PreRegistrationListRelationFilter
 }, "id">
 
 export type PersonOrderByWithAggregationInput = {
@@ -411,6 +417,7 @@ export type PersonCreateInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -436,6 +443,7 @@ export type PersonCreateInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateInput = {
@@ -452,6 +460,7 @@ export type PersonUncheckedCreateInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -477,6 +486,7 @@ export type PersonUncheckedCreateInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUpdateInput = {
@@ -493,6 +503,7 @@ export type PersonUpdateInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -518,6 +529,7 @@ export type PersonUpdateInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateInput = {
@@ -534,6 +546,7 @@ export type PersonUncheckedUpdateInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -559,6 +572,7 @@ export type PersonUncheckedUpdateInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateManyInput = {
@@ -819,6 +833,22 @@ export type PersonUpdateOneRequiredWithoutMembershipsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PersonUpdateToOneWithWhereWithoutMembershipsInput, Prisma.PersonUpdateWithoutMembershipsInput>, Prisma.PersonUncheckedUpdateWithoutMembershipsInput>
 }
 
+export type PersonCreateNestedOneWithoutPreRegistrationMatchesInput = {
+  create?: Prisma.XOR<Prisma.PersonCreateWithoutPreRegistrationMatchesInput, Prisma.PersonUncheckedCreateWithoutPreRegistrationMatchesInput>
+  connectOrCreate?: Prisma.PersonCreateOrConnectWithoutPreRegistrationMatchesInput
+  connect?: Prisma.PersonWhereUniqueInput
+}
+
+export type PersonUpdateOneWithoutPreRegistrationMatchesNestedInput = {
+  create?: Prisma.XOR<Prisma.PersonCreateWithoutPreRegistrationMatchesInput, Prisma.PersonUncheckedCreateWithoutPreRegistrationMatchesInput>
+  connectOrCreate?: Prisma.PersonCreateOrConnectWithoutPreRegistrationMatchesInput
+  upsert?: Prisma.PersonUpsertWithoutPreRegistrationMatchesInput
+  disconnect?: Prisma.PersonWhereInput | boolean
+  delete?: Prisma.PersonWhereInput | boolean
+  connect?: Prisma.PersonWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PersonUpdateToOneWithWhereWithoutPreRegistrationMatchesInput, Prisma.PersonUpdateWithoutPreRegistrationMatchesInput>, Prisma.PersonUncheckedUpdateWithoutPreRegistrationMatchesInput>
+}
+
 export type PersonCreateNestedOneWithoutTutorsAsMinorInput = {
   create?: Prisma.XOR<Prisma.PersonCreateWithoutTutorsAsMinorInput, Prisma.PersonUncheckedCreateWithoutTutorsAsMinorInput>
   connectOrCreate?: Prisma.PersonCreateOrConnectWithoutTutorsAsMinorInput
@@ -1041,6 +1071,20 @@ export type PersonUpdateOneRequiredWithoutHealthProfileNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PersonUpdateToOneWithWhereWithoutHealthProfileInput, Prisma.PersonUpdateWithoutHealthProfileInput>, Prisma.PersonUncheckedUpdateWithoutHealthProfileInput>
 }
 
+export type PersonCreateNestedOneWithoutActivityParticipantsInput = {
+  create?: Prisma.XOR<Prisma.PersonCreateWithoutActivityParticipantsInput, Prisma.PersonUncheckedCreateWithoutActivityParticipantsInput>
+  connectOrCreate?: Prisma.PersonCreateOrConnectWithoutActivityParticipantsInput
+  connect?: Prisma.PersonWhereUniqueInput
+}
+
+export type PersonUpdateOneRequiredWithoutActivityParticipantsNestedInput = {
+  create?: Prisma.XOR<Prisma.PersonCreateWithoutActivityParticipantsInput, Prisma.PersonUncheckedCreateWithoutActivityParticipantsInput>
+  connectOrCreate?: Prisma.PersonCreateOrConnectWithoutActivityParticipantsInput
+  upsert?: Prisma.PersonUpsertWithoutActivityParticipantsInput
+  connect?: Prisma.PersonWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PersonUpdateToOneWithWhereWithoutActivityParticipantsInput, Prisma.PersonUpdateWithoutActivityParticipantsInput>, Prisma.PersonUncheckedUpdateWithoutActivityParticipantsInput>
+}
+
 export type PersonCreateWithoutTeamLeadershipsInput = {
   id?: string
   firstName: string
@@ -1055,6 +1099,7 @@ export type PersonCreateWithoutTeamLeadershipsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   mandatesHeld?: Prisma.MandateCreateNestedManyWithoutPersonInput
@@ -1079,6 +1124,7 @@ export type PersonCreateWithoutTeamLeadershipsInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutTeamLeadershipsInput = {
@@ -1095,6 +1141,7 @@ export type PersonUncheckedCreateWithoutTeamLeadershipsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   mandatesHeld?: Prisma.MandateUncheckedCreateNestedManyWithoutPersonInput
@@ -1119,6 +1166,7 @@ export type PersonUncheckedCreateWithoutTeamLeadershipsInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutTeamLeadershipsInput = {
@@ -1151,6 +1199,7 @@ export type PersonUpdateWithoutTeamLeadershipsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   mandatesHeld?: Prisma.MandateUpdateManyWithoutPersonNestedInput
@@ -1175,6 +1224,7 @@ export type PersonUpdateWithoutTeamLeadershipsInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutTeamLeadershipsInput = {
@@ -1191,6 +1241,7 @@ export type PersonUncheckedUpdateWithoutTeamLeadershipsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   mandatesHeld?: Prisma.MandateUncheckedUpdateManyWithoutPersonNestedInput
@@ -1215,6 +1266,7 @@ export type PersonUncheckedUpdateWithoutTeamLeadershipsInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutAccountInput = {
@@ -1231,6 +1283,7 @@ export type PersonCreateWithoutAccountInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
   mandatesHeld?: Prisma.MandateCreateNestedManyWithoutPersonInput
@@ -1255,6 +1308,7 @@ export type PersonCreateWithoutAccountInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutAccountInput = {
@@ -1271,6 +1325,7 @@ export type PersonUncheckedCreateWithoutAccountInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
   mandatesHeld?: Prisma.MandateUncheckedCreateNestedManyWithoutPersonInput
@@ -1295,6 +1350,7 @@ export type PersonUncheckedCreateWithoutAccountInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutAccountInput = {
@@ -1327,6 +1383,7 @@ export type PersonUpdateWithoutAccountInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
   mandatesHeld?: Prisma.MandateUpdateManyWithoutPersonNestedInput
@@ -1351,6 +1408,7 @@ export type PersonUpdateWithoutAccountInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutAccountInput = {
@@ -1367,6 +1425,7 @@ export type PersonUncheckedUpdateWithoutAccountInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
   mandatesHeld?: Prisma.MandateUncheckedUpdateManyWithoutPersonNestedInput
@@ -1391,6 +1450,7 @@ export type PersonUncheckedUpdateWithoutAccountInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutRegistryEntriesInput = {
@@ -1407,6 +1467,7 @@ export type PersonCreateWithoutRegistryEntriesInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -1431,6 +1492,7 @@ export type PersonCreateWithoutRegistryEntriesInput = {
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutRegistryEntriesInput = {
@@ -1447,6 +1509,7 @@ export type PersonUncheckedCreateWithoutRegistryEntriesInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -1471,6 +1534,7 @@ export type PersonUncheckedCreateWithoutRegistryEntriesInput = {
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutRegistryEntriesInput = {
@@ -1503,6 +1567,7 @@ export type PersonUpdateWithoutRegistryEntriesInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -1527,6 +1592,7 @@ export type PersonUpdateWithoutRegistryEntriesInput = {
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutRegistryEntriesInput = {
@@ -1543,6 +1609,7 @@ export type PersonUncheckedUpdateWithoutRegistryEntriesInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -1567,6 +1634,7 @@ export type PersonUncheckedUpdateWithoutRegistryEntriesInput = {
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutMandatesHeldInput = {
@@ -1583,6 +1651,7 @@ export type PersonCreateWithoutMandatesHeldInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -1607,6 +1676,7 @@ export type PersonCreateWithoutMandatesHeldInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutMandatesHeldInput = {
@@ -1623,6 +1693,7 @@ export type PersonUncheckedCreateWithoutMandatesHeldInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -1647,6 +1718,7 @@ export type PersonUncheckedCreateWithoutMandatesHeldInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutMandatesHeldInput = {
@@ -1679,6 +1751,7 @@ export type PersonUpdateWithoutMandatesHeldInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -1703,6 +1776,7 @@ export type PersonUpdateWithoutMandatesHeldInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutMandatesHeldInput = {
@@ -1719,6 +1793,7 @@ export type PersonUncheckedUpdateWithoutMandatesHeldInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -1743,6 +1818,7 @@ export type PersonUncheckedUpdateWithoutMandatesHeldInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutGradeHistoryInput = {
@@ -1759,6 +1835,7 @@ export type PersonCreateWithoutGradeHistoryInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -1783,6 +1860,7 @@ export type PersonCreateWithoutGradeHistoryInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutGradeHistoryInput = {
@@ -1799,6 +1877,7 @@ export type PersonUncheckedCreateWithoutGradeHistoryInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -1823,6 +1902,7 @@ export type PersonUncheckedCreateWithoutGradeHistoryInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutGradeHistoryInput = {
@@ -1844,6 +1924,7 @@ export type PersonCreateWithoutGradesAwardedInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -1868,6 +1949,7 @@ export type PersonCreateWithoutGradesAwardedInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutGradesAwardedInput = {
@@ -1884,6 +1966,7 @@ export type PersonUncheckedCreateWithoutGradesAwardedInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -1908,6 +1991,7 @@ export type PersonUncheckedCreateWithoutGradesAwardedInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutGradesAwardedInput = {
@@ -1940,6 +2024,7 @@ export type PersonUpdateWithoutGradeHistoryInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -1964,6 +2049,7 @@ export type PersonUpdateWithoutGradeHistoryInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutGradeHistoryInput = {
@@ -1980,6 +2066,7 @@ export type PersonUncheckedUpdateWithoutGradeHistoryInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -2004,6 +2091,7 @@ export type PersonUncheckedUpdateWithoutGradeHistoryInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUpsertWithoutGradesAwardedInput = {
@@ -2031,6 +2119,7 @@ export type PersonUpdateWithoutGradesAwardedInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -2055,6 +2144,7 @@ export type PersonUpdateWithoutGradesAwardedInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutGradesAwardedInput = {
@@ -2071,6 +2161,7 @@ export type PersonUncheckedUpdateWithoutGradesAwardedInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -2095,6 +2186,7 @@ export type PersonUncheckedUpdateWithoutGradesAwardedInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutGradeProposalsInput = {
@@ -2111,6 +2203,7 @@ export type PersonCreateWithoutGradeProposalsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -2135,6 +2228,7 @@ export type PersonCreateWithoutGradeProposalsInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutGradeProposalsInput = {
@@ -2151,6 +2245,7 @@ export type PersonUncheckedCreateWithoutGradeProposalsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -2175,6 +2270,7 @@ export type PersonUncheckedCreateWithoutGradeProposalsInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutGradeProposalsInput = {
@@ -2207,6 +2303,7 @@ export type PersonUpdateWithoutGradeProposalsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -2231,6 +2328,7 @@ export type PersonUpdateWithoutGradeProposalsInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutGradeProposalsInput = {
@@ -2247,6 +2345,7 @@ export type PersonUncheckedUpdateWithoutGradeProposalsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -2271,6 +2370,7 @@ export type PersonUncheckedUpdateWithoutGradeProposalsInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutChefQualificationsInput = {
@@ -2287,6 +2387,7 @@ export type PersonCreateWithoutChefQualificationsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -2311,6 +2412,7 @@ export type PersonCreateWithoutChefQualificationsInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutChefQualificationsInput = {
@@ -2327,6 +2429,7 @@ export type PersonUncheckedCreateWithoutChefQualificationsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -2351,6 +2454,7 @@ export type PersonUncheckedCreateWithoutChefQualificationsInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutChefQualificationsInput = {
@@ -2372,6 +2476,7 @@ export type PersonCreateWithoutChefQualificationsAwardedInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -2396,6 +2501,7 @@ export type PersonCreateWithoutChefQualificationsAwardedInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutChefQualificationsAwardedInput = {
@@ -2412,6 +2518,7 @@ export type PersonUncheckedCreateWithoutChefQualificationsAwardedInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -2436,6 +2543,7 @@ export type PersonUncheckedCreateWithoutChefQualificationsAwardedInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutChefQualificationsAwardedInput = {
@@ -2468,6 +2576,7 @@ export type PersonUpdateWithoutChefQualificationsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -2492,6 +2601,7 @@ export type PersonUpdateWithoutChefQualificationsInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutChefQualificationsInput = {
@@ -2508,6 +2618,7 @@ export type PersonUncheckedUpdateWithoutChefQualificationsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -2532,6 +2643,7 @@ export type PersonUncheckedUpdateWithoutChefQualificationsInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUpsertWithoutChefQualificationsAwardedInput = {
@@ -2559,6 +2671,7 @@ export type PersonUpdateWithoutChefQualificationsAwardedInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -2583,6 +2696,7 @@ export type PersonUpdateWithoutChefQualificationsAwardedInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutChefQualificationsAwardedInput = {
@@ -2599,6 +2713,7 @@ export type PersonUncheckedUpdateWithoutChefQualificationsAwardedInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -2623,6 +2738,7 @@ export type PersonUncheckedUpdateWithoutChefQualificationsAwardedInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutMembershipsInput = {
@@ -2639,6 +2755,7 @@ export type PersonCreateWithoutMembershipsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
   mandatesHeld?: Prisma.MandateCreateNestedManyWithoutPersonInput
@@ -2663,6 +2780,7 @@ export type PersonCreateWithoutMembershipsInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutMembershipsInput = {
@@ -2679,6 +2797,7 @@ export type PersonUncheckedCreateWithoutMembershipsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
   mandatesHeld?: Prisma.MandateUncheckedCreateNestedManyWithoutPersonInput
@@ -2703,6 +2822,7 @@ export type PersonUncheckedCreateWithoutMembershipsInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutMembershipsInput = {
@@ -2735,7 +2855,193 @@ export type PersonUpdateWithoutMembershipsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
+  teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
+  mandatesHeld?: Prisma.MandateUpdateManyWithoutPersonNestedInput
+  gradeHistory?: Prisma.GradeHistoryUpdateManyWithoutPersonNestedInput
+  gradesAwarded?: Prisma.GradeHistoryUpdateManyWithoutAwardedByNestedInput
+  gradeProposals?: Prisma.GradeProposalUpdateManyWithoutPersonNestedInput
+  chefQualifications?: Prisma.ChefQualificationUpdateManyWithoutPersonNestedInput
+  chefQualificationsAwarded?: Prisma.ChefQualificationUpdateManyWithoutAwardedByNestedInput
+  contributions?: Prisma.ContributionUpdateManyWithoutPersonNestedInput
+  presences?: Prisma.PresenceUpdateManyWithoutPersonNestedInput
+  responsibleActivities?: Prisma.ActivityUpdateManyWithoutResponsibleNestedInput
+  ceremonyCandidacies?: Prisma.CeremonyCandidateUpdateManyWithoutPersonNestedInput
+  spiritualOpinionsGiven?: Prisma.SpiritualOpinionRecordUpdateManyWithoutAuthorNestedInput
+  certificateRequestsMade?: Prisma.CertificateRequestUpdateManyWithoutRequesterNestedInput
+  certificateRequestsCreated?: Prisma.CertificateRequestUpdateManyWithoutCreatedByNestedInput
+  certificateRequestsValidatedL1?: Prisma.CertificateRequestUpdateManyWithoutLevel1ValidatorNestedInput
+  certificateRequestsValidatedL2?: Prisma.CertificateRequestUpdateManyWithoutLevel2ValidatorNestedInput
+  certificateRequestsValidatedL3?: Prisma.CertificateRequestUpdateManyWithoutLevel3ValidatorNestedInput
+  certificateValidationSteps?: Prisma.CertificateValidationStepUpdateManyWithoutValidatedByNestedInput
+  broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
+  tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
+  healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
+  registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
+}
+
+export type PersonUncheckedUpdateWithoutMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sex?: Prisma.EnumSexFieldUpdateOperationsInput | $Enums.Sex
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
+  account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
+  teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
+  mandatesHeld?: Prisma.MandateUncheckedUpdateManyWithoutPersonNestedInput
+  gradeHistory?: Prisma.GradeHistoryUncheckedUpdateManyWithoutPersonNestedInput
+  gradesAwarded?: Prisma.GradeHistoryUncheckedUpdateManyWithoutAwardedByNestedInput
+  gradeProposals?: Prisma.GradeProposalUncheckedUpdateManyWithoutPersonNestedInput
+  chefQualifications?: Prisma.ChefQualificationUncheckedUpdateManyWithoutPersonNestedInput
+  chefQualificationsAwarded?: Prisma.ChefQualificationUncheckedUpdateManyWithoutAwardedByNestedInput
+  contributions?: Prisma.ContributionUncheckedUpdateManyWithoutPersonNestedInput
+  presences?: Prisma.PresenceUncheckedUpdateManyWithoutPersonNestedInput
+  responsibleActivities?: Prisma.ActivityUncheckedUpdateManyWithoutResponsibleNestedInput
+  ceremonyCandidacies?: Prisma.CeremonyCandidateUncheckedUpdateManyWithoutPersonNestedInput
+  spiritualOpinionsGiven?: Prisma.SpiritualOpinionRecordUncheckedUpdateManyWithoutAuthorNestedInput
+  certificateRequestsMade?: Prisma.CertificateRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  certificateRequestsCreated?: Prisma.CertificateRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  certificateRequestsValidatedL1?: Prisma.CertificateRequestUncheckedUpdateManyWithoutLevel1ValidatorNestedInput
+  certificateRequestsValidatedL2?: Prisma.CertificateRequestUncheckedUpdateManyWithoutLevel2ValidatorNestedInput
+  certificateRequestsValidatedL3?: Prisma.CertificateRequestUncheckedUpdateManyWithoutLevel3ValidatorNestedInput
+  certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutValidatedByNestedInput
+  broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
+  tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
+  healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
+  registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
+}
+
+export type PersonCreateWithoutPreRegistrationMatchesInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  birthDate: Date | string
+  sex: $Enums.Sex
+  phone?: string | null
+  email?: string | null
+  addressLine?: string | null
+  addressCity?: string | null
+  addressPostalCode?: string | null
+  status?: $Enums.PersonStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
+  account?: Prisma.AccountCreateNestedOneWithoutPersonInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
+  teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
+  mandatesHeld?: Prisma.MandateCreateNestedManyWithoutPersonInput
+  gradeHistory?: Prisma.GradeHistoryCreateNestedManyWithoutPersonInput
+  gradesAwarded?: Prisma.GradeHistoryCreateNestedManyWithoutAwardedByInput
+  gradeProposals?: Prisma.GradeProposalCreateNestedManyWithoutPersonInput
+  chefQualifications?: Prisma.ChefQualificationCreateNestedManyWithoutPersonInput
+  chefQualificationsAwarded?: Prisma.ChefQualificationCreateNestedManyWithoutAwardedByInput
+  contributions?: Prisma.ContributionCreateNestedManyWithoutPersonInput
+  presences?: Prisma.PresenceCreateNestedManyWithoutPersonInput
+  responsibleActivities?: Prisma.ActivityCreateNestedManyWithoutResponsibleInput
+  ceremonyCandidacies?: Prisma.CeremonyCandidateCreateNestedManyWithoutPersonInput
+  spiritualOpinionsGiven?: Prisma.SpiritualOpinionRecordCreateNestedManyWithoutAuthorInput
+  certificateRequestsMade?: Prisma.CertificateRequestCreateNestedManyWithoutRequesterInput
+  certificateRequestsCreated?: Prisma.CertificateRequestCreateNestedManyWithoutCreatedByInput
+  certificateRequestsValidatedL1?: Prisma.CertificateRequestCreateNestedManyWithoutLevel1ValidatorInput
+  certificateRequestsValidatedL2?: Prisma.CertificateRequestCreateNestedManyWithoutLevel2ValidatorInput
+  certificateRequestsValidatedL3?: Prisma.CertificateRequestCreateNestedManyWithoutLevel3ValidatorInput
+  certificateValidationSteps?: Prisma.CertificateValidationStepCreateNestedManyWithoutValidatedByInput
+  broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
+  tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
+  healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
+  registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+}
+
+export type PersonUncheckedCreateWithoutPreRegistrationMatchesInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  birthDate: Date | string
+  sex: $Enums.Sex
+  phone?: string | null
+  email?: string | null
+  addressLine?: string | null
+  addressCity?: string | null
+  addressPostalCode?: string | null
+  status?: $Enums.PersonStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
+  account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
+  teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
+  mandatesHeld?: Prisma.MandateUncheckedCreateNestedManyWithoutPersonInput
+  gradeHistory?: Prisma.GradeHistoryUncheckedCreateNestedManyWithoutPersonInput
+  gradesAwarded?: Prisma.GradeHistoryUncheckedCreateNestedManyWithoutAwardedByInput
+  gradeProposals?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutPersonInput
+  chefQualifications?: Prisma.ChefQualificationUncheckedCreateNestedManyWithoutPersonInput
+  chefQualificationsAwarded?: Prisma.ChefQualificationUncheckedCreateNestedManyWithoutAwardedByInput
+  contributions?: Prisma.ContributionUncheckedCreateNestedManyWithoutPersonInput
+  presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutPersonInput
+  responsibleActivities?: Prisma.ActivityUncheckedCreateNestedManyWithoutResponsibleInput
+  ceremonyCandidacies?: Prisma.CeremonyCandidateUncheckedCreateNestedManyWithoutPersonInput
+  spiritualOpinionsGiven?: Prisma.SpiritualOpinionRecordUncheckedCreateNestedManyWithoutAuthorInput
+  certificateRequestsMade?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutRequesterInput
+  certificateRequestsCreated?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  certificateRequestsValidatedL1?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutLevel1ValidatorInput
+  certificateRequestsValidatedL2?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutLevel2ValidatorInput
+  certificateRequestsValidatedL3?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutLevel3ValidatorInput
+  certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutValidatedByInput
+  broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
+  tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
+  healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
+  registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+}
+
+export type PersonCreateOrConnectWithoutPreRegistrationMatchesInput = {
+  where: Prisma.PersonWhereUniqueInput
+  create: Prisma.XOR<Prisma.PersonCreateWithoutPreRegistrationMatchesInput, Prisma.PersonUncheckedCreateWithoutPreRegistrationMatchesInput>
+}
+
+export type PersonUpsertWithoutPreRegistrationMatchesInput = {
+  update: Prisma.XOR<Prisma.PersonUpdateWithoutPreRegistrationMatchesInput, Prisma.PersonUncheckedUpdateWithoutPreRegistrationMatchesInput>
+  create: Prisma.XOR<Prisma.PersonCreateWithoutPreRegistrationMatchesInput, Prisma.PersonUncheckedCreateWithoutPreRegistrationMatchesInput>
+  where?: Prisma.PersonWhereInput
+}
+
+export type PersonUpdateToOneWithWhereWithoutPreRegistrationMatchesInput = {
+  where?: Prisma.PersonWhereInput
+  data: Prisma.XOR<Prisma.PersonUpdateWithoutPreRegistrationMatchesInput, Prisma.PersonUncheckedUpdateWithoutPreRegistrationMatchesInput>
+}
+
+export type PersonUpdateWithoutPreRegistrationMatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sex?: Prisma.EnumSexFieldUpdateOperationsInput | $Enums.Sex
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
+  account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
   mandatesHeld?: Prisma.MandateUpdateManyWithoutPersonNestedInput
   gradeHistory?: Prisma.GradeHistoryUpdateManyWithoutPersonNestedInput
@@ -2761,7 +3067,7 @@ export type PersonUpdateWithoutMembershipsInput = {
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
 }
 
-export type PersonUncheckedUpdateWithoutMembershipsInput = {
+export type PersonUncheckedUpdateWithoutPreRegistrationMatchesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2775,7 +3081,9 @@ export type PersonUncheckedUpdateWithoutMembershipsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
   mandatesHeld?: Prisma.MandateUncheckedUpdateManyWithoutPersonNestedInput
   gradeHistory?: Prisma.GradeHistoryUncheckedUpdateManyWithoutPersonNestedInput
@@ -2815,6 +3123,7 @@ export type PersonCreateWithoutTutorsAsMinorInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -2839,6 +3148,7 @@ export type PersonCreateWithoutTutorsAsMinorInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutTutorsAsMinorInput = {
@@ -2855,6 +3165,7 @@ export type PersonUncheckedCreateWithoutTutorsAsMinorInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -2879,6 +3190,7 @@ export type PersonUncheckedCreateWithoutTutorsAsMinorInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutTutorsAsMinorInput = {
@@ -2911,6 +3223,7 @@ export type PersonUpdateWithoutTutorsAsMinorInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -2935,6 +3248,7 @@ export type PersonUpdateWithoutTutorsAsMinorInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutTutorsAsMinorInput = {
@@ -2951,6 +3265,7 @@ export type PersonUncheckedUpdateWithoutTutorsAsMinorInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -2975,6 +3290,7 @@ export type PersonUncheckedUpdateWithoutTutorsAsMinorInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutResponsibleActivitiesInput = {
@@ -2991,6 +3307,7 @@ export type PersonCreateWithoutResponsibleActivitiesInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -3015,6 +3332,7 @@ export type PersonCreateWithoutResponsibleActivitiesInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutResponsibleActivitiesInput = {
@@ -3031,6 +3349,7 @@ export type PersonUncheckedCreateWithoutResponsibleActivitiesInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -3055,6 +3374,7 @@ export type PersonUncheckedCreateWithoutResponsibleActivitiesInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutResponsibleActivitiesInput = {
@@ -3087,6 +3407,7 @@ export type PersonUpdateWithoutResponsibleActivitiesInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -3111,6 +3432,7 @@ export type PersonUpdateWithoutResponsibleActivitiesInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutResponsibleActivitiesInput = {
@@ -3127,6 +3449,7 @@ export type PersonUncheckedUpdateWithoutResponsibleActivitiesInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -3151,6 +3474,7 @@ export type PersonUncheckedUpdateWithoutResponsibleActivitiesInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutPresencesInput = {
@@ -3167,6 +3491,7 @@ export type PersonCreateWithoutPresencesInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -3191,6 +3516,7 @@ export type PersonCreateWithoutPresencesInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutPresencesInput = {
@@ -3207,6 +3533,7 @@ export type PersonUncheckedCreateWithoutPresencesInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -3231,6 +3558,7 @@ export type PersonUncheckedCreateWithoutPresencesInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutPresencesInput = {
@@ -3263,6 +3591,7 @@ export type PersonUpdateWithoutPresencesInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -3287,6 +3616,7 @@ export type PersonUpdateWithoutPresencesInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutPresencesInput = {
@@ -3303,6 +3633,7 @@ export type PersonUncheckedUpdateWithoutPresencesInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -3327,6 +3658,7 @@ export type PersonUncheckedUpdateWithoutPresencesInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutCeremonyCandidaciesInput = {
@@ -3343,6 +3675,7 @@ export type PersonCreateWithoutCeremonyCandidaciesInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -3367,6 +3700,7 @@ export type PersonCreateWithoutCeremonyCandidaciesInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutCeremonyCandidaciesInput = {
@@ -3383,6 +3717,7 @@ export type PersonUncheckedCreateWithoutCeremonyCandidaciesInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -3407,6 +3742,7 @@ export type PersonUncheckedCreateWithoutCeremonyCandidaciesInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutCeremonyCandidaciesInput = {
@@ -3439,6 +3775,7 @@ export type PersonUpdateWithoutCeremonyCandidaciesInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -3463,6 +3800,7 @@ export type PersonUpdateWithoutCeremonyCandidaciesInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutCeremonyCandidaciesInput = {
@@ -3479,6 +3817,7 @@ export type PersonUncheckedUpdateWithoutCeremonyCandidaciesInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -3503,6 +3842,7 @@ export type PersonUncheckedUpdateWithoutCeremonyCandidaciesInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutSpiritualOpinionsGivenInput = {
@@ -3519,6 +3859,7 @@ export type PersonCreateWithoutSpiritualOpinionsGivenInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -3543,6 +3884,7 @@ export type PersonCreateWithoutSpiritualOpinionsGivenInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutSpiritualOpinionsGivenInput = {
@@ -3559,6 +3901,7 @@ export type PersonUncheckedCreateWithoutSpiritualOpinionsGivenInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -3583,6 +3926,7 @@ export type PersonUncheckedCreateWithoutSpiritualOpinionsGivenInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutSpiritualOpinionsGivenInput = {
@@ -3615,6 +3959,7 @@ export type PersonUpdateWithoutSpiritualOpinionsGivenInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -3639,6 +3984,7 @@ export type PersonUpdateWithoutSpiritualOpinionsGivenInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutSpiritualOpinionsGivenInput = {
@@ -3655,6 +4001,7 @@ export type PersonUncheckedUpdateWithoutSpiritualOpinionsGivenInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -3679,6 +4026,7 @@ export type PersonUncheckedUpdateWithoutSpiritualOpinionsGivenInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutContributionsInput = {
@@ -3695,6 +4043,7 @@ export type PersonCreateWithoutContributionsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -3719,6 +4068,7 @@ export type PersonCreateWithoutContributionsInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutContributionsInput = {
@@ -3735,6 +4085,7 @@ export type PersonUncheckedCreateWithoutContributionsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -3759,6 +4110,7 @@ export type PersonUncheckedCreateWithoutContributionsInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutContributionsInput = {
@@ -3791,6 +4143,7 @@ export type PersonUpdateWithoutContributionsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -3815,6 +4168,7 @@ export type PersonUpdateWithoutContributionsInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutContributionsInput = {
@@ -3831,6 +4185,7 @@ export type PersonUncheckedUpdateWithoutContributionsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -3855,6 +4210,7 @@ export type PersonUncheckedUpdateWithoutContributionsInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutCertificateRequestsMadeInput = {
@@ -3871,6 +4227,7 @@ export type PersonCreateWithoutCertificateRequestsMadeInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -3895,6 +4252,7 @@ export type PersonCreateWithoutCertificateRequestsMadeInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutCertificateRequestsMadeInput = {
@@ -3911,6 +4269,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsMadeInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -3935,6 +4294,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsMadeInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutCertificateRequestsMadeInput = {
@@ -3956,6 +4316,7 @@ export type PersonCreateWithoutCertificateRequestsCreatedInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -3980,6 +4341,7 @@ export type PersonCreateWithoutCertificateRequestsCreatedInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutCertificateRequestsCreatedInput = {
@@ -3996,6 +4358,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsCreatedInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -4020,6 +4383,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsCreatedInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutCertificateRequestsCreatedInput = {
@@ -4041,6 +4405,7 @@ export type PersonCreateWithoutCertificateRequestsValidatedL1Input = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -4065,6 +4430,7 @@ export type PersonCreateWithoutCertificateRequestsValidatedL1Input = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutCertificateRequestsValidatedL1Input = {
@@ -4081,6 +4447,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsValidatedL1Input = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -4105,6 +4472,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsValidatedL1Input = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutCertificateRequestsValidatedL1Input = {
@@ -4126,6 +4494,7 @@ export type PersonCreateWithoutCertificateRequestsValidatedL2Input = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -4150,6 +4519,7 @@ export type PersonCreateWithoutCertificateRequestsValidatedL2Input = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutCertificateRequestsValidatedL2Input = {
@@ -4166,6 +4536,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsValidatedL2Input = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -4190,6 +4561,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsValidatedL2Input = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutCertificateRequestsValidatedL2Input = {
@@ -4211,6 +4583,7 @@ export type PersonCreateWithoutCertificateRequestsValidatedL3Input = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -4235,6 +4608,7 @@ export type PersonCreateWithoutCertificateRequestsValidatedL3Input = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutCertificateRequestsValidatedL3Input = {
@@ -4251,6 +4625,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsValidatedL3Input = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -4275,6 +4650,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsValidatedL3Input = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutCertificateRequestsValidatedL3Input = {
@@ -4307,6 +4683,7 @@ export type PersonUpdateWithoutCertificateRequestsMadeInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -4331,6 +4708,7 @@ export type PersonUpdateWithoutCertificateRequestsMadeInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutCertificateRequestsMadeInput = {
@@ -4347,6 +4725,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsMadeInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -4371,6 +4750,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsMadeInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUpsertWithoutCertificateRequestsCreatedInput = {
@@ -4398,6 +4778,7 @@ export type PersonUpdateWithoutCertificateRequestsCreatedInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -4422,6 +4803,7 @@ export type PersonUpdateWithoutCertificateRequestsCreatedInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutCertificateRequestsCreatedInput = {
@@ -4438,6 +4820,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsCreatedInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -4462,6 +4845,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsCreatedInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUpsertWithoutCertificateRequestsValidatedL1Input = {
@@ -4489,6 +4873,7 @@ export type PersonUpdateWithoutCertificateRequestsValidatedL1Input = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -4513,6 +4898,7 @@ export type PersonUpdateWithoutCertificateRequestsValidatedL1Input = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutCertificateRequestsValidatedL1Input = {
@@ -4529,6 +4915,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsValidatedL1Input = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -4553,6 +4940,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsValidatedL1Input = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUpsertWithoutCertificateRequestsValidatedL2Input = {
@@ -4580,6 +4968,7 @@ export type PersonUpdateWithoutCertificateRequestsValidatedL2Input = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -4604,6 +4993,7 @@ export type PersonUpdateWithoutCertificateRequestsValidatedL2Input = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutCertificateRequestsValidatedL2Input = {
@@ -4620,6 +5010,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsValidatedL2Input = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -4644,6 +5035,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsValidatedL2Input = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUpsertWithoutCertificateRequestsValidatedL3Input = {
@@ -4671,6 +5063,7 @@ export type PersonUpdateWithoutCertificateRequestsValidatedL3Input = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -4695,6 +5088,7 @@ export type PersonUpdateWithoutCertificateRequestsValidatedL3Input = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutCertificateRequestsValidatedL3Input = {
@@ -4711,6 +5105,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsValidatedL3Input = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -4735,6 +5130,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsValidatedL3Input = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutCertificateValidationStepsInput = {
@@ -4751,6 +5147,7 @@ export type PersonCreateWithoutCertificateValidationStepsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -4775,6 +5172,7 @@ export type PersonCreateWithoutCertificateValidationStepsInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutCertificateValidationStepsInput = {
@@ -4791,6 +5189,7 @@ export type PersonUncheckedCreateWithoutCertificateValidationStepsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -4815,6 +5214,7 @@ export type PersonUncheckedCreateWithoutCertificateValidationStepsInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutCertificateValidationStepsInput = {
@@ -4847,6 +5247,7 @@ export type PersonUpdateWithoutCertificateValidationStepsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -4871,6 +5272,7 @@ export type PersonUpdateWithoutCertificateValidationStepsInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutCertificateValidationStepsInput = {
@@ -4887,6 +5289,7 @@ export type PersonUncheckedUpdateWithoutCertificateValidationStepsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -4911,6 +5314,7 @@ export type PersonUncheckedUpdateWithoutCertificateValidationStepsInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutMediaAssetsInput = {
@@ -4927,6 +5331,7 @@ export type PersonCreateWithoutMediaAssetsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -4951,6 +5356,7 @@ export type PersonCreateWithoutMediaAssetsInput = {
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutMediaAssetsInput = {
@@ -4967,6 +5373,7 @@ export type PersonUncheckedCreateWithoutMediaAssetsInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -4991,6 +5398,7 @@ export type PersonUncheckedCreateWithoutMediaAssetsInput = {
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutMediaAssetsInput = {
@@ -5023,6 +5431,7 @@ export type PersonUpdateWithoutMediaAssetsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -5047,6 +5456,7 @@ export type PersonUpdateWithoutMediaAssetsInput = {
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutMediaAssetsInput = {
@@ -5063,6 +5473,7 @@ export type PersonUncheckedUpdateWithoutMediaAssetsInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -5087,6 +5498,7 @@ export type PersonUncheckedUpdateWithoutMediaAssetsInput = {
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutBroadcastsAuthoredInput = {
@@ -5103,6 +5515,7 @@ export type PersonCreateWithoutBroadcastsAuthoredInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
@@ -5127,6 +5540,7 @@ export type PersonCreateWithoutBroadcastsAuthoredInput = {
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonUncheckedCreateWithoutBroadcastsAuthoredInput = {
@@ -5143,6 +5557,7 @@ export type PersonUncheckedCreateWithoutBroadcastsAuthoredInput = {
   status?: $Enums.PersonStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
   account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
@@ -5167,6 +5582,7 @@ export type PersonUncheckedCreateWithoutBroadcastsAuthoredInput = {
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
 export type PersonCreateOrConnectWithoutBroadcastsAuthoredInput = {
@@ -5199,6 +5615,7 @@ export type PersonUpdateWithoutBroadcastsAuthoredInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
@@ -5223,6 +5640,7 @@ export type PersonUpdateWithoutBroadcastsAuthoredInput = {
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutBroadcastsAuthoredInput = {
@@ -5239,6 +5657,7 @@ export type PersonUncheckedUpdateWithoutBroadcastsAuthoredInput = {
   status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
   teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
@@ -5263,9 +5682,194 @@ export type PersonUncheckedUpdateWithoutBroadcastsAuthoredInput = {
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 export type PersonCreateWithoutHealthProfileInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  birthDate: Date | string
+  sex: $Enums.Sex
+  phone?: string | null
+  email?: string | null
+  addressLine?: string | null
+  addressCity?: string | null
+  addressPostalCode?: string | null
+  status?: $Enums.PersonStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
+  account?: Prisma.AccountCreateNestedOneWithoutPersonInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
+  teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
+  mandatesHeld?: Prisma.MandateCreateNestedManyWithoutPersonInput
+  gradeHistory?: Prisma.GradeHistoryCreateNestedManyWithoutPersonInput
+  gradesAwarded?: Prisma.GradeHistoryCreateNestedManyWithoutAwardedByInput
+  gradeProposals?: Prisma.GradeProposalCreateNestedManyWithoutPersonInput
+  chefQualifications?: Prisma.ChefQualificationCreateNestedManyWithoutPersonInput
+  chefQualificationsAwarded?: Prisma.ChefQualificationCreateNestedManyWithoutAwardedByInput
+  contributions?: Prisma.ContributionCreateNestedManyWithoutPersonInput
+  presences?: Prisma.PresenceCreateNestedManyWithoutPersonInput
+  responsibleActivities?: Prisma.ActivityCreateNestedManyWithoutResponsibleInput
+  ceremonyCandidacies?: Prisma.CeremonyCandidateCreateNestedManyWithoutPersonInput
+  spiritualOpinionsGiven?: Prisma.SpiritualOpinionRecordCreateNestedManyWithoutAuthorInput
+  certificateRequestsMade?: Prisma.CertificateRequestCreateNestedManyWithoutRequesterInput
+  certificateRequestsCreated?: Prisma.CertificateRequestCreateNestedManyWithoutCreatedByInput
+  certificateRequestsValidatedL1?: Prisma.CertificateRequestCreateNestedManyWithoutLevel1ValidatorInput
+  certificateRequestsValidatedL2?: Prisma.CertificateRequestCreateNestedManyWithoutLevel2ValidatorInput
+  certificateRequestsValidatedL3?: Prisma.CertificateRequestCreateNestedManyWithoutLevel3ValidatorInput
+  certificateValidationSteps?: Prisma.CertificateValidationStepCreateNestedManyWithoutValidatedByInput
+  broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
+  tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
+  registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
+}
+
+export type PersonUncheckedCreateWithoutHealthProfileInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  birthDate: Date | string
+  sex: $Enums.Sex
+  phone?: string | null
+  email?: string | null
+  addressLine?: string | null
+  addressCity?: string | null
+  addressPostalCode?: string | null
+  status?: $Enums.PersonStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
+  account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
+  teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
+  mandatesHeld?: Prisma.MandateUncheckedCreateNestedManyWithoutPersonInput
+  gradeHistory?: Prisma.GradeHistoryUncheckedCreateNestedManyWithoutPersonInput
+  gradesAwarded?: Prisma.GradeHistoryUncheckedCreateNestedManyWithoutAwardedByInput
+  gradeProposals?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutPersonInput
+  chefQualifications?: Prisma.ChefQualificationUncheckedCreateNestedManyWithoutPersonInput
+  chefQualificationsAwarded?: Prisma.ChefQualificationUncheckedCreateNestedManyWithoutAwardedByInput
+  contributions?: Prisma.ContributionUncheckedCreateNestedManyWithoutPersonInput
+  presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutPersonInput
+  responsibleActivities?: Prisma.ActivityUncheckedCreateNestedManyWithoutResponsibleInput
+  ceremonyCandidacies?: Prisma.CeremonyCandidateUncheckedCreateNestedManyWithoutPersonInput
+  spiritualOpinionsGiven?: Prisma.SpiritualOpinionRecordUncheckedCreateNestedManyWithoutAuthorInput
+  certificateRequestsMade?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutRequesterInput
+  certificateRequestsCreated?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  certificateRequestsValidatedL1?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutLevel1ValidatorInput
+  certificateRequestsValidatedL2?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutLevel2ValidatorInput
+  certificateRequestsValidatedL3?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutLevel3ValidatorInput
+  certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutValidatedByInput
+  broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
+  tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
+  registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
+}
+
+export type PersonCreateOrConnectWithoutHealthProfileInput = {
+  where: Prisma.PersonWhereUniqueInput
+  create: Prisma.XOR<Prisma.PersonCreateWithoutHealthProfileInput, Prisma.PersonUncheckedCreateWithoutHealthProfileInput>
+}
+
+export type PersonUpsertWithoutHealthProfileInput = {
+  update: Prisma.XOR<Prisma.PersonUpdateWithoutHealthProfileInput, Prisma.PersonUncheckedUpdateWithoutHealthProfileInput>
+  create: Prisma.XOR<Prisma.PersonCreateWithoutHealthProfileInput, Prisma.PersonUncheckedCreateWithoutHealthProfileInput>
+  where?: Prisma.PersonWhereInput
+}
+
+export type PersonUpdateToOneWithWhereWithoutHealthProfileInput = {
+  where?: Prisma.PersonWhereInput
+  data: Prisma.XOR<Prisma.PersonUpdateWithoutHealthProfileInput, Prisma.PersonUncheckedUpdateWithoutHealthProfileInput>
+}
+
+export type PersonUpdateWithoutHealthProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sex?: Prisma.EnumSexFieldUpdateOperationsInput | $Enums.Sex
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
+  account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
+  teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
+  mandatesHeld?: Prisma.MandateUpdateManyWithoutPersonNestedInput
+  gradeHistory?: Prisma.GradeHistoryUpdateManyWithoutPersonNestedInput
+  gradesAwarded?: Prisma.GradeHistoryUpdateManyWithoutAwardedByNestedInput
+  gradeProposals?: Prisma.GradeProposalUpdateManyWithoutPersonNestedInput
+  chefQualifications?: Prisma.ChefQualificationUpdateManyWithoutPersonNestedInput
+  chefQualificationsAwarded?: Prisma.ChefQualificationUpdateManyWithoutAwardedByNestedInput
+  contributions?: Prisma.ContributionUpdateManyWithoutPersonNestedInput
+  presences?: Prisma.PresenceUpdateManyWithoutPersonNestedInput
+  responsibleActivities?: Prisma.ActivityUpdateManyWithoutResponsibleNestedInput
+  ceremonyCandidacies?: Prisma.CeremonyCandidateUpdateManyWithoutPersonNestedInput
+  spiritualOpinionsGiven?: Prisma.SpiritualOpinionRecordUpdateManyWithoutAuthorNestedInput
+  certificateRequestsMade?: Prisma.CertificateRequestUpdateManyWithoutRequesterNestedInput
+  certificateRequestsCreated?: Prisma.CertificateRequestUpdateManyWithoutCreatedByNestedInput
+  certificateRequestsValidatedL1?: Prisma.CertificateRequestUpdateManyWithoutLevel1ValidatorNestedInput
+  certificateRequestsValidatedL2?: Prisma.CertificateRequestUpdateManyWithoutLevel2ValidatorNestedInput
+  certificateRequestsValidatedL3?: Prisma.CertificateRequestUpdateManyWithoutLevel3ValidatorNestedInput
+  certificateValidationSteps?: Prisma.CertificateValidationStepUpdateManyWithoutValidatedByNestedInput
+  broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
+  tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
+  registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
+}
+
+export type PersonUncheckedUpdateWithoutHealthProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sex?: Prisma.EnumSexFieldUpdateOperationsInput | $Enums.Sex
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
+  account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
+  teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
+  mandatesHeld?: Prisma.MandateUncheckedUpdateManyWithoutPersonNestedInput
+  gradeHistory?: Prisma.GradeHistoryUncheckedUpdateManyWithoutPersonNestedInput
+  gradesAwarded?: Prisma.GradeHistoryUncheckedUpdateManyWithoutAwardedByNestedInput
+  gradeProposals?: Prisma.GradeProposalUncheckedUpdateManyWithoutPersonNestedInput
+  chefQualifications?: Prisma.ChefQualificationUncheckedUpdateManyWithoutPersonNestedInput
+  chefQualificationsAwarded?: Prisma.ChefQualificationUncheckedUpdateManyWithoutAwardedByNestedInput
+  contributions?: Prisma.ContributionUncheckedUpdateManyWithoutPersonNestedInput
+  presences?: Prisma.PresenceUncheckedUpdateManyWithoutPersonNestedInput
+  responsibleActivities?: Prisma.ActivityUncheckedUpdateManyWithoutResponsibleNestedInput
+  ceremonyCandidacies?: Prisma.CeremonyCandidateUncheckedUpdateManyWithoutPersonNestedInput
+  spiritualOpinionsGiven?: Prisma.SpiritualOpinionRecordUncheckedUpdateManyWithoutAuthorNestedInput
+  certificateRequestsMade?: Prisma.CertificateRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  certificateRequestsCreated?: Prisma.CertificateRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  certificateRequestsValidatedL1?: Prisma.CertificateRequestUncheckedUpdateManyWithoutLevel1ValidatorNestedInput
+  certificateRequestsValidatedL2?: Prisma.CertificateRequestUncheckedUpdateManyWithoutLevel2ValidatorNestedInput
+  certificateRequestsValidatedL3?: Prisma.CertificateRequestUncheckedUpdateManyWithoutLevel3ValidatorNestedInput
+  certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutValidatedByNestedInput
+  broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
+  tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
+  registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
+}
+
+export type PersonCreateWithoutActivityParticipantsInput = {
   id?: string
   firstName: string
   lastName: string
@@ -5301,11 +5905,13 @@ export type PersonCreateWithoutHealthProfileInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepCreateNestedManyWithoutValidatedByInput
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
+  healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
 
-export type PersonUncheckedCreateWithoutHealthProfileInput = {
+export type PersonUncheckedCreateWithoutActivityParticipantsInput = {
   id?: string
   firstName: string
   lastName: string
@@ -5341,27 +5947,29 @@ export type PersonUncheckedCreateWithoutHealthProfileInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutValidatedByInput
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
+  healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
 
-export type PersonCreateOrConnectWithoutHealthProfileInput = {
+export type PersonCreateOrConnectWithoutActivityParticipantsInput = {
   where: Prisma.PersonWhereUniqueInput
-  create: Prisma.XOR<Prisma.PersonCreateWithoutHealthProfileInput, Prisma.PersonUncheckedCreateWithoutHealthProfileInput>
+  create: Prisma.XOR<Prisma.PersonCreateWithoutActivityParticipantsInput, Prisma.PersonUncheckedCreateWithoutActivityParticipantsInput>
 }
 
-export type PersonUpsertWithoutHealthProfileInput = {
-  update: Prisma.XOR<Prisma.PersonUpdateWithoutHealthProfileInput, Prisma.PersonUncheckedUpdateWithoutHealthProfileInput>
-  create: Prisma.XOR<Prisma.PersonCreateWithoutHealthProfileInput, Prisma.PersonUncheckedCreateWithoutHealthProfileInput>
+export type PersonUpsertWithoutActivityParticipantsInput = {
+  update: Prisma.XOR<Prisma.PersonUpdateWithoutActivityParticipantsInput, Prisma.PersonUncheckedUpdateWithoutActivityParticipantsInput>
+  create: Prisma.XOR<Prisma.PersonCreateWithoutActivityParticipantsInput, Prisma.PersonUncheckedCreateWithoutActivityParticipantsInput>
   where?: Prisma.PersonWhereInput
 }
 
-export type PersonUpdateToOneWithWhereWithoutHealthProfileInput = {
+export type PersonUpdateToOneWithWhereWithoutActivityParticipantsInput = {
   where?: Prisma.PersonWhereInput
-  data: Prisma.XOR<Prisma.PersonUpdateWithoutHealthProfileInput, Prisma.PersonUncheckedUpdateWithoutHealthProfileInput>
+  data: Prisma.XOR<Prisma.PersonUpdateWithoutActivityParticipantsInput, Prisma.PersonUncheckedUpdateWithoutActivityParticipantsInput>
 }
 
-export type PersonUpdateWithoutHealthProfileInput = {
+export type PersonUpdateWithoutActivityParticipantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5397,11 +6005,13 @@ export type PersonUpdateWithoutHealthProfileInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepUpdateManyWithoutValidatedByNestedInput
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
+  healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
 
-export type PersonUncheckedUpdateWithoutHealthProfileInput = {
+export type PersonUncheckedUpdateWithoutActivityParticipantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5437,8 +6047,10 @@ export type PersonUncheckedUpdateWithoutHealthProfileInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutValidatedByNestedInput
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
+  healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
 
 
@@ -5447,6 +6059,7 @@ export type PersonUncheckedUpdateWithoutHealthProfileInput = {
  */
 
 export type PersonCountOutputType = {
+  activityParticipants: number
   memberships: number
   teamLeaderships: number
   mandatesHeld: number
@@ -5470,9 +6083,11 @@ export type PersonCountOutputType = {
   tutorsAsMinor: number
   mediaAssets: number
   registryEntries: number
+  preRegistrationMatches: number
 }
 
 export type PersonCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  activityParticipants?: boolean | PersonCountOutputTypeCountActivityParticipantsArgs
   memberships?: boolean | PersonCountOutputTypeCountMembershipsArgs
   teamLeaderships?: boolean | PersonCountOutputTypeCountTeamLeadershipsArgs
   mandatesHeld?: boolean | PersonCountOutputTypeCountMandatesHeldArgs
@@ -5496,6 +6111,7 @@ export type PersonCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   tutorsAsMinor?: boolean | PersonCountOutputTypeCountTutorsAsMinorArgs
   mediaAssets?: boolean | PersonCountOutputTypeCountMediaAssetsArgs
   registryEntries?: boolean | PersonCountOutputTypeCountRegistryEntriesArgs
+  preRegistrationMatches?: boolean | PersonCountOutputTypeCountPreRegistrationMatchesArgs
 }
 
 /**
@@ -5506,6 +6122,13 @@ export type PersonCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exten
    * Select specific fields to fetch from the PersonCountOutputType
    */
   select?: Prisma.PersonCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PersonCountOutputType without action
+ */
+export type PersonCountOutputTypeCountActivityParticipantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ActivityParticipantWhereInput
 }
 
 /**
@@ -5669,6 +6292,13 @@ export type PersonCountOutputTypeCountRegistryEntriesArgs<ExtArgs extends runtim
   where?: Prisma.PersonRegistryEntryWhereInput
 }
 
+/**
+ * PersonCountOutputType without action
+ */
+export type PersonCountOutputTypeCountPreRegistrationMatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PreRegistrationWhereInput
+}
+
 
 export type PersonSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5684,6 +6314,7 @@ export type PersonSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  activityParticipants?: boolean | Prisma.Person$activityParticipantsArgs<ExtArgs>
   account?: boolean | Prisma.Person$accountArgs<ExtArgs>
   memberships?: boolean | Prisma.Person$membershipsArgs<ExtArgs>
   teamLeaderships?: boolean | Prisma.Person$teamLeadershipsArgs<ExtArgs>
@@ -5709,6 +6340,7 @@ export type PersonSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   healthProfile?: boolean | Prisma.Person$healthProfileArgs<ExtArgs>
   mediaAssets?: boolean | Prisma.Person$mediaAssetsArgs<ExtArgs>
   registryEntries?: boolean | Prisma.Person$registryEntriesArgs<ExtArgs>
+  preRegistrationMatches?: boolean | Prisma.Person$preRegistrationMatchesArgs<ExtArgs>
   _count?: boolean | Prisma.PersonCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["person"]>
 
@@ -5762,6 +6394,7 @@ export type PersonSelectScalar = {
 
 export type PersonOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "firstName" | "lastName" | "birthDate" | "sex" | "phone" | "email" | "addressLine" | "addressCity" | "addressPostalCode" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["person"]>
 export type PersonInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  activityParticipants?: boolean | Prisma.Person$activityParticipantsArgs<ExtArgs>
   account?: boolean | Prisma.Person$accountArgs<ExtArgs>
   memberships?: boolean | Prisma.Person$membershipsArgs<ExtArgs>
   teamLeaderships?: boolean | Prisma.Person$teamLeadershipsArgs<ExtArgs>
@@ -5787,6 +6420,7 @@ export type PersonInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   healthProfile?: boolean | Prisma.Person$healthProfileArgs<ExtArgs>
   mediaAssets?: boolean | Prisma.Person$mediaAssetsArgs<ExtArgs>
   registryEntries?: boolean | Prisma.Person$registryEntriesArgs<ExtArgs>
+  preRegistrationMatches?: boolean | Prisma.Person$preRegistrationMatchesArgs<ExtArgs>
   _count?: boolean | Prisma.PersonCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PersonIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -5795,6 +6429,7 @@ export type PersonIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type $PersonPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Person"
   objects: {
+    activityParticipants: Prisma.$ActivityParticipantPayload<ExtArgs>[]
     account: Prisma.$AccountPayload<ExtArgs> | null
     memberships: Prisma.$MembershipPayload<ExtArgs>[]
     teamLeaderships: Prisma.$TeamLeadershipPayload<ExtArgs>[]
@@ -5820,6 +6455,7 @@ export type $PersonPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     healthProfile: Prisma.$HealthProfilePayload<ExtArgs> | null
     mediaAssets: Prisma.$MediaAssetPayload<ExtArgs>[]
     registryEntries: Prisma.$PersonRegistryEntryPayload<ExtArgs>[]
+    preRegistrationMatches: Prisma.$PreRegistrationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -6229,6 +6865,7 @@ readonly fields: PersonFieldRefs;
  */
 export interface Prisma__PersonClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  activityParticipants<T extends Prisma.Person$activityParticipantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$activityParticipantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   account<T extends Prisma.Person$accountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$accountArgs<ExtArgs>>): Prisma.Prisma__AccountClient<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   memberships<T extends Prisma.Person$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   teamLeaderships<T extends Prisma.Person$teamLeadershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$teamLeadershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeamLeadershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6254,6 +6891,7 @@ export interface Prisma__PersonClient<T, Null = never, ExtArgs extends runtime.T
   healthProfile<T extends Prisma.Person$healthProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$healthProfileArgs<ExtArgs>>): Prisma.Prisma__HealthProfileClient<runtime.Types.Result.GetResult<Prisma.$HealthProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   mediaAssets<T extends Prisma.Person$mediaAssetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$mediaAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   registryEntries<T extends Prisma.Person$registryEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$registryEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonRegistryEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  preRegistrationMatches<T extends Prisma.Person$preRegistrationMatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$preRegistrationMatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PreRegistrationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6686,6 +7324,30 @@ export type PersonDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many People to delete.
    */
   limit?: number
+}
+
+/**
+ * Person.activityParticipants
+ */
+export type Person$activityParticipantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ActivityParticipant
+   */
+  select?: Prisma.ActivityParticipantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ActivityParticipant
+   */
+  omit?: Prisma.ActivityParticipantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityParticipantInclude<ExtArgs> | null
+  where?: Prisma.ActivityParticipantWhereInput
+  orderBy?: Prisma.ActivityParticipantOrderByWithRelationInput | Prisma.ActivityParticipantOrderByWithRelationInput[]
+  cursor?: Prisma.ActivityParticipantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ActivityParticipantScalarFieldEnum | Prisma.ActivityParticipantScalarFieldEnum[]
 }
 
 /**
@@ -7276,6 +7938,30 @@ export type Person$registryEntriesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.PersonRegistryEntryScalarFieldEnum | Prisma.PersonRegistryEntryScalarFieldEnum[]
+}
+
+/**
+ * Person.preRegistrationMatches
+ */
+export type Person$preRegistrationMatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PreRegistration
+   */
+  select?: Prisma.PreRegistrationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PreRegistration
+   */
+  omit?: Prisma.PreRegistrationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PreRegistrationInclude<ExtArgs> | null
+  where?: Prisma.PreRegistrationWhereInput
+  orderBy?: Prisma.PreRegistrationOrderByWithRelationInput | Prisma.PreRegistrationOrderByWithRelationInput[]
+  cursor?: Prisma.PreRegistrationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PreRegistrationScalarFieldEnum | Prisma.PreRegistrationScalarFieldEnum[]
 }
 
 /**

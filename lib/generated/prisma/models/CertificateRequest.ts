@@ -31,6 +31,7 @@ export type CertificateRequestMinAggregateOutputType = {
   requiredValidationLevel: $Enums.ValidationLevel | null
   requesterId: string | null
   createdById: string | null
+  activityId: string | null
   status: $Enums.CertificateRequestStatus | null
   level1ValidatorId: string | null
   level2ValidatorId: string | null
@@ -47,6 +48,7 @@ export type CertificateRequestMaxAggregateOutputType = {
   requiredValidationLevel: $Enums.ValidationLevel | null
   requesterId: string | null
   createdById: string | null
+  activityId: string | null
   status: $Enums.CertificateRequestStatus | null
   level1ValidatorId: string | null
   level2ValidatorId: string | null
@@ -63,6 +65,7 @@ export type CertificateRequestCountAggregateOutputType = {
   requiredValidationLevel: number
   requesterId: number
   createdById: number
+  activityId: number
   status: number
   level1ValidatorId: number
   level2ValidatorId: number
@@ -81,6 +84,7 @@ export type CertificateRequestMinAggregateInputType = {
   requiredValidationLevel?: true
   requesterId?: true
   createdById?: true
+  activityId?: true
   status?: true
   level1ValidatorId?: true
   level2ValidatorId?: true
@@ -97,6 +101,7 @@ export type CertificateRequestMaxAggregateInputType = {
   requiredValidationLevel?: true
   requesterId?: true
   createdById?: true
+  activityId?: true
   status?: true
   level1ValidatorId?: true
   level2ValidatorId?: true
@@ -113,6 +118,7 @@ export type CertificateRequestCountAggregateInputType = {
   requiredValidationLevel?: true
   requesterId?: true
   createdById?: true
+  activityId?: true
   status?: true
   level1ValidatorId?: true
   level2ValidatorId?: true
@@ -202,6 +208,7 @@ export type CertificateRequestGroupByOutputType = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId: string | null
   status: $Enums.CertificateRequestStatus
   level1ValidatorId: string | null
   level2ValidatorId: string | null
@@ -239,6 +246,7 @@ export type CertificateRequestWhereInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFilter<"CertificateRequest"> | $Enums.ValidationLevel
   requesterId?: Prisma.StringFilter<"CertificateRequest"> | string
   createdById?: Prisma.StringFilter<"CertificateRequest"> | string
+  activityId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   status?: Prisma.EnumCertificateRequestStatusFilter<"CertificateRequest"> | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   level2ValidatorId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
@@ -250,6 +258,8 @@ export type CertificateRequestWhereInput = {
   requestType?: Prisma.XOR<Prisma.RequestTypeScalarRelationFilter, Prisma.RequestTypeWhereInput>
   requester?: Prisma.XOR<Prisma.PersonScalarRelationFilter, Prisma.PersonWhereInput>
   createdBy?: Prisma.XOR<Prisma.PersonScalarRelationFilter, Prisma.PersonWhereInput>
+  activity?: Prisma.XOR<Prisma.ActivityNullableScalarRelationFilter, Prisma.ActivityWhereInput> | null
+  authorizesActivity?: Prisma.XOR<Prisma.ActivityNullableScalarRelationFilter, Prisma.ActivityWhereInput> | null
   level1Validator?: Prisma.XOR<Prisma.PersonNullableScalarRelationFilter, Prisma.PersonWhereInput> | null
   level2Validator?: Prisma.XOR<Prisma.PersonNullableScalarRelationFilter, Prisma.PersonWhereInput> | null
   level3Validator?: Prisma.XOR<Prisma.PersonNullableScalarRelationFilter, Prisma.PersonWhereInput> | null
@@ -263,6 +273,7 @@ export type CertificateRequestOrderByWithRelationInput = {
   requiredValidationLevel?: Prisma.SortOrder
   requesterId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  activityId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   level1ValidatorId?: Prisma.SortOrderInput | Prisma.SortOrder
   level2ValidatorId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -274,6 +285,8 @@ export type CertificateRequestOrderByWithRelationInput = {
   requestType?: Prisma.RequestTypeOrderByWithRelationInput
   requester?: Prisma.PersonOrderByWithRelationInput
   createdBy?: Prisma.PersonOrderByWithRelationInput
+  activity?: Prisma.ActivityOrderByWithRelationInput
+  authorizesActivity?: Prisma.ActivityOrderByWithRelationInput
   level1Validator?: Prisma.PersonOrderByWithRelationInput
   level2Validator?: Prisma.PersonOrderByWithRelationInput
   level3Validator?: Prisma.PersonOrderByWithRelationInput
@@ -290,6 +303,7 @@ export type CertificateRequestWhereUniqueInput = Prisma.AtLeast<{
   requiredValidationLevel?: Prisma.EnumValidationLevelFilter<"CertificateRequest"> | $Enums.ValidationLevel
   requesterId?: Prisma.StringFilter<"CertificateRequest"> | string
   createdById?: Prisma.StringFilter<"CertificateRequest"> | string
+  activityId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   status?: Prisma.EnumCertificateRequestStatusFilter<"CertificateRequest"> | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   level2ValidatorId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
@@ -301,6 +315,8 @@ export type CertificateRequestWhereUniqueInput = Prisma.AtLeast<{
   requestType?: Prisma.XOR<Prisma.RequestTypeScalarRelationFilter, Prisma.RequestTypeWhereInput>
   requester?: Prisma.XOR<Prisma.PersonScalarRelationFilter, Prisma.PersonWhereInput>
   createdBy?: Prisma.XOR<Prisma.PersonScalarRelationFilter, Prisma.PersonWhereInput>
+  activity?: Prisma.XOR<Prisma.ActivityNullableScalarRelationFilter, Prisma.ActivityWhereInput> | null
+  authorizesActivity?: Prisma.XOR<Prisma.ActivityNullableScalarRelationFilter, Prisma.ActivityWhereInput> | null
   level1Validator?: Prisma.XOR<Prisma.PersonNullableScalarRelationFilter, Prisma.PersonWhereInput> | null
   level2Validator?: Prisma.XOR<Prisma.PersonNullableScalarRelationFilter, Prisma.PersonWhereInput> | null
   level3Validator?: Prisma.XOR<Prisma.PersonNullableScalarRelationFilter, Prisma.PersonWhereInput> | null
@@ -314,6 +330,7 @@ export type CertificateRequestOrderByWithAggregationInput = {
   requiredValidationLevel?: Prisma.SortOrder
   requesterId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  activityId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   level1ValidatorId?: Prisma.SortOrderInput | Prisma.SortOrder
   level2ValidatorId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -336,6 +353,7 @@ export type CertificateRequestScalarWhereWithAggregatesInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelWithAggregatesFilter<"CertificateRequest"> | $Enums.ValidationLevel
   requesterId?: Prisma.StringWithAggregatesFilter<"CertificateRequest"> | string
   createdById?: Prisma.StringWithAggregatesFilter<"CertificateRequest"> | string
+  activityId?: Prisma.StringNullableWithAggregatesFilter<"CertificateRequest"> | string | null
   status?: Prisma.EnumCertificateRequestStatusWithAggregatesFilter<"CertificateRequest"> | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.StringNullableWithAggregatesFilter<"CertificateRequest"> | string | null
   level2ValidatorId?: Prisma.StringNullableWithAggregatesFilter<"CertificateRequest"> | string | null
@@ -357,6 +375,8 @@ export type CertificateRequestCreateInput = {
   requestType: Prisma.RequestTypeCreateNestedOneWithoutRequestsInput
   requester: Prisma.PersonCreateNestedOneWithoutCertificateRequestsMadeInput
   createdBy: Prisma.PersonCreateNestedOneWithoutCertificateRequestsCreatedInput
+  activity?: Prisma.ActivityCreateNestedOneWithoutAuthorizationRequestsInput
+  authorizesActivity?: Prisma.ActivityCreateNestedOneWithoutAuthorizingRequestInput
   level1Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL1Input
   level2Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL2Input
   level3Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL3Input
@@ -370,6 +390,7 @@ export type CertificateRequestUncheckedCreateInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
@@ -378,6 +399,7 @@ export type CertificateRequestUncheckedCreateInput = {
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedCreateNestedOneWithoutAuthorizingRequestInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCertificateRequestInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutRequestInput
 }
@@ -393,6 +415,8 @@ export type CertificateRequestUpdateInput = {
   requestType?: Prisma.RequestTypeUpdateOneRequiredWithoutRequestsNestedInput
   requester?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsMadeNestedInput
   createdBy?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsCreatedNestedInput
+  activity?: Prisma.ActivityUpdateOneWithoutAuthorizationRequestsNestedInput
+  authorizesActivity?: Prisma.ActivityUpdateOneWithoutAuthorizingRequestNestedInput
   level1Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL1NestedInput
   level2Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL2NestedInput
   level3Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL3NestedInput
@@ -406,6 +430,7 @@ export type CertificateRequestUncheckedUpdateInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -414,6 +439,7 @@ export type CertificateRequestUncheckedUpdateInput = {
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedUpdateOneWithoutAuthorizingRequestNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCertificateRequestNestedInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutRequestNestedInput
 }
@@ -424,6 +450,7 @@ export type CertificateRequestCreateManyInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
@@ -450,6 +477,7 @@ export type CertificateRequestUncheckedUpdateManyInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -470,12 +498,18 @@ export type CertificateRequestOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type CertificateRequestNullableScalarRelationFilter = {
+  is?: Prisma.CertificateRequestWhereInput | null
+  isNot?: Prisma.CertificateRequestWhereInput | null
+}
+
 export type CertificateRequestCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   requestTypeId?: Prisma.SortOrder
   requiredValidationLevel?: Prisma.SortOrder
   requesterId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  activityId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   level1ValidatorId?: Prisma.SortOrder
   level2ValidatorId?: Prisma.SortOrder
@@ -492,6 +526,7 @@ export type CertificateRequestMaxOrderByAggregateInput = {
   requiredValidationLevel?: Prisma.SortOrder
   requesterId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  activityId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   level1ValidatorId?: Prisma.SortOrder
   level2ValidatorId?: Prisma.SortOrder
@@ -508,6 +543,7 @@ export type CertificateRequestMinOrderByAggregateInput = {
   requiredValidationLevel?: Prisma.SortOrder
   requesterId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  activityId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   level1ValidatorId?: Prisma.SortOrder
   level2ValidatorId?: Prisma.SortOrder
@@ -733,6 +769,64 @@ export type CertificateRequestUncheckedUpdateManyWithoutLevel3ValidatorNestedInp
   deleteMany?: Prisma.CertificateRequestScalarWhereInput | Prisma.CertificateRequestScalarWhereInput[]
 }
 
+export type CertificateRequestCreateNestedOneWithoutAuthorizesActivityInput = {
+  create?: Prisma.XOR<Prisma.CertificateRequestCreateWithoutAuthorizesActivityInput, Prisma.CertificateRequestUncheckedCreateWithoutAuthorizesActivityInput>
+  connectOrCreate?: Prisma.CertificateRequestCreateOrConnectWithoutAuthorizesActivityInput
+  connect?: Prisma.CertificateRequestWhereUniqueInput
+}
+
+export type CertificateRequestCreateNestedManyWithoutActivityInput = {
+  create?: Prisma.XOR<Prisma.CertificateRequestCreateWithoutActivityInput, Prisma.CertificateRequestUncheckedCreateWithoutActivityInput> | Prisma.CertificateRequestCreateWithoutActivityInput[] | Prisma.CertificateRequestUncheckedCreateWithoutActivityInput[]
+  connectOrCreate?: Prisma.CertificateRequestCreateOrConnectWithoutActivityInput | Prisma.CertificateRequestCreateOrConnectWithoutActivityInput[]
+  createMany?: Prisma.CertificateRequestCreateManyActivityInputEnvelope
+  connect?: Prisma.CertificateRequestWhereUniqueInput | Prisma.CertificateRequestWhereUniqueInput[]
+}
+
+export type CertificateRequestUncheckedCreateNestedManyWithoutActivityInput = {
+  create?: Prisma.XOR<Prisma.CertificateRequestCreateWithoutActivityInput, Prisma.CertificateRequestUncheckedCreateWithoutActivityInput> | Prisma.CertificateRequestCreateWithoutActivityInput[] | Prisma.CertificateRequestUncheckedCreateWithoutActivityInput[]
+  connectOrCreate?: Prisma.CertificateRequestCreateOrConnectWithoutActivityInput | Prisma.CertificateRequestCreateOrConnectWithoutActivityInput[]
+  createMany?: Prisma.CertificateRequestCreateManyActivityInputEnvelope
+  connect?: Prisma.CertificateRequestWhereUniqueInput | Prisma.CertificateRequestWhereUniqueInput[]
+}
+
+export type CertificateRequestUpdateOneWithoutAuthorizesActivityNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificateRequestCreateWithoutAuthorizesActivityInput, Prisma.CertificateRequestUncheckedCreateWithoutAuthorizesActivityInput>
+  connectOrCreate?: Prisma.CertificateRequestCreateOrConnectWithoutAuthorizesActivityInput
+  upsert?: Prisma.CertificateRequestUpsertWithoutAuthorizesActivityInput
+  disconnect?: Prisma.CertificateRequestWhereInput | boolean
+  delete?: Prisma.CertificateRequestWhereInput | boolean
+  connect?: Prisma.CertificateRequestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CertificateRequestUpdateToOneWithWhereWithoutAuthorizesActivityInput, Prisma.CertificateRequestUpdateWithoutAuthorizesActivityInput>, Prisma.CertificateRequestUncheckedUpdateWithoutAuthorizesActivityInput>
+}
+
+export type CertificateRequestUpdateManyWithoutActivityNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificateRequestCreateWithoutActivityInput, Prisma.CertificateRequestUncheckedCreateWithoutActivityInput> | Prisma.CertificateRequestCreateWithoutActivityInput[] | Prisma.CertificateRequestUncheckedCreateWithoutActivityInput[]
+  connectOrCreate?: Prisma.CertificateRequestCreateOrConnectWithoutActivityInput | Prisma.CertificateRequestCreateOrConnectWithoutActivityInput[]
+  upsert?: Prisma.CertificateRequestUpsertWithWhereUniqueWithoutActivityInput | Prisma.CertificateRequestUpsertWithWhereUniqueWithoutActivityInput[]
+  createMany?: Prisma.CertificateRequestCreateManyActivityInputEnvelope
+  set?: Prisma.CertificateRequestWhereUniqueInput | Prisma.CertificateRequestWhereUniqueInput[]
+  disconnect?: Prisma.CertificateRequestWhereUniqueInput | Prisma.CertificateRequestWhereUniqueInput[]
+  delete?: Prisma.CertificateRequestWhereUniqueInput | Prisma.CertificateRequestWhereUniqueInput[]
+  connect?: Prisma.CertificateRequestWhereUniqueInput | Prisma.CertificateRequestWhereUniqueInput[]
+  update?: Prisma.CertificateRequestUpdateWithWhereUniqueWithoutActivityInput | Prisma.CertificateRequestUpdateWithWhereUniqueWithoutActivityInput[]
+  updateMany?: Prisma.CertificateRequestUpdateManyWithWhereWithoutActivityInput | Prisma.CertificateRequestUpdateManyWithWhereWithoutActivityInput[]
+  deleteMany?: Prisma.CertificateRequestScalarWhereInput | Prisma.CertificateRequestScalarWhereInput[]
+}
+
+export type CertificateRequestUncheckedUpdateManyWithoutActivityNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificateRequestCreateWithoutActivityInput, Prisma.CertificateRequestUncheckedCreateWithoutActivityInput> | Prisma.CertificateRequestCreateWithoutActivityInput[] | Prisma.CertificateRequestUncheckedCreateWithoutActivityInput[]
+  connectOrCreate?: Prisma.CertificateRequestCreateOrConnectWithoutActivityInput | Prisma.CertificateRequestCreateOrConnectWithoutActivityInput[]
+  upsert?: Prisma.CertificateRequestUpsertWithWhereUniqueWithoutActivityInput | Prisma.CertificateRequestUpsertWithWhereUniqueWithoutActivityInput[]
+  createMany?: Prisma.CertificateRequestCreateManyActivityInputEnvelope
+  set?: Prisma.CertificateRequestWhereUniqueInput | Prisma.CertificateRequestWhereUniqueInput[]
+  disconnect?: Prisma.CertificateRequestWhereUniqueInput | Prisma.CertificateRequestWhereUniqueInput[]
+  delete?: Prisma.CertificateRequestWhereUniqueInput | Prisma.CertificateRequestWhereUniqueInput[]
+  connect?: Prisma.CertificateRequestWhereUniqueInput | Prisma.CertificateRequestWhereUniqueInput[]
+  update?: Prisma.CertificateRequestUpdateWithWhereUniqueWithoutActivityInput | Prisma.CertificateRequestUpdateWithWhereUniqueWithoutActivityInput[]
+  updateMany?: Prisma.CertificateRequestUpdateManyWithWhereWithoutActivityInput | Prisma.CertificateRequestUpdateManyWithWhereWithoutActivityInput[]
+  deleteMany?: Prisma.CertificateRequestScalarWhereInput | Prisma.CertificateRequestScalarWhereInput[]
+}
+
 export type CertificateRequestCreateNestedManyWithoutRequestTypeInput = {
   create?: Prisma.XOR<Prisma.CertificateRequestCreateWithoutRequestTypeInput, Prisma.CertificateRequestUncheckedCreateWithoutRequestTypeInput> | Prisma.CertificateRequestCreateWithoutRequestTypeInput[] | Prisma.CertificateRequestUncheckedCreateWithoutRequestTypeInput[]
   connectOrCreate?: Prisma.CertificateRequestCreateOrConnectWithoutRequestTypeInput | Prisma.CertificateRequestCreateOrConnectWithoutRequestTypeInput[]
@@ -817,6 +911,8 @@ export type CertificateRequestCreateWithoutRequesterInput = {
   closedAt?: Date | string | null
   requestType: Prisma.RequestTypeCreateNestedOneWithoutRequestsInput
   createdBy: Prisma.PersonCreateNestedOneWithoutCertificateRequestsCreatedInput
+  activity?: Prisma.ActivityCreateNestedOneWithoutAuthorizationRequestsInput
+  authorizesActivity?: Prisma.ActivityCreateNestedOneWithoutAuthorizingRequestInput
   level1Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL1Input
   level2Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL2Input
   level3Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL3Input
@@ -829,6 +925,7 @@ export type CertificateRequestUncheckedCreateWithoutRequesterInput = {
   requestTypeId: string
   requiredValidationLevel: $Enums.ValidationLevel
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
@@ -837,6 +934,7 @@ export type CertificateRequestUncheckedCreateWithoutRequesterInput = {
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedCreateNestedOneWithoutAuthorizingRequestInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCertificateRequestInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutRequestInput
 }
@@ -861,6 +959,8 @@ export type CertificateRequestCreateWithoutCreatedByInput = {
   closedAt?: Date | string | null
   requestType: Prisma.RequestTypeCreateNestedOneWithoutRequestsInput
   requester: Prisma.PersonCreateNestedOneWithoutCertificateRequestsMadeInput
+  activity?: Prisma.ActivityCreateNestedOneWithoutAuthorizationRequestsInput
+  authorizesActivity?: Prisma.ActivityCreateNestedOneWithoutAuthorizingRequestInput
   level1Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL1Input
   level2Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL2Input
   level3Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL3Input
@@ -873,6 +973,7 @@ export type CertificateRequestUncheckedCreateWithoutCreatedByInput = {
   requestTypeId: string
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
@@ -881,6 +982,7 @@ export type CertificateRequestUncheckedCreateWithoutCreatedByInput = {
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedCreateNestedOneWithoutAuthorizingRequestInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCertificateRequestInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutRequestInput
 }
@@ -906,6 +1008,8 @@ export type CertificateRequestCreateWithoutLevel1ValidatorInput = {
   requestType: Prisma.RequestTypeCreateNestedOneWithoutRequestsInput
   requester: Prisma.PersonCreateNestedOneWithoutCertificateRequestsMadeInput
   createdBy: Prisma.PersonCreateNestedOneWithoutCertificateRequestsCreatedInput
+  activity?: Prisma.ActivityCreateNestedOneWithoutAuthorizationRequestsInput
+  authorizesActivity?: Prisma.ActivityCreateNestedOneWithoutAuthorizingRequestInput
   level2Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL2Input
   level3Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL3Input
   certificate?: Prisma.CertificateCreateNestedOneWithoutCertificateRequestInput
@@ -918,6 +1022,7 @@ export type CertificateRequestUncheckedCreateWithoutLevel1ValidatorInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
@@ -925,6 +1030,7 @@ export type CertificateRequestUncheckedCreateWithoutLevel1ValidatorInput = {
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedCreateNestedOneWithoutAuthorizingRequestInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCertificateRequestInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutRequestInput
 }
@@ -950,6 +1056,8 @@ export type CertificateRequestCreateWithoutLevel2ValidatorInput = {
   requestType: Prisma.RequestTypeCreateNestedOneWithoutRequestsInput
   requester: Prisma.PersonCreateNestedOneWithoutCertificateRequestsMadeInput
   createdBy: Prisma.PersonCreateNestedOneWithoutCertificateRequestsCreatedInput
+  activity?: Prisma.ActivityCreateNestedOneWithoutAuthorizationRequestsInput
+  authorizesActivity?: Prisma.ActivityCreateNestedOneWithoutAuthorizingRequestInput
   level1Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL1Input
   level3Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL3Input
   certificate?: Prisma.CertificateCreateNestedOneWithoutCertificateRequestInput
@@ -962,6 +1070,7 @@ export type CertificateRequestUncheckedCreateWithoutLevel2ValidatorInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level3ValidatorId?: string | null
@@ -969,6 +1078,7 @@ export type CertificateRequestUncheckedCreateWithoutLevel2ValidatorInput = {
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedCreateNestedOneWithoutAuthorizingRequestInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCertificateRequestInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutRequestInput
 }
@@ -994,6 +1104,8 @@ export type CertificateRequestCreateWithoutLevel3ValidatorInput = {
   requestType: Prisma.RequestTypeCreateNestedOneWithoutRequestsInput
   requester: Prisma.PersonCreateNestedOneWithoutCertificateRequestsMadeInput
   createdBy: Prisma.PersonCreateNestedOneWithoutCertificateRequestsCreatedInput
+  activity?: Prisma.ActivityCreateNestedOneWithoutAuthorizationRequestsInput
+  authorizesActivity?: Prisma.ActivityCreateNestedOneWithoutAuthorizingRequestInput
   level1Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL1Input
   level2Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL2Input
   certificate?: Prisma.CertificateCreateNestedOneWithoutCertificateRequestInput
@@ -1006,6 +1118,7 @@ export type CertificateRequestUncheckedCreateWithoutLevel3ValidatorInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
@@ -1013,6 +1126,7 @@ export type CertificateRequestUncheckedCreateWithoutLevel3ValidatorInput = {
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedCreateNestedOneWithoutAuthorizingRequestInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCertificateRequestInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutRequestInput
 }
@@ -1052,6 +1166,7 @@ export type CertificateRequestScalarWhereInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFilter<"CertificateRequest"> | $Enums.ValidationLevel
   requesterId?: Prisma.StringFilter<"CertificateRequest"> | string
   createdById?: Prisma.StringFilter<"CertificateRequest"> | string
+  activityId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   status?: Prisma.EnumCertificateRequestStatusFilter<"CertificateRequest"> | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   level2ValidatorId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
@@ -1126,6 +1241,162 @@ export type CertificateRequestUpdateManyWithWhereWithoutLevel3ValidatorInput = {
   data: Prisma.XOR<Prisma.CertificateRequestUpdateManyMutationInput, Prisma.CertificateRequestUncheckedUpdateManyWithoutLevel3ValidatorInput>
 }
 
+export type CertificateRequestCreateWithoutAuthorizesActivityInput = {
+  id?: string
+  requiredValidationLevel: $Enums.ValidationLevel
+  status?: $Enums.CertificateRequestStatus
+  escalated?: boolean
+  decisionNote?: string | null
+  createdAt?: Date | string
+  closedAt?: Date | string | null
+  requestType: Prisma.RequestTypeCreateNestedOneWithoutRequestsInput
+  requester: Prisma.PersonCreateNestedOneWithoutCertificateRequestsMadeInput
+  createdBy: Prisma.PersonCreateNestedOneWithoutCertificateRequestsCreatedInput
+  activity?: Prisma.ActivityCreateNestedOneWithoutAuthorizationRequestsInput
+  level1Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL1Input
+  level2Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL2Input
+  level3Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL3Input
+  certificate?: Prisma.CertificateCreateNestedOneWithoutCertificateRequestInput
+  validationSteps?: Prisma.CertificateValidationStepCreateNestedManyWithoutRequestInput
+}
+
+export type CertificateRequestUncheckedCreateWithoutAuthorizesActivityInput = {
+  id?: string
+  requestTypeId: string
+  requiredValidationLevel: $Enums.ValidationLevel
+  requesterId: string
+  createdById: string
+  activityId?: string | null
+  status?: $Enums.CertificateRequestStatus
+  level1ValidatorId?: string | null
+  level2ValidatorId?: string | null
+  level3ValidatorId?: string | null
+  escalated?: boolean
+  decisionNote?: string | null
+  createdAt?: Date | string
+  closedAt?: Date | string | null
+  certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCertificateRequestInput
+  validationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutRequestInput
+}
+
+export type CertificateRequestCreateOrConnectWithoutAuthorizesActivityInput = {
+  where: Prisma.CertificateRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificateRequestCreateWithoutAuthorizesActivityInput, Prisma.CertificateRequestUncheckedCreateWithoutAuthorizesActivityInput>
+}
+
+export type CertificateRequestCreateWithoutActivityInput = {
+  id?: string
+  requiredValidationLevel: $Enums.ValidationLevel
+  status?: $Enums.CertificateRequestStatus
+  escalated?: boolean
+  decisionNote?: string | null
+  createdAt?: Date | string
+  closedAt?: Date | string | null
+  requestType: Prisma.RequestTypeCreateNestedOneWithoutRequestsInput
+  requester: Prisma.PersonCreateNestedOneWithoutCertificateRequestsMadeInput
+  createdBy: Prisma.PersonCreateNestedOneWithoutCertificateRequestsCreatedInput
+  authorizesActivity?: Prisma.ActivityCreateNestedOneWithoutAuthorizingRequestInput
+  level1Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL1Input
+  level2Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL2Input
+  level3Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL3Input
+  certificate?: Prisma.CertificateCreateNestedOneWithoutCertificateRequestInput
+  validationSteps?: Prisma.CertificateValidationStepCreateNestedManyWithoutRequestInput
+}
+
+export type CertificateRequestUncheckedCreateWithoutActivityInput = {
+  id?: string
+  requestTypeId: string
+  requiredValidationLevel: $Enums.ValidationLevel
+  requesterId: string
+  createdById: string
+  status?: $Enums.CertificateRequestStatus
+  level1ValidatorId?: string | null
+  level2ValidatorId?: string | null
+  level3ValidatorId?: string | null
+  escalated?: boolean
+  decisionNote?: string | null
+  createdAt?: Date | string
+  closedAt?: Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedCreateNestedOneWithoutAuthorizingRequestInput
+  certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCertificateRequestInput
+  validationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutRequestInput
+}
+
+export type CertificateRequestCreateOrConnectWithoutActivityInput = {
+  where: Prisma.CertificateRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificateRequestCreateWithoutActivityInput, Prisma.CertificateRequestUncheckedCreateWithoutActivityInput>
+}
+
+export type CertificateRequestCreateManyActivityInputEnvelope = {
+  data: Prisma.CertificateRequestCreateManyActivityInput | Prisma.CertificateRequestCreateManyActivityInput[]
+  skipDuplicates?: boolean
+}
+
+export type CertificateRequestUpsertWithoutAuthorizesActivityInput = {
+  update: Prisma.XOR<Prisma.CertificateRequestUpdateWithoutAuthorizesActivityInput, Prisma.CertificateRequestUncheckedUpdateWithoutAuthorizesActivityInput>
+  create: Prisma.XOR<Prisma.CertificateRequestCreateWithoutAuthorizesActivityInput, Prisma.CertificateRequestUncheckedCreateWithoutAuthorizesActivityInput>
+  where?: Prisma.CertificateRequestWhereInput
+}
+
+export type CertificateRequestUpdateToOneWithWhereWithoutAuthorizesActivityInput = {
+  where?: Prisma.CertificateRequestWhereInput
+  data: Prisma.XOR<Prisma.CertificateRequestUpdateWithoutAuthorizesActivityInput, Prisma.CertificateRequestUncheckedUpdateWithoutAuthorizesActivityInput>
+}
+
+export type CertificateRequestUpdateWithoutAuthorizesActivityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
+  status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
+  escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requestType?: Prisma.RequestTypeUpdateOneRequiredWithoutRequestsNestedInput
+  requester?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsMadeNestedInput
+  createdBy?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsCreatedNestedInput
+  activity?: Prisma.ActivityUpdateOneWithoutAuthorizationRequestsNestedInput
+  level1Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL1NestedInput
+  level2Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL2NestedInput
+  level3Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL3NestedInput
+  certificate?: Prisma.CertificateUpdateOneWithoutCertificateRequestNestedInput
+  validationSteps?: Prisma.CertificateValidationStepUpdateManyWithoutRequestNestedInput
+}
+
+export type CertificateRequestUncheckedUpdateWithoutAuthorizesActivityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
+  requesterId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
+  level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCertificateRequestNestedInput
+  validationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutRequestNestedInput
+}
+
+export type CertificateRequestUpsertWithWhereUniqueWithoutActivityInput = {
+  where: Prisma.CertificateRequestWhereUniqueInput
+  update: Prisma.XOR<Prisma.CertificateRequestUpdateWithoutActivityInput, Prisma.CertificateRequestUncheckedUpdateWithoutActivityInput>
+  create: Prisma.XOR<Prisma.CertificateRequestCreateWithoutActivityInput, Prisma.CertificateRequestUncheckedCreateWithoutActivityInput>
+}
+
+export type CertificateRequestUpdateWithWhereUniqueWithoutActivityInput = {
+  where: Prisma.CertificateRequestWhereUniqueInput
+  data: Prisma.XOR<Prisma.CertificateRequestUpdateWithoutActivityInput, Prisma.CertificateRequestUncheckedUpdateWithoutActivityInput>
+}
+
+export type CertificateRequestUpdateManyWithWhereWithoutActivityInput = {
+  where: Prisma.CertificateRequestScalarWhereInput
+  data: Prisma.XOR<Prisma.CertificateRequestUpdateManyMutationInput, Prisma.CertificateRequestUncheckedUpdateManyWithoutActivityInput>
+}
+
 export type CertificateRequestCreateWithoutRequestTypeInput = {
   id?: string
   requiredValidationLevel: $Enums.ValidationLevel
@@ -1136,6 +1407,8 @@ export type CertificateRequestCreateWithoutRequestTypeInput = {
   closedAt?: Date | string | null
   requester: Prisma.PersonCreateNestedOneWithoutCertificateRequestsMadeInput
   createdBy: Prisma.PersonCreateNestedOneWithoutCertificateRequestsCreatedInput
+  activity?: Prisma.ActivityCreateNestedOneWithoutAuthorizationRequestsInput
+  authorizesActivity?: Prisma.ActivityCreateNestedOneWithoutAuthorizingRequestInput
   level1Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL1Input
   level2Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL2Input
   level3Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL3Input
@@ -1148,6 +1421,7 @@ export type CertificateRequestUncheckedCreateWithoutRequestTypeInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
@@ -1156,6 +1430,7 @@ export type CertificateRequestUncheckedCreateWithoutRequestTypeInput = {
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedCreateNestedOneWithoutAuthorizingRequestInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCertificateRequestInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutRequestInput
 }
@@ -1197,6 +1472,8 @@ export type CertificateRequestCreateWithoutValidationStepsInput = {
   requestType: Prisma.RequestTypeCreateNestedOneWithoutRequestsInput
   requester: Prisma.PersonCreateNestedOneWithoutCertificateRequestsMadeInput
   createdBy: Prisma.PersonCreateNestedOneWithoutCertificateRequestsCreatedInput
+  activity?: Prisma.ActivityCreateNestedOneWithoutAuthorizationRequestsInput
+  authorizesActivity?: Prisma.ActivityCreateNestedOneWithoutAuthorizingRequestInput
   level1Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL1Input
   level2Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL2Input
   level3Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL3Input
@@ -1209,6 +1486,7 @@ export type CertificateRequestUncheckedCreateWithoutValidationStepsInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
@@ -1217,6 +1495,7 @@ export type CertificateRequestUncheckedCreateWithoutValidationStepsInput = {
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedCreateNestedOneWithoutAuthorizingRequestInput
   certificate?: Prisma.CertificateUncheckedCreateNestedOneWithoutCertificateRequestInput
 }
 
@@ -1247,6 +1526,8 @@ export type CertificateRequestUpdateWithoutValidationStepsInput = {
   requestType?: Prisma.RequestTypeUpdateOneRequiredWithoutRequestsNestedInput
   requester?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsMadeNestedInput
   createdBy?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsCreatedNestedInput
+  activity?: Prisma.ActivityUpdateOneWithoutAuthorizationRequestsNestedInput
+  authorizesActivity?: Prisma.ActivityUpdateOneWithoutAuthorizingRequestNestedInput
   level1Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL1NestedInput
   level2Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL2NestedInput
   level3Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL3NestedInput
@@ -1259,6 +1540,7 @@ export type CertificateRequestUncheckedUpdateWithoutValidationStepsInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1267,6 +1549,7 @@ export type CertificateRequestUncheckedUpdateWithoutValidationStepsInput = {
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedUpdateOneWithoutAuthorizingRequestNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCertificateRequestNestedInput
 }
 
@@ -1281,6 +1564,8 @@ export type CertificateRequestCreateWithoutCertificateInput = {
   requestType: Prisma.RequestTypeCreateNestedOneWithoutRequestsInput
   requester: Prisma.PersonCreateNestedOneWithoutCertificateRequestsMadeInput
   createdBy: Prisma.PersonCreateNestedOneWithoutCertificateRequestsCreatedInput
+  activity?: Prisma.ActivityCreateNestedOneWithoutAuthorizationRequestsInput
+  authorizesActivity?: Prisma.ActivityCreateNestedOneWithoutAuthorizingRequestInput
   level1Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL1Input
   level2Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL2Input
   level3Validator?: Prisma.PersonCreateNestedOneWithoutCertificateRequestsValidatedL3Input
@@ -1293,6 +1578,7 @@ export type CertificateRequestUncheckedCreateWithoutCertificateInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
@@ -1301,6 +1587,7 @@ export type CertificateRequestUncheckedCreateWithoutCertificateInput = {
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedCreateNestedOneWithoutAuthorizingRequestInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutRequestInput
 }
 
@@ -1331,6 +1618,8 @@ export type CertificateRequestUpdateWithoutCertificateInput = {
   requestType?: Prisma.RequestTypeUpdateOneRequiredWithoutRequestsNestedInput
   requester?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsMadeNestedInput
   createdBy?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsCreatedNestedInput
+  activity?: Prisma.ActivityUpdateOneWithoutAuthorizationRequestsNestedInput
+  authorizesActivity?: Prisma.ActivityUpdateOneWithoutAuthorizingRequestNestedInput
   level1Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL1NestedInput
   level2Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL2NestedInput
   level3Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL3NestedInput
@@ -1343,6 +1632,7 @@ export type CertificateRequestUncheckedUpdateWithoutCertificateInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1351,6 +1641,7 @@ export type CertificateRequestUncheckedUpdateWithoutCertificateInput = {
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedUpdateOneWithoutAuthorizingRequestNestedInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutRequestNestedInput
 }
 
@@ -1359,6 +1650,7 @@ export type CertificateRequestCreateManyRequesterInput = {
   requestTypeId: string
   requiredValidationLevel: $Enums.ValidationLevel
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
@@ -1374,6 +1666,7 @@ export type CertificateRequestCreateManyCreatedByInput = {
   requestTypeId: string
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
@@ -1390,6 +1683,7 @@ export type CertificateRequestCreateManyLevel1ValidatorInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
@@ -1405,6 +1699,7 @@ export type CertificateRequestCreateManyLevel2ValidatorInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level3ValidatorId?: string | null
@@ -1420,6 +1715,7 @@ export type CertificateRequestCreateManyLevel3ValidatorInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
@@ -1439,6 +1735,8 @@ export type CertificateRequestUpdateWithoutRequesterInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestType?: Prisma.RequestTypeUpdateOneRequiredWithoutRequestsNestedInput
   createdBy?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsCreatedNestedInput
+  activity?: Prisma.ActivityUpdateOneWithoutAuthorizationRequestsNestedInput
+  authorizesActivity?: Prisma.ActivityUpdateOneWithoutAuthorizingRequestNestedInput
   level1Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL1NestedInput
   level2Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL2NestedInput
   level3Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL3NestedInput
@@ -1451,6 +1749,7 @@ export type CertificateRequestUncheckedUpdateWithoutRequesterInput = {
   requestTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1459,6 +1758,7 @@ export type CertificateRequestUncheckedUpdateWithoutRequesterInput = {
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedUpdateOneWithoutAuthorizingRequestNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCertificateRequestNestedInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutRequestNestedInput
 }
@@ -1468,6 +1768,7 @@ export type CertificateRequestUncheckedUpdateManyWithoutRequesterInput = {
   requestTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1488,6 +1789,8 @@ export type CertificateRequestUpdateWithoutCreatedByInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requestType?: Prisma.RequestTypeUpdateOneRequiredWithoutRequestsNestedInput
   requester?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsMadeNestedInput
+  activity?: Prisma.ActivityUpdateOneWithoutAuthorizationRequestsNestedInput
+  authorizesActivity?: Prisma.ActivityUpdateOneWithoutAuthorizingRequestNestedInput
   level1Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL1NestedInput
   level2Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL2NestedInput
   level3Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL3NestedInput
@@ -1500,6 +1803,7 @@ export type CertificateRequestUncheckedUpdateWithoutCreatedByInput = {
   requestTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1508,6 +1812,7 @@ export type CertificateRequestUncheckedUpdateWithoutCreatedByInput = {
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedUpdateOneWithoutAuthorizingRequestNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCertificateRequestNestedInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutRequestNestedInput
 }
@@ -1517,6 +1822,7 @@ export type CertificateRequestUncheckedUpdateManyWithoutCreatedByInput = {
   requestTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1538,6 +1844,8 @@ export type CertificateRequestUpdateWithoutLevel1ValidatorInput = {
   requestType?: Prisma.RequestTypeUpdateOneRequiredWithoutRequestsNestedInput
   requester?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsMadeNestedInput
   createdBy?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsCreatedNestedInput
+  activity?: Prisma.ActivityUpdateOneWithoutAuthorizationRequestsNestedInput
+  authorizesActivity?: Prisma.ActivityUpdateOneWithoutAuthorizingRequestNestedInput
   level2Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL2NestedInput
   level3Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL3NestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCertificateRequestNestedInput
@@ -1550,6 +1858,7 @@ export type CertificateRequestUncheckedUpdateWithoutLevel1ValidatorInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1557,6 +1866,7 @@ export type CertificateRequestUncheckedUpdateWithoutLevel1ValidatorInput = {
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedUpdateOneWithoutAuthorizingRequestNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCertificateRequestNestedInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutRequestNestedInput
 }
@@ -1567,6 +1877,7 @@ export type CertificateRequestUncheckedUpdateManyWithoutLevel1ValidatorInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1587,6 +1898,8 @@ export type CertificateRequestUpdateWithoutLevel2ValidatorInput = {
   requestType?: Prisma.RequestTypeUpdateOneRequiredWithoutRequestsNestedInput
   requester?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsMadeNestedInput
   createdBy?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsCreatedNestedInput
+  activity?: Prisma.ActivityUpdateOneWithoutAuthorizationRequestsNestedInput
+  authorizesActivity?: Prisma.ActivityUpdateOneWithoutAuthorizingRequestNestedInput
   level1Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL1NestedInput
   level3Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL3NestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCertificateRequestNestedInput
@@ -1599,6 +1912,7 @@ export type CertificateRequestUncheckedUpdateWithoutLevel2ValidatorInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1606,6 +1920,7 @@ export type CertificateRequestUncheckedUpdateWithoutLevel2ValidatorInput = {
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedUpdateOneWithoutAuthorizingRequestNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCertificateRequestNestedInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutRequestNestedInput
 }
@@ -1616,6 +1931,7 @@ export type CertificateRequestUncheckedUpdateManyWithoutLevel2ValidatorInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1636,6 +1952,8 @@ export type CertificateRequestUpdateWithoutLevel3ValidatorInput = {
   requestType?: Prisma.RequestTypeUpdateOneRequiredWithoutRequestsNestedInput
   requester?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsMadeNestedInput
   createdBy?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsCreatedNestedInput
+  activity?: Prisma.ActivityUpdateOneWithoutAuthorizationRequestsNestedInput
+  authorizesActivity?: Prisma.ActivityUpdateOneWithoutAuthorizingRequestNestedInput
   level1Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL1NestedInput
   level2Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL2NestedInput
   certificate?: Prisma.CertificateUpdateOneWithoutCertificateRequestNestedInput
@@ -1648,6 +1966,7 @@ export type CertificateRequestUncheckedUpdateWithoutLevel3ValidatorInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1655,6 +1974,7 @@ export type CertificateRequestUncheckedUpdateWithoutLevel3ValidatorInput = {
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedUpdateOneWithoutAuthorizingRequestNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCertificateRequestNestedInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutRequestNestedInput
 }
@@ -1665,9 +1985,80 @@ export type CertificateRequestUncheckedUpdateManyWithoutLevel3ValidatorInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type CertificateRequestCreateManyActivityInput = {
+  id?: string
+  requestTypeId: string
+  requiredValidationLevel: $Enums.ValidationLevel
+  requesterId: string
+  createdById: string
+  status?: $Enums.CertificateRequestStatus
+  level1ValidatorId?: string | null
+  level2ValidatorId?: string | null
+  level3ValidatorId?: string | null
+  escalated?: boolean
+  decisionNote?: string | null
+  createdAt?: Date | string
+  closedAt?: Date | string | null
+}
+
+export type CertificateRequestUpdateWithoutActivityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
+  status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
+  escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requestType?: Prisma.RequestTypeUpdateOneRequiredWithoutRequestsNestedInput
+  requester?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsMadeNestedInput
+  createdBy?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsCreatedNestedInput
+  authorizesActivity?: Prisma.ActivityUpdateOneWithoutAuthorizingRequestNestedInput
+  level1Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL1NestedInput
+  level2Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL2NestedInput
+  level3Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL3NestedInput
+  certificate?: Prisma.CertificateUpdateOneWithoutCertificateRequestNestedInput
+  validationSteps?: Prisma.CertificateValidationStepUpdateManyWithoutRequestNestedInput
+}
+
+export type CertificateRequestUncheckedUpdateWithoutActivityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
+  requesterId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
+  level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedUpdateOneWithoutAuthorizingRequestNestedInput
+  certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCertificateRequestNestedInput
+  validationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutRequestNestedInput
+}
+
+export type CertificateRequestUncheckedUpdateManyWithoutActivityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
+  requesterId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
+  level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1679,6 +2070,7 @@ export type CertificateRequestCreateManyRequestTypeInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   requesterId: string
   createdById: string
+  activityId?: string | null
   status?: $Enums.CertificateRequestStatus
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
@@ -1699,6 +2091,8 @@ export type CertificateRequestUpdateWithoutRequestTypeInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   requester?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsMadeNestedInput
   createdBy?: Prisma.PersonUpdateOneRequiredWithoutCertificateRequestsCreatedNestedInput
+  activity?: Prisma.ActivityUpdateOneWithoutAuthorizationRequestsNestedInput
+  authorizesActivity?: Prisma.ActivityUpdateOneWithoutAuthorizingRequestNestedInput
   level1Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL1NestedInput
   level2Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL2NestedInput
   level3Validator?: Prisma.PersonUpdateOneWithoutCertificateRequestsValidatedL3NestedInput
@@ -1711,6 +2105,7 @@ export type CertificateRequestUncheckedUpdateWithoutRequestTypeInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1719,6 +2114,7 @@ export type CertificateRequestUncheckedUpdateWithoutRequestTypeInput = {
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authorizesActivity?: Prisma.ActivityUncheckedUpdateOneWithoutAuthorizingRequestNestedInput
   certificate?: Prisma.CertificateUncheckedUpdateOneWithoutCertificateRequestNestedInput
   validationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutRequestNestedInput
 }
@@ -1728,6 +2124,7 @@ export type CertificateRequestUncheckedUpdateManyWithoutRequestTypeInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   requesterId?: Prisma.StringFieldUpdateOperationsInput | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1775,6 +2172,7 @@ export type CertificateRequestSelect<ExtArgs extends runtime.Types.Extensions.In
   requiredValidationLevel?: boolean
   requesterId?: boolean
   createdById?: boolean
+  activityId?: boolean
   status?: boolean
   level1ValidatorId?: boolean
   level2ValidatorId?: boolean
@@ -1786,6 +2184,8 @@ export type CertificateRequestSelect<ExtArgs extends runtime.Types.Extensions.In
   requestType?: boolean | Prisma.RequestTypeDefaultArgs<ExtArgs>
   requester?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
+  activity?: boolean | Prisma.CertificateRequest$activityArgs<ExtArgs>
+  authorizesActivity?: boolean | Prisma.CertificateRequest$authorizesActivityArgs<ExtArgs>
   level1Validator?: boolean | Prisma.CertificateRequest$level1ValidatorArgs<ExtArgs>
   level2Validator?: boolean | Prisma.CertificateRequest$level2ValidatorArgs<ExtArgs>
   level3Validator?: boolean | Prisma.CertificateRequest$level3ValidatorArgs<ExtArgs>
@@ -1800,6 +2200,7 @@ export type CertificateRequestSelectCreateManyAndReturn<ExtArgs extends runtime.
   requiredValidationLevel?: boolean
   requesterId?: boolean
   createdById?: boolean
+  activityId?: boolean
   status?: boolean
   level1ValidatorId?: boolean
   level2ValidatorId?: boolean
@@ -1811,6 +2212,7 @@ export type CertificateRequestSelectCreateManyAndReturn<ExtArgs extends runtime.
   requestType?: boolean | Prisma.RequestTypeDefaultArgs<ExtArgs>
   requester?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
+  activity?: boolean | Prisma.CertificateRequest$activityArgs<ExtArgs>
   level1Validator?: boolean | Prisma.CertificateRequest$level1ValidatorArgs<ExtArgs>
   level2Validator?: boolean | Prisma.CertificateRequest$level2ValidatorArgs<ExtArgs>
   level3Validator?: boolean | Prisma.CertificateRequest$level3ValidatorArgs<ExtArgs>
@@ -1822,6 +2224,7 @@ export type CertificateRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.
   requiredValidationLevel?: boolean
   requesterId?: boolean
   createdById?: boolean
+  activityId?: boolean
   status?: boolean
   level1ValidatorId?: boolean
   level2ValidatorId?: boolean
@@ -1833,6 +2236,7 @@ export type CertificateRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.
   requestType?: boolean | Prisma.RequestTypeDefaultArgs<ExtArgs>
   requester?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
+  activity?: boolean | Prisma.CertificateRequest$activityArgs<ExtArgs>
   level1Validator?: boolean | Prisma.CertificateRequest$level1ValidatorArgs<ExtArgs>
   level2Validator?: boolean | Prisma.CertificateRequest$level2ValidatorArgs<ExtArgs>
   level3Validator?: boolean | Prisma.CertificateRequest$level3ValidatorArgs<ExtArgs>
@@ -1844,6 +2248,7 @@ export type CertificateRequestSelectScalar = {
   requiredValidationLevel?: boolean
   requesterId?: boolean
   createdById?: boolean
+  activityId?: boolean
   status?: boolean
   level1ValidatorId?: boolean
   level2ValidatorId?: boolean
@@ -1854,11 +2259,13 @@ export type CertificateRequestSelectScalar = {
   closedAt?: boolean
 }
 
-export type CertificateRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestTypeId" | "requiredValidationLevel" | "requesterId" | "createdById" | "status" | "level1ValidatorId" | "level2ValidatorId" | "level3ValidatorId" | "escalated" | "decisionNote" | "createdAt" | "closedAt", ExtArgs["result"]["certificateRequest"]>
+export type CertificateRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestTypeId" | "requiredValidationLevel" | "requesterId" | "createdById" | "activityId" | "status" | "level1ValidatorId" | "level2ValidatorId" | "level3ValidatorId" | "escalated" | "decisionNote" | "createdAt" | "closedAt", ExtArgs["result"]["certificateRequest"]>
 export type CertificateRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requestType?: boolean | Prisma.RequestTypeDefaultArgs<ExtArgs>
   requester?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
+  activity?: boolean | Prisma.CertificateRequest$activityArgs<ExtArgs>
+  authorizesActivity?: boolean | Prisma.CertificateRequest$authorizesActivityArgs<ExtArgs>
   level1Validator?: boolean | Prisma.CertificateRequest$level1ValidatorArgs<ExtArgs>
   level2Validator?: boolean | Prisma.CertificateRequest$level2ValidatorArgs<ExtArgs>
   level3Validator?: boolean | Prisma.CertificateRequest$level3ValidatorArgs<ExtArgs>
@@ -1870,6 +2277,7 @@ export type CertificateRequestIncludeCreateManyAndReturn<ExtArgs extends runtime
   requestType?: boolean | Prisma.RequestTypeDefaultArgs<ExtArgs>
   requester?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
+  activity?: boolean | Prisma.CertificateRequest$activityArgs<ExtArgs>
   level1Validator?: boolean | Prisma.CertificateRequest$level1ValidatorArgs<ExtArgs>
   level2Validator?: boolean | Prisma.CertificateRequest$level2ValidatorArgs<ExtArgs>
   level3Validator?: boolean | Prisma.CertificateRequest$level3ValidatorArgs<ExtArgs>
@@ -1878,6 +2286,7 @@ export type CertificateRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime
   requestType?: boolean | Prisma.RequestTypeDefaultArgs<ExtArgs>
   requester?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
+  activity?: boolean | Prisma.CertificateRequest$activityArgs<ExtArgs>
   level1Validator?: boolean | Prisma.CertificateRequest$level1ValidatorArgs<ExtArgs>
   level2Validator?: boolean | Prisma.CertificateRequest$level2ValidatorArgs<ExtArgs>
   level3Validator?: boolean | Prisma.CertificateRequest$level3ValidatorArgs<ExtArgs>
@@ -1889,6 +2298,8 @@ export type $CertificateRequestPayload<ExtArgs extends runtime.Types.Extensions.
     requestType: Prisma.$RequestTypePayload<ExtArgs>
     requester: Prisma.$PersonPayload<ExtArgs>
     createdBy: Prisma.$PersonPayload<ExtArgs>
+    activity: Prisma.$ActivityPayload<ExtArgs> | null
+    authorizesActivity: Prisma.$ActivityPayload<ExtArgs> | null
     level1Validator: Prisma.$PersonPayload<ExtArgs> | null
     level2Validator: Prisma.$PersonPayload<ExtArgs> | null
     level3Validator: Prisma.$PersonPayload<ExtArgs> | null
@@ -1905,6 +2316,10 @@ export type $CertificateRequestPayload<ExtArgs extends runtime.Types.Extensions.
     requiredValidationLevel: $Enums.ValidationLevel
     requesterId: string
     createdById: string
+    /**
+     * Optionnel : les attestations individuelles restent indépendantes des activités.
+     */
+    activityId: string | null
     status: $Enums.CertificateRequestStatus
     level1ValidatorId: string | null
     level2ValidatorId: string | null
@@ -2310,6 +2725,8 @@ export interface Prisma__CertificateRequestClient<T, Null = never, ExtArgs exten
   requestType<T extends Prisma.RequestTypeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RequestTypeDefaultArgs<ExtArgs>>): Prisma.Prisma__RequestTypeClient<runtime.Types.Result.GetResult<Prisma.$RequestTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   requester<T extends Prisma.PersonDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PersonDefaultArgs<ExtArgs>>): Prisma.Prisma__PersonClient<runtime.Types.Result.GetResult<Prisma.$PersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.PersonDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PersonDefaultArgs<ExtArgs>>): Prisma.Prisma__PersonClient<runtime.Types.Result.GetResult<Prisma.$PersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  activity<T extends Prisma.CertificateRequest$activityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificateRequest$activityArgs<ExtArgs>>): Prisma.Prisma__ActivityClient<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  authorizesActivity<T extends Prisma.CertificateRequest$authorizesActivityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificateRequest$authorizesActivityArgs<ExtArgs>>): Prisma.Prisma__ActivityClient<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   level1Validator<T extends Prisma.CertificateRequest$level1ValidatorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificateRequest$level1ValidatorArgs<ExtArgs>>): Prisma.Prisma__PersonClient<runtime.Types.Result.GetResult<Prisma.$PersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   level2Validator<T extends Prisma.CertificateRequest$level2ValidatorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificateRequest$level2ValidatorArgs<ExtArgs>>): Prisma.Prisma__PersonClient<runtime.Types.Result.GetResult<Prisma.$PersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   level3Validator<T extends Prisma.CertificateRequest$level3ValidatorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CertificateRequest$level3ValidatorArgs<ExtArgs>>): Prisma.Prisma__PersonClient<runtime.Types.Result.GetResult<Prisma.$PersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2349,6 +2766,7 @@ export interface CertificateRequestFieldRefs {
   readonly requiredValidationLevel: Prisma.FieldRef<"CertificateRequest", 'ValidationLevel'>
   readonly requesterId: Prisma.FieldRef<"CertificateRequest", 'String'>
   readonly createdById: Prisma.FieldRef<"CertificateRequest", 'String'>
+  readonly activityId: Prisma.FieldRef<"CertificateRequest", 'String'>
   readonly status: Prisma.FieldRef<"CertificateRequest", 'CertificateRequestStatus'>
   readonly level1ValidatorId: Prisma.FieldRef<"CertificateRequest", 'String'>
   readonly level2ValidatorId: Prisma.FieldRef<"CertificateRequest", 'String'>
@@ -2755,6 +3173,44 @@ export type CertificateRequestDeleteManyArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many CertificateRequests to delete.
    */
   limit?: number
+}
+
+/**
+ * CertificateRequest.activity
+ */
+export type CertificateRequest$activityArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Activity
+   */
+  select?: Prisma.ActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Activity
+   */
+  omit?: Prisma.ActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityInclude<ExtArgs> | null
+  where?: Prisma.ActivityWhereInput
+}
+
+/**
+ * CertificateRequest.authorizesActivity
+ */
+export type CertificateRequest$authorizesActivityArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Activity
+   */
+  select?: Prisma.ActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Activity
+   */
+  omit?: Prisma.ActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityInclude<ExtArgs> | null
+  where?: Prisma.ActivityWhereInput
 }
 
 /**

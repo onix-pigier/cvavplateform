@@ -219,6 +219,7 @@ export type MembershipWhereInput = {
   paroisse?: Prisma.XOR<Prisma.ParoisseScalarRelationFilter, Prisma.ParoisseWhereInput>
   section?: Prisma.XOR<Prisma.SectionScalarRelationFilter, Prisma.SectionWhereInput>
   team?: Prisma.XOR<Prisma.TeamNullableScalarRelationFilter, Prisma.TeamWhereInput> | null
+  activityParticipants?: Prisma.ActivityParticipantListRelationFilter
 }
 
 export type MembershipOrderByWithRelationInput = {
@@ -235,6 +236,7 @@ export type MembershipOrderByWithRelationInput = {
   paroisse?: Prisma.ParoisseOrderByWithRelationInput
   section?: Prisma.SectionOrderByWithRelationInput
   team?: Prisma.TeamOrderByWithRelationInput
+  activityParticipants?: Prisma.ActivityParticipantOrderByRelationAggregateInput
 }
 
 export type MembershipWhereUniqueInput = Prisma.AtLeast<{
@@ -254,6 +256,7 @@ export type MembershipWhereUniqueInput = Prisma.AtLeast<{
   paroisse?: Prisma.XOR<Prisma.ParoisseScalarRelationFilter, Prisma.ParoisseWhereInput>
   section?: Prisma.XOR<Prisma.SectionScalarRelationFilter, Prisma.SectionWhereInput>
   team?: Prisma.XOR<Prisma.TeamNullableScalarRelationFilter, Prisma.TeamWhereInput> | null
+  activityParticipants?: Prisma.ActivityParticipantListRelationFilter
 }, "id">
 
 export type MembershipOrderByWithAggregationInput = {
@@ -296,6 +299,7 @@ export type MembershipCreateInput = {
   paroisse: Prisma.ParoisseCreateNestedOneWithoutMembershipsInput
   section: Prisma.SectionCreateNestedOneWithoutMembershipsInput
   team?: Prisma.TeamCreateNestedOneWithoutMembershipsInput
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutSourceMembershipInput
 }
 
 export type MembershipUncheckedCreateInput = {
@@ -308,6 +312,7 @@ export type MembershipUncheckedCreateInput = {
   isActive?: boolean
   startDate?: Date | string
   endDate?: Date | string | null
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutSourceMembershipInput
 }
 
 export type MembershipUpdateInput = {
@@ -320,6 +325,7 @@ export type MembershipUpdateInput = {
   paroisse?: Prisma.ParoisseUpdateOneRequiredWithoutMembershipsNestedInput
   section?: Prisma.SectionUpdateOneRequiredWithoutMembershipsNestedInput
   team?: Prisma.TeamUpdateOneWithoutMembershipsNestedInput
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutSourceMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateInput = {
@@ -332,6 +338,7 @@ export type MembershipUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutSourceMembershipNestedInput
 }
 
 export type MembershipCreateManyInput = {
@@ -410,6 +417,11 @@ export type MembershipMinOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
+}
+
+export type MembershipNullableScalarRelationFilter = {
+  is?: Prisma.MembershipWhereInput | null
+  isNot?: Prisma.MembershipWhereInput | null
 }
 
 export type MembershipCreateNestedManyWithoutParoisseInput = {
@@ -580,6 +592,22 @@ export type MembershipUncheckedUpdateManyWithoutPersonNestedInput = {
   deleteMany?: Prisma.MembershipScalarWhereInput | Prisma.MembershipScalarWhereInput[]
 }
 
+export type MembershipCreateNestedOneWithoutActivityParticipantsInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutActivityParticipantsInput, Prisma.MembershipUncheckedCreateWithoutActivityParticipantsInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutActivityParticipantsInput
+  connect?: Prisma.MembershipWhereUniqueInput
+}
+
+export type MembershipUpdateOneWithoutActivityParticipantsNestedInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutActivityParticipantsInput, Prisma.MembershipUncheckedCreateWithoutActivityParticipantsInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutActivityParticipantsInput
+  upsert?: Prisma.MembershipUpsertWithoutActivityParticipantsInput
+  disconnect?: Prisma.MembershipWhereInput | boolean
+  delete?: Prisma.MembershipWhereInput | boolean
+  connect?: Prisma.MembershipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MembershipUpdateToOneWithWhereWithoutActivityParticipantsInput, Prisma.MembershipUpdateWithoutActivityParticipantsInput>, Prisma.MembershipUncheckedUpdateWithoutActivityParticipantsInput>
+}
+
 export type MembershipCreateWithoutParoisseInput = {
   id?: string
   pastoralYear: string
@@ -589,6 +617,7 @@ export type MembershipCreateWithoutParoisseInput = {
   person: Prisma.PersonCreateNestedOneWithoutMembershipsInput
   section: Prisma.SectionCreateNestedOneWithoutMembershipsInput
   team?: Prisma.TeamCreateNestedOneWithoutMembershipsInput
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutSourceMembershipInput
 }
 
 export type MembershipUncheckedCreateWithoutParoisseInput = {
@@ -600,6 +629,7 @@ export type MembershipUncheckedCreateWithoutParoisseInput = {
   isActive?: boolean
   startDate?: Date | string
   endDate?: Date | string | null
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutSourceMembershipInput
 }
 
 export type MembershipCreateOrConnectWithoutParoisseInput = {
@@ -652,6 +682,7 @@ export type MembershipCreateWithoutSectionInput = {
   person: Prisma.PersonCreateNestedOneWithoutMembershipsInput
   paroisse: Prisma.ParoisseCreateNestedOneWithoutMembershipsInput
   team?: Prisma.TeamCreateNestedOneWithoutMembershipsInput
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutSourceMembershipInput
 }
 
 export type MembershipUncheckedCreateWithoutSectionInput = {
@@ -663,6 +694,7 @@ export type MembershipUncheckedCreateWithoutSectionInput = {
   isActive?: boolean
   startDate?: Date | string
   endDate?: Date | string | null
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutSourceMembershipInput
 }
 
 export type MembershipCreateOrConnectWithoutSectionInput = {
@@ -700,6 +732,7 @@ export type MembershipCreateWithoutTeamInput = {
   person: Prisma.PersonCreateNestedOneWithoutMembershipsInput
   paroisse: Prisma.ParoisseCreateNestedOneWithoutMembershipsInput
   section: Prisma.SectionCreateNestedOneWithoutMembershipsInput
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutSourceMembershipInput
 }
 
 export type MembershipUncheckedCreateWithoutTeamInput = {
@@ -711,6 +744,7 @@ export type MembershipUncheckedCreateWithoutTeamInput = {
   isActive?: boolean
   startDate?: Date | string
   endDate?: Date | string | null
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutSourceMembershipInput
 }
 
 export type MembershipCreateOrConnectWithoutTeamInput = {
@@ -748,6 +782,7 @@ export type MembershipCreateWithoutPersonInput = {
   paroisse: Prisma.ParoisseCreateNestedOneWithoutMembershipsInput
   section: Prisma.SectionCreateNestedOneWithoutMembershipsInput
   team?: Prisma.TeamCreateNestedOneWithoutMembershipsInput
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutSourceMembershipInput
 }
 
 export type MembershipUncheckedCreateWithoutPersonInput = {
@@ -759,6 +794,7 @@ export type MembershipUncheckedCreateWithoutPersonInput = {
   isActive?: boolean
   startDate?: Date | string
   endDate?: Date | string | null
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutSourceMembershipInput
 }
 
 export type MembershipCreateOrConnectWithoutPersonInput = {
@@ -787,6 +823,70 @@ export type MembershipUpdateManyWithWhereWithoutPersonInput = {
   data: Prisma.XOR<Prisma.MembershipUpdateManyMutationInput, Prisma.MembershipUncheckedUpdateManyWithoutPersonInput>
 }
 
+export type MembershipCreateWithoutActivityParticipantsInput = {
+  id?: string
+  pastoralYear: string
+  isActive?: boolean
+  startDate?: Date | string
+  endDate?: Date | string | null
+  person: Prisma.PersonCreateNestedOneWithoutMembershipsInput
+  paroisse: Prisma.ParoisseCreateNestedOneWithoutMembershipsInput
+  section: Prisma.SectionCreateNestedOneWithoutMembershipsInput
+  team?: Prisma.TeamCreateNestedOneWithoutMembershipsInput
+}
+
+export type MembershipUncheckedCreateWithoutActivityParticipantsInput = {
+  id?: string
+  personId: string
+  paroisseId: string
+  sectionId: string
+  teamId?: string | null
+  pastoralYear: string
+  isActive?: boolean
+  startDate?: Date | string
+  endDate?: Date | string | null
+}
+
+export type MembershipCreateOrConnectWithoutActivityParticipantsInput = {
+  where: Prisma.MembershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutActivityParticipantsInput, Prisma.MembershipUncheckedCreateWithoutActivityParticipantsInput>
+}
+
+export type MembershipUpsertWithoutActivityParticipantsInput = {
+  update: Prisma.XOR<Prisma.MembershipUpdateWithoutActivityParticipantsInput, Prisma.MembershipUncheckedUpdateWithoutActivityParticipantsInput>
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutActivityParticipantsInput, Prisma.MembershipUncheckedCreateWithoutActivityParticipantsInput>
+  where?: Prisma.MembershipWhereInput
+}
+
+export type MembershipUpdateToOneWithWhereWithoutActivityParticipantsInput = {
+  where?: Prisma.MembershipWhereInput
+  data: Prisma.XOR<Prisma.MembershipUpdateWithoutActivityParticipantsInput, Prisma.MembershipUncheckedUpdateWithoutActivityParticipantsInput>
+}
+
+export type MembershipUpdateWithoutActivityParticipantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  pastoralYear?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  person?: Prisma.PersonUpdateOneRequiredWithoutMembershipsNestedInput
+  paroisse?: Prisma.ParoisseUpdateOneRequiredWithoutMembershipsNestedInput
+  section?: Prisma.SectionUpdateOneRequiredWithoutMembershipsNestedInput
+  team?: Prisma.TeamUpdateOneWithoutMembershipsNestedInput
+}
+
+export type MembershipUncheckedUpdateWithoutActivityParticipantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  personId?: Prisma.StringFieldUpdateOperationsInput | string
+  paroisseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sectionId?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pastoralYear?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
 export type MembershipCreateManyParoisseInput = {
   id?: string
   personId: string
@@ -807,6 +907,7 @@ export type MembershipUpdateWithoutParoisseInput = {
   person?: Prisma.PersonUpdateOneRequiredWithoutMembershipsNestedInput
   section?: Prisma.SectionUpdateOneRequiredWithoutMembershipsNestedInput
   team?: Prisma.TeamUpdateOneWithoutMembershipsNestedInput
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutSourceMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutParoisseInput = {
@@ -818,6 +919,7 @@ export type MembershipUncheckedUpdateWithoutParoisseInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutSourceMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateManyWithoutParoisseInput = {
@@ -851,6 +953,7 @@ export type MembershipUpdateWithoutSectionInput = {
   person?: Prisma.PersonUpdateOneRequiredWithoutMembershipsNestedInput
   paroisse?: Prisma.ParoisseUpdateOneRequiredWithoutMembershipsNestedInput
   team?: Prisma.TeamUpdateOneWithoutMembershipsNestedInput
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutSourceMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutSectionInput = {
@@ -862,6 +965,7 @@ export type MembershipUncheckedUpdateWithoutSectionInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutSourceMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateManyWithoutSectionInput = {
@@ -895,6 +999,7 @@ export type MembershipUpdateWithoutTeamInput = {
   person?: Prisma.PersonUpdateOneRequiredWithoutMembershipsNestedInput
   paroisse?: Prisma.ParoisseUpdateOneRequiredWithoutMembershipsNestedInput
   section?: Prisma.SectionUpdateOneRequiredWithoutMembershipsNestedInput
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutSourceMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutTeamInput = {
@@ -906,6 +1011,7 @@ export type MembershipUncheckedUpdateWithoutTeamInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutSourceMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateManyWithoutTeamInput = {
@@ -939,6 +1045,7 @@ export type MembershipUpdateWithoutPersonInput = {
   paroisse?: Prisma.ParoisseUpdateOneRequiredWithoutMembershipsNestedInput
   section?: Prisma.SectionUpdateOneRequiredWithoutMembershipsNestedInput
   team?: Prisma.TeamUpdateOneWithoutMembershipsNestedInput
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutSourceMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutPersonInput = {
@@ -950,6 +1057,7 @@ export type MembershipUncheckedUpdateWithoutPersonInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutSourceMembershipNestedInput
 }
 
 export type MembershipUncheckedUpdateManyWithoutPersonInput = {
@@ -963,6 +1071,35 @@ export type MembershipUncheckedUpdateManyWithoutPersonInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+
+/**
+ * Count Type MembershipCountOutputType
+ */
+
+export type MembershipCountOutputType = {
+  activityParticipants: number
+}
+
+export type MembershipCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  activityParticipants?: boolean | MembershipCountOutputTypeCountActivityParticipantsArgs
+}
+
+/**
+ * MembershipCountOutputType without action
+ */
+export type MembershipCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MembershipCountOutputType
+   */
+  select?: Prisma.MembershipCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * MembershipCountOutputType without action
+ */
+export type MembershipCountOutputTypeCountActivityParticipantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ActivityParticipantWhereInput
+}
 
 
 export type MembershipSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -979,6 +1116,8 @@ export type MembershipSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   paroisse?: boolean | Prisma.ParoisseDefaultArgs<ExtArgs>
   section?: boolean | Prisma.SectionDefaultArgs<ExtArgs>
   team?: boolean | Prisma.Membership$teamArgs<ExtArgs>
+  activityParticipants?: boolean | Prisma.Membership$activityParticipantsArgs<ExtArgs>
+  _count?: boolean | Prisma.MembershipCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["membership"]>
 
 export type MembershipSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1031,6 +1170,8 @@ export type MembershipInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   paroisse?: boolean | Prisma.ParoisseDefaultArgs<ExtArgs>
   section?: boolean | Prisma.SectionDefaultArgs<ExtArgs>
   team?: boolean | Prisma.Membership$teamArgs<ExtArgs>
+  activityParticipants?: boolean | Prisma.Membership$activityParticipantsArgs<ExtArgs>
+  _count?: boolean | Prisma.MembershipCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MembershipIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   person?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
@@ -1052,6 +1193,7 @@ export type $MembershipPayload<ExtArgs extends runtime.Types.Extensions.Internal
     paroisse: Prisma.$ParoissePayload<ExtArgs>
     section: Prisma.$SectionPayload<ExtArgs>
     team: Prisma.$TeamPayload<ExtArgs> | null
+    activityParticipants: Prisma.$ActivityParticipantPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1461,6 +1603,7 @@ export interface Prisma__MembershipClient<T, Null = never, ExtArgs extends runti
   paroisse<T extends Prisma.ParoisseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParoisseDefaultArgs<ExtArgs>>): Prisma.Prisma__ParoisseClient<runtime.Types.Result.GetResult<Prisma.$ParoissePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   section<T extends Prisma.SectionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SectionDefaultArgs<ExtArgs>>): Prisma.Prisma__SectionClient<runtime.Types.Result.GetResult<Prisma.$SectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   team<T extends Prisma.Membership$teamArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$teamArgs<ExtArgs>>): Prisma.Prisma__TeamClient<runtime.Types.Result.GetResult<Prisma.$TeamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  activityParticipants<T extends Prisma.Membership$activityParticipantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$activityParticipantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1916,6 +2059,30 @@ export type Membership$teamArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   include?: Prisma.TeamInclude<ExtArgs> | null
   where?: Prisma.TeamWhereInput
+}
+
+/**
+ * Membership.activityParticipants
+ */
+export type Membership$activityParticipantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ActivityParticipant
+   */
+  select?: Prisma.ActivityParticipantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ActivityParticipant
+   */
+  omit?: Prisma.ActivityParticipantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityParticipantInclude<ExtArgs> | null
+  where?: Prisma.ActivityParticipantWhereInput
+  orderBy?: Prisma.ActivityParticipantOrderByWithRelationInput | Prisma.ActivityParticipantOrderByWithRelationInput[]
+  cursor?: Prisma.ActivityParticipantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ActivityParticipantScalarFieldEnum | Prisma.ActivityParticipantScalarFieldEnum[]
 }
 
 /**

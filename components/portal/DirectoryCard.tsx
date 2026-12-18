@@ -30,7 +30,6 @@ export function DeaneryCard({
       <p className="mt-4 text-sm text-on-surface-variant">
         {parishCount === 0 ? "Aucune paroisse suffisamment documentée dans le référentiel." : `${parishCount} paroisse${parishCount > 1 ? "s" : ""} documentée${parishCount > 1 ? "s" : ""}.`}
       </p>
-      {hasUnverifiedParishes && <p className="mt-3 text-xs text-amber-800">Certaines affectations doivent encore être recoupées.</p>}
       </div>
     </Link>
   );

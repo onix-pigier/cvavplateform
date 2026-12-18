@@ -6,6 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
+import { normalizePhoneDigits } from "@/lib/members/pre-registration-matching";
 
 export type PreRegistrationState = { reference?: string; errors?: Record<string, string>; error?: string };
 
@@ -89,6 +90,7 @@ export async function submitPreRegistration(_previous: PreRegistrationState, for
     if (!destination || (data.originParishId && !origin)) return { error: "La paroisse choisie n’est plus disponible. Actualisez la page et réessayez." };
 
     let possibleDuplicate = false;
+    let matchedPersonId: string | null = null;
     if (data.kind === "TRANSFER") {
       const originMemberNumber = data.originMemberNumber;
       if (!originMemberNumber) return { errors: { originMemberNumber: "Indiquez le matricule actuel pour vérifier la mutation." } };
@@ -96,9 +98,27 @@ export async function submitPreRegistration(_previous: PreRegistrationState, for
       const account = await prisma.account.findUnique({ where: { username: normalizedMemberNumber }, include: { person: { include: { memberships: { where: { isActive: true } } } } } });
       const activeMembership = account?.person.memberships[0];
       possibleDuplicate = !account || account.person.memberships.length !== 1 || activeMembership?.paroisseId !== origin?.id;
+      matchedPersonId = account?.personId ?? null;
     } else {
-      const exactPerson = await prisma.person.findFirst({ where: { firstName: { equals: data.firstName, mode: "insensitive" }, lastName: { equals: data.lastName, mode: "insensitive" }, birthDate } });
-      possibleDuplicate = Boolean(exactPerson);
+      const exactPeople = await prisma.person.findMany({
+        where: { status: "ACTIVE", firstName: { equals: data.firstName, mode: "insensitive" }, lastName: { equals: data.lastName, mode: "insensitive" }, birthDate },
+        select: { id: true },
+        take: 2,
+      });
+      const phoneDigits = normalizePhoneDigits(data.phone);
+      const phonePeople = phoneDigits.length >= 8 ? await prisma.$queryRaw<{ id: string }[]>`
+        SELECT p.id
+        FROM persons p
+        WHERE p.status = 'ACTIVE'
+          AND CASE WHEN regexp_replace(COALESCE(p.phone, ''), '[^0-9]', '', 'g') LIKE '00%'
+            THEN substring(regexp_replace(COALESCE(p.phone, ''), '[^0-9]', '', 'g') FROM 3)
+            ELSE regexp_replace(COALESCE(p.phone, ''), '[^0-9]', '', 'g') END = ${phoneDigits}
+        LIMIT 2
+      ` : [];
+      const emailPeople = data.email ? await prisma.person.findMany({ where: { email: { equals: data.email, mode: "insensitive" }, status: "ACTIVE" }, select: { id: true }, take: 2 }) : [];
+      const candidateIds = [...new Set([...exactPeople.map((person) => person.id), ...phonePeople.map((person) => person.id), ...emailPeople.map((person) => person.id)])];
+      possibleDuplicate = candidateIds.length > 0;
+      matchedPersonId = candidateIds.length === 1 ? candidateIds[0]! : null;
     }
 
     const id = randomUUID();
@@ -107,7 +127,7 @@ export async function submitPreRegistration(_previous: PreRegistrationState, for
     await prisma.$transaction(async (tx) => {
       await tx.preRegistration.create({
         data: {
-          id, referenceCode, kind: data.kind, status, possibleDuplicate,
+          id, referenceCode, kind: data.kind, status, possibleDuplicate, matchedPersonId,
           firstName: data.firstName, lastName: data.lastName, birthDate, sex: data.sex,
           phone: data.phone, email: data.email ?? null,
           guardianFirstName: data.guardianFirstName ?? null, guardianLastName: data.guardianLastName ?? null,

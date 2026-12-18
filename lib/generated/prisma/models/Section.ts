@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Section
- * D-074 : fusionne l'ancienne entité SousSection. Le statut de
- * reconnaissance remplace la dimension pédagogique précédemment (et
- * erronément) attribuée à la sous-section.
+ * 
  */
 export type SectionModel = runtime.Types.Result.DefaultSelection<Prisma.$SectionPayload>
 

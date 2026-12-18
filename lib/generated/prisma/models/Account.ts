@@ -243,6 +243,8 @@ export type AccountWhereInput = {
   passwordChangeRequired?: Prisma.BoolFilter<"Account"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Account"> | Date | string
   person?: Prisma.XOR<Prisma.PersonScalarRelationFilter, Prisma.PersonWhereInput>
+  activityRostersFrozen?: Prisma.ActivityListRelationFilter
+  activityRostersClosed?: Prisma.ActivityListRelationFilter
   userRoles?: Prisma.UserRoleListRelationFilter
   membershipCards?: Prisma.MembershipCardListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
@@ -254,6 +256,7 @@ export type AccountWhereInput = {
   uploadedMedia?: Prisma.MediaAssetListRelationFilter
   preRegistrationReviews?: Prisma.PreRegistrationListRelationFilter
   preRegistrationCreated?: Prisma.PreRegistrationListRelationFilter
+  preRegistrationArbitrations?: Prisma.PreRegistrationListRelationFilter
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryListRelationFilter
   mandatesCreated?: Prisma.MandateListRelationFilter
   mandatesUpdated?: Prisma.MandateListRelationFilter
@@ -274,6 +277,8 @@ export type AccountOrderByWithRelationInput = {
   passwordChangeRequired?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   person?: Prisma.PersonOrderByWithRelationInput
+  activityRostersFrozen?: Prisma.ActivityOrderByRelationAggregateInput
+  activityRostersClosed?: Prisma.ActivityOrderByRelationAggregateInput
   userRoles?: Prisma.UserRoleOrderByRelationAggregateInput
   membershipCards?: Prisma.MembershipCardOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
@@ -285,6 +290,7 @@ export type AccountOrderByWithRelationInput = {
   uploadedMedia?: Prisma.MediaAssetOrderByRelationAggregateInput
   preRegistrationReviews?: Prisma.PreRegistrationOrderByRelationAggregateInput
   preRegistrationCreated?: Prisma.PreRegistrationOrderByRelationAggregateInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationOrderByRelationAggregateInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryOrderByRelationAggregateInput
   mandatesCreated?: Prisma.MandateOrderByRelationAggregateInput
   mandatesUpdated?: Prisma.MandateOrderByRelationAggregateInput
@@ -308,6 +314,8 @@ export type AccountWhereUniqueInput = Prisma.AtLeast<{
   passwordChangeRequired?: Prisma.BoolFilter<"Account"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Account"> | Date | string
   person?: Prisma.XOR<Prisma.PersonScalarRelationFilter, Prisma.PersonWhereInput>
+  activityRostersFrozen?: Prisma.ActivityListRelationFilter
+  activityRostersClosed?: Prisma.ActivityListRelationFilter
   userRoles?: Prisma.UserRoleListRelationFilter
   membershipCards?: Prisma.MembershipCardListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
@@ -319,6 +327,7 @@ export type AccountWhereUniqueInput = Prisma.AtLeast<{
   uploadedMedia?: Prisma.MediaAssetListRelationFilter
   preRegistrationReviews?: Prisma.PreRegistrationListRelationFilter
   preRegistrationCreated?: Prisma.PreRegistrationListRelationFilter
+  preRegistrationArbitrations?: Prisma.PreRegistrationListRelationFilter
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryListRelationFilter
   mandatesCreated?: Prisma.MandateListRelationFilter
   mandatesUpdated?: Prisma.MandateListRelationFilter
@@ -368,6 +377,8 @@ export type AccountCreateInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -379,6 +390,7 @@ export type AccountCreateInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -398,6 +410,8 @@ export type AccountUncheckedCreateInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -409,6 +423,7 @@ export type AccountUncheckedCreateInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -428,6 +443,8 @@ export type AccountUpdateInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -439,6 +456,7 @@ export type AccountUpdateInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -458,6 +476,8 @@ export type AccountUncheckedUpdateInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -469,6 +489,7 @@ export type AccountUncheckedUpdateInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -744,6 +765,12 @@ export type AccountUpdateOneWithoutGradeProposalsReviewedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutGradeProposalsReviewedInput, Prisma.AccountUpdateWithoutGradeProposalsReviewedInput>, Prisma.AccountUncheckedUpdateWithoutGradeProposalsReviewedInput>
 }
 
+export type AccountCreateNestedOneWithoutPreRegistrationArbitrationsInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutPreRegistrationArbitrationsInput, Prisma.AccountUncheckedCreateWithoutPreRegistrationArbitrationsInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutPreRegistrationArbitrationsInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
 export type AccountCreateNestedOneWithoutPreRegistrationReviewsInput = {
   create?: Prisma.XOR<Prisma.AccountCreateWithoutPreRegistrationReviewsInput, Prisma.AccountUncheckedCreateWithoutPreRegistrationReviewsInput>
   connectOrCreate?: Prisma.AccountCreateOrConnectWithoutPreRegistrationReviewsInput
@@ -754,6 +781,16 @@ export type AccountCreateNestedOneWithoutPreRegistrationCreatedInput = {
   create?: Prisma.XOR<Prisma.AccountCreateWithoutPreRegistrationCreatedInput, Prisma.AccountUncheckedCreateWithoutPreRegistrationCreatedInput>
   connectOrCreate?: Prisma.AccountCreateOrConnectWithoutPreRegistrationCreatedInput
   connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountUpdateOneWithoutPreRegistrationArbitrationsNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutPreRegistrationArbitrationsInput, Prisma.AccountUncheckedCreateWithoutPreRegistrationArbitrationsInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutPreRegistrationArbitrationsInput
+  upsert?: Prisma.AccountUpsertWithoutPreRegistrationArbitrationsInput
+  disconnect?: Prisma.AccountWhereInput | boolean
+  delete?: Prisma.AccountWhereInput | boolean
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutPreRegistrationArbitrationsInput, Prisma.AccountUpdateWithoutPreRegistrationArbitrationsInput>, Prisma.AccountUncheckedUpdateWithoutPreRegistrationArbitrationsInput>
 }
 
 export type AccountUpdateOneWithoutPreRegistrationReviewsNestedInput = {
@@ -788,6 +825,38 @@ export type AccountUpdateOneRequiredWithoutMembershipCardsNestedInput = {
   upsert?: Prisma.AccountUpsertWithoutMembershipCardsInput
   connect?: Prisma.AccountWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutMembershipCardsInput, Prisma.AccountUpdateWithoutMembershipCardsInput>, Prisma.AccountUncheckedUpdateWithoutMembershipCardsInput>
+}
+
+export type AccountCreateNestedOneWithoutActivityRostersFrozenInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutActivityRostersFrozenInput, Prisma.AccountUncheckedCreateWithoutActivityRostersFrozenInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutActivityRostersFrozenInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountCreateNestedOneWithoutActivityRostersClosedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutActivityRostersClosedInput, Prisma.AccountUncheckedCreateWithoutActivityRostersClosedInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutActivityRostersClosedInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountUpdateOneWithoutActivityRostersFrozenNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutActivityRostersFrozenInput, Prisma.AccountUncheckedCreateWithoutActivityRostersFrozenInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutActivityRostersFrozenInput
+  upsert?: Prisma.AccountUpsertWithoutActivityRostersFrozenInput
+  disconnect?: Prisma.AccountWhereInput | boolean
+  delete?: Prisma.AccountWhereInput | boolean
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutActivityRostersFrozenInput, Prisma.AccountUpdateWithoutActivityRostersFrozenInput>, Prisma.AccountUncheckedUpdateWithoutActivityRostersFrozenInput>
+}
+
+export type AccountUpdateOneWithoutActivityRostersClosedNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutActivityRostersClosedInput, Prisma.AccountUncheckedCreateWithoutActivityRostersClosedInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutActivityRostersClosedInput
+  upsert?: Prisma.AccountUpsertWithoutActivityRostersClosedInput
+  disconnect?: Prisma.AccountWhereInput | boolean
+  delete?: Prisma.AccountWhereInput | boolean
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutActivityRostersClosedInput, Prisma.AccountUpdateWithoutActivityRostersClosedInput>, Prisma.AccountUncheckedUpdateWithoutActivityRostersClosedInput>
 }
 
 export type AccountCreateNestedOneWithoutPresencesRecordedInput = {
@@ -901,6 +970,8 @@ export type AccountCreateWithoutTeamLeadershipsCreatedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -912,6 +983,7 @@ export type AccountCreateWithoutTeamLeadershipsCreatedInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -930,6 +1002,8 @@ export type AccountUncheckedCreateWithoutTeamLeadershipsCreatedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -941,6 +1015,7 @@ export type AccountUncheckedCreateWithoutTeamLeadershipsCreatedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -964,6 +1039,8 @@ export type AccountCreateWithoutTeamLeadershipsUpdatedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -975,6 +1052,7 @@ export type AccountCreateWithoutTeamLeadershipsUpdatedInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -993,6 +1071,8 @@ export type AccountUncheckedCreateWithoutTeamLeadershipsUpdatedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -1004,6 +1084,7 @@ export type AccountUncheckedCreateWithoutTeamLeadershipsUpdatedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -1038,6 +1119,8 @@ export type AccountUpdateWithoutTeamLeadershipsCreatedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -1049,6 +1132,7 @@ export type AccountUpdateWithoutTeamLeadershipsCreatedInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -1067,6 +1151,8 @@ export type AccountUncheckedUpdateWithoutTeamLeadershipsCreatedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -1078,6 +1164,7 @@ export type AccountUncheckedUpdateWithoutTeamLeadershipsCreatedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -1107,6 +1194,8 @@ export type AccountUpdateWithoutTeamLeadershipsUpdatedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -1118,6 +1207,7 @@ export type AccountUpdateWithoutTeamLeadershipsUpdatedInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -1136,6 +1226,8 @@ export type AccountUncheckedUpdateWithoutTeamLeadershipsUpdatedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -1147,6 +1239,7 @@ export type AccountUncheckedUpdateWithoutTeamLeadershipsUpdatedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -1164,6 +1257,8 @@ export type AccountCreateWithoutPersonInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -1175,6 +1270,7 @@ export type AccountCreateWithoutPersonInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -1193,6 +1289,8 @@ export type AccountUncheckedCreateWithoutPersonInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -1204,6 +1302,7 @@ export type AccountUncheckedCreateWithoutPersonInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -1238,6 +1337,8 @@ export type AccountUpdateWithoutPersonInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -1249,6 +1350,7 @@ export type AccountUpdateWithoutPersonInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -1267,6 +1369,8 @@ export type AccountUncheckedUpdateWithoutPersonInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -1278,6 +1382,7 @@ export type AccountUncheckedUpdateWithoutPersonInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -1297,6 +1402,8 @@ export type AccountCreateWithoutPersonRegistryEntriesCreatedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -1308,6 +1415,7 @@ export type AccountCreateWithoutPersonRegistryEntriesCreatedInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
   mandatesValidated?: Prisma.MandateCreateNestedManyWithoutValidatedByAccountInput
@@ -1326,6 +1434,8 @@ export type AccountUncheckedCreateWithoutPersonRegistryEntriesCreatedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -1337,6 +1447,7 @@ export type AccountUncheckedCreateWithoutPersonRegistryEntriesCreatedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
   mandatesValidated?: Prisma.MandateUncheckedCreateNestedManyWithoutValidatedByAccountInput
@@ -1371,6 +1482,8 @@ export type AccountUpdateWithoutPersonRegistryEntriesCreatedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -1382,6 +1495,7 @@ export type AccountUpdateWithoutPersonRegistryEntriesCreatedInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
   mandatesValidated?: Prisma.MandateUpdateManyWithoutValidatedByAccountNestedInput
@@ -1400,6 +1514,8 @@ export type AccountUncheckedUpdateWithoutPersonRegistryEntriesCreatedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -1411,6 +1527,7 @@ export type AccountUncheckedUpdateWithoutPersonRegistryEntriesCreatedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
   mandatesValidated?: Prisma.MandateUncheckedUpdateManyWithoutValidatedByAccountNestedInput
@@ -1429,6 +1546,8 @@ export type AccountCreateWithoutUserRolesInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAccountInput
@@ -1439,6 +1558,7 @@ export type AccountCreateWithoutUserRolesInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -1458,6 +1578,8 @@ export type AccountUncheckedCreateWithoutUserRolesInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAccountInput
@@ -1468,6 +1590,7 @@ export type AccountUncheckedCreateWithoutUserRolesInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -1503,6 +1626,8 @@ export type AccountUpdateWithoutUserRolesInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAccountNestedInput
@@ -1513,6 +1638,7 @@ export type AccountUpdateWithoutUserRolesInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -1532,6 +1658,8 @@ export type AccountUncheckedUpdateWithoutUserRolesInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAccountNestedInput
@@ -1542,6 +1670,7 @@ export type AccountUncheckedUpdateWithoutUserRolesInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -1561,6 +1690,8 @@ export type AccountCreateWithoutMandatesCreatedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -1572,6 +1703,7 @@ export type AccountCreateWithoutMandatesCreatedInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
   mandatesValidated?: Prisma.MandateCreateNestedManyWithoutValidatedByAccountInput
@@ -1590,6 +1722,8 @@ export type AccountUncheckedCreateWithoutMandatesCreatedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -1601,6 +1735,7 @@ export type AccountUncheckedCreateWithoutMandatesCreatedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
   mandatesValidated?: Prisma.MandateUncheckedCreateNestedManyWithoutValidatedByAccountInput
@@ -1624,6 +1759,8 @@ export type AccountCreateWithoutMandatesUpdatedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -1635,6 +1772,7 @@ export type AccountCreateWithoutMandatesUpdatedInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesValidated?: Prisma.MandateCreateNestedManyWithoutValidatedByAccountInput
@@ -1653,6 +1791,8 @@ export type AccountUncheckedCreateWithoutMandatesUpdatedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -1664,6 +1804,7 @@ export type AccountUncheckedCreateWithoutMandatesUpdatedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesValidated?: Prisma.MandateUncheckedCreateNestedManyWithoutValidatedByAccountInput
@@ -1687,6 +1828,8 @@ export type AccountCreateWithoutMandatesValidatedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -1698,6 +1841,7 @@ export type AccountCreateWithoutMandatesValidatedInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -1716,6 +1860,8 @@ export type AccountUncheckedCreateWithoutMandatesValidatedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -1727,6 +1873,7 @@ export type AccountUncheckedCreateWithoutMandatesValidatedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -1761,6 +1908,8 @@ export type AccountUpdateWithoutMandatesCreatedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -1772,6 +1921,7 @@ export type AccountUpdateWithoutMandatesCreatedInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
   mandatesValidated?: Prisma.MandateUpdateManyWithoutValidatedByAccountNestedInput
@@ -1790,6 +1940,8 @@ export type AccountUncheckedUpdateWithoutMandatesCreatedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -1801,6 +1953,7 @@ export type AccountUncheckedUpdateWithoutMandatesCreatedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
   mandatesValidated?: Prisma.MandateUncheckedUpdateManyWithoutValidatedByAccountNestedInput
@@ -1830,6 +1983,8 @@ export type AccountUpdateWithoutMandatesUpdatedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -1841,6 +1996,7 @@ export type AccountUpdateWithoutMandatesUpdatedInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesValidated?: Prisma.MandateUpdateManyWithoutValidatedByAccountNestedInput
@@ -1859,6 +2015,8 @@ export type AccountUncheckedUpdateWithoutMandatesUpdatedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -1870,6 +2028,7 @@ export type AccountUncheckedUpdateWithoutMandatesUpdatedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesValidated?: Prisma.MandateUncheckedUpdateManyWithoutValidatedByAccountNestedInput
@@ -1899,6 +2058,8 @@ export type AccountUpdateWithoutMandatesValidatedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -1910,6 +2071,7 @@ export type AccountUpdateWithoutMandatesValidatedInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -1928,6 +2090,8 @@ export type AccountUncheckedUpdateWithoutMandatesValidatedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -1939,6 +2103,7 @@ export type AccountUncheckedUpdateWithoutMandatesValidatedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -1957,6 +2122,8 @@ export type AccountCreateWithoutGradeProposalsSubmittedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -1968,6 +2135,7 @@ export type AccountCreateWithoutGradeProposalsSubmittedInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -1986,6 +2154,8 @@ export type AccountUncheckedCreateWithoutGradeProposalsSubmittedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -1997,6 +2167,7 @@ export type AccountUncheckedCreateWithoutGradeProposalsSubmittedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -2020,6 +2191,8 @@ export type AccountCreateWithoutGradeProposalsReviewedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -2031,6 +2204,7 @@ export type AccountCreateWithoutGradeProposalsReviewedInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -2049,6 +2223,8 @@ export type AccountUncheckedCreateWithoutGradeProposalsReviewedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -2060,6 +2236,7 @@ export type AccountUncheckedCreateWithoutGradeProposalsReviewedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -2094,6 +2271,8 @@ export type AccountUpdateWithoutGradeProposalsSubmittedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -2105,6 +2284,7 @@ export type AccountUpdateWithoutGradeProposalsSubmittedInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2123,6 +2303,8 @@ export type AccountUncheckedUpdateWithoutGradeProposalsSubmittedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -2134,6 +2316,7 @@ export type AccountUncheckedUpdateWithoutGradeProposalsSubmittedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2163,6 +2346,8 @@ export type AccountUpdateWithoutGradeProposalsReviewedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -2174,6 +2359,7 @@ export type AccountUpdateWithoutGradeProposalsReviewedInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2192,6 +2378,8 @@ export type AccountUncheckedUpdateWithoutGradeProposalsReviewedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -2203,6 +2391,7 @@ export type AccountUncheckedUpdateWithoutGradeProposalsReviewedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2210,6 +2399,75 @@ export type AccountUncheckedUpdateWithoutGradeProposalsReviewedInput = {
   teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
+}
+
+export type AccountCreateWithoutPreRegistrationArbitrationsInput = {
+  id?: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
+}
+
+export type AccountUncheckedCreateWithoutPreRegistrationArbitrationsInput = {
+  id?: string
+  personId: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateUncheckedCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
+}
+
+export type AccountCreateOrConnectWithoutPreRegistrationArbitrationsInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutPreRegistrationArbitrationsInput, Prisma.AccountUncheckedCreateWithoutPreRegistrationArbitrationsInput>
 }
 
 export type AccountCreateWithoutPreRegistrationReviewsInput = {
@@ -2221,6 +2479,8 @@ export type AccountCreateWithoutPreRegistrationReviewsInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -2231,6 +2491,7 @@ export type AccountCreateWithoutPreRegistrationReviewsInput = {
   documentsAdded?: Prisma.DocumentRecordCreateNestedManyWithoutAddedByInput
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -2250,6 +2511,8 @@ export type AccountUncheckedCreateWithoutPreRegistrationReviewsInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -2260,6 +2523,7 @@ export type AccountUncheckedCreateWithoutPreRegistrationReviewsInput = {
   documentsAdded?: Prisma.DocumentRecordUncheckedCreateNestedManyWithoutAddedByInput
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -2284,6 +2548,8 @@ export type AccountCreateWithoutPreRegistrationCreatedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -2294,6 +2560,7 @@ export type AccountCreateWithoutPreRegistrationCreatedInput = {
   documentsAdded?: Prisma.DocumentRecordCreateNestedManyWithoutAddedByInput
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -2313,6 +2580,8 @@ export type AccountUncheckedCreateWithoutPreRegistrationCreatedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -2323,6 +2592,7 @@ export type AccountUncheckedCreateWithoutPreRegistrationCreatedInput = {
   documentsAdded?: Prisma.DocumentRecordUncheckedCreateNestedManyWithoutAddedByInput
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -2336,6 +2606,81 @@ export type AccountUncheckedCreateWithoutPreRegistrationCreatedInput = {
 export type AccountCreateOrConnectWithoutPreRegistrationCreatedInput = {
   where: Prisma.AccountWhereUniqueInput
   create: Prisma.XOR<Prisma.AccountCreateWithoutPreRegistrationCreatedInput, Prisma.AccountUncheckedCreateWithoutPreRegistrationCreatedInput>
+}
+
+export type AccountUpsertWithoutPreRegistrationArbitrationsInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutPreRegistrationArbitrationsInput, Prisma.AccountUncheckedUpdateWithoutPreRegistrationArbitrationsInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutPreRegistrationArbitrationsInput, Prisma.AccountUncheckedCreateWithoutPreRegistrationArbitrationsInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutPreRegistrationArbitrationsInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutPreRegistrationArbitrationsInput, Prisma.AccountUncheckedUpdateWithoutPreRegistrationArbitrationsInput>
+}
+
+export type AccountUpdateWithoutPreRegistrationArbitrationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutPreRegistrationArbitrationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  personId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUncheckedUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
 }
 
 export type AccountUpsertWithoutPreRegistrationReviewsInput = {
@@ -2358,6 +2703,8 @@ export type AccountUpdateWithoutPreRegistrationReviewsInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -2368,6 +2715,7 @@ export type AccountUpdateWithoutPreRegistrationReviewsInput = {
   documentsAdded?: Prisma.DocumentRecordUpdateManyWithoutAddedByNestedInput
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2387,6 +2735,8 @@ export type AccountUncheckedUpdateWithoutPreRegistrationReviewsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -2397,6 +2747,7 @@ export type AccountUncheckedUpdateWithoutPreRegistrationReviewsInput = {
   documentsAdded?: Prisma.DocumentRecordUncheckedUpdateManyWithoutAddedByNestedInput
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2427,6 +2778,8 @@ export type AccountUpdateWithoutPreRegistrationCreatedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -2437,6 +2790,7 @@ export type AccountUpdateWithoutPreRegistrationCreatedInput = {
   documentsAdded?: Prisma.DocumentRecordUpdateManyWithoutAddedByNestedInput
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2456,6 +2810,8 @@ export type AccountUncheckedUpdateWithoutPreRegistrationCreatedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -2466,6 +2822,7 @@ export type AccountUncheckedUpdateWithoutPreRegistrationCreatedInput = {
   documentsAdded?: Prisma.DocumentRecordUncheckedUpdateManyWithoutAddedByNestedInput
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2485,6 +2842,8 @@ export type AccountCreateWithoutMembershipCardsInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAccountInput
@@ -2495,6 +2854,7 @@ export type AccountCreateWithoutMembershipCardsInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -2514,6 +2874,8 @@ export type AccountUncheckedCreateWithoutMembershipCardsInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAccountInput
@@ -2524,6 +2886,7 @@ export type AccountUncheckedCreateWithoutMembershipCardsInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -2559,6 +2922,8 @@ export type AccountUpdateWithoutMembershipCardsInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAccountNestedInput
@@ -2569,6 +2934,7 @@ export type AccountUpdateWithoutMembershipCardsInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2588,6 +2954,8 @@ export type AccountUncheckedUpdateWithoutMembershipCardsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAccountNestedInput
@@ -2598,6 +2966,295 @@ export type AccountUncheckedUpdateWithoutMembershipCardsInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUncheckedUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
+}
+
+export type AccountCreateWithoutActivityRostersFrozenInput = {
+  id?: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
+}
+
+export type AccountUncheckedCreateWithoutActivityRostersFrozenInput = {
+  id?: string
+  personId: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateUncheckedCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
+}
+
+export type AccountCreateOrConnectWithoutActivityRostersFrozenInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutActivityRostersFrozenInput, Prisma.AccountUncheckedCreateWithoutActivityRostersFrozenInput>
+}
+
+export type AccountCreateWithoutActivityRostersClosedInput = {
+  id?: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
+}
+
+export type AccountUncheckedCreateWithoutActivityRostersClosedInput = {
+  id?: string
+  personId: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateUncheckedCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
+}
+
+export type AccountCreateOrConnectWithoutActivityRostersClosedInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutActivityRostersClosedInput, Prisma.AccountUncheckedCreateWithoutActivityRostersClosedInput>
+}
+
+export type AccountUpsertWithoutActivityRostersFrozenInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutActivityRostersFrozenInput, Prisma.AccountUncheckedUpdateWithoutActivityRostersFrozenInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutActivityRostersFrozenInput, Prisma.AccountUncheckedCreateWithoutActivityRostersFrozenInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutActivityRostersFrozenInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutActivityRostersFrozenInput, Prisma.AccountUncheckedUpdateWithoutActivityRostersFrozenInput>
+}
+
+export type AccountUpdateWithoutActivityRostersFrozenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutActivityRostersFrozenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  personId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUncheckedUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
+}
+
+export type AccountUpsertWithoutActivityRostersClosedInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutActivityRostersClosedInput, Prisma.AccountUncheckedUpdateWithoutActivityRostersClosedInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutActivityRostersClosedInput, Prisma.AccountUncheckedCreateWithoutActivityRostersClosedInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutActivityRostersClosedInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutActivityRostersClosedInput, Prisma.AccountUncheckedUpdateWithoutActivityRostersClosedInput>
+}
+
+export type AccountUpdateWithoutActivityRostersClosedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutActivityRostersClosedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  personId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2617,6 +3274,8 @@ export type AccountCreateWithoutPresencesRecordedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -2627,6 +3286,7 @@ export type AccountCreateWithoutPresencesRecordedInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -2646,6 +3306,8 @@ export type AccountUncheckedCreateWithoutPresencesRecordedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -2656,6 +3318,7 @@ export type AccountUncheckedCreateWithoutPresencesRecordedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -2691,6 +3354,8 @@ export type AccountUpdateWithoutPresencesRecordedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -2701,6 +3366,7 @@ export type AccountUpdateWithoutPresencesRecordedInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2720,6 +3386,8 @@ export type AccountUncheckedUpdateWithoutPresencesRecordedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -2730,6 +3398,7 @@ export type AccountUncheckedUpdateWithoutPresencesRecordedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2749,6 +3418,8 @@ export type AccountCreateWithoutPaymentsRecordedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -2759,6 +3430,7 @@ export type AccountCreateWithoutPaymentsRecordedInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -2778,6 +3450,8 @@ export type AccountUncheckedCreateWithoutPaymentsRecordedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -2788,6 +3462,7 @@ export type AccountUncheckedCreateWithoutPaymentsRecordedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -2823,6 +3498,8 @@ export type AccountUpdateWithoutPaymentsRecordedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -2833,6 +3510,7 @@ export type AccountUpdateWithoutPaymentsRecordedInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2852,6 +3530,8 @@ export type AccountUncheckedUpdateWithoutPaymentsRecordedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -2862,6 +3542,7 @@ export type AccountUncheckedUpdateWithoutPaymentsRecordedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2881,6 +3562,8 @@ export type AccountCreateWithoutTransactionsRecordedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -2891,6 +3574,7 @@ export type AccountCreateWithoutTransactionsRecordedInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -2910,6 +3594,8 @@ export type AccountUncheckedCreateWithoutTransactionsRecordedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -2920,6 +3606,7 @@ export type AccountUncheckedCreateWithoutTransactionsRecordedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -2955,6 +3642,8 @@ export type AccountUpdateWithoutTransactionsRecordedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -2965,6 +3654,7 @@ export type AccountUpdateWithoutTransactionsRecordedInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -2984,6 +3674,8 @@ export type AccountUncheckedUpdateWithoutTransactionsRecordedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -2994,6 +3686,7 @@ export type AccountUncheckedUpdateWithoutTransactionsRecordedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -3013,6 +3706,8 @@ export type AccountCreateWithoutDocumentsAddedInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -3023,6 +3718,7 @@ export type AccountCreateWithoutDocumentsAddedInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -3042,6 +3738,8 @@ export type AccountUncheckedCreateWithoutDocumentsAddedInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -3052,6 +3750,7 @@ export type AccountUncheckedCreateWithoutDocumentsAddedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -3087,6 +3786,8 @@ export type AccountUpdateWithoutDocumentsAddedInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -3097,6 +3798,7 @@ export type AccountUpdateWithoutDocumentsAddedInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -3116,6 +3818,8 @@ export type AccountUncheckedUpdateWithoutDocumentsAddedInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -3126,6 +3830,7 @@ export type AccountUncheckedUpdateWithoutDocumentsAddedInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -3145,6 +3850,8 @@ export type AccountCreateWithoutUploadedMediaInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -3155,6 +3862,7 @@ export type AccountCreateWithoutUploadedMediaInput = {
   documentsAdded?: Prisma.DocumentRecordCreateNestedManyWithoutAddedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -3174,6 +3882,8 @@ export type AccountUncheckedCreateWithoutUploadedMediaInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -3184,6 +3894,7 @@ export type AccountUncheckedCreateWithoutUploadedMediaInput = {
   documentsAdded?: Prisma.DocumentRecordUncheckedCreateNestedManyWithoutAddedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -3219,6 +3930,8 @@ export type AccountUpdateWithoutUploadedMediaInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -3229,6 +3942,7 @@ export type AccountUpdateWithoutUploadedMediaInput = {
   documentsAdded?: Prisma.DocumentRecordUpdateManyWithoutAddedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -3248,6 +3962,8 @@ export type AccountUncheckedUpdateWithoutUploadedMediaInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -3258,6 +3974,7 @@ export type AccountUncheckedUpdateWithoutUploadedMediaInput = {
   documentsAdded?: Prisma.DocumentRecordUncheckedUpdateManyWithoutAddedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -3277,6 +3994,8 @@ export type AccountCreateWithoutNotificationsInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
@@ -3287,6 +4006,7 @@ export type AccountCreateWithoutNotificationsInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -3306,6 +4026,8 @@ export type AccountUncheckedCreateWithoutNotificationsInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
@@ -3316,6 +4038,7 @@ export type AccountUncheckedCreateWithoutNotificationsInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -3351,6 +4074,8 @@ export type AccountUpdateWithoutNotificationsInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
@@ -3361,6 +4086,7 @@ export type AccountUpdateWithoutNotificationsInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -3380,6 +4106,8 @@ export type AccountUncheckedUpdateWithoutNotificationsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
@@ -3390,6 +4118,7 @@ export type AccountUncheckedUpdateWithoutNotificationsInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -3409,6 +4138,8 @@ export type AccountCreateWithoutAuditLogsInput = {
   passwordChangeRequired?: boolean
   createdAt?: Date | string
   person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAccountInput
@@ -3419,6 +4150,7 @@ export type AccountCreateWithoutAuditLogsInput = {
   uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
@@ -3438,6 +4170,8 @@ export type AccountUncheckedCreateWithoutAuditLogsInput = {
   sessionVersion?: number
   passwordChangeRequired?: boolean
   createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
   userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
   membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAccountInput
@@ -3448,6 +4182,7 @@ export type AccountUncheckedCreateWithoutAuditLogsInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
   mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
   mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
@@ -3483,6 +4218,8 @@ export type AccountUpdateWithoutAuditLogsInput = {
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAccountNestedInput
@@ -3493,6 +4230,7 @@ export type AccountUpdateWithoutAuditLogsInput = {
   uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
@@ -3512,6 +4250,8 @@ export type AccountUncheckedUpdateWithoutAuditLogsInput = {
   sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
   userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
   membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAccountNestedInput
@@ -3522,6 +4262,7 @@ export type AccountUncheckedUpdateWithoutAuditLogsInput = {
   uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
   preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
   preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
   personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
   mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
@@ -3538,6 +4279,8 @@ export type AccountUncheckedUpdateWithoutAuditLogsInput = {
  */
 
 export type AccountCountOutputType = {
+  activityRostersFrozen: number
+  activityRostersClosed: number
   userRoles: number
   membershipCards: number
   auditLogs: number
@@ -3549,6 +4292,7 @@ export type AccountCountOutputType = {
   uploadedMedia: number
   preRegistrationReviews: number
   preRegistrationCreated: number
+  preRegistrationArbitrations: number
   personRegistryEntriesCreated: number
   mandatesCreated: number
   mandatesUpdated: number
@@ -3560,6 +4304,8 @@ export type AccountCountOutputType = {
 }
 
 export type AccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  activityRostersFrozen?: boolean | AccountCountOutputTypeCountActivityRostersFrozenArgs
+  activityRostersClosed?: boolean | AccountCountOutputTypeCountActivityRostersClosedArgs
   userRoles?: boolean | AccountCountOutputTypeCountUserRolesArgs
   membershipCards?: boolean | AccountCountOutputTypeCountMembershipCardsArgs
   auditLogs?: boolean | AccountCountOutputTypeCountAuditLogsArgs
@@ -3571,6 +4317,7 @@ export type AccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   uploadedMedia?: boolean | AccountCountOutputTypeCountUploadedMediaArgs
   preRegistrationReviews?: boolean | AccountCountOutputTypeCountPreRegistrationReviewsArgs
   preRegistrationCreated?: boolean | AccountCountOutputTypeCountPreRegistrationCreatedArgs
+  preRegistrationArbitrations?: boolean | AccountCountOutputTypeCountPreRegistrationArbitrationsArgs
   personRegistryEntriesCreated?: boolean | AccountCountOutputTypeCountPersonRegistryEntriesCreatedArgs
   mandatesCreated?: boolean | AccountCountOutputTypeCountMandatesCreatedArgs
   mandatesUpdated?: boolean | AccountCountOutputTypeCountMandatesUpdatedArgs
@@ -3589,6 +4336,20 @@ export type AccountCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
    * Select specific fields to fetch from the AccountCountOutputType
    */
   select?: Prisma.AccountCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountActivityRostersFrozenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ActivityWhereInput
+}
+
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountActivityRostersClosedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ActivityWhereInput
 }
 
 /**
@@ -3671,6 +4432,13 @@ export type AccountCountOutputTypeCountPreRegistrationCreatedArgs<ExtArgs extend
 /**
  * AccountCountOutputType without action
  */
+export type AccountCountOutputTypeCountPreRegistrationArbitrationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PreRegistrationWhereInput
+}
+
+/**
+ * AccountCountOutputType without action
+ */
 export type AccountCountOutputTypeCountPersonRegistryEntriesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PersonRegistryEntryWhereInput
 }
@@ -3735,6 +4503,8 @@ export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   passwordChangeRequired?: boolean
   createdAt?: boolean
   person?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
+  activityRostersFrozen?: boolean | Prisma.Account$activityRostersFrozenArgs<ExtArgs>
+  activityRostersClosed?: boolean | Prisma.Account$activityRostersClosedArgs<ExtArgs>
   userRoles?: boolean | Prisma.Account$userRolesArgs<ExtArgs>
   membershipCards?: boolean | Prisma.Account$membershipCardsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Account$auditLogsArgs<ExtArgs>
@@ -3746,6 +4516,7 @@ export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   uploadedMedia?: boolean | Prisma.Account$uploadedMediaArgs<ExtArgs>
   preRegistrationReviews?: boolean | Prisma.Account$preRegistrationReviewsArgs<ExtArgs>
   preRegistrationCreated?: boolean | Prisma.Account$preRegistrationCreatedArgs<ExtArgs>
+  preRegistrationArbitrations?: boolean | Prisma.Account$preRegistrationArbitrationsArgs<ExtArgs>
   personRegistryEntriesCreated?: boolean | Prisma.Account$personRegistryEntriesCreatedArgs<ExtArgs>
   mandatesCreated?: boolean | Prisma.Account$mandatesCreatedArgs<ExtArgs>
   mandatesUpdated?: boolean | Prisma.Account$mandatesUpdatedArgs<ExtArgs>
@@ -3795,6 +4566,8 @@ export type AccountSelectScalar = {
 export type AccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "personId" | "username" | "passwordHash" | "status" | "sessionVersion" | "passwordChangeRequired" | "createdAt", ExtArgs["result"]["account"]>
 export type AccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   person?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
+  activityRostersFrozen?: boolean | Prisma.Account$activityRostersFrozenArgs<ExtArgs>
+  activityRostersClosed?: boolean | Prisma.Account$activityRostersClosedArgs<ExtArgs>
   userRoles?: boolean | Prisma.Account$userRolesArgs<ExtArgs>
   membershipCards?: boolean | Prisma.Account$membershipCardsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Account$auditLogsArgs<ExtArgs>
@@ -3806,6 +4579,7 @@ export type AccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   uploadedMedia?: boolean | Prisma.Account$uploadedMediaArgs<ExtArgs>
   preRegistrationReviews?: boolean | Prisma.Account$preRegistrationReviewsArgs<ExtArgs>
   preRegistrationCreated?: boolean | Prisma.Account$preRegistrationCreatedArgs<ExtArgs>
+  preRegistrationArbitrations?: boolean | Prisma.Account$preRegistrationArbitrationsArgs<ExtArgs>
   personRegistryEntriesCreated?: boolean | Prisma.Account$personRegistryEntriesCreatedArgs<ExtArgs>
   mandatesCreated?: boolean | Prisma.Account$mandatesCreatedArgs<ExtArgs>
   mandatesUpdated?: boolean | Prisma.Account$mandatesUpdatedArgs<ExtArgs>
@@ -3827,6 +4601,8 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Account"
   objects: {
     person: Prisma.$PersonPayload<ExtArgs>
+    activityRostersFrozen: Prisma.$ActivityPayload<ExtArgs>[]
+    activityRostersClosed: Prisma.$ActivityPayload<ExtArgs>[]
     userRoles: Prisma.$UserRolePayload<ExtArgs>[]
     membershipCards: Prisma.$MembershipCardPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
@@ -3838,6 +4614,7 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     uploadedMedia: Prisma.$MediaAssetPayload<ExtArgs>[]
     preRegistrationReviews: Prisma.$PreRegistrationPayload<ExtArgs>[]
     preRegistrationCreated: Prisma.$PreRegistrationPayload<ExtArgs>[]
+    preRegistrationArbitrations: Prisma.$PreRegistrationPayload<ExtArgs>[]
     personRegistryEntriesCreated: Prisma.$PersonRegistryEntryPayload<ExtArgs>[]
     mandatesCreated: Prisma.$MandatePayload<ExtArgs>[]
     mandatesUpdated: Prisma.$MandatePayload<ExtArgs>[]
@@ -3854,9 +4631,6 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     passwordHash: string
     status: $Enums.AccountStatus
     sessionVersion: number
-    /**
-     * Temporary credentials are consumed at first login; a new secret must be set before using the application.
-     */
     passwordChangeRequired: boolean
     createdAt: Date
   }, ExtArgs["result"]["account"]>
@@ -4254,6 +5028,8 @@ readonly fields: AccountFieldRefs;
 export interface Prisma__AccountClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   person<T extends Prisma.PersonDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PersonDefaultArgs<ExtArgs>>): Prisma.Prisma__PersonClient<runtime.Types.Result.GetResult<Prisma.$PersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  activityRostersFrozen<T extends Prisma.Account$activityRostersFrozenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$activityRostersFrozenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  activityRostersClosed<T extends Prisma.Account$activityRostersClosedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$activityRostersClosedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userRoles<T extends Prisma.Account$userRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$userRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   membershipCards<T extends Prisma.Account$membershipCardsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$membershipCardsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipCardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.Account$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4265,6 +5041,7 @@ export interface Prisma__AccountClient<T, Null = never, ExtArgs extends runtime.
   uploadedMedia<T extends Prisma.Account$uploadedMediaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$uploadedMediaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   preRegistrationReviews<T extends Prisma.Account$preRegistrationReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$preRegistrationReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PreRegistrationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   preRegistrationCreated<T extends Prisma.Account$preRegistrationCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$preRegistrationCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PreRegistrationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  preRegistrationArbitrations<T extends Prisma.Account$preRegistrationArbitrationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$preRegistrationArbitrationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PreRegistrationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   personRegistryEntriesCreated<T extends Prisma.Account$personRegistryEntriesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$personRegistryEntriesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonRegistryEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   mandatesCreated<T extends Prisma.Account$mandatesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$mandatesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MandatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   mandatesUpdated<T extends Prisma.Account$mandatesUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$mandatesUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MandatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4711,6 +5488,54 @@ export type AccountDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
+ * Account.activityRostersFrozen
+ */
+export type Account$activityRostersFrozenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Activity
+   */
+  select?: Prisma.ActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Activity
+   */
+  omit?: Prisma.ActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityInclude<ExtArgs> | null
+  where?: Prisma.ActivityWhereInput
+  orderBy?: Prisma.ActivityOrderByWithRelationInput | Prisma.ActivityOrderByWithRelationInput[]
+  cursor?: Prisma.ActivityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ActivityScalarFieldEnum | Prisma.ActivityScalarFieldEnum[]
+}
+
+/**
+ * Account.activityRostersClosed
+ */
+export type Account$activityRostersClosedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Activity
+   */
+  select?: Prisma.ActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Activity
+   */
+  omit?: Prisma.ActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityInclude<ExtArgs> | null
+  where?: Prisma.ActivityWhereInput
+  orderBy?: Prisma.ActivityOrderByWithRelationInput | Prisma.ActivityOrderByWithRelationInput[]
+  cursor?: Prisma.ActivityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ActivityScalarFieldEnum | Prisma.ActivityScalarFieldEnum[]
+}
+
+/**
  * Account.userRoles
  */
 export type Account$userRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4954,6 +5779,30 @@ export type Account$preRegistrationReviewsArgs<ExtArgs extends runtime.Types.Ext
  * Account.preRegistrationCreated
  */
 export type Account$preRegistrationCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PreRegistration
+   */
+  select?: Prisma.PreRegistrationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PreRegistration
+   */
+  omit?: Prisma.PreRegistrationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PreRegistrationInclude<ExtArgs> | null
+  where?: Prisma.PreRegistrationWhereInput
+  orderBy?: Prisma.PreRegistrationOrderByWithRelationInput | Prisma.PreRegistrationOrderByWithRelationInput[]
+  cursor?: Prisma.PreRegistrationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PreRegistrationScalarFieldEnum | Prisma.PreRegistrationScalarFieldEnum[]
+}
+
+/**
+ * Account.preRegistrationArbitrations
+ */
+export type Account$preRegistrationArbitrationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the PreRegistration
    */

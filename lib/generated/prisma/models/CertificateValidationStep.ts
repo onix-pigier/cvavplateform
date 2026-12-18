@@ -32,6 +32,7 @@ export type CertificateValidationStepMinAggregateOutputType = {
   status: $Enums.ValidationStepStatus | null
   validatedByPersonId: string | null
   comment: string | null
+  overridden: boolean | null
   validatedAt: Date | null
   createdAt: Date | null
 }
@@ -43,6 +44,7 @@ export type CertificateValidationStepMaxAggregateOutputType = {
   status: $Enums.ValidationStepStatus | null
   validatedByPersonId: string | null
   comment: string | null
+  overridden: boolean | null
   validatedAt: Date | null
   createdAt: Date | null
 }
@@ -54,6 +56,7 @@ export type CertificateValidationStepCountAggregateOutputType = {
   status: number
   validatedByPersonId: number
   comment: number
+  overridden: number
   validatedAt: number
   createdAt: number
   _all: number
@@ -67,6 +70,7 @@ export type CertificateValidationStepMinAggregateInputType = {
   status?: true
   validatedByPersonId?: true
   comment?: true
+  overridden?: true
   validatedAt?: true
   createdAt?: true
 }
@@ -78,6 +82,7 @@ export type CertificateValidationStepMaxAggregateInputType = {
   status?: true
   validatedByPersonId?: true
   comment?: true
+  overridden?: true
   validatedAt?: true
   createdAt?: true
 }
@@ -89,6 +94,7 @@ export type CertificateValidationStepCountAggregateInputType = {
   status?: true
   validatedByPersonId?: true
   comment?: true
+  overridden?: true
   validatedAt?: true
   createdAt?: true
   _all?: true
@@ -173,6 +179,7 @@ export type CertificateValidationStepGroupByOutputType = {
   status: $Enums.ValidationStepStatus
   validatedByPersonId: string | null
   comment: string | null
+  overridden: boolean
   validatedAt: Date | null
   createdAt: Date
   _count: CertificateValidationStepCountAggregateOutputType | null
@@ -205,6 +212,7 @@ export type CertificateValidationStepWhereInput = {
   status?: Prisma.EnumValidationStepStatusFilter<"CertificateValidationStep"> | $Enums.ValidationStepStatus
   validatedByPersonId?: Prisma.StringNullableFilter<"CertificateValidationStep"> | string | null
   comment?: Prisma.StringNullableFilter<"CertificateValidationStep"> | string | null
+  overridden?: Prisma.BoolFilter<"CertificateValidationStep"> | boolean
   validatedAt?: Prisma.DateTimeNullableFilter<"CertificateValidationStep"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CertificateValidationStep"> | Date | string
   request?: Prisma.XOR<Prisma.CertificateRequestScalarRelationFilter, Prisma.CertificateRequestWhereInput>
@@ -218,6 +226,7 @@ export type CertificateValidationStepOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   validatedByPersonId?: Prisma.SortOrderInput | Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
+  overridden?: Prisma.SortOrder
   validatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   request?: Prisma.CertificateRequestOrderByWithRelationInput
@@ -235,6 +244,7 @@ export type CertificateValidationStepWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumValidationStepStatusFilter<"CertificateValidationStep"> | $Enums.ValidationStepStatus
   validatedByPersonId?: Prisma.StringNullableFilter<"CertificateValidationStep"> | string | null
   comment?: Prisma.StringNullableFilter<"CertificateValidationStep"> | string | null
+  overridden?: Prisma.BoolFilter<"CertificateValidationStep"> | boolean
   validatedAt?: Prisma.DateTimeNullableFilter<"CertificateValidationStep"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CertificateValidationStep"> | Date | string
   request?: Prisma.XOR<Prisma.CertificateRequestScalarRelationFilter, Prisma.CertificateRequestWhereInput>
@@ -248,6 +258,7 @@ export type CertificateValidationStepOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   validatedByPersonId?: Prisma.SortOrderInput | Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
+  overridden?: Prisma.SortOrder
   validatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.CertificateValidationStepCountOrderByAggregateInput
@@ -265,6 +276,7 @@ export type CertificateValidationStepScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumValidationStepStatusWithAggregatesFilter<"CertificateValidationStep"> | $Enums.ValidationStepStatus
   validatedByPersonId?: Prisma.StringNullableWithAggregatesFilter<"CertificateValidationStep"> | string | null
   comment?: Prisma.StringNullableWithAggregatesFilter<"CertificateValidationStep"> | string | null
+  overridden?: Prisma.BoolWithAggregatesFilter<"CertificateValidationStep"> | boolean
   validatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CertificateValidationStep"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CertificateValidationStep"> | Date | string
 }
@@ -274,6 +286,7 @@ export type CertificateValidationStepCreateInput = {
   level: $Enums.ValidationLevel
   status?: $Enums.ValidationStepStatus
   comment?: string | null
+  overridden?: boolean
   validatedAt?: Date | string | null
   createdAt?: Date | string
   request: Prisma.CertificateRequestCreateNestedOneWithoutValidationStepsInput
@@ -287,6 +300,7 @@ export type CertificateValidationStepUncheckedCreateInput = {
   status?: $Enums.ValidationStepStatus
   validatedByPersonId?: string | null
   comment?: string | null
+  overridden?: boolean
   validatedAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -296,6 +310,7 @@ export type CertificateValidationStepUpdateInput = {
   level?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumValidationStepStatusFieldUpdateOperationsInput | $Enums.ValidationStepStatus
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overridden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   request?: Prisma.CertificateRequestUpdateOneRequiredWithoutValidationStepsNestedInput
@@ -309,6 +324,7 @@ export type CertificateValidationStepUncheckedUpdateInput = {
   status?: Prisma.EnumValidationStepStatusFieldUpdateOperationsInput | $Enums.ValidationStepStatus
   validatedByPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overridden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -320,6 +336,7 @@ export type CertificateValidationStepCreateManyInput = {
   status?: $Enums.ValidationStepStatus
   validatedByPersonId?: string | null
   comment?: string | null
+  overridden?: boolean
   validatedAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -329,6 +346,7 @@ export type CertificateValidationStepUpdateManyMutationInput = {
   level?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumValidationStepStatusFieldUpdateOperationsInput | $Enums.ValidationStepStatus
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overridden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -340,6 +358,7 @@ export type CertificateValidationStepUncheckedUpdateManyInput = {
   status?: Prisma.EnumValidationStepStatusFieldUpdateOperationsInput | $Enums.ValidationStepStatus
   validatedByPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overridden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -366,6 +385,7 @@ export type CertificateValidationStepCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   validatedByPersonId?: Prisma.SortOrder
   comment?: Prisma.SortOrder
+  overridden?: Prisma.SortOrder
   validatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -377,6 +397,7 @@ export type CertificateValidationStepMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   validatedByPersonId?: Prisma.SortOrder
   comment?: Prisma.SortOrder
+  overridden?: Prisma.SortOrder
   validatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -388,6 +409,7 @@ export type CertificateValidationStepMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   validatedByPersonId?: Prisma.SortOrder
   comment?: Prisma.SortOrder
+  overridden?: Prisma.SortOrder
   validatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -485,6 +507,7 @@ export type CertificateValidationStepCreateWithoutValidatedByInput = {
   level: $Enums.ValidationLevel
   status?: $Enums.ValidationStepStatus
   comment?: string | null
+  overridden?: boolean
   validatedAt?: Date | string | null
   createdAt?: Date | string
   request: Prisma.CertificateRequestCreateNestedOneWithoutValidationStepsInput
@@ -496,6 +519,7 @@ export type CertificateValidationStepUncheckedCreateWithoutValidatedByInput = {
   level: $Enums.ValidationLevel
   status?: $Enums.ValidationStepStatus
   comment?: string | null
+  overridden?: boolean
   validatedAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -536,6 +560,7 @@ export type CertificateValidationStepScalarWhereInput = {
   status?: Prisma.EnumValidationStepStatusFilter<"CertificateValidationStep"> | $Enums.ValidationStepStatus
   validatedByPersonId?: Prisma.StringNullableFilter<"CertificateValidationStep"> | string | null
   comment?: Prisma.StringNullableFilter<"CertificateValidationStep"> | string | null
+  overridden?: Prisma.BoolFilter<"CertificateValidationStep"> | boolean
   validatedAt?: Prisma.DateTimeNullableFilter<"CertificateValidationStep"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CertificateValidationStep"> | Date | string
 }
@@ -545,6 +570,7 @@ export type CertificateValidationStepCreateWithoutRequestInput = {
   level: $Enums.ValidationLevel
   status?: $Enums.ValidationStepStatus
   comment?: string | null
+  overridden?: boolean
   validatedAt?: Date | string | null
   createdAt?: Date | string
   validatedBy?: Prisma.PersonCreateNestedOneWithoutCertificateValidationStepsInput
@@ -556,6 +582,7 @@ export type CertificateValidationStepUncheckedCreateWithoutRequestInput = {
   status?: $Enums.ValidationStepStatus
   validatedByPersonId?: string | null
   comment?: string | null
+  overridden?: boolean
   validatedAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -592,6 +619,7 @@ export type CertificateValidationStepCreateManyValidatedByInput = {
   level: $Enums.ValidationLevel
   status?: $Enums.ValidationStepStatus
   comment?: string | null
+  overridden?: boolean
   validatedAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -601,6 +629,7 @@ export type CertificateValidationStepUpdateWithoutValidatedByInput = {
   level?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumValidationStepStatusFieldUpdateOperationsInput | $Enums.ValidationStepStatus
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overridden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   request?: Prisma.CertificateRequestUpdateOneRequiredWithoutValidationStepsNestedInput
@@ -612,6 +641,7 @@ export type CertificateValidationStepUncheckedUpdateWithoutValidatedByInput = {
   level?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumValidationStepStatusFieldUpdateOperationsInput | $Enums.ValidationStepStatus
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overridden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -622,6 +652,7 @@ export type CertificateValidationStepUncheckedUpdateManyWithoutValidatedByInput 
   level?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumValidationStepStatusFieldUpdateOperationsInput | $Enums.ValidationStepStatus
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overridden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -632,6 +663,7 @@ export type CertificateValidationStepCreateManyRequestInput = {
   status?: $Enums.ValidationStepStatus
   validatedByPersonId?: string | null
   comment?: string | null
+  overridden?: boolean
   validatedAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -641,6 +673,7 @@ export type CertificateValidationStepUpdateWithoutRequestInput = {
   level?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumValidationStepStatusFieldUpdateOperationsInput | $Enums.ValidationStepStatus
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overridden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   validatedBy?: Prisma.PersonUpdateOneWithoutCertificateValidationStepsNestedInput
@@ -652,6 +685,7 @@ export type CertificateValidationStepUncheckedUpdateWithoutRequestInput = {
   status?: Prisma.EnumValidationStepStatusFieldUpdateOperationsInput | $Enums.ValidationStepStatus
   validatedByPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overridden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -662,6 +696,7 @@ export type CertificateValidationStepUncheckedUpdateManyWithoutRequestInput = {
   status?: Prisma.EnumValidationStepStatusFieldUpdateOperationsInput | $Enums.ValidationStepStatus
   validatedByPersonId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overridden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   validatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -675,6 +710,7 @@ export type CertificateValidationStepSelect<ExtArgs extends runtime.Types.Extens
   status?: boolean
   validatedByPersonId?: boolean
   comment?: boolean
+  overridden?: boolean
   validatedAt?: boolean
   createdAt?: boolean
   request?: boolean | Prisma.CertificateRequestDefaultArgs<ExtArgs>
@@ -688,6 +724,7 @@ export type CertificateValidationStepSelectCreateManyAndReturn<ExtArgs extends r
   status?: boolean
   validatedByPersonId?: boolean
   comment?: boolean
+  overridden?: boolean
   validatedAt?: boolean
   createdAt?: boolean
   request?: boolean | Prisma.CertificateRequestDefaultArgs<ExtArgs>
@@ -701,6 +738,7 @@ export type CertificateValidationStepSelectUpdateManyAndReturn<ExtArgs extends r
   status?: boolean
   validatedByPersonId?: boolean
   comment?: boolean
+  overridden?: boolean
   validatedAt?: boolean
   createdAt?: boolean
   request?: boolean | Prisma.CertificateRequestDefaultArgs<ExtArgs>
@@ -714,11 +752,12 @@ export type CertificateValidationStepSelectScalar = {
   status?: boolean
   validatedByPersonId?: boolean
   comment?: boolean
+  overridden?: boolean
   validatedAt?: boolean
   createdAt?: boolean
 }
 
-export type CertificateValidationStepOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestId" | "level" | "status" | "validatedByPersonId" | "comment" | "validatedAt" | "createdAt", ExtArgs["result"]["certificateValidationStep"]>
+export type CertificateValidationStepOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestId" | "level" | "status" | "validatedByPersonId" | "comment" | "overridden" | "validatedAt" | "createdAt", ExtArgs["result"]["certificateValidationStep"]>
 export type CertificateValidationStepInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   request?: boolean | Prisma.CertificateRequestDefaultArgs<ExtArgs>
   validatedBy?: boolean | Prisma.CertificateValidationStep$validatedByArgs<ExtArgs>
@@ -745,6 +784,7 @@ export type $CertificateValidationStepPayload<ExtArgs extends runtime.Types.Exte
     status: $Enums.ValidationStepStatus
     validatedByPersonId: string | null
     comment: string | null
+    overridden: boolean
     validatedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["certificateValidationStep"]>
@@ -1178,6 +1218,7 @@ export interface CertificateValidationStepFieldRefs {
   readonly status: Prisma.FieldRef<"CertificateValidationStep", 'ValidationStepStatus'>
   readonly validatedByPersonId: Prisma.FieldRef<"CertificateValidationStep", 'String'>
   readonly comment: Prisma.FieldRef<"CertificateValidationStep", 'String'>
+  readonly overridden: Prisma.FieldRef<"CertificateValidationStep", 'Boolean'>
   readonly validatedAt: Prisma.FieldRef<"CertificateValidationStep", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"CertificateValidationStep", 'DateTime'>
 }

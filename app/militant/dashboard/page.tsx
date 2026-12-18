@@ -45,6 +45,7 @@ export default async function MilitantDashboardPage() {
       where: { AND: [
         { OR: visibleScopes.map((scope) => ({ scopeType: scope.scopeType, scopeId: { in: scope.scopeIds } })) },
         { OR: [{ status: "PLANNED", startDate: { gte: now } }, { status: "ONGOING", startDate: { lte: now }, endDate: { gte: now } }] },
+        { OR: [{ authorizationRequired: false }, { authorizingRequest: { is: { status: "APPROVED" } } }] },
       ] },
       include: { activityType: { select: { name: true } } }, orderBy: { startDate: "asc" }, take: 4,
     }) : Promise.resolve([]),

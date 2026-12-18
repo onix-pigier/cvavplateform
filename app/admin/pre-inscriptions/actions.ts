@@ -2,16 +2,19 @@
 
 import { randomBytes, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSession, hashPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { isPossibleDuplicateCandidate } from "@/lib/members/pre-registration-matching";
 
-export type ReviewState = { error?: string; success?: { username: string; temporaryPassword?: string; reference: string; proposalSubmitted?: boolean; proposalRejected?: boolean } };
+export type ReviewState = { error?: string; success?: { username: string; temporaryPassword?: string; reference: string; proposalSubmitted?: boolean; proposalRejected?: boolean; arbitrationResolution?: "LINK_EXISTING" | "FALSE_POSITIVE" | "REJECTED" } };
 
 const decisionSchema = z.object({
   requestId: z.string().uuid(),
-  decision: z.enum(["APPROVE", "REJECT", "PROPOSE"]),
+  decision: z.enum(["APPROVE", "REJECT", "PROPOSE", "LINK_EXISTING", "CREATE_NEW"]),
+  matchedPersonId: z.preprocess((value) => value == null || value === "" ? undefined : value, z.string().uuid().optional()),
   sectionId: z.preprocess((value) => value === "" ? undefined : value, z.string().uuid().optional()),
   teamId: z.preprocess((value) => value === "" ? undefined : value, z.string().uuid().optional()),
   note: z.string().trim().max(500).optional(),
@@ -34,6 +37,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
   if (!session) return { error: "Votre session a expiré. Reconnectez-vous." };
   const parsed = decisionSchema.safeParse({
     requestId: formData.get("requestId"), decision: formData.get("decision"),
+    matchedPersonId: formData.get("matchedPersonId"),
     sectionId: formData.get("sectionId"), teamId: formData.get("teamId"), note: formData.get("note"),
   });
   if (!parsed.success) return { error: "Les informations de décision sont invalides. Actualisez la page." };
@@ -46,6 +50,144 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
   }
   const headersList = await headers();
   const ip = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+
+  // A diocesan arbitration is an explicit human decision: either link the
+  // existing identity, or record a false positive and create a new identity.
+  if (request.status === "ARBITRATION" && request.kind === "NEW_MEMBER" && parsed.data.decision !== "REJECT") {
+    if (!permission.arbitration) return { error: "Seul le SUPER_ADMIN diocésain peut résoudre ce doublon." };
+    if (!["LINK_EXISTING", "CREATE_NEW", "REJECT"].includes(parsed.data.decision)) {
+      return { error: "Choisissez explicitement : rattacher à une personne existante, confirmer un faux positif ou rejeter le dossier." };
+    }
+    if ((parsed.data.note?.trim().length ?? 0) < 5) return { error: "Le motif de l’arbitrage doit contenir au moins 5 caractères." };
+    if (!parsed.data.sectionId) return { error: "Choisissez une section active de la paroisse avant de résoudre l’arbitrage." };
+    const section = await prisma.section.findFirst({ where: { id: parsed.data.sectionId, paroisseId: request.requestedParishId, isActive: true }, select: { id: true } });
+    if (!section) return { error: "La section choisie n’est pas active dans la paroisse demandée." };
+    if (parsed.data.teamId) {
+      const team = await prisma.team.findFirst({ where: { id: parsed.data.teamId, sectionId: section.id, isActive: true }, select: { id: true } });
+      if (!team) return { error: "L’équipe choisie ne dépend pas de la section sélectionnée." };
+    }
+
+    const selectedPersonId = parsed.data.matchedPersonId ?? request.matchedPersonId;
+    if (parsed.data.decision === "LINK_EXISTING" && !selectedPersonId) {
+      return { error: "Sélectionnez la personne existante à rattacher." };
+    }
+    const generatedTemporaryPassword = randomBytes(18).toString("base64url");
+    const generatedPasswordHash = await hashPassword(generatedTemporaryPassword);
+
+    try {
+      const result = await prisma.$transaction(async (tx) => {
+        const claim = await tx.preRegistration.updateMany({
+          where: { id: request.id, status: "ARBITRATION", createdAccountId: null },
+          data: { status: "IN_REVIEW", reviewedById: session.accountId },
+        });
+        if (claim.count !== 1) throw new Error("REQUEST_ALREADY_CLAIMED");
+
+        let personId: string;
+        let accountId: string;
+        let username: string;
+        let createdNewAccount = false;
+        let auditMatchId: string | null = selectedPersonId ?? null;
+
+        if (parsed.data.decision === "LINK_EXISTING") {
+          const person = await tx.person.findUnique({
+            where: { id: selectedPersonId! },
+            include: { memberships: { where: { isActive: true } }, account: true },
+          });
+          if (!person || person.status !== "ACTIVE") throw new Error("ARBITRATION_PERSON_UNAVAILABLE");
+          if (!isPossibleDuplicateCandidate(person, request)) throw new Error("ARBITRATION_IDENTITY_MISMATCH");
+          if (person.memberships.length > 1) throw new Error("MULTIPLE_ACTIVE_MEMBERSHIPS");
+          if (person.memberships[0]?.paroisseId === request.requestedParishId) throw new Error("ALREADY_ACTIVE_IN_DESTINATION");
+          if (person.account && person.account.status !== "ACTIVE") throw new Error("ARBITRATION_ACCOUNT_INACTIVE");
+
+          if (person.memberships[0]) {
+            await tx.membership.update({ where: { id: person.memberships[0].id }, data: { isActive: false, endDate: new Date() } });
+          }
+          await tx.person.update({ where: { id: person.id }, data: { phone: request.phone, ...(request.email ? { email: request.email } : {}) } });
+          personId = person.id;
+          auditMatchId = person.id;
+          if (person.account) {
+            accountId = person.account.id;
+            username = person.account.username;
+          } else {
+            const [sequenceRow] = await tx.$queryRaw<{ next: bigint }[]>`SELECT nextval('cvav_member_number_seq') AS next`;
+            if (!sequenceRow) throw new Error("MEMBER_NUMBER_SEQUENCE_UNAVAILABLE");
+            username = `CVAV-${new Date().getFullYear()}-${String(sequenceRow.next).padStart(6, "0")}`;
+            const account = await tx.account.create({ data: { personId, username, passwordHash: generatedPasswordHash, status: "ACTIVE", passwordChangeRequired: true } });
+            accountId = account.id;
+            createdNewAccount = true;
+          }
+        } else {
+          if (selectedPersonId) {
+            const reviewedCandidate = await tx.person.findUnique({ where: { id: selectedPersonId }, select: { firstName: true, lastName: true, birthDate: true, phone: true, email: true, status: true } });
+            if (!reviewedCandidate || reviewedCandidate.status !== "ACTIVE") throw new Error("ARBITRATION_PERSON_UNAVAILABLE");
+            if (!isPossibleDuplicateCandidate(reviewedCandidate, request)) throw new Error("ARBITRATION_IDENTITY_MISMATCH");
+          }
+          const person = await tx.person.create({ data: {
+            firstName: request.firstName, lastName: request.lastName, birthDate: request.birthDate,
+            sex: request.sex, phone: request.phone, email: request.email,
+          } });
+          personId = person.id;
+          const [sequenceRow] = await tx.$queryRaw<{ next: bigint }[]>`SELECT nextval('cvav_member_number_seq') AS next`;
+          if (!sequenceRow) throw new Error("MEMBER_NUMBER_SEQUENCE_UNAVAILABLE");
+          username = `CVAV-${new Date().getFullYear()}-${String(sequenceRow.next).padStart(6, "0")}`;
+          const account = await tx.account.create({ data: { personId, username, passwordHash: generatedPasswordHash, status: "ACTIVE", passwordChangeRequired: true } });
+          accountId = account.id;
+          createdNewAccount = true;
+        }
+
+        const militantRole = await tx.role.findUnique({ where: { code: "MILITANT" }, select: { id: true } });
+        if (!militantRole) throw new Error("MILITANT_ROLE_NOT_CONFIGURED");
+        const hasMilitantRole = await tx.userRole.findFirst({ where: { accountId, roleId: militantRole.id, endDate: null } });
+        if (!hasMilitantRole) await tx.userRole.create({ data: { accountId, roleId: militantRole.id, scopeType: "SELF", scopeId: personId } });
+
+        await tx.membership.create({ data: { personId, paroisseId: request.requestedParishId, sectionId: section.id, teamId: parsed.data.teamId ?? null, pastoralYear: `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`, isActive: true } });
+        if (request.guardianFirstName && request.guardianLastName && request.guardianPhone && request.guardianRelationship) {
+          const existingTutor = await tx.tutor.findFirst({ where: { minorPersonId: personId }, select: { id: true } });
+          const tutorData = { firstName: request.guardianFirstName, lastName: request.guardianLastName, phone: request.guardianPhone, email: request.guardianEmail, relationship: request.guardianRelationship };
+          if (existingTutor) await tx.tutor.update({ where: { id: existingTutor.id }, data: tutorData });
+          else await tx.tutor.create({ data: { minorPersonId: personId, ...tutorData } });
+        }
+
+        const resolution = parsed.data.decision === "LINK_EXISTING" ? "LINK_EXISTING" as const : "FALSE_POSITIVE" as const;
+        await tx.preRegistration.update({ where: { id: request.id }, data: {
+          status: "ACCOUNT_CREATED", createdAccountId: accountId, matchedPersonId: auditMatchId,
+          arbitrationResolution: resolution, arbitratedByAccountId: session.accountId, arbitratedAt: new Date(),
+          reviewedById: session.accountId, reviewedAt: new Date(), decisionNote: parsed.data.note!.trim(),
+        } });
+        await tx.auditLog.create({ data: {
+          accountId: session.accountId, action: resolution === "LINK_EXISTING" ? "PRE_REGISTRATION_ARBITRATION_LINK_EXISTING" : "PRE_REGISTRATION_ARBITRATION_FALSE_POSITIVE",
+          entityType: "PRE_REGISTRATION", entityId: request.id,
+          before: { status: "ARBITRATION", matchedPersonId: request.matchedPersonId },
+          after: { status: "ACCOUNT_CREATED", resolution, matchedPersonId: auditMatchId, createdAccountId: accountId, note: parsed.data.note!.trim() }, ipAddress: ip,
+        } });
+        return { accountId, username, createdNewAccount, resolution };
+      });
+
+      revalidatePath("/admin/pre-inscriptions");
+      return { success: {
+        username: result.username,
+        temporaryPassword: result.createdNewAccount ? generatedTemporaryPassword : undefined,
+        reference: request.referenceCode,
+        arbitrationResolution: result.resolution,
+      } };
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "UNKNOWN";
+      const messages: Record<string, string> = {
+        REQUEST_ALREADY_CLAIMED: "Le dossier vient d’être traité. Actualisez la liste.",
+        ARBITRATION_PERSON_UNAVAILABLE: "La personne sélectionnée n’existe plus ou n’est pas active.",
+        ARBITRATION_IDENTITY_MISMATCH: "La personne sélectionnée ne correspond pas à l’identité déclarée. Vérifiez votre choix.",
+        MULTIPLE_ACTIVE_MEMBERSHIPS: "Cette personne possède plusieurs appartenances actives. Corrigez ce dossier avant le transfert.",
+        ALREADY_ACTIVE_IN_DESTINATION: "Cette personne possède déjà une appartenance active dans la paroisse demandée.",
+        ARBITRATION_ACCOUNT_INACTIVE: "Le compte de cette personne n’est pas actif. L’arbitrage ne peut pas créer un second compte.",
+        MEMBER_NUMBER_SEQUENCE_UNAVAILABLE: "La séquence des matricules est indisponible.",
+        MILITANT_ROLE_NOT_CONFIGURED: "Le rôle militant n’est pas configuré. Contactez l’administrateur diocésain.",
+      };
+      logger.error("pre_registration_arbitration_failed", { requestId: request.id, code });
+      return { error: messages[code] ?? "La décision d’arbitrage n’a pas pu être enregistrée." };
+    }
+  }
+
+  if (["LINK_EXISTING", "CREATE_NEW"].includes(parsed.data.decision)) return { error: "Cette décision est réservée aux dossiers de nouvelle adhésion en arbitrage diocésain." };
   if (parsed.data.decision === "PROPOSE") {
     if (!permission.isChef || request.status === "ARBITRATION" || !["PENDING", "IN_REVIEW"].includes(request.status)) return { error: "Seul le chef du périmètre peut proposer un rattachement pour une demande en attente." };
     if (!parsed.data.sectionId) return { error: "Choisissez une section active de la paroisse pour soumettre la proposition." };
@@ -88,19 +230,25 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
 
   if (permission.isChef) return { error: "Le chef peut soumettre une proposition, mais la validation finale appartient à l’administrateur paroissial." };
   if (request.status === "PENDING_PROPOSAL" && parsed.data.decision !== "APPROVE") return { error: "Décision de proposition invalide." };
+  if (request.status === "ARBITRATION" && parsed.data.decision === "REJECT" && (parsed.data.note?.trim().length ?? 0) < 5) {
+    return { error: "Le motif du rejet en arbitrage doit contenir au moins 5 caractères." };
+  }
 
   try {
     if (parsed.data.decision === "REJECT") {
       const updated = await prisma.$transaction(async (tx) => {
         const result = await tx.preRegistration.updateMany({
           where: { id: request.id, status: request.status, createdAccountId: null },
-          data: { status: "REJECTED", decisionNote: parsed.data.note || "Demande non approuvée.", reviewedById: session.accountId, reviewedAt: new Date() },
+          data: {
+            status: "REJECTED", decisionNote: parsed.data.note || "Demande non approuvée.", reviewedById: session.accountId, reviewedAt: new Date(),
+            ...(request.status === "ARBITRATION" ? { arbitrationResolution: "REJECTED" as const, arbitratedByAccountId: session.accountId, arbitratedAt: new Date() } : {}),
+          },
         });
-        if (result.count === 1) await tx.auditLog.create({ data: { accountId: session.accountId, action: "REJECT", entityType: "PRE_REGISTRATION", entityId: request.id, before: { status: request.status }, after: { status: "REJECTED", note: parsed.data.note || null }, ipAddress: ip } });
+        if (result.count === 1) await tx.auditLog.create({ data: { accountId: session.accountId, action: request.status === "ARBITRATION" ? "PRE_REGISTRATION_ARBITRATION_REJECT" : "REJECT", entityType: "PRE_REGISTRATION", entityId: request.id, before: { status: request.status }, after: { status: "REJECTED", arbitrationResolution: request.status === "ARBITRATION" ? "REJECTED" : null, note: parsed.data.note || null }, ipAddress: ip } });
         return result;
       });
       if (updated.count !== 1) return { error: "La demande a été modifiée par un autre responsable. Actualisez la liste." };
-      return { success: { username: "", reference: request.referenceCode } };
+      return { success: { username: "", reference: request.referenceCode, ...(request.status === "ARBITRATION" ? { arbitrationResolution: "REJECTED" as const } : {}) } };
     }
 
     const sectionId = request.status === "PENDING_PROPOSAL" ? request.proposalSectionId : parsed.data.sectionId;
@@ -145,6 +293,10 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
         if (account.person.firstName.trim().toLocaleLowerCase("fr-FR") !== request.firstName.trim().toLocaleLowerCase("fr-FR") || account.person.lastName.trim().toLocaleLowerCase("fr-FR") !== request.lastName.trim().toLocaleLowerCase("fr-FR") || account.person.birthDate.toISOString().slice(0, 10) !== request.birthDate.toISOString().slice(0, 10)) throw new Error("TRANSFER_IDENTITY_MISMATCH");
         const activeOriginMembership = account.person.memberships[0];
         if (account.person.memberships.length !== 1 || !activeOriginMembership || activeOriginMembership.paroisseId !== request.originParishId) throw new Error("TRANSFER_ORIGIN_MISMATCH");
+        await tx.person.update({
+          where: { id: account.personId },
+          data: { phone: request.phone, ...(request.email ? { email: request.email } : {}) },
+        });
         const militantRole = await tx.role.findUnique({ where: { code: "MILITANT" }, select: { id: true } });
         if (!militantRole) throw new Error("MILITANT_ROLE_NOT_CONFIGURED");
         const hasMilitantRole = await tx.userRole.findFirst({ where: { accountId: account.id, roleId: militantRole.id, endDate: null } });

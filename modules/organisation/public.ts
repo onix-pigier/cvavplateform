@@ -98,6 +98,10 @@ export async function getPublicParoisse(id: string) {
       scopeType: "PAROISSE",
       scopeId: paroisse.id,
       status: { in: ["PLANNED", "ONGOING", "COMPLETED"] },
+      OR: [
+        { authorizationRequired: false },
+        { authorizingRequest: { is: { status: "APPROVED" } } },
+      ],
     },
     include: { activityType: true },
     orderBy: { startDate: "desc" },

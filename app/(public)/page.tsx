@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 const faqs = [
   ["À qui s’adresse le mouvement CV-AV ?", "Le mouvement Cœurs Vaillants – Âmes Vaillantes accompagne les jeunes dans les paroisses du diocèse de Daloa. Les informations propres à chaque paroisse sont indiquées dans l’annuaire."],
   ["Comment trouver une paroisse ?", "Recherchez son nom, sa ville ou son doyenné dans l’annuaire. Chaque fiche indique aussi le niveau de documentation disponible."],
-  ["Comment demander à rejoindre le mouvement ?", "Écrivez-nous avec le formulaire de contact. Votre demande sera transmise au responsable concerné ; elle ne crée pas automatiquement un compte."],
+  ["Comment puis-je rejoindre le mouvement CV-AV ?", "Cliquez sur « Demander une adhésion » pour remplir le formulaire de pré-inscription en ligne. Votre dossier sera transmis au bureau de votre paroisse pour examen. La pré-inscription ne crée pas automatiquement un compte."],
   ["Qui peut voir les informations de mon compte ?", "Les comptes sont personnels et les informations privées ne sont pas publiées dans l’annuaire. Les accès des responsables sont limités à leur rôle et à leur périmètre."],
 ];
 

@@ -12,7 +12,7 @@ process.env.TEST_DATABASE_URL = process.env.DATABASE_URL;
 process.env.TEST_BASE_URL = requestedTestBaseUrl ?? process.env.TEST_BASE_URL ?? "http://127.0.0.1:3001";
 
 const suite = process.argv[2];
-if (suite !== "integration" && suite !== "functional" && suite !== "access-control" && suite !== "attendance") throw new Error("Suite autorisée : integration, functional, access-control ou attendance.");
+if (suite !== "integration" && suite !== "functional" && suite !== "access-control" && suite !== "attendance" && suite !== "e2e") throw new Error("Suite autorisée : integration, functional, access-control, attendance ou e2e.");
 
 function runIntegration() {
   const result = spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", ["run", "test:integration"], { env: process.env, stdio: "inherit" });
@@ -62,8 +62,9 @@ async function runFunctional() {
     }
     if (!ready) throw new Error("Le serveur isolé n'est pas prêt sur la base app_test.");
 
-    const result = suite === "attendance"
-      ? spawnSync(process.platform === "win32" ? "npx.cmd" : "npx", ["playwright", "test", "tests/e2e/attendance.spec.ts"], { env: process.env, stdio: "inherit" })
+    const playwrightArgs = suite === "attendance" ? ["playwright", "test", "tests/e2e/attendance.spec.ts"] : ["playwright", "test", ...process.argv.slice(3)];
+    const result = suite === "attendance" || suite === "e2e"
+      ? spawnSync(process.platform === "win32" ? "npx.cmd" : "npx", playwrightArgs, { env: process.env, stdio: "inherit" })
       : suite === "access-control"
         ? spawnSync(process.execPath, ["--import", "tsx", "--test", "tests/functional/access-control.test.ts"], { env: process.env, stdio: "inherit" })
         : spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", ["run", "test:functional"], { env: process.env, stdio: "inherit" });

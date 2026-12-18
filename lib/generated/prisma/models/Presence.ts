@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Presence
- * Toujours saisie par un Chef (ou via carte NFC, D-066), jamais
- * auto-déclarée par le militant.
+ * 
  */
 export type PresenceModel = runtime.Types.Result.DefaultSelection<Prisma.$PresencePayload>
 
@@ -34,6 +33,9 @@ export type PresenceMinAggregateOutputType = {
   recordedById: string | null
   source: $Enums.AttendanceSource | null
   createdAt: Date | null
+  participantId: string | null
+  status: $Enums.AttendanceStatus | null
+  updatedAt: Date | null
 }
 
 export type PresenceMaxAggregateOutputType = {
@@ -45,6 +47,9 @@ export type PresenceMaxAggregateOutputType = {
   recordedById: string | null
   source: $Enums.AttendanceSource | null
   createdAt: Date | null
+  participantId: string | null
+  status: $Enums.AttendanceStatus | null
+  updatedAt: Date | null
 }
 
 export type PresenceCountAggregateOutputType = {
@@ -56,6 +61,9 @@ export type PresenceCountAggregateOutputType = {
   recordedById: number
   source: number
   createdAt: number
+  participantId: number
+  status: number
+  updatedAt: number
   _all: number
 }
 
@@ -69,6 +77,9 @@ export type PresenceMinAggregateInputType = {
   recordedById?: true
   source?: true
   createdAt?: true
+  participantId?: true
+  status?: true
+  updatedAt?: true
 }
 
 export type PresenceMaxAggregateInputType = {
@@ -80,6 +91,9 @@ export type PresenceMaxAggregateInputType = {
   recordedById?: true
   source?: true
   createdAt?: true
+  participantId?: true
+  status?: true
+  updatedAt?: true
 }
 
 export type PresenceCountAggregateInputType = {
@@ -91,6 +105,9 @@ export type PresenceCountAggregateInputType = {
   recordedById?: true
   source?: true
   createdAt?: true
+  participantId?: true
+  status?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -175,6 +192,9 @@ export type PresenceGroupByOutputType = {
   recordedById: string | null
   source: $Enums.AttendanceSource
   createdAt: Date
+  participantId: string | null
+  status: $Enums.AttendanceStatus | null
+  updatedAt: Date | null
   _count: PresenceCountAggregateOutputType | null
   _min: PresenceMinAggregateOutputType | null
   _max: PresenceMaxAggregateOutputType | null
@@ -207,9 +227,13 @@ export type PresenceWhereInput = {
   recordedById?: Prisma.StringNullableFilter<"Presence"> | string | null
   source?: Prisma.EnumAttendanceSourceFilter<"Presence"> | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFilter<"Presence"> | Date | string
+  participantId?: Prisma.StringNullableFilter<"Presence"> | string | null
+  status?: Prisma.EnumAttendanceStatusNullableFilter<"Presence"> | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.DateTimeNullableFilter<"Presence"> | Date | string | null
   activity?: Prisma.XOR<Prisma.ActivityScalarRelationFilter, Prisma.ActivityWhereInput>
   person?: Prisma.XOR<Prisma.PersonScalarRelationFilter, Prisma.PersonWhereInput>
   recordedBy?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
+  participant?: Prisma.XOR<Prisma.ActivityParticipantNullableScalarRelationFilter, Prisma.ActivityParticipantWhereInput> | null
 }
 
 export type PresenceOrderByWithRelationInput = {
@@ -221,13 +245,18 @@ export type PresenceOrderByWithRelationInput = {
   recordedById?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  participantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrderInput | Prisma.SortOrder
+  updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   activity?: Prisma.ActivityOrderByWithRelationInput
   person?: Prisma.PersonOrderByWithRelationInput
   recordedBy?: Prisma.AccountOrderByWithRelationInput
+  participant?: Prisma.ActivityParticipantOrderByWithRelationInput
 }
 
 export type PresenceWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  participantId?: string
   activityId_personId?: Prisma.PresenceActivityIdPersonIdCompoundUniqueInput
   AND?: Prisma.PresenceWhereInput | Prisma.PresenceWhereInput[]
   OR?: Prisma.PresenceWhereInput[]
@@ -239,10 +268,13 @@ export type PresenceWhereUniqueInput = Prisma.AtLeast<{
   recordedById?: Prisma.StringNullableFilter<"Presence"> | string | null
   source?: Prisma.EnumAttendanceSourceFilter<"Presence"> | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFilter<"Presence"> | Date | string
+  status?: Prisma.EnumAttendanceStatusNullableFilter<"Presence"> | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.DateTimeNullableFilter<"Presence"> | Date | string | null
   activity?: Prisma.XOR<Prisma.ActivityScalarRelationFilter, Prisma.ActivityWhereInput>
   person?: Prisma.XOR<Prisma.PersonScalarRelationFilter, Prisma.PersonWhereInput>
   recordedBy?: Prisma.XOR<Prisma.AccountNullableScalarRelationFilter, Prisma.AccountWhereInput> | null
-}, "id" | "activityId_personId">
+  participant?: Prisma.XOR<Prisma.ActivityParticipantNullableScalarRelationFilter, Prisma.ActivityParticipantWhereInput> | null
+}, "id" | "participantId" | "activityId_personId">
 
 export type PresenceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -253,6 +285,9 @@ export type PresenceOrderByWithAggregationInput = {
   recordedById?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  participantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrderInput | Prisma.SortOrder
+  updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PresenceCountOrderByAggregateInput
   _max?: Prisma.PresenceMaxOrderByAggregateInput
   _min?: Prisma.PresenceMinOrderByAggregateInput
@@ -270,6 +305,9 @@ export type PresenceScalarWhereWithAggregatesInput = {
   recordedById?: Prisma.StringNullableWithAggregatesFilter<"Presence"> | string | null
   source?: Prisma.EnumAttendanceSourceWithAggregatesFilter<"Presence"> | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Presence"> | Date | string
+  participantId?: Prisma.StringNullableWithAggregatesFilter<"Presence"> | string | null
+  status?: Prisma.EnumAttendanceStatusNullableWithAggregatesFilter<"Presence"> | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Presence"> | Date | string | null
 }
 
 export type PresenceCreateInput = {
@@ -278,9 +316,12 @@ export type PresenceCreateInput = {
   justification?: string | null
   source?: $Enums.AttendanceSource
   createdAt?: Date | string
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
   activity: Prisma.ActivityCreateNestedOneWithoutPresencesInput
   person: Prisma.PersonCreateNestedOneWithoutPresencesInput
   recordedBy?: Prisma.AccountCreateNestedOneWithoutPresencesRecordedInput
+  participant?: Prisma.ActivityParticipantCreateNestedOneWithoutPresenceInput
 }
 
 export type PresenceUncheckedCreateInput = {
@@ -292,6 +333,9 @@ export type PresenceUncheckedCreateInput = {
   recordedById?: string | null
   source?: $Enums.AttendanceSource
   createdAt?: Date | string
+  participantId?: string | null
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
 }
 
 export type PresenceUpdateInput = {
@@ -300,9 +344,12 @@ export type PresenceUpdateInput = {
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activity?: Prisma.ActivityUpdateOneRequiredWithoutPresencesNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutPresencesNestedInput
   recordedBy?: Prisma.AccountUpdateOneWithoutPresencesRecordedNestedInput
+  participant?: Prisma.ActivityParticipantUpdateOneWithoutPresenceNestedInput
 }
 
 export type PresenceUncheckedUpdateInput = {
@@ -314,6 +361,9 @@ export type PresenceUncheckedUpdateInput = {
   recordedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PresenceCreateManyInput = {
@@ -325,6 +375,9 @@ export type PresenceCreateManyInput = {
   recordedById?: string | null
   source?: $Enums.AttendanceSource
   createdAt?: Date | string
+  participantId?: string | null
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
 }
 
 export type PresenceUpdateManyMutationInput = {
@@ -333,6 +386,8 @@ export type PresenceUpdateManyMutationInput = {
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PresenceUncheckedUpdateManyInput = {
@@ -344,6 +399,9 @@ export type PresenceUncheckedUpdateManyInput = {
   recordedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PresenceListRelationFilter = {
@@ -370,6 +428,9 @@ export type PresenceCountOrderByAggregateInput = {
   recordedById?: Prisma.SortOrder
   source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  participantId?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type PresenceMaxOrderByAggregateInput = {
@@ -381,6 +442,9 @@ export type PresenceMaxOrderByAggregateInput = {
   recordedById?: Prisma.SortOrder
   source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  participantId?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type PresenceMinOrderByAggregateInput = {
@@ -392,6 +456,14 @@ export type PresenceMinOrderByAggregateInput = {
   recordedById?: Prisma.SortOrder
   source?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  participantId?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+}
+
+export type PresenceNullableScalarRelationFilter = {
+  is?: Prisma.PresenceWhereInput | null
+  isNot?: Prisma.PresenceWhereInput | null
 }
 
 export type PresenceCreateNestedManyWithoutPersonInput = {
@@ -524,14 +596,53 @@ export type EnumAttendanceSourceFieldUpdateOperationsInput = {
   set?: $Enums.AttendanceSource
 }
 
+export type NullableEnumAttendanceStatusFieldUpdateOperationsInput = {
+  set?: $Enums.AttendanceStatus | null
+}
+
+export type PresenceCreateNestedOneWithoutParticipantInput = {
+  create?: Prisma.XOR<Prisma.PresenceCreateWithoutParticipantInput, Prisma.PresenceUncheckedCreateWithoutParticipantInput>
+  connectOrCreate?: Prisma.PresenceCreateOrConnectWithoutParticipantInput
+  connect?: Prisma.PresenceWhereUniqueInput
+}
+
+export type PresenceUncheckedCreateNestedOneWithoutParticipantInput = {
+  create?: Prisma.XOR<Prisma.PresenceCreateWithoutParticipantInput, Prisma.PresenceUncheckedCreateWithoutParticipantInput>
+  connectOrCreate?: Prisma.PresenceCreateOrConnectWithoutParticipantInput
+  connect?: Prisma.PresenceWhereUniqueInput
+}
+
+export type PresenceUpdateOneWithoutParticipantNestedInput = {
+  create?: Prisma.XOR<Prisma.PresenceCreateWithoutParticipantInput, Prisma.PresenceUncheckedCreateWithoutParticipantInput>
+  connectOrCreate?: Prisma.PresenceCreateOrConnectWithoutParticipantInput
+  upsert?: Prisma.PresenceUpsertWithoutParticipantInput
+  disconnect?: Prisma.PresenceWhereInput | boolean
+  delete?: Prisma.PresenceWhereInput | boolean
+  connect?: Prisma.PresenceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PresenceUpdateToOneWithWhereWithoutParticipantInput, Prisma.PresenceUpdateWithoutParticipantInput>, Prisma.PresenceUncheckedUpdateWithoutParticipantInput>
+}
+
+export type PresenceUncheckedUpdateOneWithoutParticipantNestedInput = {
+  create?: Prisma.XOR<Prisma.PresenceCreateWithoutParticipantInput, Prisma.PresenceUncheckedCreateWithoutParticipantInput>
+  connectOrCreate?: Prisma.PresenceCreateOrConnectWithoutParticipantInput
+  upsert?: Prisma.PresenceUpsertWithoutParticipantInput
+  disconnect?: Prisma.PresenceWhereInput | boolean
+  delete?: Prisma.PresenceWhereInput | boolean
+  connect?: Prisma.PresenceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PresenceUpdateToOneWithWhereWithoutParticipantInput, Prisma.PresenceUpdateWithoutParticipantInput>, Prisma.PresenceUncheckedUpdateWithoutParticipantInput>
+}
+
 export type PresenceCreateWithoutPersonInput = {
   id?: string
   present: boolean
   justification?: string | null
   source?: $Enums.AttendanceSource
   createdAt?: Date | string
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
   activity: Prisma.ActivityCreateNestedOneWithoutPresencesInput
   recordedBy?: Prisma.AccountCreateNestedOneWithoutPresencesRecordedInput
+  participant?: Prisma.ActivityParticipantCreateNestedOneWithoutPresenceInput
 }
 
 export type PresenceUncheckedCreateWithoutPersonInput = {
@@ -542,6 +653,9 @@ export type PresenceUncheckedCreateWithoutPersonInput = {
   recordedById?: string | null
   source?: $Enums.AttendanceSource
   createdAt?: Date | string
+  participantId?: string | null
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
 }
 
 export type PresenceCreateOrConnectWithoutPersonInput = {
@@ -582,6 +696,9 @@ export type PresenceScalarWhereInput = {
   recordedById?: Prisma.StringNullableFilter<"Presence"> | string | null
   source?: Prisma.EnumAttendanceSourceFilter<"Presence"> | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFilter<"Presence"> | Date | string
+  participantId?: Prisma.StringNullableFilter<"Presence"> | string | null
+  status?: Prisma.EnumAttendanceStatusNullableFilter<"Presence"> | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.DateTimeNullableFilter<"Presence"> | Date | string | null
 }
 
 export type PresenceCreateWithoutRecordedByInput = {
@@ -590,8 +707,11 @@ export type PresenceCreateWithoutRecordedByInput = {
   justification?: string | null
   source?: $Enums.AttendanceSource
   createdAt?: Date | string
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
   activity: Prisma.ActivityCreateNestedOneWithoutPresencesInput
   person: Prisma.PersonCreateNestedOneWithoutPresencesInput
+  participant?: Prisma.ActivityParticipantCreateNestedOneWithoutPresenceInput
 }
 
 export type PresenceUncheckedCreateWithoutRecordedByInput = {
@@ -602,6 +722,9 @@ export type PresenceUncheckedCreateWithoutRecordedByInput = {
   justification?: string | null
   source?: $Enums.AttendanceSource
   createdAt?: Date | string
+  participantId?: string | null
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
 }
 
 export type PresenceCreateOrConnectWithoutRecordedByInput = {
@@ -636,8 +759,11 @@ export type PresenceCreateWithoutActivityInput = {
   justification?: string | null
   source?: $Enums.AttendanceSource
   createdAt?: Date | string
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
   person: Prisma.PersonCreateNestedOneWithoutPresencesInput
   recordedBy?: Prisma.AccountCreateNestedOneWithoutPresencesRecordedInput
+  participant?: Prisma.ActivityParticipantCreateNestedOneWithoutPresenceInput
 }
 
 export type PresenceUncheckedCreateWithoutActivityInput = {
@@ -648,6 +774,9 @@ export type PresenceUncheckedCreateWithoutActivityInput = {
   recordedById?: string | null
   source?: $Enums.AttendanceSource
   createdAt?: Date | string
+  participantId?: string | null
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
 }
 
 export type PresenceCreateOrConnectWithoutActivityInput = {
@@ -676,6 +805,74 @@ export type PresenceUpdateManyWithWhereWithoutActivityInput = {
   data: Prisma.XOR<Prisma.PresenceUpdateManyMutationInput, Prisma.PresenceUncheckedUpdateManyWithoutActivityInput>
 }
 
+export type PresenceCreateWithoutParticipantInput = {
+  id?: string
+  present: boolean
+  justification?: string | null
+  source?: $Enums.AttendanceSource
+  createdAt?: Date | string
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
+  activity: Prisma.ActivityCreateNestedOneWithoutPresencesInput
+  person: Prisma.PersonCreateNestedOneWithoutPresencesInput
+  recordedBy?: Prisma.AccountCreateNestedOneWithoutPresencesRecordedInput
+}
+
+export type PresenceUncheckedCreateWithoutParticipantInput = {
+  id?: string
+  activityId: string
+  personId: string
+  present: boolean
+  justification?: string | null
+  recordedById?: string | null
+  source?: $Enums.AttendanceSource
+  createdAt?: Date | string
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
+}
+
+export type PresenceCreateOrConnectWithoutParticipantInput = {
+  where: Prisma.PresenceWhereUniqueInput
+  create: Prisma.XOR<Prisma.PresenceCreateWithoutParticipantInput, Prisma.PresenceUncheckedCreateWithoutParticipantInput>
+}
+
+export type PresenceUpsertWithoutParticipantInput = {
+  update: Prisma.XOR<Prisma.PresenceUpdateWithoutParticipantInput, Prisma.PresenceUncheckedUpdateWithoutParticipantInput>
+  create: Prisma.XOR<Prisma.PresenceCreateWithoutParticipantInput, Prisma.PresenceUncheckedCreateWithoutParticipantInput>
+  where?: Prisma.PresenceWhereInput
+}
+
+export type PresenceUpdateToOneWithWhereWithoutParticipantInput = {
+  where?: Prisma.PresenceWhereInput
+  data: Prisma.XOR<Prisma.PresenceUpdateWithoutParticipantInput, Prisma.PresenceUncheckedUpdateWithoutParticipantInput>
+}
+
+export type PresenceUpdateWithoutParticipantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  present?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  activity?: Prisma.ActivityUpdateOneRequiredWithoutPresencesNestedInput
+  person?: Prisma.PersonUpdateOneRequiredWithoutPresencesNestedInput
+  recordedBy?: Prisma.AccountUpdateOneWithoutPresencesRecordedNestedInput
+}
+
+export type PresenceUncheckedUpdateWithoutParticipantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.StringFieldUpdateOperationsInput | string
+  personId?: Prisma.StringFieldUpdateOperationsInput | string
+  present?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
 export type PresenceCreateManyPersonInput = {
   id?: string
   activityId: string
@@ -684,6 +881,9 @@ export type PresenceCreateManyPersonInput = {
   recordedById?: string | null
   source?: $Enums.AttendanceSource
   createdAt?: Date | string
+  participantId?: string | null
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
 }
 
 export type PresenceUpdateWithoutPersonInput = {
@@ -692,8 +892,11 @@ export type PresenceUpdateWithoutPersonInput = {
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activity?: Prisma.ActivityUpdateOneRequiredWithoutPresencesNestedInput
   recordedBy?: Prisma.AccountUpdateOneWithoutPresencesRecordedNestedInput
+  participant?: Prisma.ActivityParticipantUpdateOneWithoutPresenceNestedInput
 }
 
 export type PresenceUncheckedUpdateWithoutPersonInput = {
@@ -704,6 +907,9 @@ export type PresenceUncheckedUpdateWithoutPersonInput = {
   recordedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PresenceUncheckedUpdateManyWithoutPersonInput = {
@@ -714,6 +920,9 @@ export type PresenceUncheckedUpdateManyWithoutPersonInput = {
   recordedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PresenceCreateManyRecordedByInput = {
@@ -724,6 +933,9 @@ export type PresenceCreateManyRecordedByInput = {
   justification?: string | null
   source?: $Enums.AttendanceSource
   createdAt?: Date | string
+  participantId?: string | null
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
 }
 
 export type PresenceUpdateWithoutRecordedByInput = {
@@ -732,8 +944,11 @@ export type PresenceUpdateWithoutRecordedByInput = {
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activity?: Prisma.ActivityUpdateOneRequiredWithoutPresencesNestedInput
   person?: Prisma.PersonUpdateOneRequiredWithoutPresencesNestedInput
+  participant?: Prisma.ActivityParticipantUpdateOneWithoutPresenceNestedInput
 }
 
 export type PresenceUncheckedUpdateWithoutRecordedByInput = {
@@ -744,6 +959,9 @@ export type PresenceUncheckedUpdateWithoutRecordedByInput = {
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PresenceUncheckedUpdateManyWithoutRecordedByInput = {
@@ -754,6 +972,9 @@ export type PresenceUncheckedUpdateManyWithoutRecordedByInput = {
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PresenceCreateManyActivityInput = {
@@ -764,6 +985,9 @@ export type PresenceCreateManyActivityInput = {
   recordedById?: string | null
   source?: $Enums.AttendanceSource
   createdAt?: Date | string
+  participantId?: string | null
+  status?: $Enums.AttendanceStatus | null
+  updatedAt?: Date | string | null
 }
 
 export type PresenceUpdateWithoutActivityInput = {
@@ -772,8 +996,11 @@ export type PresenceUpdateWithoutActivityInput = {
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   person?: Prisma.PersonUpdateOneRequiredWithoutPresencesNestedInput
   recordedBy?: Prisma.AccountUpdateOneWithoutPresencesRecordedNestedInput
+  participant?: Prisma.ActivityParticipantUpdateOneWithoutPresenceNestedInput
 }
 
 export type PresenceUncheckedUpdateWithoutActivityInput = {
@@ -784,6 +1011,9 @@ export type PresenceUncheckedUpdateWithoutActivityInput = {
   recordedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PresenceUncheckedUpdateManyWithoutActivityInput = {
@@ -794,6 +1024,9 @@ export type PresenceUncheckedUpdateManyWithoutActivityInput = {
   recordedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumAttendanceSourceFieldUpdateOperationsInput | $Enums.AttendanceSource
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableEnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -807,9 +1040,13 @@ export type PresenceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   recordedById?: boolean
   source?: boolean
   createdAt?: boolean
+  participantId?: boolean
+  status?: boolean
+  updatedAt?: boolean
   activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
   person?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   recordedBy?: boolean | Prisma.Presence$recordedByArgs<ExtArgs>
+  participant?: boolean | Prisma.Presence$participantArgs<ExtArgs>
 }, ExtArgs["result"]["presence"]>
 
 export type PresenceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -821,9 +1058,13 @@ export type PresenceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   recordedById?: boolean
   source?: boolean
   createdAt?: boolean
+  participantId?: boolean
+  status?: boolean
+  updatedAt?: boolean
   activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
   person?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   recordedBy?: boolean | Prisma.Presence$recordedByArgs<ExtArgs>
+  participant?: boolean | Prisma.Presence$participantArgs<ExtArgs>
 }, ExtArgs["result"]["presence"]>
 
 export type PresenceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -835,9 +1076,13 @@ export type PresenceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   recordedById?: boolean
   source?: boolean
   createdAt?: boolean
+  participantId?: boolean
+  status?: boolean
+  updatedAt?: boolean
   activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
   person?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   recordedBy?: boolean | Prisma.Presence$recordedByArgs<ExtArgs>
+  participant?: boolean | Prisma.Presence$participantArgs<ExtArgs>
 }, ExtArgs["result"]["presence"]>
 
 export type PresenceSelectScalar = {
@@ -849,23 +1094,29 @@ export type PresenceSelectScalar = {
   recordedById?: boolean
   source?: boolean
   createdAt?: boolean
+  participantId?: boolean
+  status?: boolean
+  updatedAt?: boolean
 }
 
-export type PresenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "activityId" | "personId" | "present" | "justification" | "recordedById" | "source" | "createdAt", ExtArgs["result"]["presence"]>
+export type PresenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "activityId" | "personId" | "present" | "justification" | "recordedById" | "source" | "createdAt" | "participantId" | "status" | "updatedAt", ExtArgs["result"]["presence"]>
 export type PresenceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
   person?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   recordedBy?: boolean | Prisma.Presence$recordedByArgs<ExtArgs>
+  participant?: boolean | Prisma.Presence$participantArgs<ExtArgs>
 }
 export type PresenceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
   person?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   recordedBy?: boolean | Prisma.Presence$recordedByArgs<ExtArgs>
+  participant?: boolean | Prisma.Presence$participantArgs<ExtArgs>
 }
 export type PresenceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
   person?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
   recordedBy?: boolean | Prisma.Presence$recordedByArgs<ExtArgs>
+  participant?: boolean | Prisma.Presence$participantArgs<ExtArgs>
 }
 
 export type $PresencePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -874,6 +1125,7 @@ export type $PresencePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     activity: Prisma.$ActivityPayload<ExtArgs>
     person: Prisma.$PersonPayload<ExtArgs>
     recordedBy: Prisma.$AccountPayload<ExtArgs> | null
+    participant: Prisma.$ActivityParticipantPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -884,6 +1136,9 @@ export type $PresencePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     recordedById: string | null
     source: $Enums.AttendanceSource
     createdAt: Date
+    participantId: string | null
+    status: $Enums.AttendanceStatus | null
+    updatedAt: Date | null
   }, ExtArgs["result"]["presence"]>
   composites: {}
 }
@@ -1281,6 +1536,7 @@ export interface Prisma__PresenceClient<T, Null = never, ExtArgs extends runtime
   activity<T extends Prisma.ActivityDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ActivityDefaultArgs<ExtArgs>>): Prisma.Prisma__ActivityClient<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   person<T extends Prisma.PersonDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PersonDefaultArgs<ExtArgs>>): Prisma.Prisma__PersonClient<runtime.Types.Result.GetResult<Prisma.$PersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   recordedBy<T extends Prisma.Presence$recordedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Presence$recordedByArgs<ExtArgs>>): Prisma.Prisma__AccountClient<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  participant<T extends Prisma.Presence$participantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Presence$participantArgs<ExtArgs>>): Prisma.Prisma__ActivityParticipantClient<runtime.Types.Result.GetResult<Prisma.$ActivityParticipantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1318,6 +1574,9 @@ export interface PresenceFieldRefs {
   readonly recordedById: Prisma.FieldRef<"Presence", 'String'>
   readonly source: Prisma.FieldRef<"Presence", 'AttendanceSource'>
   readonly createdAt: Prisma.FieldRef<"Presence", 'DateTime'>
+  readonly participantId: Prisma.FieldRef<"Presence", 'String'>
+  readonly status: Prisma.FieldRef<"Presence", 'AttendanceStatus'>
+  readonly updatedAt: Prisma.FieldRef<"Presence", 'DateTime'>
 }
     
 
@@ -1735,6 +1994,25 @@ export type Presence$recordedByArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.AccountInclude<ExtArgs> | null
   where?: Prisma.AccountWhereInput
+}
+
+/**
+ * Presence.participant
+ */
+export type Presence$participantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ActivityParticipant
+   */
+  select?: Prisma.ActivityParticipantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ActivityParticipant
+   */
+  omit?: Prisma.ActivityParticipantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityParticipantInclude<ExtArgs> | null
+  where?: Prisma.ActivityParticipantWhereInput
 }
 
 /**

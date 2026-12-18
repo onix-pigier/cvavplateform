@@ -26,6 +26,7 @@ export type AggregateRequestType = {
 
 export type RequestTypeMinAggregateOutputType = {
   id: string | null
+  code: string | null
   name: string | null
   requiredValidationLevel: $Enums.ValidationLevel | null
   generatesCertificate: boolean | null
@@ -33,6 +34,7 @@ export type RequestTypeMinAggregateOutputType = {
 
 export type RequestTypeMaxAggregateOutputType = {
   id: string | null
+  code: string | null
   name: string | null
   requiredValidationLevel: $Enums.ValidationLevel | null
   generatesCertificate: boolean | null
@@ -40,6 +42,7 @@ export type RequestTypeMaxAggregateOutputType = {
 
 export type RequestTypeCountAggregateOutputType = {
   id: number
+  code: number
   name: number
   requiredValidationLevel: number
   generatesCertificate: number
@@ -49,6 +52,7 @@ export type RequestTypeCountAggregateOutputType = {
 
 export type RequestTypeMinAggregateInputType = {
   id?: true
+  code?: true
   name?: true
   requiredValidationLevel?: true
   generatesCertificate?: true
@@ -56,6 +60,7 @@ export type RequestTypeMinAggregateInputType = {
 
 export type RequestTypeMaxAggregateInputType = {
   id?: true
+  code?: true
   name?: true
   requiredValidationLevel?: true
   generatesCertificate?: true
@@ -63,6 +68,7 @@ export type RequestTypeMaxAggregateInputType = {
 
 export type RequestTypeCountAggregateInputType = {
   id?: true
+  code?: true
   name?: true
   requiredValidationLevel?: true
   generatesCertificate?: true
@@ -143,6 +149,7 @@ export type RequestTypeGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 
 export type RequestTypeGroupByOutputType = {
   id: string
+  code: string | null
   name: string
   requiredValidationLevel: $Enums.ValidationLevel
   generatesCertificate: boolean
@@ -171,6 +178,7 @@ export type RequestTypeWhereInput = {
   OR?: Prisma.RequestTypeWhereInput[]
   NOT?: Prisma.RequestTypeWhereInput | Prisma.RequestTypeWhereInput[]
   id?: Prisma.StringFilter<"RequestType"> | string
+  code?: Prisma.StringNullableFilter<"RequestType"> | string | null
   name?: Prisma.StringFilter<"RequestType"> | string
   requiredValidationLevel?: Prisma.EnumValidationLevelFilter<"RequestType"> | $Enums.ValidationLevel
   generatesCertificate?: Prisma.BoolFilter<"RequestType"> | boolean
@@ -179,6 +187,7 @@ export type RequestTypeWhereInput = {
 
 export type RequestTypeOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  code?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   requiredValidationLevel?: Prisma.SortOrder
   generatesCertificate?: Prisma.SortOrder
@@ -187,6 +196,7 @@ export type RequestTypeOrderByWithRelationInput = {
 
 export type RequestTypeWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  code?: string
   name?: string
   AND?: Prisma.RequestTypeWhereInput | Prisma.RequestTypeWhereInput[]
   OR?: Prisma.RequestTypeWhereInput[]
@@ -194,10 +204,11 @@ export type RequestTypeWhereUniqueInput = Prisma.AtLeast<{
   requiredValidationLevel?: Prisma.EnumValidationLevelFilter<"RequestType"> | $Enums.ValidationLevel
   generatesCertificate?: Prisma.BoolFilter<"RequestType"> | boolean
   requests?: Prisma.CertificateRequestListRelationFilter
-}, "id" | "name">
+}, "id" | "code" | "name">
 
 export type RequestTypeOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  code?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   requiredValidationLevel?: Prisma.SortOrder
   generatesCertificate?: Prisma.SortOrder
@@ -211,6 +222,7 @@ export type RequestTypeScalarWhereWithAggregatesInput = {
   OR?: Prisma.RequestTypeScalarWhereWithAggregatesInput[]
   NOT?: Prisma.RequestTypeScalarWhereWithAggregatesInput | Prisma.RequestTypeScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"RequestType"> | string
+  code?: Prisma.StringNullableWithAggregatesFilter<"RequestType"> | string | null
   name?: Prisma.StringWithAggregatesFilter<"RequestType"> | string
   requiredValidationLevel?: Prisma.EnumValidationLevelWithAggregatesFilter<"RequestType"> | $Enums.ValidationLevel
   generatesCertificate?: Prisma.BoolWithAggregatesFilter<"RequestType"> | boolean
@@ -218,6 +230,7 @@ export type RequestTypeScalarWhereWithAggregatesInput = {
 
 export type RequestTypeCreateInput = {
   id?: string
+  code?: string | null
   name: string
   requiredValidationLevel: $Enums.ValidationLevel
   generatesCertificate?: boolean
@@ -226,6 +239,7 @@ export type RequestTypeCreateInput = {
 
 export type RequestTypeUncheckedCreateInput = {
   id?: string
+  code?: string | null
   name: string
   requiredValidationLevel: $Enums.ValidationLevel
   generatesCertificate?: boolean
@@ -234,6 +248,7 @@ export type RequestTypeUncheckedCreateInput = {
 
 export type RequestTypeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   generatesCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -242,6 +257,7 @@ export type RequestTypeUpdateInput = {
 
 export type RequestTypeUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   generatesCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -250,6 +266,7 @@ export type RequestTypeUncheckedUpdateInput = {
 
 export type RequestTypeCreateManyInput = {
   id?: string
+  code?: string | null
   name: string
   requiredValidationLevel: $Enums.ValidationLevel
   generatesCertificate?: boolean
@@ -257,6 +274,7 @@ export type RequestTypeCreateManyInput = {
 
 export type RequestTypeUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   generatesCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -264,6 +282,7 @@ export type RequestTypeUpdateManyMutationInput = {
 
 export type RequestTypeUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   generatesCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -271,6 +290,7 @@ export type RequestTypeUncheckedUpdateManyInput = {
 
 export type RequestTypeCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   requiredValidationLevel?: Prisma.SortOrder
   generatesCertificate?: Prisma.SortOrder
@@ -278,6 +298,7 @@ export type RequestTypeCountOrderByAggregateInput = {
 
 export type RequestTypeMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   requiredValidationLevel?: Prisma.SortOrder
   generatesCertificate?: Prisma.SortOrder
@@ -285,6 +306,7 @@ export type RequestTypeMaxOrderByAggregateInput = {
 
 export type RequestTypeMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   requiredValidationLevel?: Prisma.SortOrder
   generatesCertificate?: Prisma.SortOrder
@@ -315,6 +337,7 @@ export type RequestTypeUpdateOneRequiredWithoutRequestsNestedInput = {
 
 export type RequestTypeCreateWithoutRequestsInput = {
   id?: string
+  code?: string | null
   name: string
   requiredValidationLevel: $Enums.ValidationLevel
   generatesCertificate?: boolean
@@ -322,6 +345,7 @@ export type RequestTypeCreateWithoutRequestsInput = {
 
 export type RequestTypeUncheckedCreateWithoutRequestsInput = {
   id?: string
+  code?: string | null
   name: string
   requiredValidationLevel: $Enums.ValidationLevel
   generatesCertificate?: boolean
@@ -345,6 +369,7 @@ export type RequestTypeUpdateToOneWithWhereWithoutRequestsInput = {
 
 export type RequestTypeUpdateWithoutRequestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   generatesCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -352,6 +377,7 @@ export type RequestTypeUpdateWithoutRequestsInput = {
 
 export type RequestTypeUncheckedUpdateWithoutRequestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   generatesCertificate?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -390,6 +416,7 @@ export type RequestTypeCountOutputTypeCountRequestsArgs<ExtArgs extends runtime.
 
 export type RequestTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  code?: boolean
   name?: boolean
   requiredValidationLevel?: boolean
   generatesCertificate?: boolean
@@ -399,6 +426,7 @@ export type RequestTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 
 export type RequestTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  code?: boolean
   name?: boolean
   requiredValidationLevel?: boolean
   generatesCertificate?: boolean
@@ -406,6 +434,7 @@ export type RequestTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
 
 export type RequestTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  code?: boolean
   name?: boolean
   requiredValidationLevel?: boolean
   generatesCertificate?: boolean
@@ -413,12 +442,13 @@ export type RequestTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 
 export type RequestTypeSelectScalar = {
   id?: boolean
+  code?: boolean
   name?: boolean
   requiredValidationLevel?: boolean
   generatesCertificate?: boolean
 }
 
-export type RequestTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "requiredValidationLevel" | "generatesCertificate", ExtArgs["result"]["requestType"]>
+export type RequestTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "name" | "requiredValidationLevel" | "generatesCertificate", ExtArgs["result"]["requestType"]>
 export type RequestTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requests?: boolean | Prisma.RequestType$requestsArgs<ExtArgs>
   _count?: boolean | Prisma.RequestTypeCountOutputTypeDefaultArgs<ExtArgs>
@@ -433,6 +463,7 @@ export type $RequestTypePayload<ExtArgs extends runtime.Types.Extensions.Interna
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    code: string | null
     name: string
     requiredValidationLevel: $Enums.ValidationLevel
     generatesCertificate: boolean
@@ -861,6 +892,7 @@ export interface Prisma__RequestTypeClient<T, Null = never, ExtArgs extends runt
  */
 export interface RequestTypeFieldRefs {
   readonly id: Prisma.FieldRef<"RequestType", 'String'>
+  readonly code: Prisma.FieldRef<"RequestType", 'String'>
   readonly name: Prisma.FieldRef<"RequestType", 'String'>
   readonly requiredValidationLevel: Prisma.FieldRef<"RequestType", 'ValidationLevel'>
   readonly generatesCertificate: Prisma.FieldRef<"RequestType", 'Boolean'>

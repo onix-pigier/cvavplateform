@@ -26,6 +26,9 @@ export async function openChromePage(initialUrl: string) {
   }
 
   return {
+    async setCookie(url: string, name: string, value: string) {
+      await context.addCookies([{ name, value, url, httpOnly: true, sameSite: "Lax" }]);
+    },
     async evaluate<T = unknown>(expression: string): Promise<T> {
       return await page.evaluate(expression) as T;
     },

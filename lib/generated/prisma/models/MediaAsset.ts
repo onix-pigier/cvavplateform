@@ -702,14 +702,6 @@ export type BigIntFieldUpdateOperationsInput = {
   divide?: bigint | number
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type MediaAssetCreateWithoutOwnerPersonInput = {
   id?: string
   kind: $Enums.MediaKind
