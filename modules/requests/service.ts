@@ -97,6 +97,7 @@ export async function approveCertificateRequest(id: string) {
     }) };
   } catch (error) {
     if (error instanceof Error && ["REQUEST_ALREADY_DECIDED", "REQUEST_STEP_NOT_PENDING"].includes(error.message)) throw new RequestValidationError("La demande vient d’être traitée par une autre personne. Actualisez la liste.");
+    if (error instanceof Error && ["ACTIVITY_AUTHORIZATION_NOT_APPROVED", "ACTIVITY_AUTHORIZATION_NOT_REQUIRED", "ACTIVITY_AUTHORIZATION_NOT_APPLICABLE", "ACTIVITY_AUTHORIZATION_CHANGED"].includes(error.message)) throw new RequestValidationError("L’autorisation de l’activité a changé ou ne correspond plus à cette demande. Actualisez le dossier.");
     throw error;
   }
 }
@@ -155,6 +156,7 @@ export async function overrideCertificateRequest(id: string, raw: unknown) {
     }) };
   } catch (error) {
     if (error instanceof Error && error.message === "OVERRIDE_DELAY_NOT_MET") throw new RequestValidationError("La dérogation n'est possible qu'après 72 heures d'attente de l'étape courante.");
+    if (error instanceof Error && ["ACTIVITY_AUTHORIZATION_NOT_APPROVED", "ACTIVITY_AUTHORIZATION_NOT_REQUIRED", "ACTIVITY_AUTHORIZATION_NOT_APPLICABLE", "ACTIVITY_AUTHORIZATION_CHANGED"].includes(error.message)) throw new RequestValidationError("L’autorisation de l’activité a changé ou ne correspond plus à cette demande. Actualisez le dossier.");
     if (error instanceof Error && error.message === "OVERRIDE_VALIDATOR_AVAILABLE") throw new RequestForbiddenError("Un validateur actif existe pour cette étape et ce périmètre.");
     if (error instanceof Error && ["REQUEST_ALREADY_DECIDED", "REQUEST_STEP_NOT_PENDING"].includes(error.message)) throw new RequestValidationError("La demande vient d’être traitée par une autre personne. Actualisez la liste.");
     throw error;

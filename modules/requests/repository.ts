@@ -4,6 +4,7 @@ import type { CertificatePdfSnapshot } from "@/lib/pdf/simple";
 import type { CreateCertificateRequestInput } from "./schema";
 import { isOverrideDelayMet } from "./workflow";
 import { withSerializationRetry } from "./serialization-retry";
+import { authorizationPolicy, type ActivityScopeType } from "@/modules/activities/authorization-policy";
 
 // Module requests : CertificateRequest, Certificate — WF-13, WF-27 (circuit anti-auto-validation D-062)
 // Accès base de données uniquement — aucune règle métier ni contrôle RBAC
@@ -69,6 +70,7 @@ export function findRequestForApproval(id: string) {
     where: { id },
     include: {
       requestType: true,
+      activity: { select: { id: true, scopeType: true, scopeId: true, authorizationRequired: true } },
       validationSteps: true,
       requester: { include: { memberships: { where: { isActive: true, endDate: null }, include: { paroisse: { include: { doyenne: { select: { dioceseId: true } } } }, team: true }, take: 1 } } },
       certificate: true,
@@ -154,6 +156,54 @@ export function approveAtLevel(input: {
       if (marked !== 1) throw new Error("REQUEST_STEP_NOT_PENDING");
     }
     if (input.nextLevel) await tx.certificateValidationStep.create({ data: { requestId: input.id, level: input.nextLevel } });
+    if (input.nextStatus === "APPROVED") {
+      const linkedRequest = await tx.certificateRequest.findUnique({ where: { id: input.id }, select: { status: true, activityId: true, requiredValidationLevel: true, requestType: { select: { code: true } } } });
+      if (linkedRequest?.status !== "APPROVED") throw new Error("ACTIVITY_AUTHORIZATION_NOT_APPROVED");
+      if (linkedRequest?.activityId) {
+        const activityBefore = await tx.activity.findUnique({
+          where: { id: linkedRequest.activityId },
+          select: {
+            authorizingRequestId: true,
+            authorizationRequired: true,
+            rosterStatus: true,
+            scopeType: true,
+            activityType: { select: { requiresAuthorization: true } },
+          },
+        });
+        if (!activityBefore?.authorizationRequired || !activityBefore.activityType.requiresAuthorization) {
+          throw new Error("ACTIVITY_AUTHORIZATION_NOT_REQUIRED");
+        }
+        const policy = authorizationPolicy({ requiresAuthorization: true, scopeType: activityBefore.scopeType as ActivityScopeType });
+        if (!policy || policy.requestTypeCode !== linkedRequest.requestType.code || policy.requiredValidationLevel !== linkedRequest.requiredValidationLevel) {
+          throw new Error("ACTIVITY_AUTHORIZATION_NOT_APPLICABLE");
+        }
+        const activityChanged = await tx.activity.updateMany({
+          where: {
+            id: linkedRequest.activityId,
+            authorizationRequired: true,
+            authorizingRequestId: activityBefore.authorizingRequestId,
+            rosterStatus: activityBefore.rosterStatus,
+          },
+          data: {
+            authorizingRequestId: input.id,
+            ...(activityBefore.rosterStatus === "NOT_OPEN" ? { rosterStatus: "OPEN" as const } : {}),
+          },
+        });
+        if (activityChanged.count !== 1) throw new Error("ACTIVITY_AUTHORIZATION_CHANGED");
+        await tx.auditLog.create({ data: {
+          accountId: input.validatorAccountId,
+          action: "APPROVE_ACTIVITY_AUTHORIZATION",
+          entityType: "ACTIVITE",
+          entityId: linkedRequest.activityId,
+          before: { authorizingRequestId: activityBefore.authorizingRequestId, rosterStatus: activityBefore.rosterStatus },
+          after: {
+            authorizingRequestId: input.id,
+            certificateRequestId: input.id,
+            rosterStatus: activityBefore.rosterStatus === "NOT_OPEN" ? "OPEN" : activityBefore.rosterStatus,
+          },
+        } });
+      }
+    }
     if (input.override?.nextScope && input.nextLevel) {
       const nextRoleCode = input.nextLevel === "PAROISSE" ? "ADMIN_PAROISSE" : input.nextLevel === "DOYENNE" ? "ADMIN_DOYENNE" : "SUPER_ADMIN";
       const recipients = await tx.userRole.findMany({
