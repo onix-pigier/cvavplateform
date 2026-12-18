@@ -240,31 +240,59 @@ async function main() {
   // ==========================================================================
   // ACTIVITÉS & DEMANDES — référentiels (Volume 04 §4.4 / §4.6)
   // ==========================================================================
-  const activityTypes = [
-    "Réunion", "Camp", "Formation", "Retraite", "Sortie",
-    "Action sociale", "Compétition", "Animation", "Pèlerinage", "Cérémonie",
+  const activityTypes: { name: string; requiresValidation: boolean; requiresAuthorization: boolean; defaultRosterMode: "AUTOMATIC" | "EXPLICIT" | null }[] = [
+    { name: "Réunion", requiresValidation: false, requiresAuthorization: false, defaultRosterMode: null },
+    { name: "Camp", requiresValidation: true, requiresAuthorization: true, defaultRosterMode: "EXPLICIT" },
+    { name: "Formation", requiresValidation: false, requiresAuthorization: false, defaultRosterMode: null },
+    { name: "Retraite", requiresValidation: false, requiresAuthorization: false, defaultRosterMode: null },
+    { name: "Sortie", requiresValidation: false, requiresAuthorization: false, defaultRosterMode: null },
+    { name: "Action sociale", requiresValidation: false, requiresAuthorization: false, defaultRosterMode: null },
+    { name: "Compétition", requiresValidation: false, requiresAuthorization: false, defaultRosterMode: null },
+    { name: "Animation", requiresValidation: false, requiresAuthorization: false, defaultRosterMode: null },
+    { name: "Pèlerinage", requiresValidation: true, requiresAuthorization: true, defaultRosterMode: "EXPLICIT" },
+    { name: "Cérémonie", requiresValidation: true, requiresAuthorization: true, defaultRosterMode: null },
   ];
-  for (const name of activityTypes) {
+  for (const activityType of activityTypes) {
     await prisma.activityType.upsert({
-      where: { name },
-      update: {},
-      create: { name, requiresValidation: ["Camp", "Pèlerinage", "Cérémonie"].includes(name) },
+      where: { name: activityType.name },
+      update: {
+        requiresValidation: activityType.requiresValidation,
+        requiresAuthorization: activityType.requiresAuthorization,
+        defaultRosterMode: activityType.defaultRosterMode,
+      },
+      create: activityType,
     });
   }
 
-  const requestTypes: { name: string; level: "PAROISSE" | "DOYENNE" | "DIOCESE" }[] = [
-    { name: "Attestation de grade", level: "PAROISSE" },
-    { name: "Attestation de réussite", level: "PAROISSE" },
-    { name: "Attestation de fonction", level: "DOYENNE" },
-    { name: "Demande de cérémonie", level: "PAROISSE" },
-    { name: "Demande de nomination", level: "DOYENNE" },
-    { name: "Demande exceptionnelle", level: "DIOCESE" },
+  const requestTypes: { name: string; level: "PAROISSE" | "DOYENNE" | "DIOCESE"; generatesCertificate: boolean }[] = [
+    { name: "Attestation de grade", level: "PAROISSE", generatesCertificate: true },
+    { name: "Attestation de réussite", level: "PAROISSE", generatesCertificate: true },
+    { name: "Attestation de fonction", level: "DOYENNE", generatesCertificate: true },
+    { name: "Demande de cérémonie", level: "PAROISSE", generatesCertificate: false },
+    { name: "Demande de nomination", level: "DOYENNE", generatesCertificate: false },
+    { name: "Demande exceptionnelle", level: "DIOCESE", generatesCertificate: false },
+    { name: "Autorisation d’activité paroissiale", level: "PAROISSE", generatesCertificate: false },
+    { name: "Autorisation d’activité de doyenné", level: "DOYENNE", generatesCertificate: false },
+    { name: "Autorisation d’activité diocésaine", level: "DIOCESE", generatesCertificate: false },
   ];
   for (const rt of requestTypes) {
     await prisma.requestType.upsert({
       where: { name: rt.name },
-      update: {},
-      create: { name: rt.name, requiredValidationLevel: rt.level, generatesCertificate: rt.name.startsWith("Attestation") },
+      update: { requiredValidationLevel: rt.level, generatesCertificate: rt.generatesCertificate },
+      create: { name: rt.name, requiredValidationLevel: rt.level, generatesCertificate: rt.generatesCertificate },
+    });
+  }
+
+  const activityAuthorizationTypes = [
+    { code: "ACTIVITY_AUTHORIZATION_PARISH", name: "Autorisation d’activité paroissiale", level: "PAROISSE" as const },
+    { code: "ACTIVITY_AUTHORIZATION_DEANERY", name: "Autorisation d’activité de doyenné", level: "DOYENNE" as const },
+    { code: "ACTIVITY_AUTHORIZATION_DIOCESE", name: "Autorisation d’activité diocésaine", level: "DIOCESE" as const },
+  ];
+  for (const requestType of activityAuthorizationTypes) {
+    await prisma.requestType.upsert({
+      where: { name: requestType.name },
+      update: { code: requestType.code, requiredValidationLevel: requestType.level, generatesCertificate: false },
+      create: { code: requestType.code, name: requestType.name, requiredValidationLevel: requestType.level, generatesCertificate: false },
     });
   }
 
