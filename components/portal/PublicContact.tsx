@@ -1,6 +1,8 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { ArrowIcon, CheckIcon, SpinnerIcon } from "./PortalIcons";
+import { buttonDotClass, checkboxClass, fieldClass, labelClass, primaryButtonClass } from "./form-styles";
 
 type ContactStatus = "idle" | "pending" | "success" | "error";
 
@@ -34,23 +36,25 @@ export function PublicContact() {
     }
   }
 
+  const pending = status === "pending";
+
   return (
-    <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={submit} aria-busy={pending} className="grid gap-5 sm:grid-cols-2">
       <div>
-        <label htmlFor="contact-name" className="block text-sm font-semibold text-primary">Nom et prénom</label>
-        <input id="contact-name" name="fullName" autoComplete="name" required minLength={2} maxLength={120} placeholder="Votre nom complet" className="mt-2 min-h-12 w-full rounded-card border border-outline bg-surface-container-low px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+        <label htmlFor="contact-name" className={labelClass}>Nom et prénom</label>
+        <input id="contact-name" name="fullName" autoComplete="name" required minLength={2} maxLength={120} placeholder="Votre nom complet" className={fieldClass()} />
       </div>
       <div>
-        <label htmlFor="contact-email" className="block text-sm font-semibold text-primary">E-mail</label>
-        <input id="contact-email" name="email" type="email" autoComplete="email" required maxLength={160} placeholder="vous@exemple.ci" className="mt-2 min-h-12 w-full rounded-card border border-outline bg-surface-container-low px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+        <label htmlFor="contact-email" className={labelClass}>E-mail</label>
+        <input id="contact-email" name="email" type="email" autoComplete="email" required maxLength={160} placeholder="vous@exemple.ci" className={fieldClass()} />
       </div>
       <div>
-        <label htmlFor="contact-phone" className="block text-sm font-semibold text-primary">Téléphone <span className="font-normal text-on-surface-variant">(facultatif)</span></label>
-        <input id="contact-phone" name="phone" type="tel" autoComplete="tel" maxLength={30} placeholder="+225 …" className="mt-2 min-h-12 w-full rounded-card border border-outline bg-surface-container-low px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+        <label htmlFor="contact-phone" className={labelClass}>Téléphone <span className="font-normal text-marine-700">(facultatif)</span></label>
+        <input id="contact-phone" name="phone" type="tel" autoComplete="tel" maxLength={30} placeholder="+225 …" className={fieldClass()} />
       </div>
       <div>
-        <label htmlFor="contact-subject" className="block text-sm font-semibold text-primary">Motif</label>
-        <select id="contact-subject" name="subject" defaultValue="JOIN" className="mt-2 min-h-12 w-full rounded-card border border-outline bg-surface-container-low px-4 py-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+        <label htmlFor="contact-subject" className={labelClass}>Motif</label>
+        <select id="contact-subject" name="subject" defaultValue="JOIN" className={fieldClass()}>
           <option value="JOIN">Rejoindre le mouvement</option>
           <option value="ACTIVITY">Informations sur les activités</option>
           <option value="PARTNERSHIP">Partenariat</option>
@@ -58,24 +62,35 @@ export function PublicContact() {
         </select>
       </div>
       <div className="sm:col-span-2">
-        <label htmlFor="contact-message" className="block text-sm font-semibold text-primary">Votre message</label>
-        <textarea id="contact-message" name="message" required minLength={10} maxLength={2000} rows={5} placeholder="Décrivez votre demande en quelques lignes…" className="mt-2 w-full resize-y rounded-card border border-outline bg-surface-container-low px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+        <label htmlFor="contact-message" className={labelClass}>Votre message</label>
+        <textarea id="contact-message" name="message" required minLength={10} maxLength={2000} rows={5} placeholder="Décrivez votre demande en quelques lignes…" className={`${fieldClass()} resize-y`} />
       </div>
       <div className="sm:col-span-2">
-        <label className="flex items-start gap-2 text-xs leading-5 text-on-surface-variant">
-          <input name="consent" type="checkbox" required className="mt-1 accent-primary" />
+        <label className="flex cursor-pointer items-start gap-3 text-[15px] leading-relaxed text-marine-800">
+          <input name="consent" type="checkbox" required className={checkboxClass} />
           <span>J’accepte que le diocèse utilise ces informations pour répondre à ma demande.</span>
         </label>
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute h-px w-px overflow-hidden opacity-0" />
       </div>
-      <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs leading-5 text-on-surface-variant">Le motif choisi aide l’équipe à classer votre demande. N’indiquez pas de données médicales ou confidentielles dans ce formulaire.</p>
-        <button type="submit" disabled={status === "pending"} className="min-h-12 rounded-full bg-primary px-6 font-semibold text-on-primary transition-colors hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60">
-          {status === "pending" ? "Envoi en cours…" : "Envoyer le message"}
+      <div className="flex flex-col gap-4 border-t-2 border-marine-900 pt-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="max-w-sm text-[14px] leading-relaxed text-marine-700">Le motif aide l’équipe à classer votre demande. N’indiquez pas de données médicales ou confidentielles.</p>
+        <button type="submit" disabled={pending} className={primaryButtonClass}>
+          {pending ? "Envoi en cours…" : "Envoyer le message"}
+          <span className={buttonDotClass}>{pending ? <SpinnerIcon /> : <ArrowIcon />}</span>
         </button>
       </div>
-      {status === "success" && <p role="status" className="border-l-2 border-green-700 bg-green-50 px-4 py-3 text-sm text-green-900 sm:col-span-2">Votre message a bien été transmis. Merci pour votre prise de contact.</p>}
-      {status === "error" && <p role="alert" className="border-l-2 border-error bg-error-container/60 px-4 py-3 text-sm text-on-error-container sm:col-span-2">Votre message n’a pas pu être transmis. Réessayez dans quelques instants.</p>}
+      {status === "success" && (
+        <p role="status" className="flex items-start gap-3 rounded-[20px_20px_20px_6px] bg-ciel-100 p-4 text-[15px] leading-relaxed text-marine-950 sm:col-span-2">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-feuille-600 text-sable-50" aria-hidden="true"><CheckIcon className="h-4 w-4" /></span>
+          Votre message a bien été transmis. Merci pour votre prise de contact.
+        </p>
+      )}
+      {status === "error" && (
+        <p role="alert" className="flex items-start gap-3 rounded-[20px_20px_20px_6px] bg-sable-100 p-4 text-[15px] leading-relaxed text-marine-950 sm:col-span-2">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-laterite-700 font-bold text-sable-50" aria-hidden="true">!</span>
+          Votre message n’a pas pu être transmis. Vos informations sont conservées : réessayez dans quelques instants.
+        </p>
+      )}
     </form>
   );
 }

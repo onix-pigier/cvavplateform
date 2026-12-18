@@ -4,7 +4,7 @@ import { DeaneryBento, PortalFooter, PortalHeader } from "@/components/portal";
 import { confidenceDotClass, confidenceLabels } from "@/components/portal/ConfidenceBadge";
 import { ArrowIcon } from "@/components/portal/PortalIcons";
 import { getPublicDirectoryIndex } from "@/modules/organisation/public";
-import { matchesDirectoryQuery, summarizeDirectory } from "@/lib/portal/directory";
+import { matchesDirectoryQuery, plural, summarizeDirectory } from "@/lib/portal/directory";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -12,10 +12,6 @@ export const metadata: Metadata = {
   description: "Recherchez les doyennés et paroisses du diocèse de Daloa et consultez le niveau de vérification de chaque paroisse.",
 };
 type SearchParams = Promise<{ q?: string; doyenneId?: string }>;
-
-function plural(count: number, word: string) {
-  return `${count} ${word}${count > 1 ? "s" : ""}`;
-}
 
 export default async function ParoissesPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;

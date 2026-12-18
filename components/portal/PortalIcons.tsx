@@ -45,3 +45,39 @@ export function ScarfPoint({ className = "h-4 w-5" }: IconProps) {
     </svg>
   );
 }
+
+/** Flèche oblique : lien qui ouvre un autre site. */
+export function ExternalIcon({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/**
+ * Découpe d'une tuile cliquable (`.encoche`, dans portail.css) avec sa flèche.
+ * La tuile parente porte la classe `tuile` et réserve la place du coin.
+ */
+export function Notch() {
+  return <span className="encoche" aria-hidden="true"><span><ArrowIcon className="h-6 w-6" /></span></span>;
+}
+
+/** Attente d'un envoi : arc qui tourne, immobile en mouvement réduit. */
+export function SpinnerIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={`motion-safe:animate-spin ${className}`}>
+      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2.5" />
+      <path d="M20 12a8 8 0 0 0-8-8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Coche d'un envoi réussi. */
+export function CheckIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

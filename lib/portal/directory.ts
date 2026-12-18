@@ -54,6 +54,18 @@ export function summarizeDirectory(doyennes: DirectorySummarySource): PublicDire
   };
 }
 
+/** « 1 paroisse », « 3 paroisses » (pluriel régulier en -s). */
+export function plural(count: number, word: string): string {
+  return `${count} ${word}${count > 1 ? "s" : ""}`;
+}
+
+const DEANERY_PREFIX = "Doyenné ";
+
+/** « Doyenné Louis Blé » → « Louis Blé » ; un nom sans préfixe est rendu tel quel. */
+export function stripDeaneryPrefix(name: string): string {
+  return name.startsWith(DEANERY_PREFIX) ? name.slice(DEANERY_PREFIX.length) : name;
+}
+
 /** Minuscules, sans accents ni espaces superflus : « Bouaflé » et « BOUAFLE » se valent. */
 export function normalizeSearchText(value: string): string {
   return value

@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { DataConfidence } from "@/lib/generated/prisma/enums";
-import { matchesDirectoryQuery, type PublicDeanerySummary, type PublicDirectorySummary } from "@/lib/portal/directory";
+import { matchesDirectoryQuery, plural, stripDeaneryPrefix, type PublicDeanerySummary, type PublicDirectorySummary } from "@/lib/portal/directory";
 import { CONFIRMATION_YEAR, confidenceDotClass, confidenceLabels } from "./ConfidenceBadge";
-import { ArrowIcon, ScarfMark, SearchIcon } from "./PortalIcons";
+import { ArrowIcon, Notch, ScarfMark, SearchIcon } from "./PortalIcons";
 
 type Kind = "eglise" | "portrait" | "aplat";
 type Slot = { kind: Kind; rows: 1 | 2; span: string };
@@ -55,10 +55,6 @@ function planTiles(doyennes: PublicDeanerySummary[]) {
   return plan;
 }
 
-function plural(count: number, word: string) {
-  return `${count} ${word}${count > 1 ? "s" : ""}`;
-}
-
 /** Ligne de vérification : la part confirmée, sinon le niveau dominant. */
 function verification(doyenne: PublicDeanerySummary): { label: string; level: DataConfidence } | null {
   const counts = doyenne.confidenceCounts;
@@ -78,9 +74,9 @@ function Heading({ level, className, children }: { level: 1 | 2 | 3; className: 
 }
 
 function DeaneryName({ name }: { name: string }) {
-  const prefix = "Doyenné ";
-  if (!name.startsWith(prefix)) return <>{name}</>;
-  return <><span className="font-medium">Doyenné</span> {name.slice(prefix.length)}</>;
+  const short = stripDeaneryPrefix(name);
+  if (short === name) return <>{name}</>;
+  return <><span className="font-medium">Doyenné</span> {short}</>;
 }
 
 function TileText({ doyenne, level, light = false, clamp = false }: { doyenne: PublicDeanerySummary; level: 2 | 3; light?: boolean; clamp?: boolean }) {
@@ -100,10 +96,6 @@ function TileText({ doyenne, level, light = false, clamp = false }: { doyenne: P
       )}
     </div>
   );
-}
-
-function Notch() {
-  return <span className="encoche" aria-hidden="true"><span><ArrowIcon className="h-6 w-6" /></span></span>;
 }
 
 export function DeaneryBento({

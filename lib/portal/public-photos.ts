@@ -32,6 +32,14 @@ const deaneryPortraitById: Record<string, { file: string; subject: string }> = {
   "doyenne-doyenne-mgr-pierre-marie-coty": { file: "Mgr Pierre-Marie Coty.jpeg", subject: "Mgr Pierre-Marie Coty" },
 };
 
+/**
+ * Portraits des responsables, publiés seulement avec leur autorisation.
+ * Aucun n'est fourni pour l'instant : la fiche affiche les initiales sans
+ * demander de fichier. Ajouter ici `idPersonne: "fichier.webp"` quand un
+ * portrait autorisé est déposé dans `public/assets/public/responsables/`.
+ */
+const leaderPortraitById: Record<string, string> = {};
+
 function assetPath(directory: string, filename: string) {
   return `${directory}/${filename.split("/").map(encodeURIComponent).join("/")}`;
 }
@@ -41,6 +49,11 @@ export function getParishCoverPhoto(parishId: string) {
   return filename ? assetPath("/assets/public/paroisse", filename) : null;
 }
 
+export function getLeaderPortrait(personId: string) {
+  const filename = leaderPortraitById[personId];
+  return filename ? assetPath("/assets/public/responsables", filename) : null;
+}
+
 export function getDeaneryPortrait(doyenneId: string) {
   const portrait = deaneryPortraitById[doyenneId];
   return portrait
@@ -48,7 +61,8 @@ export function getDeaneryPortrait(doyenneId: string) {
     : null;
 }
 
-export type DeaneryCover = { src: string; kind: "portrait" | "eglise"; alt: string };
+/** `subject` : nom du patron (portrait) ou de la paroisse (église), pour une légende qui ne répète pas `alt`. */
+export type DeaneryCover = { src: string; kind: "portrait" | "eglise"; alt: string; subject: string };
 export type DeaneryCoverParish = { id: string; name: string; confidence: DataConfidence; villeName?: string };
 
 const confidenceRank: Record<DataConfidence, number> = {
@@ -64,7 +78,7 @@ const confidenceRank: Record<DataConfidence, number> = {
  */
 export function getDeaneryCover(doyenneId: string, parishes: readonly DeaneryCoverParish[]): DeaneryCover | null {
   const portrait = getDeaneryPortrait(doyenneId);
-  if (portrait) return { src: portrait.src, kind: "portrait", alt: `Portrait de ${portrait.subject}` };
+  if (portrait) return { src: portrait.src, kind: "portrait", alt: `Portrait de ${portrait.subject}`, subject: portrait.subject };
 
   const parish = parishes
     .filter((candidate) => parishCoverById[candidate.id])
@@ -73,5 +87,5 @@ export function getDeaneryCover(doyenneId: string, parishes: readonly DeaneryCov
 
   const src = getParishCoverPhoto(parish.id)!;
   const place = parish.villeName ? ` (${parish.villeName})` : "";
-  return { src, kind: "eglise", alt: `Église de la paroisse ${parish.name}${place}` };
+  return { src, kind: "eglise", alt: `Église de la paroisse ${parish.name}${place}`, subject: parish.name };
 }

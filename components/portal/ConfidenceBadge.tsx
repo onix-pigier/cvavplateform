@@ -18,14 +18,3 @@ export const confidenceDotClass: Record<DataConfidence, string> = {
   HISTORICAL_TO_VERIFY: "bg-laterite-700",
   TO_DOCUMENT: "bg-caramel-400",
 };
-
-const badgeClass: Record<DataConfidence, string> = {
-  CONFIRMED_CURRENT: "bg-emerald-50 text-emerald-800",
-  OFFICIAL_HISTORICAL: "bg-blue-50 text-blue-800",
-  HISTORICAL_TO_VERIFY: "bg-amber-50 text-amber-900",
-  TO_DOCUMENT: "bg-slate-100 text-slate-700",
-};
-
-export function ConfidenceBadge({ confidence }: { confidence: DataConfidence }) {
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${badgeClass[confidence]}`}>{confidenceLabels[confidence]}</span>;
-}

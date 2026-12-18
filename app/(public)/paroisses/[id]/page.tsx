@@ -1,9 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ConfidenceBadge, PortalFooter, PortalHeader, PublicPhoto } from "@/components/portal";
+import { PortalFooter, PortalHeader, PublicPhoto } from "@/components/portal";
+import { confidenceDotClass, confidenceLabels } from "@/components/portal/ConfidenceBadge";
+import { ArrowIcon, ScarfMark } from "@/components/portal/PortalIcons";
 import { getPublicParoisse } from "@/modules/organisation/public";
-import { getParishCoverPhoto } from "@/lib/portal/public-photos";
+import { getLeaderPortrait, getParishCoverPhoto } from "@/lib/portal/public-photos";
+import { plural } from "@/lib/portal/directory";
+import { buttonDotClass, primaryButtonClass } from "@/components/portal/form-styles";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +28,10 @@ function latestLeaders(leaderships: { pastoralYear: string; role: string; person
   return leaderships.filter(({ pastoralYear, person }) => person.status === "ACTIVE" && pastoralYear === latestYear);
 }
 
+// Noms des branches (repères publics). Les tranches d'âge restent privées.
+const branchNames: Record<string, string> = { BENJAMIN: "Benjamin", CADET: "Cadet", AINE: "Aîné", MENEUR: "Meneur" };
+const activityStatus: Record<string, string> = { COMPLETED: "Terminée", ONGOING: "En cours", PLANNED: "À venir" };
+
 export default async function ParoisseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const paroisse = await getPublicParoisse(decodeURIComponent(id));
@@ -31,72 +39,161 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
 
   const teams = paroisse.sections.flatMap((section) => section.teams.map((team) => ({ ...team, sectionName: section.name, currentLeaders: latestLeaders(team.leaderships) })));
   const coverPhoto = getParishCoverPhoto(paroisse.id);
-  const leaders = teams.flatMap((team) => team.currentLeaders.map((leadership) => leadership.person)).filter((person, index, people) => people.findIndex((item) => item.id === person.id) === index);
-  const teamPhotoSlots = Array.from({ length: 5 }, (_, index) => teams[index] ?? null);
+  const doyenneHref = `/doyennes/${encodeURIComponent(paroisse.doyenne.id)}` as const;
+  const confirmed = paroisse.confidence === "CONFIRMED_CURRENT";
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-on-surface">
+    <div className="portail flex min-h-screen flex-col overflow-x-clip">
       <PortalHeader current="paroisses" />
       <main className="flex-1">
-        <section className="relative isolate min-h-[760px] overflow-hidden bg-primary text-white sm:min-h-[700px]">
-          <div className="absolute inset-0" aria-hidden="true">
-            <PublicPhoto src={coverPhoto} alt="" label={coverPhoto ? "Photo indisponible" : "Photo de couverture à ajouter"} placeholderPosition="center" className="h-full w-full" fit="contain" containBackdrop backgroundClassName="bg-primary" sizes="100vw" priority />
-          </div>
-          <div className="pointer-events-none absolute inset-0 bg-primary/55" aria-hidden="true" />
-          <div className="relative mx-auto flex min-h-[760px] w-full max-w-[1600px] flex-col px-4 py-6 sm:min-h-[700px] sm:px-8 sm:py-8 lg:px-12 lg:py-10">
-            <nav aria-label="Fil d’Ariane" className="flex flex-wrap items-center gap-2 self-start rounded-full bg-primary/90 px-4 text-sm text-white">
-              <Link href="/paroisses" className="inline-flex min-h-11 items-center font-semibold text-white hover:underline">Annuaire</Link><span aria-hidden="true">/</span><Link href={`/doyennes/${encodeURIComponent(paroisse.doyenne.id)}`} className="inline-flex min-h-11 items-center font-semibold text-white hover:underline">{paroisse.doyenne.name}</Link><span aria-hidden="true">/</span><span aria-current="page">{paroisse.name}</span>
-            </nav>
+        <section aria-labelledby="paroisse-titre" className="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-8 lg:px-12 lg:pt-8">
+          <nav aria-label="Fil d’Ariane" className="flex flex-wrap items-center gap-x-2 text-[15px] text-marine-800">
+            <Link href="/paroisses" className="inline-flex min-h-11 items-center font-semibold text-marine-900 underline-offset-[6px] hover:underline">Annuaire</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={doyenneHref} className="inline-flex min-h-11 items-center font-semibold text-marine-900 underline-offset-[6px] hover:underline">{paroisse.doyenne.name}</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{paroisse.name}</span>
+          </nav>
 
-            <div className="mt-10 grid flex-1 content-start gap-8 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.55fr)] lg:items-center">
-              <div className="max-w-3xl rounded-feature bg-primary/90 p-5 sm:p-8 lg:p-10">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/80">Fiche paroisse · {paroisse.doyenne.name}</p>
-                <h1 className="mt-3 font-display-lg text-display-lg text-white sm:text-6xl">{paroisse.name}</h1>
-                <p className="mt-3 text-lg text-white/90">{paroisse.ville.name} · Diocèse de Daloa</p>
-                <p className="mt-4 max-w-2xl leading-7 text-white/90">Équipes, responsables et activités documentés pour cette paroisse.</p>
-                <div className="mt-5"><ConfidenceBadge confidence={paroisse.confidence} /></div>
-                <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/25 pt-5">
-                  <div><strong className="block text-2xl tabular-nums text-white">{paroisse.sections.length}</strong><span className="text-xs text-white/80">sections</span></div>
-                  <div><strong className="block text-2xl tabular-nums text-white">{teams.length}</strong><span className="text-xs text-white/80">équipes</span></div>
-                  <div><strong className="block text-2xl tabular-nums text-white">{leaders.length}</strong><span className="text-xs text-white/80">responsables</span></div>
-                </div>
+          <div className="mt-4 grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-8">
+            <div className="lg:col-span-6">
+              <h1 id="paroisse-titre" className="text-balance text-[clamp(2.4rem,5vw,4.5rem)] font-extrabold leading-[0.98] tracking-[-0.035em] text-marine-950">{paroisse.name}</h1>
+              <p className="mt-5 text-[19px] leading-snug text-marine-800">
+                {paroisse.ville.name} · <Link href={doyenneHref} className="font-semibold text-marine-900 underline decoration-foulard-500 decoration-2 underline-offset-[5px]">{paroisse.doyenne.name}</Link>
+              </p>
+              <p className="mt-5 flex items-center gap-2 text-[15px] font-semibold text-marine-900">
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${confidenceDotClass[paroisse.confidence]}`} aria-hidden="true" />
+                {confidenceLabels[paroisse.confidence]}
+              </p>
+              {!confirmed && <p className="mt-2 max-w-md text-[15px] leading-relaxed text-marine-700">Le rattachement est affiché à titre documentaire : il doit être confirmé avant d’être présenté comme actuel.</p>}
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link href="/pre-inscription" className={primaryButtonClass}>
+                  Rejoindre une équipe
+                  <span className={buttonDotClass}><ArrowIcon /></span>
+                </Link>
+                <Link href="/#contact" className="inline-flex min-h-11 items-center font-semibold text-marine-900 underline decoration-foulard-500 decoration-2 underline-offset-[6px]">Poser une question</Link>
               </div>
+            </div>
 
-              <section aria-labelledby="equipe-photos-title" className="rounded-feature bg-surface-container-lowest p-4 text-primary sm:p-6">
-                <h2 id="equipe-photos-title" className="font-title-md text-title-md">Les équipes de la paroisse</h2>
-                <p className="mt-1 text-sm text-on-surface-variant">Portraits des équipes · emplacements à compléter</p>
-                <ul className="mt-5 grid grid-cols-3 justify-items-center gap-x-2 gap-y-5 sm:grid-cols-5 sm:gap-3">
-                  {teamPhotoSlots.map((team, index) => (
-                    <li key={team?.id ?? `team-photo-slot-${index + 1}`} className="flex min-w-0 flex-col items-center gap-2 text-center">
-                      {team ? (
-                        <PublicPhoto src={`/assets/public/paroisses/${paroisse.id}/equipes/${team.id}.webp`} alt={`Photo de l’équipe ${team.name}`} label="Photo à ajouter" placeholderPosition="center" className="h-16 w-16 rounded-full border-2 border-outline-variant sm:h-[4.5rem] sm:w-[4.5rem]" sizes="72px" />
-                      ) : (
-                        <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-dashed border-outline bg-surface-container-low text-center text-[10px] font-semibold leading-tight text-on-surface-variant sm:h-[4.5rem] sm:w-[4.5rem]">Photo<br />à ajouter</div>
-                      )}
-                      <span className="w-full max-w-24 truncate text-xs font-medium text-primary" title={team?.name ?? "Équipe à documenter"}>{team?.name ?? "Équipe à documenter"}</span>
+            {coverPhoto ? (
+              <figure className="lg:col-span-6">
+                <PublicPhoto src={coverPhoto} alt="Photo de l’église" label="Photo indisponible" placeholderPosition="center" className="cadre-foulard aspect-[4/3] shadow-pose" backgroundClassName="bg-sable-200" sizes="(max-width: 1024px) 100vw, 50vw" priority />
+                <figcaption className="mt-3 text-[14px] text-marine-700">Église de la paroisse {paroisse.name}, {paroisse.ville.name}.</figcaption>
+              </figure>
+            ) : (
+              <div className="forme-b relative flex aspect-[16/9] items-end overflow-hidden bg-caramel-400 p-6 sm:aspect-[4/3] sm:p-8 lg:col-span-6" aria-hidden="true">
+                <ScarfMark className="absolute right-6 top-6 h-auto w-20 rotate-[10deg] sm:right-8 sm:top-8 sm:w-32 lg:w-40" />
+                <span className="break-words text-[clamp(2.5rem,6vw,5rem)] font-extrabold leading-none tracking-[-0.035em] text-marine-950">{paroisse.ville.name}</span>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section id="equipes" aria-labelledby="equipes-titre" className="scroll-mt-20 mx-auto grid w-full max-w-[1440px] gap-8 px-4 py-16 sm:px-8 lg:grid-cols-12 lg:px-12 lg:py-24">
+          <div className="lg:col-span-4">
+            <h2 id="equipes-titre" className="text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-marine-950">Sections et équipes.</h2>
+            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-marine-800">
+              {teams.length > 0
+                ? `${plural(teams.length, "équipe")} dans ${plural(paroisse.sections.length, "section")}, avec les responsables de l’année pastorale en cours.`
+                : "L’organisation de la paroisse reste à documenter."}
+            </p>
+          </div>
+          <div className="lg:col-span-7 lg:col-start-6">
+            {teams.length > 0 ? (
+              <ul className="border-t-2 border-marine-900">
+                {teams.map((team) => (
+                  <li key={team.id} className="grid gap-4 border-b border-marine-900/15 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-6">
+                    <div className="min-w-0">
+                      <h3 className="text-[20px] font-extrabold leading-tight text-marine-950">{team.name}</h3>
+                      <p className="mt-1 text-[15px] text-marine-800">
+                        {team.sectionName}
+                        {team.targetGradeCode && ` · Branche ${branchNames[team.targetGradeCode] ?? team.targetGradeCode.toLocaleLowerCase("fr-FR")}`}
+                      </p>
+                    </div>
+                    {team.currentLeaders.length > 0 ? (
+                      <ul className="grid gap-3" aria-label={`Responsables de l’équipe ${team.name}`}>
+                        {team.currentLeaders.map(({ person, role }) => {
+                          const portrait = getLeaderPortrait(person.id);
+                          const initials = `${person.firstName[0] ?? ""}${person.lastName[0] ?? ""}`;
+                          return (
+                            <li key={`${team.id}-${person.id}`} className="flex min-w-0 items-center gap-3">
+                              {portrait ? (
+                                <PublicPhoto src={portrait} alt={`Portrait de ${person.firstName} ${person.lastName}`} label={initials} className="h-12 w-12 shrink-0 rounded-full" sizes="48px" />
+                              ) : (
+                                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ciel-200 text-[15px] font-bold text-marine-950" aria-hidden="true">{initials}</span>
+                              )}
+                              <span className="min-w-0">
+                                <strong className="block truncate text-[16px] font-bold text-marine-950">{person.firstName} {person.lastName}</strong>
+                                <span className="text-[14px] text-marine-700">{role === "LEADER" ? "Chef d’équipe" : "Assistant"}</span>
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      <p className="self-center text-[15px] text-marine-700">Responsable à documenter.</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="rounded-[24px_24px_24px_8px] bg-sable-100 p-6">
+                <h3 className="text-[20px] font-extrabold text-marine-950">Les équipes sont à documenter.</h3>
+                <p className="mt-2 text-[17px] leading-relaxed text-marine-800">La fiche sera complétée lorsque la paroisse aura transmis son organisation.</p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section id="activites" aria-labelledby="activites-titre" className="scroll-mt-20 border-t border-marine-900/10">
+          <div className="mx-auto grid w-full max-w-[1440px] gap-8 px-4 py-16 sm:px-8 lg:grid-cols-12 lg:px-12 lg:py-24">
+            <div className="lg:col-span-4">
+              <h2 id="activites-titre" className="text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-marine-950">Activités publiées.</h2>
+              <p className="mt-4 max-w-md text-[17px] leading-relaxed text-marine-800">Les activités de la paroisse apparaissent ici une fois validées pour publication.</p>
+            </div>
+            <div className="lg:col-span-7 lg:col-start-6">
+              {paroisse.activities.length > 0 ? (
+                <ul className="border-t-2 border-marine-900">
+                  {paroisse.activities.map((activity) => (
+                    <li key={activity.id} className="grid gap-1 border-b border-marine-900/15 py-4 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-center sm:gap-4">
+                      <time className="text-[15px] tabular-nums text-marine-700" dateTime={activity.startDate.toISOString()}>{formatDate(activity.startDate)}</time>
+                      <div className="min-w-0">
+                        <h3 className="text-[17px] font-bold text-marine-950">{activity.name}</h3>
+                        <p className="mt-0.5 text-[15px] text-marine-800">{activity.activityType.name}{activity.location ? ` · ${activity.location}` : ""}</p>
+                      </div>
+                      <span className="justify-self-start rounded-full bg-ciel-100 px-3 py-1 text-[14px] font-semibold text-marine-900">{activityStatus[activity.status] ?? "À venir"}</span>
                     </li>
                   ))}
                 </ul>
-              </section>
+              ) : (
+                <div className="rounded-[24px_24px_24px_8px] bg-sable-100 p-6">
+                  <h3 className="text-[20px] font-extrabold text-marine-950">Aucune activité publiée pour l’instant.</h3>
+                  <p className="mt-2 text-[17px] leading-relaxed text-marine-800">Les actualités apparaîtront ici lorsqu’elles seront renseignées et validées.</p>
+                </div>
+              )}
+              <p className="mt-10 text-[14px] leading-relaxed text-marine-700">
+                Source : {paroisse.source ?? "à documenter"}{paroisse.sourceDate ? ` (${formatDate(paroisse.sourceDate)})` : ""}.
+                {paroisse.address && <> Adresse publiée : {paroisse.address}.</>}
+              </p>
             </div>
           </div>
         </section>
 
-        <div className="mx-auto grid w-full max-w-[1440px] gap-8 px-4 py-8 sm:px-8 sm:py-12 lg:grid-cols-[14rem_minmax(0,1fr)] lg:px-12 lg:py-14">
-          <aside className="h-fit rounded-feature border border-outline-variant bg-surface-container-lowest p-5 lg:sticky lg:top-5"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Dans cette fiche</p><nav className="mt-3 grid" aria-label="Sections de la fiche"><a href="#equipes" className="inline-flex min-h-11 items-center border-b border-outline-variant text-sm font-medium text-primary hover:underline">Équipes</a><a href="#activites" className="inline-flex min-h-11 items-center border-b border-outline-variant text-sm font-medium text-primary hover:underline">Activités</a><a href="#photos" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">Galerie photo</a></nav>{paroisse.address && <div className="mt-5 border-t border-outline-variant pt-4"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">Adresse publiée</p><p className="mt-2 text-sm leading-6 text-on-surface-variant">{paroisse.address}</p></div>}<div className="mt-5 border-t border-outline-variant pt-4"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">Doyenné</p><Link href={`/doyennes/${encodeURIComponent(paroisse.doyenne.id)}`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-primary hover:underline">{paroisse.doyenne.name} ↗</Link></div></aside>
-
-          <div className="min-w-0 space-y-8">
-            <section id="equipes" className="scroll-mt-6 rounded-feature border border-outline-variant bg-surface-container-lowest p-5 sm:p-8"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Organisation locale</p><h2 className="mt-2 font-headline-lg text-headline-lg text-primary">Sections et équipes.</h2></div><p className="text-sm text-on-surface-variant">{teams.length} équipe{teams.length === 1 ? "" : "s"}</p></div>
-              {teams.length ? <div className="mt-6 grid gap-3 md:grid-cols-2">{teams.map((team) => <article key={team.id} className="rounded-card border border-outline-variant bg-surface-container-low p-4 sm:p-5"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">{team.sectionName}</p><h3 className="mt-2 font-title-md text-title-md text-primary">{team.name}</h3>{team.targetGradeCode && <p className="mt-1 text-sm text-on-surface-variant">Parcours : {team.targetGradeCode.toLocaleLowerCase("fr-FR")}</p>}<div className="mt-4 border-t border-outline-variant pt-4"><p className="text-xs font-semibold uppercase tracking-[0.13em] text-secondary">Encadrement</p>{team.currentLeaders.length ? <ul className="mt-3 grid gap-3">{team.currentLeaders.map(({ person, role }) => <li key={`${team.id}-${person.id}`} className="flex min-w-0 items-center gap-3"><PublicPhoto src={`/assets/public/responsables/${person.id}.webp`} alt={`Portrait de ${person.firstName} ${person.lastName}`} label={`${person.firstName[0] ?? ""}${person.lastName[0] ?? ""}`} className="h-12 w-12 shrink-0 rounded-full" sizes="48px" /><span className="min-w-0"><strong className="block truncate text-sm text-primary">{person.firstName} {person.lastName}</strong><span className="text-xs text-on-surface-variant">{role === "LEADER" ? "Chef d’équipe" : "Assistant"}</span></span></li>)}</ul> : <p className="mt-2 text-sm leading-6 text-on-surface-variant">Le responsable de cette équipe n’est pas encore documenté.</p>}</div></article>)}</div> : <div className="mt-6 rounded-card border border-dashed border-outline-variant p-6"><h3 className="font-semibold text-primary">Les équipes sont à documenter.</h3><p className="mt-2 text-sm leading-6 text-on-surface-variant">La fiche sera complétée lorsque la paroisse aura transmis son organisation.</p></div>}
-            </section>
-
-            <section id="activites" className="scroll-mt-6 rounded-feature border border-outline-variant bg-surface-container-lowest p-5 sm:p-8"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Vie locale</p><h2 className="mt-2 font-headline-lg text-headline-lg text-primary">Activités et événements.</h2></div><p className="text-sm text-on-surface-variant">{paroisse.activities.length} publication{paroisse.activities.length === 1 ? "" : "s"}</p></div>{paroisse.activities.length ? <div className="mt-6 divide-y divide-outline-variant border-y border-outline-variant">{paroisse.activities.map((activity) => <article key={activity.id} className="grid gap-2 py-4 sm:grid-cols-[10rem_1fr_auto] sm:items-center"><time className="text-sm tabular-nums text-on-surface-variant" dateTime={activity.startDate.toISOString()}>{formatDate(activity.startDate)}</time><div><h3 className="font-semibold text-primary">{activity.name}</h3><p className="mt-1 text-sm text-on-surface-variant">{activity.activityType.name}{activity.location ? ` · ${activity.location}` : ""}</p></div><span className="text-xs font-medium text-secondary">{activity.status === "COMPLETED" ? "Terminée" : activity.status === "ONGOING" ? "En cours" : "À venir"}</span></article>)}</div> : <div className="mt-6 rounded-card border border-dashed border-outline-variant p-6"><h3 className="font-semibold text-primary">Aucune activité publiée.</h3><p className="mt-2 text-sm leading-6 text-on-surface-variant">Les actualités apparaîtront ici lorsqu’elles seront renseignées et validées pour publication.</p></div>}</section>
-
-            <section id="photos" className="scroll-mt-6 rounded-feature border border-outline-variant bg-surface-container-lowest p-5 sm:p-8"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Galerie</p><h2 className="mt-2 font-headline-lg text-headline-lg text-primary">La vie de la paroisse en images.</h2></div><p className="text-xs leading-5 text-on-surface-variant">Visuels à publier avec les autorisations nécessaires.</p></div><div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{[1, 2, 3].map((number) => <figure key={number}><PublicPhoto src={`/assets/public/paroisses/${paroisse.id}/activite-0${number}.webp`} alt={`Photographie d’une activité CV-AV à ${paroisse.name}`} label={`Ajouter la photo ${number}`} className="aspect-[4/3] rounded-card" sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 30vw" /><figcaption className="mt-2 text-xs text-on-surface-variant">Photo {number} · {paroisse.name}</figcaption></figure>)}</div></section>
-
-            <section className="rounded-feature border border-outline-variant bg-surface-container-low p-5 sm:p-7"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Source et mise à jour</p><p className="mt-3 text-sm leading-6 text-on-surface-variant">{paroisse.source ?? "La source de cette information doit encore être documentée."}{paroisse.sourceDate ? ` (${formatDate(paroisse.sourceDate)})` : ""}</p>{paroisse.confidence !== "CONFIRMED_CURRENT" && <p className="mt-3 text-sm leading-6 text-on-surface-variant">Le rattachement est affiché à titre documentaire et doit être confirmé avant d’être présenté comme actuel.</p>}</section>
+        <section aria-labelledby="rejoindre-titre" className="bg-ciel-200 text-marine-950">
+          <div className="mx-auto grid w-full max-w-[1440px] gap-8 px-4 py-16 sm:px-8 lg:grid-cols-12 lg:items-end lg:px-12 lg:py-20">
+            <div className="lg:col-span-7">
+              <h2 id="rejoindre-titre" className="text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">Rejoindre le mouvement dans cette paroisse.</h2>
+              <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-marine-800">La pré-inscription n’active aucun compte : un responsable de la paroisse vérifie d’abord la demande.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 lg:col-span-5 lg:justify-end">
+              <Link href="/pre-inscription" className={primaryButtonClass}>
+                Demander une adhésion
+                <span className={buttonDotClass}><ArrowIcon /></span>
+              </Link>
+              <Link href={doyenneHref} className="inline-flex min-h-11 items-center font-semibold text-marine-900 underline decoration-foulard-500 decoration-2 underline-offset-[6px]">Autres paroisses du doyenné</Link>
+            </div>
           </div>
-        </div>
+        </section>
       </main>
       <PortalFooter />
     </div>

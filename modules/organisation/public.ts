@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { summarizeDirectory, type PublicDirectorySummary } from "@/lib/portal/directory";
@@ -7,39 +8,38 @@ export const DALOA_DIOCESE_ID = "diocese-daloa";
 // À invalider via revalidateTag quand l'admin pourra modifier ces données.
 export const PUBLIC_DIRECTORY_TAG = "public-directory";
 
-export async function getPublicDoyenne(id: string) {
-  return prisma.doyenne.findFirst({
+// cache (React) : generateMetadata et la page partagent la même lecture par requête.
+/** Fiche doyenné : paroisses et nombre d'équipes actives, sans aucune personne. */
+export const getPublicDoyenne = cache(async (id: string) => {
+  const doyenne = await prisma.doyenne.findFirst({
     where: { id, dioceseId: DALOA_DIOCESE_ID, isActive: true },
-    include: {
-      diocese: true,
+    select: {
+      id: true,
+      name: true,
       paroisses: {
         where: { isActive: true },
-        include: {
-          ville: true,
-          sections: {
-            where: { isActive: true },
-            include: {
-              teams: {
-                where: { isActive: true },
-                include: {
-                  leaderships: {
-                    orderBy: { pastoralYear: "desc" },
-                    include: { person: { select: { id: true, firstName: true, lastName: true, status: true } } },
-                  },
-                },
-                orderBy: { name: "asc" },
-              },
-            },
-            orderBy: { name: "asc" },
-          },
+        select: {
+          id: true,
+          name: true,
+          confidence: true,
+          ville: { select: { name: true } },
+          sections: { where: { isActive: true }, select: { _count: { select: { teams: { where: { isActive: true } } } } } },
         },
         orderBy: { name: "asc" },
       },
     },
   });
-}
+  if (!doyenne) return null;
+  return {
+    ...doyenne,
+    paroisses: doyenne.paroisses.map(({ sections, ...parish }) => ({
+      ...parish,
+      teamCount: sections.reduce((total, section) => total + section._count.teams, 0),
+    })),
+  };
+});
 
-export async function getPublicParoisse(id: string) {
+export const getPublicParoisse = cache(async (id: string) => {
   const paroisse = await prisma.paroisse.findFirst({
     where: { id, isActive: true, doyenne: { dioceseId: DALOA_DIOCESE_ID, isActive: true } },
     include: {
@@ -82,7 +82,7 @@ export async function getPublicParoisse(id: string) {
   });
 
   return { ...paroisse, activities };
-}
+});
 
 /**
  * Index léger de l'annuaire, sans équipes ni personnes : doyennés et paroisses

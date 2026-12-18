@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { matchesDirectoryQuery, normalizeSearchText, summarizeDirectory } from "../../lib/portal/directory";
+import { matchesDirectoryQuery, normalizeSearchText, plural, stripDeaneryPrefix, summarizeDirectory } from "../../lib/portal/directory";
 import { getDeaneryCover, getParishCoverPhoto } from "../../lib/portal/public-photos";
 
 const fields = { parish: "Divine Miséricorde", ville: "Bouaflé", doyenne: "Doyenné Mgr Maurice Konan Kouassi" };
@@ -23,7 +23,7 @@ test("search matches parish name, city or deanery", () => {
 
 test("deanery with a patron portrait uses the portrait", () => {
   const cover = getDeaneryCover("doyenne-doyenne-mgr-maurice-konan-kouassi", []);
-  assert.deepEqual(cover && { kind: cover.kind, alt: cover.alt }, { kind: "portrait", alt: "Portrait de Mgr Maurice Konan Kouassi" });
+  assert.deepEqual(cover && { kind: cover.kind, alt: cover.alt, subject: cover.subject }, { kind: "portrait", alt: "Portrait de Mgr Maurice Konan Kouassi", subject: "Mgr Maurice Konan Kouassi" });
 });
 
 test("deanery without portrait prefers a confirmed parish photo, else null", () => {
@@ -35,6 +35,7 @@ test("deanery without portrait prefers a confirmed parish photo, else null", () 
   assert.equal(cover?.kind, "eglise");
   assert.equal(cover?.src, getParishCoverPhoto("paroisse-doyenne-jean-paul-benoit-saint-martin"));
   assert.equal(cover?.alt, "Église de la paroisse Saint-Martin (Daloa)");
+  assert.equal(cover?.subject, "Saint-Martin");
   assert.equal(getDeaneryCover("doyenne-sans-photo", [{ id: "paroisse-inconnue", name: "Aaa", confidence: "CONFIRMED_CURRENT" }]), null);
 });
 
@@ -77,4 +78,12 @@ test("directory summary counts places and confidence levels without people", () 
   assert.equal(vide.cover, null);
   assert.deepEqual(summary.totals, { doyennes: 2, paroisses: 4, confidenceCounts: { CONFIRMED_CURRENT: 1, OFFICIAL_HISTORICAL: 0, HISTORICAL_TO_VERIFY: 3, TO_DOCUMENT: 0 } });
   assert.deepEqual(Object.keys(konan).sort(), ["confidenceCounts", "cover", "id", "name", "parishCount", "villes"]);
+});
+
+test("shared wording helpers: plural and deanery prefix", () => {
+  assert.equal(plural(1, "paroisse"), "1 paroisse");
+  assert.equal(plural(0, "équipe"), "0 équipe");
+  assert.equal(plural(3, "doyenné"), "3 doyennés");
+  assert.equal(stripDeaneryPrefix("Doyenné Louis Blé"), "Louis Blé");
+  assert.equal(stripDeaneryPrefix("Secteur pastoral"), "Secteur pastoral");
 });
