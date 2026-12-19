@@ -266,6 +266,9 @@ export type AccountWhereInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalListRelationFilter
   gradeProposalsReviewed?: Prisma.GradeProposalListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
+  authIdentities?: Prisma.AuthIdentityListRelationFilter
+  invitations?: Prisma.AccountInvitationListRelationFilter
+  invitationsSent?: Prisma.AccountInvitationListRelationFilter
 }
 
 export type AccountOrderByWithRelationInput = {
@@ -301,6 +304,9 @@ export type AccountOrderByWithRelationInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalOrderByRelationAggregateInput
   gradeProposalsReviewed?: Prisma.GradeProposalOrderByRelationAggregateInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
+  authIdentities?: Prisma.AuthIdentityOrderByRelationAggregateInput
+  invitations?: Prisma.AccountInvitationOrderByRelationAggregateInput
+  invitationsSent?: Prisma.AccountInvitationOrderByRelationAggregateInput
 }
 
 export type AccountWhereUniqueInput = Prisma.AtLeast<{
@@ -339,6 +345,9 @@ export type AccountWhereUniqueInput = Prisma.AtLeast<{
   gradeProposalsSubmitted?: Prisma.GradeProposalListRelationFilter
   gradeProposalsReviewed?: Prisma.GradeProposalListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
+  authIdentities?: Prisma.AuthIdentityListRelationFilter
+  invitations?: Prisma.AccountInvitationListRelationFilter
+  invitationsSent?: Prisma.AccountInvitationListRelationFilter
 }, "id" | "personId" | "username">
 
 export type AccountOrderByWithAggregationInput = {
@@ -403,6 +412,9 @@ export type AccountCreateInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateInput = {
@@ -437,6 +449,9 @@ export type AccountUncheckedCreateInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUpdateInput = {
@@ -471,6 +486,9 @@ export type AccountUpdateInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateInput = {
@@ -505,6 +523,9 @@ export type AccountUncheckedUpdateInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateManyInput = {
@@ -982,6 +1003,48 @@ export type AccountUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.AccountUpdateWithoutAuditLogsInput>, Prisma.AccountUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type AccountCreateNestedOneWithoutAuthIdentitiesInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutAuthIdentitiesInput, Prisma.AccountUncheckedCreateWithoutAuthIdentitiesInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutAuthIdentitiesInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountUpdateOneRequiredWithoutAuthIdentitiesNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutAuthIdentitiesInput, Prisma.AccountUncheckedCreateWithoutAuthIdentitiesInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutAuthIdentitiesInput
+  upsert?: Prisma.AccountUpsertWithoutAuthIdentitiesInput
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutAuthIdentitiesInput, Prisma.AccountUpdateWithoutAuthIdentitiesInput>, Prisma.AccountUncheckedUpdateWithoutAuthIdentitiesInput>
+}
+
+export type AccountCreateNestedOneWithoutInvitationsInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutInvitationsInput, Prisma.AccountUncheckedCreateWithoutInvitationsInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutInvitationsInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountCreateNestedOneWithoutInvitationsSentInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutInvitationsSentInput, Prisma.AccountUncheckedCreateWithoutInvitationsSentInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutInvitationsSentInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountUpdateOneRequiredWithoutInvitationsNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutInvitationsInput, Prisma.AccountUncheckedCreateWithoutInvitationsInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutInvitationsInput
+  upsert?: Prisma.AccountUpsertWithoutInvitationsInput
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutInvitationsInput, Prisma.AccountUpdateWithoutInvitationsInput>, Prisma.AccountUncheckedUpdateWithoutInvitationsInput>
+}
+
+export type AccountUpdateOneRequiredWithoutInvitationsSentNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutInvitationsSentInput, Prisma.AccountUncheckedCreateWithoutInvitationsSentInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutInvitationsSentInput
+  upsert?: Prisma.AccountUpsertWithoutInvitationsSentInput
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutInvitationsSentInput, Prisma.AccountUpdateWithoutInvitationsSentInput>, Prisma.AccountUncheckedUpdateWithoutInvitationsSentInput>
+}
+
 export type AccountCreateWithoutTeamLeadershipsCreatedInput = {
   id?: string
   username: string
@@ -1013,6 +1076,9 @@ export type AccountCreateWithoutTeamLeadershipsCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutTeamLeadershipsCreatedInput = {
@@ -1046,6 +1112,9 @@ export type AccountUncheckedCreateWithoutTeamLeadershipsCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutTeamLeadershipsCreatedInput = {
@@ -1084,6 +1153,9 @@ export type AccountCreateWithoutTeamLeadershipsUpdatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutTeamLeadershipsUpdatedInput = {
@@ -1117,6 +1189,9 @@ export type AccountUncheckedCreateWithoutTeamLeadershipsUpdatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutTeamLeadershipsUpdatedInput = {
@@ -1166,6 +1241,9 @@ export type AccountUpdateWithoutTeamLeadershipsCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutTeamLeadershipsCreatedInput = {
@@ -1199,6 +1277,9 @@ export type AccountUncheckedUpdateWithoutTeamLeadershipsCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutTeamLeadershipsUpdatedInput = {
@@ -1243,6 +1324,9 @@ export type AccountUpdateWithoutTeamLeadershipsUpdatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutTeamLeadershipsUpdatedInput = {
@@ -1276,6 +1360,9 @@ export type AccountUncheckedUpdateWithoutTeamLeadershipsUpdatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutPersonInput = {
@@ -1309,6 +1396,9 @@ export type AccountCreateWithoutPersonInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPersonInput = {
@@ -1342,6 +1432,9 @@ export type AccountUncheckedCreateWithoutPersonInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPersonInput = {
@@ -1391,6 +1484,9 @@ export type AccountUpdateWithoutPersonInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPersonInput = {
@@ -1424,6 +1520,9 @@ export type AccountUncheckedUpdateWithoutPersonInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutSessionsInput = {
@@ -1457,6 +1556,9 @@ export type AccountCreateWithoutSessionsInput = {
   teamLeadershipsUpdated?: Prisma.TeamLeadershipCreateNestedManyWithoutUpdatedByAccountInput
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutSessionsInput = {
@@ -1490,6 +1592,9 @@ export type AccountUncheckedCreateWithoutSessionsInput = {
   teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutUpdatedByAccountInput
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutSessionsInput = {
@@ -1539,6 +1644,9 @@ export type AccountUpdateWithoutSessionsInput = {
   teamLeadershipsUpdated?: Prisma.TeamLeadershipUpdateManyWithoutUpdatedByAccountNestedInput
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutSessionsInput = {
@@ -1572,6 +1680,9 @@ export type AccountUncheckedUpdateWithoutSessionsInput = {
   teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutPersonRegistryEntriesCreatedInput = {
@@ -1605,6 +1716,9 @@ export type AccountCreateWithoutPersonRegistryEntriesCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPersonRegistryEntriesCreatedInput = {
@@ -1638,6 +1752,9 @@ export type AccountUncheckedCreateWithoutPersonRegistryEntriesCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPersonRegistryEntriesCreatedInput = {
@@ -1687,6 +1804,9 @@ export type AccountUpdateWithoutPersonRegistryEntriesCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPersonRegistryEntriesCreatedInput = {
@@ -1720,6 +1840,9 @@ export type AccountUncheckedUpdateWithoutPersonRegistryEntriesCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutUserRolesInput = {
@@ -1753,6 +1876,9 @@ export type AccountCreateWithoutUserRolesInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutUserRolesInput = {
@@ -1786,6 +1912,9 @@ export type AccountUncheckedCreateWithoutUserRolesInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutUserRolesInput = {
@@ -1835,6 +1964,9 @@ export type AccountUpdateWithoutUserRolesInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutUserRolesInput = {
@@ -1868,6 +2000,9 @@ export type AccountUncheckedUpdateWithoutUserRolesInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutMandatesCreatedInput = {
@@ -1901,6 +2036,9 @@ export type AccountCreateWithoutMandatesCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutMandatesCreatedInput = {
@@ -1934,6 +2072,9 @@ export type AccountUncheckedCreateWithoutMandatesCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutMandatesCreatedInput = {
@@ -1972,6 +2113,9 @@ export type AccountCreateWithoutMandatesUpdatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutMandatesUpdatedInput = {
@@ -2005,6 +2149,9 @@ export type AccountUncheckedCreateWithoutMandatesUpdatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutMandatesUpdatedInput = {
@@ -2043,6 +2190,9 @@ export type AccountCreateWithoutMandatesValidatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutMandatesValidatedInput = {
@@ -2076,6 +2226,9 @@ export type AccountUncheckedCreateWithoutMandatesValidatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutMandatesValidatedInput = {
@@ -2125,6 +2278,9 @@ export type AccountUpdateWithoutMandatesCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutMandatesCreatedInput = {
@@ -2158,6 +2314,9 @@ export type AccountUncheckedUpdateWithoutMandatesCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutMandatesUpdatedInput = {
@@ -2202,6 +2361,9 @@ export type AccountUpdateWithoutMandatesUpdatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutMandatesUpdatedInput = {
@@ -2235,6 +2397,9 @@ export type AccountUncheckedUpdateWithoutMandatesUpdatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutMandatesValidatedInput = {
@@ -2279,6 +2444,9 @@ export type AccountUpdateWithoutMandatesValidatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutMandatesValidatedInput = {
@@ -2312,6 +2480,9 @@ export type AccountUncheckedUpdateWithoutMandatesValidatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutGradeProposalsSubmittedInput = {
@@ -2345,6 +2516,9 @@ export type AccountCreateWithoutGradeProposalsSubmittedInput = {
   teamLeadershipsUpdated?: Prisma.TeamLeadershipCreateNestedManyWithoutUpdatedByAccountInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutGradeProposalsSubmittedInput = {
@@ -2378,6 +2552,9 @@ export type AccountUncheckedCreateWithoutGradeProposalsSubmittedInput = {
   teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutUpdatedByAccountInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutGradeProposalsSubmittedInput = {
@@ -2416,6 +2593,9 @@ export type AccountCreateWithoutGradeProposalsReviewedInput = {
   teamLeadershipsUpdated?: Prisma.TeamLeadershipCreateNestedManyWithoutUpdatedByAccountInput
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutGradeProposalsReviewedInput = {
@@ -2449,6 +2629,9 @@ export type AccountUncheckedCreateWithoutGradeProposalsReviewedInput = {
   teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutUpdatedByAccountInput
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutGradeProposalsReviewedInput = {
@@ -2498,6 +2681,9 @@ export type AccountUpdateWithoutGradeProposalsSubmittedInput = {
   teamLeadershipsUpdated?: Prisma.TeamLeadershipUpdateManyWithoutUpdatedByAccountNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutGradeProposalsSubmittedInput = {
@@ -2531,6 +2717,9 @@ export type AccountUncheckedUpdateWithoutGradeProposalsSubmittedInput = {
   teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutGradeProposalsReviewedInput = {
@@ -2575,6 +2764,9 @@ export type AccountUpdateWithoutGradeProposalsReviewedInput = {
   teamLeadershipsUpdated?: Prisma.TeamLeadershipUpdateManyWithoutUpdatedByAccountNestedInput
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutGradeProposalsReviewedInput = {
@@ -2608,6 +2800,9 @@ export type AccountUncheckedUpdateWithoutGradeProposalsReviewedInput = {
   teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutPreRegistrationArbitrationsInput = {
@@ -2641,6 +2836,9 @@ export type AccountCreateWithoutPreRegistrationArbitrationsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPreRegistrationArbitrationsInput = {
@@ -2674,6 +2872,9 @@ export type AccountUncheckedCreateWithoutPreRegistrationArbitrationsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPreRegistrationArbitrationsInput = {
@@ -2712,6 +2913,9 @@ export type AccountCreateWithoutPreRegistrationReviewsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPreRegistrationReviewsInput = {
@@ -2745,6 +2949,9 @@ export type AccountUncheckedCreateWithoutPreRegistrationReviewsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPreRegistrationReviewsInput = {
@@ -2783,6 +2990,9 @@ export type AccountCreateWithoutPreRegistrationCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPreRegistrationCreatedInput = {
@@ -2816,6 +3026,9 @@ export type AccountUncheckedCreateWithoutPreRegistrationCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPreRegistrationCreatedInput = {
@@ -2865,6 +3078,9 @@ export type AccountUpdateWithoutPreRegistrationArbitrationsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPreRegistrationArbitrationsInput = {
@@ -2898,6 +3114,9 @@ export type AccountUncheckedUpdateWithoutPreRegistrationArbitrationsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutPreRegistrationReviewsInput = {
@@ -2942,6 +3161,9 @@ export type AccountUpdateWithoutPreRegistrationReviewsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPreRegistrationReviewsInput = {
@@ -2975,6 +3197,9 @@ export type AccountUncheckedUpdateWithoutPreRegistrationReviewsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutPreRegistrationCreatedInput = {
@@ -3019,6 +3244,9 @@ export type AccountUpdateWithoutPreRegistrationCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPreRegistrationCreatedInput = {
@@ -3052,6 +3280,9 @@ export type AccountUncheckedUpdateWithoutPreRegistrationCreatedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutMembershipCardsInput = {
@@ -3085,6 +3316,9 @@ export type AccountCreateWithoutMembershipCardsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutMembershipCardsInput = {
@@ -3118,6 +3352,9 @@ export type AccountUncheckedCreateWithoutMembershipCardsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutMembershipCardsInput = {
@@ -3167,6 +3404,9 @@ export type AccountUpdateWithoutMembershipCardsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutMembershipCardsInput = {
@@ -3200,6 +3440,9 @@ export type AccountUncheckedUpdateWithoutMembershipCardsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutActivityRostersFrozenInput = {
@@ -3233,6 +3476,9 @@ export type AccountCreateWithoutActivityRostersFrozenInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutActivityRostersFrozenInput = {
@@ -3266,6 +3512,9 @@ export type AccountUncheckedCreateWithoutActivityRostersFrozenInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutActivityRostersFrozenInput = {
@@ -3304,6 +3553,9 @@ export type AccountCreateWithoutActivityRostersClosedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutActivityRostersClosedInput = {
@@ -3337,6 +3589,9 @@ export type AccountUncheckedCreateWithoutActivityRostersClosedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutActivityRostersClosedInput = {
@@ -3386,6 +3641,9 @@ export type AccountUpdateWithoutActivityRostersFrozenInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutActivityRostersFrozenInput = {
@@ -3419,6 +3677,9 @@ export type AccountUncheckedUpdateWithoutActivityRostersFrozenInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutActivityRostersClosedInput = {
@@ -3463,6 +3724,9 @@ export type AccountUpdateWithoutActivityRostersClosedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutActivityRostersClosedInput = {
@@ -3496,6 +3760,9 @@ export type AccountUncheckedUpdateWithoutActivityRostersClosedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutPresencesRecordedInput = {
@@ -3529,6 +3796,9 @@ export type AccountCreateWithoutPresencesRecordedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPresencesRecordedInput = {
@@ -3562,6 +3832,9 @@ export type AccountUncheckedCreateWithoutPresencesRecordedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPresencesRecordedInput = {
@@ -3611,6 +3884,9 @@ export type AccountUpdateWithoutPresencesRecordedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPresencesRecordedInput = {
@@ -3644,6 +3920,9 @@ export type AccountUncheckedUpdateWithoutPresencesRecordedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutPaymentsRecordedInput = {
@@ -3677,6 +3956,9 @@ export type AccountCreateWithoutPaymentsRecordedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPaymentsRecordedInput = {
@@ -3710,6 +3992,9 @@ export type AccountUncheckedCreateWithoutPaymentsRecordedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPaymentsRecordedInput = {
@@ -3759,6 +4044,9 @@ export type AccountUpdateWithoutPaymentsRecordedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPaymentsRecordedInput = {
@@ -3792,6 +4080,9 @@ export type AccountUncheckedUpdateWithoutPaymentsRecordedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutTransactionsRecordedInput = {
@@ -3825,6 +4116,9 @@ export type AccountCreateWithoutTransactionsRecordedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutTransactionsRecordedInput = {
@@ -3858,6 +4152,9 @@ export type AccountUncheckedCreateWithoutTransactionsRecordedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutTransactionsRecordedInput = {
@@ -3907,6 +4204,9 @@ export type AccountUpdateWithoutTransactionsRecordedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutTransactionsRecordedInput = {
@@ -3940,6 +4240,9 @@ export type AccountUncheckedUpdateWithoutTransactionsRecordedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutDocumentsAddedInput = {
@@ -3973,6 +4276,9 @@ export type AccountCreateWithoutDocumentsAddedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutDocumentsAddedInput = {
@@ -4006,6 +4312,9 @@ export type AccountUncheckedCreateWithoutDocumentsAddedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutDocumentsAddedInput = {
@@ -4055,6 +4364,9 @@ export type AccountUpdateWithoutDocumentsAddedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutDocumentsAddedInput = {
@@ -4088,6 +4400,9 @@ export type AccountUncheckedUpdateWithoutDocumentsAddedInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutUploadedMediaInput = {
@@ -4121,6 +4436,9 @@ export type AccountCreateWithoutUploadedMediaInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutUploadedMediaInput = {
@@ -4154,6 +4472,9 @@ export type AccountUncheckedCreateWithoutUploadedMediaInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutUploadedMediaInput = {
@@ -4203,6 +4524,9 @@ export type AccountUpdateWithoutUploadedMediaInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutUploadedMediaInput = {
@@ -4236,6 +4560,9 @@ export type AccountUncheckedUpdateWithoutUploadedMediaInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutNotificationsInput = {
@@ -4269,6 +4596,9 @@ export type AccountCreateWithoutNotificationsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutNotificationsInput = {
@@ -4302,6 +4632,9 @@ export type AccountUncheckedCreateWithoutNotificationsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutNotificationsInput = {
@@ -4351,6 +4684,9 @@ export type AccountUpdateWithoutNotificationsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutNotificationsInput = {
@@ -4384,6 +4720,9 @@ export type AccountUncheckedUpdateWithoutNotificationsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutAuditLogsInput = {
@@ -4417,6 +4756,9 @@ export type AccountCreateWithoutAuditLogsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutAuditLogsInput = {
@@ -4450,6 +4792,9 @@ export type AccountUncheckedCreateWithoutAuditLogsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutAuditLogsInput = {
@@ -4499,6 +4844,9 @@ export type AccountUpdateWithoutAuditLogsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutAuditLogsInput = {
@@ -4532,6 +4880,489 @@ export type AccountUncheckedUpdateWithoutAuditLogsInput = {
   gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
   gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type AccountCreateWithoutAuthIdentitiesInput = {
+  id?: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+}
+
+export type AccountUncheckedCreateWithoutAuthIdentitiesInput = {
+  id?: string
+  personId: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateUncheckedCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type AccountCreateOrConnectWithoutAuthIdentitiesInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutAuthIdentitiesInput, Prisma.AccountUncheckedCreateWithoutAuthIdentitiesInput>
+}
+
+export type AccountUpsertWithoutAuthIdentitiesInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutAuthIdentitiesInput, Prisma.AccountUncheckedUpdateWithoutAuthIdentitiesInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutAuthIdentitiesInput, Prisma.AccountUncheckedCreateWithoutAuthIdentitiesInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutAuthIdentitiesInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutAuthIdentitiesInput, Prisma.AccountUncheckedUpdateWithoutAuthIdentitiesInput>
+}
+
+export type AccountUpdateWithoutAuthIdentitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutAuthIdentitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  personId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUncheckedUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type AccountCreateWithoutInvitationsInput = {
+  id?: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+}
+
+export type AccountUncheckedCreateWithoutInvitationsInput = {
+  id?: string
+  personId: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateUncheckedCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type AccountCreateOrConnectWithoutInvitationsInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutInvitationsInput, Prisma.AccountUncheckedCreateWithoutInvitationsInput>
+}
+
+export type AccountCreateWithoutInvitationsSentInput = {
+  id?: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+}
+
+export type AccountUncheckedCreateWithoutInvitationsSentInput = {
+  id?: string
+  personId: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateUncheckedCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+}
+
+export type AccountCreateOrConnectWithoutInvitationsSentInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutInvitationsSentInput, Prisma.AccountUncheckedCreateWithoutInvitationsSentInput>
+}
+
+export type AccountUpsertWithoutInvitationsInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutInvitationsInput, Prisma.AccountUncheckedUpdateWithoutInvitationsInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutInvitationsInput, Prisma.AccountUncheckedCreateWithoutInvitationsInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutInvitationsInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutInvitationsInput, Prisma.AccountUncheckedUpdateWithoutInvitationsInput>
+}
+
+export type AccountUpdateWithoutInvitationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutInvitationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  personId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUncheckedUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type AccountUpsertWithoutInvitationsSentInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutInvitationsSentInput, Prisma.AccountUncheckedUpdateWithoutInvitationsSentInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutInvitationsSentInput, Prisma.AccountUncheckedCreateWithoutInvitationsSentInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutInvitationsSentInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutInvitationsSentInput, Prisma.AccountUncheckedUpdateWithoutInvitationsSentInput>
+}
+
+export type AccountUpdateWithoutInvitationsSentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutInvitationsSentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  personId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUncheckedUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 
@@ -4563,6 +5394,9 @@ export type AccountCountOutputType = {
   gradeProposalsSubmitted: number
   gradeProposalsReviewed: number
   sessions: number
+  authIdentities: number
+  invitations: number
+  invitationsSent: number
 }
 
 export type AccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4589,6 +5423,9 @@ export type AccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   gradeProposalsSubmitted?: boolean | AccountCountOutputTypeCountGradeProposalsSubmittedArgs
   gradeProposalsReviewed?: boolean | AccountCountOutputTypeCountGradeProposalsReviewedArgs
   sessions?: boolean | AccountCountOutputTypeCountSessionsArgs
+  authIdentities?: boolean | AccountCountOutputTypeCountAuthIdentitiesArgs
+  invitations?: boolean | AccountCountOutputTypeCountInvitationsArgs
+  invitationsSent?: boolean | AccountCountOutputTypeCountInvitationsSentArgs
 }
 
 /**
@@ -4762,6 +5599,27 @@ export type AccountCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Type
   where?: Prisma.SessionWhereInput
 }
 
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountAuthIdentitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuthIdentityWhereInput
+}
+
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AccountInvitationWhereInput
+}
+
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountInvitationsSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AccountInvitationWhereInput
+}
+
 
 export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4796,6 +5654,9 @@ export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   gradeProposalsSubmitted?: boolean | Prisma.Account$gradeProposalsSubmittedArgs<ExtArgs>
   gradeProposalsReviewed?: boolean | Prisma.Account$gradeProposalsReviewedArgs<ExtArgs>
   sessions?: boolean | Prisma.Account$sessionsArgs<ExtArgs>
+  authIdentities?: boolean | Prisma.Account$authIdentitiesArgs<ExtArgs>
+  invitations?: boolean | Prisma.Account$invitationsArgs<ExtArgs>
+  invitationsSent?: boolean | Prisma.Account$invitationsSentArgs<ExtArgs>
   _count?: boolean | Prisma.AccountCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["account"]>
 
@@ -4860,6 +5721,9 @@ export type AccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   gradeProposalsSubmitted?: boolean | Prisma.Account$gradeProposalsSubmittedArgs<ExtArgs>
   gradeProposalsReviewed?: boolean | Prisma.Account$gradeProposalsReviewedArgs<ExtArgs>
   sessions?: boolean | Prisma.Account$sessionsArgs<ExtArgs>
+  authIdentities?: boolean | Prisma.Account$authIdentitiesArgs<ExtArgs>
+  invitations?: boolean | Prisma.Account$invitationsArgs<ExtArgs>
+  invitationsSent?: boolean | Prisma.Account$invitationsSentArgs<ExtArgs>
   _count?: boolean | Prisma.AccountCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4896,6 +5760,9 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     gradeProposalsSubmitted: Prisma.$GradeProposalPayload<ExtArgs>[]
     gradeProposalsReviewed: Prisma.$GradeProposalPayload<ExtArgs>[]
     sessions: Prisma.$SessionPayload<ExtArgs>[]
+    authIdentities: Prisma.$AuthIdentityPayload<ExtArgs>[]
+    invitations: Prisma.$AccountInvitationPayload<ExtArgs>[]
+    invitationsSent: Prisma.$AccountInvitationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -5324,6 +6191,9 @@ export interface Prisma__AccountClient<T, Null = never, ExtArgs extends runtime.
   gradeProposalsSubmitted<T extends Prisma.Account$gradeProposalsSubmittedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$gradeProposalsSubmittedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeProposalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   gradeProposalsReviewed<T extends Prisma.Account$gradeProposalsReviewedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$gradeProposalsReviewedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeProposalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.Account$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  authIdentities<T extends Prisma.Account$authIdentitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$authIdentitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthIdentityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invitations<T extends Prisma.Account$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invitationsSent<T extends Prisma.Account$invitationsSentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$invitationsSentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6311,6 +7181,78 @@ export type Account$sessionsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.SessionScalarFieldEnum | Prisma.SessionScalarFieldEnum[]
+}
+
+/**
+ * Account.authIdentities
+ */
+export type Account$authIdentitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuthIdentity
+   */
+  select?: Prisma.AuthIdentitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuthIdentity
+   */
+  omit?: Prisma.AuthIdentityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuthIdentityInclude<ExtArgs> | null
+  where?: Prisma.AuthIdentityWhereInput
+  orderBy?: Prisma.AuthIdentityOrderByWithRelationInput | Prisma.AuthIdentityOrderByWithRelationInput[]
+  cursor?: Prisma.AuthIdentityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuthIdentityScalarFieldEnum | Prisma.AuthIdentityScalarFieldEnum[]
+}
+
+/**
+ * Account.invitations
+ */
+export type Account$invitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AccountInvitation
+   */
+  select?: Prisma.AccountInvitationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AccountInvitation
+   */
+  omit?: Prisma.AccountInvitationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountInvitationInclude<ExtArgs> | null
+  where?: Prisma.AccountInvitationWhereInput
+  orderBy?: Prisma.AccountInvitationOrderByWithRelationInput | Prisma.AccountInvitationOrderByWithRelationInput[]
+  cursor?: Prisma.AccountInvitationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AccountInvitationScalarFieldEnum | Prisma.AccountInvitationScalarFieldEnum[]
+}
+
+/**
+ * Account.invitationsSent
+ */
+export type Account$invitationsSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AccountInvitation
+   */
+  select?: Prisma.AccountInvitationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AccountInvitation
+   */
+  omit?: Prisma.AccountInvitationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountInvitationInclude<ExtArgs> | null
+  where?: Prisma.AccountInvitationWhereInput
+  orderBy?: Prisma.AccountInvitationOrderByWithRelationInput | Prisma.AccountInvitationOrderByWithRelationInput[]
+  cursor?: Prisma.AccountInvitationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AccountInvitationScalarFieldEnum | Prisma.AccountInvitationScalarFieldEnum[]
 }
 
 /**

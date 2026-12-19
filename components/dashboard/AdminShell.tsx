@@ -42,6 +42,7 @@ export function AdminShell({ children, roleCode, roleLabel, scopeLabel, userName
     ...(canReadRequests ? [{ group: "Vie du mouvement", href: `/admin/demandes?role=${encodeURIComponent(roleCode)}&scopeId=${encodeURIComponent(scopeId ?? "")}`, label: "Demandes et attestations", active: pathname.startsWith("/admin/demandes") }] : []),
     ...(canReadPeople || canReadActivities ? [{ group: "Suivi", href: `/admin/statistiques?role=${encodeURIComponent(roleCode)}&scopeId=${encodeURIComponent(scopeId ?? "")}`, label: "Statistiques", active: pathname.startsWith("/admin/statistiques") }] : []),
     ...(canReadAudit ? [{ group: "Suivi", href: `/admin/audit?role=${encodeURIComponent(roleCode)}&scopeId=${encodeURIComponent(scopeId ?? "")}`, label: "Journal d’audit", active: pathname.startsWith("/admin/audit") }] : []),
+    ...(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"].includes(roleCode) ? [{ group: "Suivi", href: `/admin/acces?role=${encodeURIComponent(roleCode)}&scopeId=${encodeURIComponent(scopeId ?? "")}`, label: "Accès des responsables", active: pathname.startsWith("/admin/acces") && !pathname.startsWith("/admin/access-requests") }] : []),
     ...(roleCode === "SUPER_ADMIN" ? [{ group: "Suivi", href: "/admin/access-requests", label: "Demandes d’accès", active: pathname.startsWith("/admin/access-requests") }] : []),
   ];
   const groups = Array.from(new Set(items.map((item) => item.group)));

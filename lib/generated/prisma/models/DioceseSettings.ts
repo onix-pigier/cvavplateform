@@ -29,6 +29,7 @@ export type DioceseSettingsMinAggregateOutputType = {
   dioceseId: string | null
   logoUrl: string | null
   contactInfo: string | null
+  staffPasswordLoginDisabled: boolean | null
 }
 
 export type DioceseSettingsMaxAggregateOutputType = {
@@ -36,6 +37,7 @@ export type DioceseSettingsMaxAggregateOutputType = {
   dioceseId: string | null
   logoUrl: string | null
   contactInfo: string | null
+  staffPasswordLoginDisabled: boolean | null
 }
 
 export type DioceseSettingsCountAggregateOutputType = {
@@ -46,6 +48,9 @@ export type DioceseSettingsCountAggregateOutputType = {
   signatures: number
   documentTemplates: number
   contactInfo: number
+  allowedGoogleDomains: number
+  googleDomainRoles: number
+  staffPasswordLoginDisabled: number
   _all: number
 }
 
@@ -55,6 +60,7 @@ export type DioceseSettingsMinAggregateInputType = {
   dioceseId?: true
   logoUrl?: true
   contactInfo?: true
+  staffPasswordLoginDisabled?: true
 }
 
 export type DioceseSettingsMaxAggregateInputType = {
@@ -62,6 +68,7 @@ export type DioceseSettingsMaxAggregateInputType = {
   dioceseId?: true
   logoUrl?: true
   contactInfo?: true
+  staffPasswordLoginDisabled?: true
 }
 
 export type DioceseSettingsCountAggregateInputType = {
@@ -72,6 +79,9 @@ export type DioceseSettingsCountAggregateInputType = {
   signatures?: true
   documentTemplates?: true
   contactInfo?: true
+  allowedGoogleDomains?: true
+  googleDomainRoles?: true
+  staffPasswordLoginDisabled?: true
   _all?: true
 }
 
@@ -155,6 +165,9 @@ export type DioceseSettingsGroupByOutputType = {
   signatures: runtime.JsonValue | null
   documentTemplates: runtime.JsonValue | null
   contactInfo: string | null
+  allowedGoogleDomains: string[]
+  googleDomainRoles: string[]
+  staffPasswordLoginDisabled: boolean
   _count: DioceseSettingsCountAggregateOutputType | null
   _min: DioceseSettingsMinAggregateOutputType | null
   _max: DioceseSettingsMaxAggregateOutputType | null
@@ -186,6 +199,9 @@ export type DioceseSettingsWhereInput = {
   signatures?: Prisma.JsonNullableFilter<"DioceseSettings">
   documentTemplates?: Prisma.JsonNullableFilter<"DioceseSettings">
   contactInfo?: Prisma.StringNullableFilter<"DioceseSettings"> | string | null
+  allowedGoogleDomains?: Prisma.StringNullableListFilter<"DioceseSettings">
+  googleDomainRoles?: Prisma.StringNullableListFilter<"DioceseSettings">
+  staffPasswordLoginDisabled?: Prisma.BoolFilter<"DioceseSettings"> | boolean
   diocese?: Prisma.XOR<Prisma.DioceseScalarRelationFilter, Prisma.DioceseWhereInput>
 }
 
@@ -197,6 +213,9 @@ export type DioceseSettingsOrderByWithRelationInput = {
   signatures?: Prisma.SortOrderInput | Prisma.SortOrder
   documentTemplates?: Prisma.SortOrderInput | Prisma.SortOrder
   contactInfo?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowedGoogleDomains?: Prisma.SortOrder
+  googleDomainRoles?: Prisma.SortOrder
+  staffPasswordLoginDisabled?: Prisma.SortOrder
   diocese?: Prisma.DioceseOrderByWithRelationInput
 }
 
@@ -211,6 +230,9 @@ export type DioceseSettingsWhereUniqueInput = Prisma.AtLeast<{
   signatures?: Prisma.JsonNullableFilter<"DioceseSettings">
   documentTemplates?: Prisma.JsonNullableFilter<"DioceseSettings">
   contactInfo?: Prisma.StringNullableFilter<"DioceseSettings"> | string | null
+  allowedGoogleDomains?: Prisma.StringNullableListFilter<"DioceseSettings">
+  googleDomainRoles?: Prisma.StringNullableListFilter<"DioceseSettings">
+  staffPasswordLoginDisabled?: Prisma.BoolFilter<"DioceseSettings"> | boolean
   diocese?: Prisma.XOR<Prisma.DioceseScalarRelationFilter, Prisma.DioceseWhereInput>
 }, "id" | "dioceseId">
 
@@ -222,6 +244,9 @@ export type DioceseSettingsOrderByWithAggregationInput = {
   signatures?: Prisma.SortOrderInput | Prisma.SortOrder
   documentTemplates?: Prisma.SortOrderInput | Prisma.SortOrder
   contactInfo?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowedGoogleDomains?: Prisma.SortOrder
+  googleDomainRoles?: Prisma.SortOrder
+  staffPasswordLoginDisabled?: Prisma.SortOrder
   _count?: Prisma.DioceseSettingsCountOrderByAggregateInput
   _max?: Prisma.DioceseSettingsMaxOrderByAggregateInput
   _min?: Prisma.DioceseSettingsMinOrderByAggregateInput
@@ -238,6 +263,9 @@ export type DioceseSettingsScalarWhereWithAggregatesInput = {
   signatures?: Prisma.JsonNullableWithAggregatesFilter<"DioceseSettings">
   documentTemplates?: Prisma.JsonNullableWithAggregatesFilter<"DioceseSettings">
   contactInfo?: Prisma.StringNullableWithAggregatesFilter<"DioceseSettings"> | string | null
+  allowedGoogleDomains?: Prisma.StringNullableListFilter<"DioceseSettings">
+  googleDomainRoles?: Prisma.StringNullableListFilter<"DioceseSettings">
+  staffPasswordLoginDisabled?: Prisma.BoolWithAggregatesFilter<"DioceseSettings"> | boolean
 }
 
 export type DioceseSettingsCreateInput = {
@@ -247,6 +275,9 @@ export type DioceseSettingsCreateInput = {
   signatures?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   documentTemplates?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   contactInfo?: string | null
+  allowedGoogleDomains?: Prisma.DioceseSettingsCreateallowedGoogleDomainsInput | string[]
+  googleDomainRoles?: Prisma.DioceseSettingsCreategoogleDomainRolesInput | string[]
+  staffPasswordLoginDisabled?: boolean
   diocese: Prisma.DioceseCreateNestedOneWithoutSettingsInput
 }
 
@@ -258,6 +289,9 @@ export type DioceseSettingsUncheckedCreateInput = {
   signatures?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   documentTemplates?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   contactInfo?: string | null
+  allowedGoogleDomains?: Prisma.DioceseSettingsCreateallowedGoogleDomainsInput | string[]
+  googleDomainRoles?: Prisma.DioceseSettingsCreategoogleDomainRolesInput | string[]
+  staffPasswordLoginDisabled?: boolean
 }
 
 export type DioceseSettingsUpdateInput = {
@@ -267,6 +301,9 @@ export type DioceseSettingsUpdateInput = {
   signatures?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   documentTemplates?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   contactInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowedGoogleDomains?: Prisma.DioceseSettingsUpdateallowedGoogleDomainsInput | string[]
+  googleDomainRoles?: Prisma.DioceseSettingsUpdategoogleDomainRolesInput | string[]
+  staffPasswordLoginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   diocese?: Prisma.DioceseUpdateOneRequiredWithoutSettingsNestedInput
 }
 
@@ -278,6 +315,9 @@ export type DioceseSettingsUncheckedUpdateInput = {
   signatures?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   documentTemplates?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   contactInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowedGoogleDomains?: Prisma.DioceseSettingsUpdateallowedGoogleDomainsInput | string[]
+  googleDomainRoles?: Prisma.DioceseSettingsUpdategoogleDomainRolesInput | string[]
+  staffPasswordLoginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type DioceseSettingsCreateManyInput = {
@@ -288,6 +328,9 @@ export type DioceseSettingsCreateManyInput = {
   signatures?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   documentTemplates?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   contactInfo?: string | null
+  allowedGoogleDomains?: Prisma.DioceseSettingsCreateallowedGoogleDomainsInput | string[]
+  googleDomainRoles?: Prisma.DioceseSettingsCreategoogleDomainRolesInput | string[]
+  staffPasswordLoginDisabled?: boolean
 }
 
 export type DioceseSettingsUpdateManyMutationInput = {
@@ -297,6 +340,9 @@ export type DioceseSettingsUpdateManyMutationInput = {
   signatures?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   documentTemplates?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   contactInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowedGoogleDomains?: Prisma.DioceseSettingsUpdateallowedGoogleDomainsInput | string[]
+  googleDomainRoles?: Prisma.DioceseSettingsUpdategoogleDomainRolesInput | string[]
+  staffPasswordLoginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type DioceseSettingsUncheckedUpdateManyInput = {
@@ -307,6 +353,9 @@ export type DioceseSettingsUncheckedUpdateManyInput = {
   signatures?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   documentTemplates?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   contactInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowedGoogleDomains?: Prisma.DioceseSettingsUpdateallowedGoogleDomainsInput | string[]
+  googleDomainRoles?: Prisma.DioceseSettingsUpdategoogleDomainRolesInput | string[]
+  staffPasswordLoginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type DioceseSettingsNullableScalarRelationFilter = {
@@ -322,6 +371,9 @@ export type DioceseSettingsCountOrderByAggregateInput = {
   signatures?: Prisma.SortOrder
   documentTemplates?: Prisma.SortOrder
   contactInfo?: Prisma.SortOrder
+  allowedGoogleDomains?: Prisma.SortOrder
+  googleDomainRoles?: Prisma.SortOrder
+  staffPasswordLoginDisabled?: Prisma.SortOrder
 }
 
 export type DioceseSettingsMaxOrderByAggregateInput = {
@@ -329,6 +381,7 @@ export type DioceseSettingsMaxOrderByAggregateInput = {
   dioceseId?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   contactInfo?: Prisma.SortOrder
+  staffPasswordLoginDisabled?: Prisma.SortOrder
 }
 
 export type DioceseSettingsMinOrderByAggregateInput = {
@@ -336,6 +389,7 @@ export type DioceseSettingsMinOrderByAggregateInput = {
   dioceseId?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   contactInfo?: Prisma.SortOrder
+  staffPasswordLoginDisabled?: Prisma.SortOrder
 }
 
 export type DioceseSettingsCreateNestedOneWithoutDioceseInput = {
@@ -370,6 +424,24 @@ export type DioceseSettingsUncheckedUpdateOneWithoutDioceseNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DioceseSettingsUpdateToOneWithWhereWithoutDioceseInput, Prisma.DioceseSettingsUpdateWithoutDioceseInput>, Prisma.DioceseSettingsUncheckedUpdateWithoutDioceseInput>
 }
 
+export type DioceseSettingsCreateallowedGoogleDomainsInput = {
+  set: string[]
+}
+
+export type DioceseSettingsCreategoogleDomainRolesInput = {
+  set: string[]
+}
+
+export type DioceseSettingsUpdateallowedGoogleDomainsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type DioceseSettingsUpdategoogleDomainRolesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type DioceseSettingsCreateWithoutDioceseInput = {
   id?: string
   logoUrl?: string | null
@@ -377,6 +449,9 @@ export type DioceseSettingsCreateWithoutDioceseInput = {
   signatures?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   documentTemplates?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   contactInfo?: string | null
+  allowedGoogleDomains?: Prisma.DioceseSettingsCreateallowedGoogleDomainsInput | string[]
+  googleDomainRoles?: Prisma.DioceseSettingsCreategoogleDomainRolesInput | string[]
+  staffPasswordLoginDisabled?: boolean
 }
 
 export type DioceseSettingsUncheckedCreateWithoutDioceseInput = {
@@ -386,6 +461,9 @@ export type DioceseSettingsUncheckedCreateWithoutDioceseInput = {
   signatures?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   documentTemplates?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   contactInfo?: string | null
+  allowedGoogleDomains?: Prisma.DioceseSettingsCreateallowedGoogleDomainsInput | string[]
+  googleDomainRoles?: Prisma.DioceseSettingsCreategoogleDomainRolesInput | string[]
+  staffPasswordLoginDisabled?: boolean
 }
 
 export type DioceseSettingsCreateOrConnectWithoutDioceseInput = {
@@ -411,6 +489,9 @@ export type DioceseSettingsUpdateWithoutDioceseInput = {
   signatures?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   documentTemplates?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   contactInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowedGoogleDomains?: Prisma.DioceseSettingsUpdateallowedGoogleDomainsInput | string[]
+  googleDomainRoles?: Prisma.DioceseSettingsUpdategoogleDomainRolesInput | string[]
+  staffPasswordLoginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type DioceseSettingsUncheckedUpdateWithoutDioceseInput = {
@@ -420,6 +501,9 @@ export type DioceseSettingsUncheckedUpdateWithoutDioceseInput = {
   signatures?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   documentTemplates?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   contactInfo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowedGoogleDomains?: Prisma.DioceseSettingsUpdateallowedGoogleDomainsInput | string[]
+  googleDomainRoles?: Prisma.DioceseSettingsUpdategoogleDomainRolesInput | string[]
+  staffPasswordLoginDisabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -432,6 +516,9 @@ export type DioceseSettingsSelect<ExtArgs extends runtime.Types.Extensions.Inter
   signatures?: boolean
   documentTemplates?: boolean
   contactInfo?: boolean
+  allowedGoogleDomains?: boolean
+  googleDomainRoles?: boolean
+  staffPasswordLoginDisabled?: boolean
   diocese?: boolean | Prisma.DioceseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dioceseSettings"]>
 
@@ -443,6 +530,9 @@ export type DioceseSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   signatures?: boolean
   documentTemplates?: boolean
   contactInfo?: boolean
+  allowedGoogleDomains?: boolean
+  googleDomainRoles?: boolean
+  staffPasswordLoginDisabled?: boolean
   diocese?: boolean | Prisma.DioceseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dioceseSettings"]>
 
@@ -454,6 +544,9 @@ export type DioceseSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   signatures?: boolean
   documentTemplates?: boolean
   contactInfo?: boolean
+  allowedGoogleDomains?: boolean
+  googleDomainRoles?: boolean
+  staffPasswordLoginDisabled?: boolean
   diocese?: boolean | Prisma.DioceseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dioceseSettings"]>
 
@@ -465,9 +558,12 @@ export type DioceseSettingsSelectScalar = {
   signatures?: boolean
   documentTemplates?: boolean
   contactInfo?: boolean
+  allowedGoogleDomains?: boolean
+  googleDomainRoles?: boolean
+  staffPasswordLoginDisabled?: boolean
 }
 
-export type DioceseSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "dioceseId" | "logoUrl" | "colors" | "signatures" | "documentTemplates" | "contactInfo", ExtArgs["result"]["dioceseSettings"]>
+export type DioceseSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "dioceseId" | "logoUrl" | "colors" | "signatures" | "documentTemplates" | "contactInfo" | "allowedGoogleDomains" | "googleDomainRoles" | "staffPasswordLoginDisabled", ExtArgs["result"]["dioceseSettings"]>
 export type DioceseSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   diocese?: boolean | Prisma.DioceseDefaultArgs<ExtArgs>
 }
@@ -491,6 +587,18 @@ export type $DioceseSettingsPayload<ExtArgs extends runtime.Types.Extensions.Int
     signatures: runtime.JsonValue | null
     documentTemplates: runtime.JsonValue | null
     contactInfo: string | null
+    /**
+     * Domaines Google acceptés (ex. diocesedaloa.org). Vide : tout compte Google vérifié.
+     */
+    allowedGoogleDomains: string[]
+    /**
+     * Rôles auxquels la restriction de domaine s'applique (jamais CHEF : décision du 18 déc. 2026).
+     */
+    googleDomainRoles: string[]
+    /**
+     * Une fois tous les responsables liés à Google : refuse le mot de passe pour l'encadrement.
+     */
+    staffPasswordLoginDisabled: boolean
   }, ExtArgs["result"]["dioceseSettings"]>
   composites: {}
 }
@@ -922,6 +1030,9 @@ export interface DioceseSettingsFieldRefs {
   readonly signatures: Prisma.FieldRef<"DioceseSettings", 'Json'>
   readonly documentTemplates: Prisma.FieldRef<"DioceseSettings", 'Json'>
   readonly contactInfo: Prisma.FieldRef<"DioceseSettings", 'String'>
+  readonly allowedGoogleDomains: Prisma.FieldRef<"DioceseSettings", 'String[]'>
+  readonly googleDomainRoles: Prisma.FieldRef<"DioceseSettings", 'String[]'>
+  readonly staffPasswordLoginDisabled: Prisma.FieldRef<"DioceseSettings", 'Boolean'>
 }
     
 

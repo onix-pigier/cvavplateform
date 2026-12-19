@@ -485,6 +485,9 @@ model Account {
   gradeProposalsSubmitted      GradeProposal[]        @relation("GradeProposalCreator")
   gradeProposalsReviewed       GradeProposal[]        @relation("GradeProposalReviewer")
   sessions                     Session[]
+  authIdentities               AuthIdentity[]
+  invitations                  AccountInvitation[]    @relation("InvitationTarget")
+  invitationsSent              AccountInvitation[]    @relation("InvitationSender")
 
   @@map("accounts")
 }
@@ -1312,6 +1315,12 @@ model DioceseSettings {
   signatures        Json?
   documentTemplates Json?
   contactInfo       String?
+  /// Domaines Google acceptés (ex. diocesedaloa.org). Vide : tout compte Google vérifié.
+  allowedGoogleDomains String[] @default([])
+  /// Rôles auxquels la restriction de domaine s'applique (jamais CHEF : décision du 18 déc. 2026).
+  googleDomainRoles    String[] @default([])
+  /// Une fois tous les responsables liés à Google : refuse le mot de passe pour l'encadrement.
+  staffPasswordLoginDisabled Boolean @default(false)
 
   @@map("diocese_settings")
 }
@@ -1474,4 +1483,42 @@ model ActivityParticipant {
   @@index([activityId, sectionId])
   @@index([activityId, teamId])
   @@map("activity_participants")
+}
+
+/// Identité externe liée à un compte. La correspondance se fait sur `subject`
+/// (le `sub` Google, stable), jamais sur l'e-mail.
+model AuthIdentity {
+  id          String    @id @default(uuid())
+  provider    String
+  subject     String
+  accountId   String
+  account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  /// E-mail vérifié au moment de la liaison (information, pas clé de connexion).
+  emailAtLink String
+  linkedAt    DateTime  @default(now())
+  lastUsedAt  DateTime?
+
+  @@unique([provider, subject])
+  @@unique([accountId, provider])
+  @@map("auth_identities")
+}
+
+/// Invitation à lier un compte Google à un compte existant. Seule l'empreinte
+/// du jeton est stockée ; usage unique, 72 h.
+model AccountInvitation {
+  id                 String    @id @default(uuid())
+  accountId          String
+  account            Account   @relation("InvitationTarget", fields: [accountId], references: [id], onDelete: Cascade)
+  /// E-mail Google attendu, en minuscules.
+  email              String
+  tokenHash          String    @unique
+  createdByAccountId String
+  createdBy          Account   @relation("InvitationSender", fields: [createdByAccountId], references: [id])
+  createdAt          DateTime  @default(now())
+  expiresAt          DateTime
+  consumedAt         DateTime?
+  revokedAt          DateTime?
+
+  @@index([accountId])
+  @@map("account_invitations")
 }
