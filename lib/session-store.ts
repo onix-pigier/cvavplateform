@@ -1,0 +1,46 @@
+import { prisma } from "@/lib/prisma";
+import { hashSessionToken } from "@/lib/session-policy";
+
+// Validation d'une session à partir de son jeton brut, sans next/headers :
+// utilisée par lib/auth.ts (pages, actions, API) et par proxy.ts.
+
+export type SessionKindName = "STANDARD" | "PASSWORD_CHANGE";
+
+/** Session valide en base pour ce jeton, ou null (absente, expirée, révoquée, compte ou personne inactifs). */
+export async function findValidSessionByToken(token: string | undefined, kind: SessionKindName) {
+  if (!token) return null;
+  const session = await prisma.session.findUnique({
+    where: { tokenHash: hashSessionToken(token) },
+    select: {
+      id: true,
+      accountId: true,
+      kind: true,
+      method: true,
+      sessionVersion: true,
+      lastSeenAt: true,
+      expiresAt: true,
+      absoluteExpiresAt: true,
+      revokedAt: true,
+      account: { select: { status: true, sessionVersion: true, passwordChangeRequired: true, person: { select: { status: true } } } },
+    },
+  });
+  const now = new Date();
+  if (!session || session.kind !== kind || session.revokedAt) return null;
+  if (session.expiresAt <= now || session.absoluteExpiresAt <= now) return null;
+  const { account } = session;
+  if (account.status !== "ACTIVE" || account.person.status !== "ACTIVE") return null;
+  if (account.sessionVersion !== session.sessionVersion) return null;
+  return session;
+}
+
+/** Codes des rôles en vigueur pour une session standard valide, ou null si la session n'est pas utilisable. */
+export async function activeRoleCodesForToken(token: string | undefined): Promise<string[] | null> {
+  const session = await findValidSessionByToken(token, "STANDARD");
+  if (!session || session.account.passwordChangeRequired) return null;
+  const now = new Date();
+  const roles = await prisma.userRole.findMany({
+    where: { accountId: session.accountId, startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] },
+    select: { role: { select: { code: true } } },
+  });
+  return roles.map((item) => item.role.code);
+}
