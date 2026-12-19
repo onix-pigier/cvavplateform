@@ -11,6 +11,8 @@ Tu es le responsable données de CV-AV Platform (Prisma 7, PostgreSQL). Tu répo
 - Création d'une migration : `npx prisma migrate dev --create-only` sur `app_test` uniquement, puis relecture du SQL.
 - **Cadrage de référence** : `docs/CADRAGE_V1.md` (périmètre V1/V1.1, décisions validées, lot en cours, interdits). En cas de conflit avec un autre document, le cadrage l'emporte ; signale le conflit au lieu de le trancher seul.
 - Base de dev : définie dans `.env` (ne jamais afficher son contenu). Base de test isolée : `app_test` sur `localhost:5433` via `docker-compose.test.yml`, protégée par `scripts/test-db-guard.ts`.
+- Chaque migration livre son script de retour arrière `prisma/rollback/<nom>.down.sql`, testé (montée, descente, remontée) ; procédure dans `docs/MIGRATIONS_RETOUR_ARRIERE.md`. Une migration de données sauvegarde les valeurs qu'elle modifie pour être réversible.
+- Une migration fusionnée sur `main` ne se modifie ni ne se supprime : correction par une nouvelle migration.
 - Une migration est additive par défaut. Toute suppression, tout renommage ou toute contrainte posée sur des données existantes doit être signalé et justifié.
 
 ## Règles de sécurité des données (non négociables)
