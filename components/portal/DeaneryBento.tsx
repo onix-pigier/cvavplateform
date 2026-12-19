@@ -1,6 +1,9 @@
 "use client";
 
 import Image from "next/image";
+// Portraits des doyennés : 4 fichiers de 13 à 25 Ko, servis tels quels et chargés
+// d'emblée. En chargement différé, Chrome laissait leurs requêtes en suspens
+// sous la ligne de flottaison (test « requêtes jamais terminées » instable).
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { DataConfidence } from "@/lib/generated/prisma/enums";
@@ -244,7 +247,7 @@ export function DeaneryBento({
           return (
             <Link key={doyenne.id} {...common} className={`${base} min-h-[19rem] lg:min-h-0 ${portraitGrounds[index % portraitGrounds.length]}`}>
               <div className="relative mt-4 h-40 shrink-0 lg:h-[48%]">
-                <Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 1024px) 50vw, 25vw" className="tuile-photo object-contain object-bottom mix-blend-multiply" />
+                <Image src={cover.src} alt={cover.alt} fill unoptimized loading="eager" sizes="(max-width: 1024px) 50vw, 25vw" className="tuile-photo object-contain object-bottom mix-blend-multiply" />
               </div>
               <div className="mt-auto p-4 pb-[72px] sm:p-5 sm:pb-[76px] lg:pb-5 lg:pr-[84px]">
                 <TileText doyenne={doyenne} level={tileLevel} clamp />
@@ -258,7 +261,7 @@ export function DeaneryBento({
           return (
             <Link key={doyenne.id} {...common} className={`${base} min-h-[15rem] lg:min-h-0 lg:flex-row ${portraitGrounds[index % portraitGrounds.length]}`}>
               <div className="relative ml-4 mt-4 h-24 w-24 shrink-0 lg:ml-2 lg:mt-3 lg:h-auto lg:w-[28%]">
-                <Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 1024px) 96px, 10vw" className="tuile-photo object-contain object-left-bottom mix-blend-multiply lg:object-bottom" />
+                <Image src={cover.src} alt={cover.alt} fill unoptimized loading="eager" sizes="(max-width: 1024px) 96px, 10vw" className="tuile-photo object-contain object-left-bottom mix-blend-multiply lg:object-bottom" />
               </div>
               <div className="mt-auto p-4 pb-[70px] lg:pb-4 lg:pl-2 lg:pr-[80px]">
                 <TileText doyenne={doyenne} level={tileLevel} clamp />
