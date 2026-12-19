@@ -1,18 +1,36 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { activeRoleCodesForToken } from "@/lib/session-store";
 
-// proxy.ts (Next 16, ex-middleware) : redirection OPTIMISTE uniquement.
+// proxy.ts (Next 16, ex-middleware, runtime Node).
 //
-// Les cookies de session sont opaques : le proxy ne voit que leur présence.
-// Le contrôle réel (session valide en base, rôle, périmètre) est fait côté
-// serveur : layouts app/admin, app/militant, app/espace, app/ecrans, puis
-// getSession() + authorize() dans chaque page, server action et route API.
+// Partout : redirection selon la présence des cookies opaques.
+// /admin et /ecrans : session et rôle vérifiés en base ici, pour répondre par
+// une vraie redirection HTTP. Les layouts de ces espaces sont rendus en flux
+// (app/loading.tsx) : une redirection depuis le layout arrive après un statut
+// 200, et les pages statiques de /ecrans seraient déjà envoyées.
+// Le périmètre reste vérifié par getSession() + authorize() dans chaque page,
+// server action et route API.
 
 const PRODUCTION = process.env.NODE_ENV === "production";
 const SESSION_COOKIE = PRODUCTION ? "__Host-cvav_session" : "cvav_session";
 const PASSWORD_CHANGE_COOKIE = PRODUCTION ? "__Host-cvav_setup" : "cvav_setup";
 
-export function proxy(req: NextRequest) {
-  const { pathname, search } = req.nextUrl;
+// Mêmes listes que app/admin/layout.tsx et app/ecrans/layout.tsx.
+const ADMIN_AREA_ROLES = new Set(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE", "CHEF", "AUMONIER_DIOCESE", "AUMONIER_DOYENNE", "AUMONIER_PAROISSE"]);
+const SCREENS_ROLES = new Set(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"]);
+
+function isUnder(pathname: string, prefix: string) {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+function loginRedirect(req: NextRequest) {
+  const loginUrl = new URL("/login", req.url);
+  loginUrl.searchParams.set("next", `${req.nextUrl.pathname}${req.nextUrl.search}`);
+  return NextResponse.redirect(loginUrl);
+}
+
+export async function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
   const hasSession = req.cookies.has(SESSION_COOKIE);
   const hasPasswordChange = req.cookies.has(PASSWORD_CHANGE_COOKIE);
   const isPasswordChangeRoute = pathname === "/change-password";
@@ -26,11 +44,16 @@ export function proxy(req: NextRequest) {
   }
   if (isPasswordChangeRoute) return NextResponse.redirect(new URL(hasSession ? "/espace" : "/login", req.url));
 
-  const isPrivatePage = ["/admin", "/militant", "/espace", "/ecrans"].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
-  if (isPrivatePage && !hasSession) {
-    const loginUrl = new URL("/login", req.url);
-    loginUrl.searchParams.set("next", `${pathname}${search}`);
-    return NextResponse.redirect(loginUrl);
+  const isPrivatePage = ["/admin", "/militant", "/espace", "/ecrans"].some((prefix) => isUnder(pathname, prefix));
+  if (isPrivatePage && !hasSession) return loginRedirect(req);
+
+  const guarded = isUnder(pathname, "/admin") ? ADMIN_AREA_ROLES : isUnder(pathname, "/ecrans") ? SCREENS_ROLES : null;
+  if (guarded) {
+    const roles = await activeRoleCodesForToken(req.cookies.get(SESSION_COOKIE)?.value);
+    if (!roles) return loginRedirect(req);
+    if (!roles.some((role) => guarded.has(role))) {
+      return NextResponse.redirect(new URL(guarded === SCREENS_ROLES ? "/espace" : "/militant/dashboard", req.url));
+    }
   }
 
   return NextResponse.next();

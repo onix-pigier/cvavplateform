@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import type { AuthMethod } from "@/lib/generated/prisma/enums";
 import { PASSWORD_CHANGE_MS, TOUCH_INTERVAL_MS, describeDevice, hashSessionToken, sessionLifetimes } from "@/lib/session-policy";
+import { findValidSessionByToken, type SessionKindName } from "@/lib/session-store";
 
 export { describeDevice, hashSessionToken, sessionLifetimes };
 
@@ -182,31 +183,8 @@ export async function createPasswordChangeSession(accountId: string): Promise<vo
 // Lecture
 // ----------------------------------------------------------------------------
 
-async function findValidSession(cookieName: string, kind: "STANDARD" | "PASSWORD_CHANGE") {
-  const token = (await cookies()).get(cookieName)?.value;
-  if (!token) return null;
-  const session = await prisma.session.findUnique({
-    where: { tokenHash: hashSessionToken(token) },
-    select: {
-      id: true,
-      accountId: true,
-      kind: true,
-      method: true,
-      sessionVersion: true,
-      lastSeenAt: true,
-      expiresAt: true,
-      absoluteExpiresAt: true,
-      revokedAt: true,
-      account: { select: { status: true, sessionVersion: true, passwordChangeRequired: true, person: { select: { status: true } } } },
-    },
-  });
-  const now = new Date();
-  if (!session || session.kind !== kind || session.revokedAt) return null;
-  if (session.expiresAt <= now || session.absoluteExpiresAt <= now) return null;
-  const { account } = session;
-  if (account.status !== "ACTIVE" || account.person.status !== "ACTIVE") return null;
-  if (account.sessionVersion !== session.sessionVersion) return null;
-  return session;
+async function findValidSession(cookieName: string, kind: SessionKindName) {
+  return findValidSessionByToken((await cookies()).get(cookieName)?.value, kind);
 }
 
 /** Session applicative courante, ou null (absente, expirée, révoquée, compte inactif). */
