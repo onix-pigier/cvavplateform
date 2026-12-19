@@ -144,7 +144,7 @@ async function main() {
       { name: "Divine Miséricorde", ville: "Bouaflé", confidence: "HISTORICAL_TO_VERIFY", source: "Données historiques liées au secteur Mgr Maurice Konan Kouassi — à recouper" },
       { name:"Sainte-Joséphine Bakhita", ville: "Bozi", confidence: "HISTORICAL_TO_VERIFY", source: "Données historiques liées au secteur Mgr Maurice Konan Kouassi — à recouper" },
       // Rattachement confirmé par l'équipe CV-AV le 2026-12-18 (était aussi listée, à tort, dans le doyenné Jean-Paul Benoît).
-      { id: "paroisse-doyenne-mgr-maurice-konan-kouassi-saint-jean", name: "Saint-Jean", ville: "Gonaté", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Jean de Gonaté ; rattachement au doyenné Mgr Maurice Konan Kouassi confirmé par l'équipe CV-AV (2026-12-18)", sourceDate: "2026-12-18" },
+      { id: "paroisse-doyenne-mgr-maurice-konan-kouassi-saint-jean", name: "Saint-Jean", ville: "Gonaté", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Jean de Gonaté ; rattachement au doyenné Mgr Maurice Konan Kouassi confirmé par l'équipe CV-AV", sourceDate: "2026-12-18" },
     ],
     "Doyenné Mgr Pierre Rouanet": [
       { name: "Saint-Matthieu", ville: "Sucrivoire", confidence: "HISTORICAL_TO_VERIFY", source: "Ancien secteur Mgr Rouanet, annuaire diocésain — rattachement 2026 à confirmer" },
