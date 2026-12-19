@@ -37,7 +37,7 @@ C'est le seul portail qui rattache le mouvement CV-AV à son territoire réel : 
 
 ## Capabilities and Constraints
 
-- Stack : Next.js 16 (App Router), React, Tailwind, Prisma / PostgreSQL. Les tokens Tailwind existants (`primary`, `surface-container-*`, `on-surface-variant`…) sont utilisés par tout l'espace privé et ne doivent pas être renommés.
+- Stack : Next.js 16 (App Router), React, Tailwind, Prisma / PostgreSQL. Les tokens Tailwind existants (`primary`, `surface-container-*`, `on-surface-variant`…) sont utilisés par tout l'espace privé : on ne les renomme pas au fil de l'eau. Leur remplacement par des tokens OKLCH (Tailwind v4) est prévu en une seule fois au lot 2 du cadrage (`docs/CADRAGE_V1.md`).
 - Organisation : diocèse → doyenné → paroisse → section → équipe. Données publiques issues du référentiel, avec un niveau de confiance par paroisse.
 - **Grades militants** (repères d'âge par défaut, reconfigurables ; privé, jamais affiché sur le portail public) : Benjamin (5–8 ans), Cadet (9–11 ans), Aîné (12–15 ans), Meneur (dès 15 ans, choisi par ses pairs). Les grades sont distincts des fonctions de chef ; un grade ne donne pas d'accès d'administration.
 - **Types d'activités** du référentiel : Réunion, Camp, Formation, Retraite, Sortie, Action sociale, Compétition, Animation, Pèlerinage, Cérémonie.

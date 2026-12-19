@@ -46,6 +46,17 @@ async function shot(page: Page, name: string, device = "mobile") {
   await page.screenshot({ path: `${shots}/${device}-${name}.png`, fullPage: true });
 }
 
+// Dates relatives au jour du test : une date fixe rend le test faux dès qu'elle est passée.
+const pad = (value: number) => String(value).padStart(2, "0");
+const isoDay = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const activityDay = new Date();
+activityDay.setDate(activityDay.getDate() + 7);
+const periodFrom = new Date(activityDay);
+periodFrom.setDate(periodFrom.getDate() - 14);
+const periodTo = new Date(activityDay);
+periodTo.setDate(periodTo.getDate() + 14);
+const justification = "Empêchement familial, prévenu la veille";
+
 test("un chef planifie, inscrit, gèle, pointe et clôture une activité depuis un mobile 360 px", async ({ page }) => {
   test.setTimeout(240_000);
   const { rows: [target] } = await db.query(`SELECT p."firstName", p."lastName" FROM accounts a JOIN persons p ON p.id = a."personId" WHERE a.username = $1`, ["test-target-militant"]);
@@ -77,8 +88,8 @@ test("un chef planifie, inscrit, gèle, pointe et clôture une activité depuis 
   await page.getByLabel("Type").selectOption({ label: "Réunion" });
   await page.getByLabel("Participants attendus").selectOption("EXPLICIT");
   await page.getByLabel(/Lieu/).fill("Salle paroissiale");
-  await page.getByLabel("Début").fill("2026-12-20T09:00");
-  await page.getByLabel("Fin").fill("2026-12-20T11:00");
+  await page.getByLabel("Début").fill(`${isoDay(activityDay)}T09:00`);
+  await page.getByLabel("Fin").fill(`${isoDay(activityDay)}T11:00`);
   await expectNoHorizontalOverflow(page, "planification");
   await shot(page, "02-planification");
   await page.getByRole("button", { name: "Créer l’activité" }).click();
@@ -137,13 +148,13 @@ test("un chef planifie, inscrit, gèle, pointe et clôture une activité depuis 
   await statusGroup.getByText("Excusé", { exact: true }).click();
   const save = page.getByRole("button", { name: `Enregistrer le pointage de ${fullName}` });
   await expect(save).toBeDisabled();
-  await page.getByRole("textbox", { name: `Justification de ${fullName}` }).fill("Malade, prévenu la veille");
+  await page.getByRole("textbox", { name: `Justification de ${fullName}` }).fill(justification);
   await save.click();
   await expect(saved).toHaveText(`Pointage enregistré. ${fullName} : Excusé.`);
   await expect(save).toHaveCount(0);
   const presenceQuery = `SELECT status, present, justification FROM presences WHERE "activityId"=$1`;
   const { rows: [excused] } = await db.query(presenceQuery, [activityId]);
-  expect(excused).toMatchObject({ status: "EXCUSED", present: false, justification: "Malade, prévenu la veille" });
+  expect(excused).toMatchObject({ status: "EXCUSED", present: false, justification });
   await expectNoHorizontalOverflow(page, "pointage excusé");
   await shot(page, "07-pointage-excuse");
 
@@ -176,7 +187,7 @@ test("un chef planifie, inscrit, gèle, pointe et clôture une activité depuis 
   await shot(page, "10-cloturee");
 
   // 8. Registre : cartes à 360 px, table à 1280 px (période couvrant l’activité future).
-  await page.goto(`${baseUrl}/admin/activites?${roleQuery}&period=custom&from=2026-12-01&to=2026-12-31`);
+  await page.goto(`${baseUrl}/admin/activites?${roleQuery}&period=custom&from=${isoDay(periodFrom)}&to=${isoDay(periodTo)}`);
   await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
   await expect(page.getByRole("table")).toBeHidden();
   await expectNoHorizontalOverflow(page, "registre cartes");

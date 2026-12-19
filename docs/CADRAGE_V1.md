@@ -1,0 +1,79 @@
+# Cadrage V1 — CV-AV Platform
+
+Référence unique pour le périmètre, les décisions et l'ordre de travail. En cas de conflit avec un autre document du dépôt, ce cadrage l'emporte : signaler le conflit, ne pas le trancher seul.
+
+Mis à jour le 19 décembre 2026. Document de travail complet (avec justifications) : artefact « CVAV Platform — Cadrage MVP, refonte frontend et sécurité ».
+
+## 1. Objectif
+
+Ouvrir un **pilote** sur 1 doyenné et 2 à 3 paroisses, avec 4 parcours complets, testés de bout en bout, sur un socle d'accès sécurisé. Mieux vaut décaler le pilote que couper dans la sécurité.
+
+## 2. Périmètre
+
+| Fonction | Version |
+| --- | --- |
+| P0 Annuaire public (accueil, doyennés, paroisses, recherche) | V1 |
+| P1 Accès : nomination, invitation, connexion Google, accès de secours des chefs | V1, préalable à tout le reste |
+| P2 Pré-inscription → doublons → décision → compte militant → première connexion | V1, **priorité métier n° 1** |
+| P3 Activité → roster → appel mobile → clôture → audit | V1, **priorité métier n° 1** |
+| Espace militant, tableaux de bord par rôle | V1, première coupe si le planning glisse |
+| Demandes d'attestation (validation à deux niveaux, PDF, numéro + QR, vérification, révocation) | **V1.1** |
+| Demandes de cérémonie (sessions, candidats, avis spirituel) | **V1.1** |
+| Récupération d'accès autonome des militants, notifications e-mail | V1.1 |
+| Cotisations et paiements, médias (upload), documents, exports | V1.2 |
+| Propositions de grade, statistiques par doyenné, ouverture aux 9 doyennés | V1.3 |
+| NFC, fiche sanitaire, pèlerinage, SMS | Extensions, sous conditions |
+
+Règle : aucun travail V1.1 avant que les critères de sortie V1 soient tous cochés. Les modèles V1.1 restent en base ; leurs routes et écrans sont désactivés en V1 (« bientôt disponible »).
+
+## 3. Décisions validées
+
+| Date | Décision |
+| --- | --- |
+| 17 déc. | Attestations et cérémonies en V1.1, sans retarder pré-inscriptions et présence terrain |
+| 17 déc. | Accès de secours pour les chefs sans Google : individuel, permissions limitées, traçabilité complète |
+| 17 déc. | Illustrations au trait fin monochrome, aplats sobres, jamais de cartoon |
+| 17 déc. | Photos réelles seulement si disponibles et autorisées ; consentement des responsables légaux pour tout mineur identifiable ; visuel de remplacement partout ; aucune ressource supposée disponible |
+| 18 déc. | Restriction de domaine Google configurable par l'administration, par rôle ; les chefs sans adresse institutionnelle ne sont pas exclus |
+| 18 déc. | Hébergement géré par Césario, hors du flux de travail des agents ; le code reste portable (variables d'environnement) |
+| 18 déc. | Typographie : **Manrope** (interface), **Source Serif 4** (titres institutionnels), au lot 2 |
+| 18 déc. | Portail public : direction « chaleureuse, photo d'abord » décrite dans `DESIGN.md` (hero « L'album », bento des doyennés) |
+| 18 déc. | Stabiliser l'existant avant toute nouvelle fonctionnalité ; aucun reset ni réécriture d'architecture |
+
+## 4. Accès et sécurité (lot 1)
+
+- **Brique** : Arctic (client OAuth Google, PKCE, `state`, `nonce`) + jose (vérification de l'ID token : JWKS, `iss`, `aud`, `exp`, `nonce`, `email_verified`). Pas d'Auth.js ni de Better Auth.
+- **Politique** : SUPER_ADMIN, ADMIN_*, AUMONIER_* → Google uniquement. CHEF → Google, sinon accès de secours. MILITANT → identifiant + mot de passe (inchangé).
+- **Liaison sur invitation** : `AccountInvitation` (jeton 32 octets haché, 72 h, usage unique) → connexion Google → `AuthIdentity(provider, subject, accountId)`. Correspondance ensuite sur `sub`, jamais sur l'e-mail. `sub` inconnu → refus générique, aucune création de compte.
+- **Restriction de domaine** : `DioceseSettings.allowedGoogleDomains`, vide par défaut, applicable par rôle ; modification audité et sous re-authentification.
+- **Sessions** : table `Session` à identifiant opaque (seul le haché est stocké), cookie `__Host-cvav_session`, expiration glissante (12 h encadrement, 7 j militants), révocation au changement de rôle, suspension ou fin de mandat ; « Mes appareils » et « Déconnecter partout ».
+- **Accès de secours des chefs** : code nominatif haché, délivré par l'admin de paroisse du chef (re-authentification < 15 min, motif obligatoire), valable 30 j au plus, sessions de 4 h ; rôle réduit `CHEF_TERRAIN` (activités de son équipe, appel, clôture ; rien d'autre) ; audit de chaque délivrance, connexion et action ; révoqué à la première liaison Google.
+- **Qui nomme qui** : SUPER_ADMIN → ADMIN_DOYENNE, AUMONIER_DIOCESE, AUMONIER_DOYENNE ; ADMIN_DOYENNE → ADMIN_PAROISSE, AUMONIER_PAROISSE (son doyenné) ; ADMIN_PAROISSE → CHEF (sa paroisse). Jamais soi-même, jamais un niveau égal ou supérieur.
+- **Transversal** : `proxy.ts` (redirection optimiste seulement) ; couche `server-only` `requireSession()` + `authorize()` dans chaque server action et route ; CSP à nonce ; limitation de débit partagée avant tout multi-instance ; Turnstile sur pré-inscription et contact ; audit obligatoire des événements d'accès.
+
+## 5. Lots et état au 19 décembre 2026
+
+| Lot | Contenu | État |
+| --- | --- | --- |
+| 0. Stabilisation | Commits propres, sauvegarde, `main` compilable, cadrage dans le dépôt, CI | En cours : CI et vérification de la base manquantes |
+| 1. Accès et sécurité | Section 4 | Commencé : limitation des tentatives, IP client derrière proxy, redirection par rôle, `/ecrans` réservé aux admins |
+| 2. Design system | Tailwind v4 + tokens OKLCH, Manrope + Source Serif 4, `components/ui`, connexion, coquille admin, sortie de Stitch | Portail public refait ; le reste à faire |
+| 3. Parcours métier | P2 et P3 complets, espace militant, tableaux de bord | P2 et P3 en place avec e2e ; idempotence et brouillon hors ligne de l'appel à faire |
+| 4. Recette et pilote | Comptes du pilote, pages légales relues, formation des chefs, sauvegarde restaurée | Non commencé |
+
+Ordre : lot 0 terminé → lot 1 complet → lot 2 → lot 3 → lot 4. Pas de nouvel écran avant la fin du lot 1.
+
+## 6. Critères de sortie V1
+
+- [ ] Les 4 parcours passent en Playwright sur une base PostgreSQL vierge (migrations + seed), en CI
+- [ ] Aucune route admin ni server action ne répond sans session valide et scope vérifié
+- [ ] Tous les comptes d'encadrement se connectent par Google ; aucun mot de passe d'admin actif
+- [ ] Un changement de rôle ou une suspension coupe les sessions concernées en moins d'une minute
+- [ ] Un accès de secours de chef ne permet que l'appel de son équipe, expire seul et apparaît en entier dans l'audit
+- [ ] LCP < 2,5 s en 4G simulée sur l'accueil et la feuille d'appel ; JS initial < 170 kB sur l'espace chef
+- [ ] WCAG AA vérifié sur les écrans V1
+- [ ] Sauvegarde quotidienne et une restauration testée et documentée
+
+## 7. Interdits permanents
+
+`git reset`, `git clean`, `git checkout --`, `git stash drop`, `push --force`, `rebase` sur une branche partagée, `prisma migrate reset`, `prisma db push`, seed sur une base contenant des données, lecture ou affichage de `.env`, commit ou push signé au nom de Claude. Une partie est bloquée techniquement par `.claude/settings.json`.

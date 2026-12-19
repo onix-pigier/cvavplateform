@@ -1,6 +1,6 @@
 # Équipe d'agents CV-AV
 
-Les définitions sont dans `.claude/agents/`. Chaque agent a un périmètre strict, une condition d'arrêt et termine par une section **Relais** qui nomme l'agent suivant. Les agents ne se parlent pas directement : la session principale lit les relais et transmet.
+Les définitions sont dans `.claude/agents/`. Tous travaillent à partir de `docs/CADRAGE_V1.md` (périmètre, décisions, lot en cours). Les commandes destructrices (reset, clean, push forcé, `migrate reset`, `db push`, seed) et la lecture des `.env` sont bloquées pour tous dans `.claude/settings.json`. Chaque agent a un périmètre strict, une condition d'arrêt et termine par une section **Relais** qui nomme l'agent suivant. Les agents ne se parlent pas directement : la session principale lit les relais et transmet.
 
 | Agent | Rôle | Écrit du code ? |
 |---|---|---|
