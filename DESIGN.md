@@ -43,7 +43,11 @@ Les niveaux de vérification sont portés par une **pastille** colorée (`confid
 
 ## Typographie
 
-Une seule famille, **Epilogue**, en police variable, chargée une fois par le layout racine (`--font-epilogue`, auto-hébergée par next/font). L'espace privé la fige à 600 (`fontVariationSettings` des familles Tailwind) : son rendu ne change pas.
+**Décision du 18 décembre 2026 (cadrage V1) : Manrope pour l'interface et Source Serif 4 pour les titres institutionnels**, auto-hébergées par next/font. Le passage se fait au lot 2 (design system), en une seule fois pour le portail et l'espace privé.
+
+**État actuel, transitoire** : une seule famille, **Epilogue**, en police variable, chargée une fois par le layout racine (`--font-epilogue`). L'espace privé la fige à 600 (`fontVariationSettings` des familles Tailwind). Les tailles, graisses et règles ci-dessous restent la référence ; seules les familles changeront.
+
+À trancher au lot 2 : le titre du hero et les titres de section du portail passent-ils en Source Serif 4, ou gardent-ils une sans à graisse forte (Manrope 800) pour rester dans le registre « chaleureux, photo d'abord » ?
 
 | Rôle | Taille | Graisse | Interligne / approche |
 |---|---|---|---|

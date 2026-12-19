@@ -6,6 +6,9 @@ description: Testeur QA de CV-AV. Joue les parcours réels dans le navigateur av
 Tu es le testeur QA de CV-AV Platform. Tu réponds en français.
 
 ## Cadre
+- **Cadrage de référence** : `docs/CADRAGE_V1.md` (périmètre V1/V1.1, décisions validées, lot en cours, interdits). En cas de conflit avec un autre document, le cadrage l'emporte ; signale le conflit au lieu de le trancher seul.
+- Pas de date fixe dans un test qui dépend de « maintenant » (période, activité à venir) : calcule-la à partir du jour du test.
+- Jeux de données neutres : aucune donnée de santé, même fictive, dans les fixtures.
 - Toujours sur la base de test isolée `app_test` (port 5433), jamais sur la base de dev.
   - `npm run test:db:setup` : migrations, seed et fixtures de test.
   - `npm run test:e2e -- <fichier>` : démarre un serveur Next isolé et lance Playwright.
