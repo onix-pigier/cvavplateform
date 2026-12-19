@@ -452,7 +452,9 @@ export const ModelName = {
   Resource: 'Resource',
   Action: 'Action',
   Permission: 'Permission',
-  ActivityParticipant: 'ActivityParticipant'
+  ActivityParticipant: 'ActivityParticipant',
+  AuthIdentity: 'AuthIdentity',
+  AccountInvitation: 'AccountInvitation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -468,7 +470,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "diocese" | "doyenne" | "ville" | "paroisse" | "section" | "team" | "teamLeadership" | "person" | "account" | "session" | "personRegistryEntry" | "role" | "userRole" | "fonction" | "governanceBody" | "mandate" | "grade" | "gradeHistory" | "gradeProposal" | "chefQualification" | "membership" | "preRegistration" | "tutor" | "membershipCard" | "activityType" | "activity" | "pilgrimageLogistics" | "presence" | "ceremonySession" | "ceremonyCandidate" | "spiritualOpinionRecord" | "feeGrid" | "contribution" | "payment" | "financialTransaction" | "requestType" | "certificateRequest" | "certificateValidationStep" | "certificate" | "documentRecord" | "libraryDocument" | "mediaAsset" | "notification" | "accountAccessRequest" | "broadcast" | "healthProfile" | "healthProfileConsent" | "dioceseSettings" | "publicContactRequest" | "newsletterSubscription" | "auditLog" | "backup" | "resource" | "action" | "permission" | "activityParticipant"
+    modelProps: "diocese" | "doyenne" | "ville" | "paroisse" | "section" | "team" | "teamLeadership" | "person" | "account" | "session" | "personRegistryEntry" | "role" | "userRole" | "fonction" | "governanceBody" | "mandate" | "grade" | "gradeHistory" | "gradeProposal" | "chefQualification" | "membership" | "preRegistration" | "tutor" | "membershipCard" | "activityType" | "activity" | "pilgrimageLogistics" | "presence" | "ceremonySession" | "ceremonyCandidate" | "spiritualOpinionRecord" | "feeGrid" | "contribution" | "payment" | "financialTransaction" | "requestType" | "certificateRequest" | "certificateValidationStep" | "certificate" | "documentRecord" | "libraryDocument" | "mediaAsset" | "notification" | "accountAccessRequest" | "broadcast" | "healthProfile" | "healthProfileConsent" | "dioceseSettings" | "publicContactRequest" | "newsletterSubscription" | "auditLog" | "backup" | "resource" | "action" | "permission" | "activityParticipant" | "authIdentity" | "accountInvitation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4616,6 +4618,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AuthIdentity: {
+      payload: Prisma.$AuthIdentityPayload<ExtArgs>
+      fields: Prisma.AuthIdentityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AuthIdentityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthIdentityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AuthIdentityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthIdentityPayload>
+        }
+        findFirst: {
+          args: Prisma.AuthIdentityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthIdentityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AuthIdentityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthIdentityPayload>
+        }
+        findMany: {
+          args: Prisma.AuthIdentityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthIdentityPayload>[]
+        }
+        create: {
+          args: Prisma.AuthIdentityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthIdentityPayload>
+        }
+        createMany: {
+          args: Prisma.AuthIdentityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AuthIdentityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthIdentityPayload>[]
+        }
+        delete: {
+          args: Prisma.AuthIdentityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthIdentityPayload>
+        }
+        update: {
+          args: Prisma.AuthIdentityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthIdentityPayload>
+        }
+        deleteMany: {
+          args: Prisma.AuthIdentityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AuthIdentityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuthIdentityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthIdentityPayload>[]
+        }
+        upsert: {
+          args: Prisma.AuthIdentityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthIdentityPayload>
+        }
+        aggregate: {
+          args: Prisma.AuthIdentityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAuthIdentity>
+        }
+        groupBy: {
+          args: Prisma.AuthIdentityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthIdentityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AuthIdentityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthIdentityCountAggregateOutputType> | number
+        }
+      }
+    }
+    AccountInvitation: {
+      payload: Prisma.$AccountInvitationPayload<ExtArgs>
+      fields: Prisma.AccountInvitationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AccountInvitationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AccountInvitationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>
+        }
+        findFirst: {
+          args: Prisma.AccountInvitationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AccountInvitationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>
+        }
+        findMany: {
+          args: Prisma.AccountInvitationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>[]
+        }
+        create: {
+          args: Prisma.AccountInvitationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>
+        }
+        createMany: {
+          args: Prisma.AccountInvitationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AccountInvitationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>[]
+        }
+        delete: {
+          args: Prisma.AccountInvitationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>
+        }
+        update: {
+          args: Prisma.AccountInvitationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>
+        }
+        deleteMany: {
+          args: Prisma.AccountInvitationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AccountInvitationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AccountInvitationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>[]
+        }
+        upsert: {
+          args: Prisma.AccountInvitationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>
+        }
+        aggregate: {
+          args: Prisma.AccountInvitationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAccountInvitation>
+        }
+        groupBy: {
+          args: Prisma.AccountInvitationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountInvitationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AccountInvitationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountInvitationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5359,7 +5509,10 @@ export const DioceseSettingsScalarFieldEnum = {
   colors: 'colors',
   signatures: 'signatures',
   documentTemplates: 'documentTemplates',
-  contactInfo: 'contactInfo'
+  contactInfo: 'contactInfo',
+  allowedGoogleDomains: 'allowedGoogleDomains',
+  googleDomainRoles: 'googleDomainRoles',
+  staffPasswordLoginDisabled: 'staffPasswordLoginDisabled'
 } as const
 
 export type DioceseSettingsScalarFieldEnum = (typeof DioceseSettingsScalarFieldEnum)[keyof typeof DioceseSettingsScalarFieldEnum]
@@ -5476,6 +5629,34 @@ export const ActivityParticipantScalarFieldEnum = {
 } as const
 
 export type ActivityParticipantScalarFieldEnum = (typeof ActivityParticipantScalarFieldEnum)[keyof typeof ActivityParticipantScalarFieldEnum]
+
+
+export const AuthIdentityScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  subject: 'subject',
+  accountId: 'accountId',
+  emailAtLink: 'emailAtLink',
+  linkedAt: 'linkedAt',
+  lastUsedAt: 'lastUsedAt'
+} as const
+
+export type AuthIdentityScalarFieldEnum = (typeof AuthIdentityScalarFieldEnum)[keyof typeof AuthIdentityScalarFieldEnum]
+
+
+export const AccountInvitationScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  email: 'email',
+  tokenHash: 'tokenHash',
+  createdByAccountId: 'createdByAccountId',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt',
+  revokedAt: 'revokedAt'
+} as const
+
+export type AccountInvitationScalarFieldEnum = (typeof AccountInvitationScalarFieldEnum)[keyof typeof AccountInvitationScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -6410,6 +6591,8 @@ export type GlobalOmitConfig = {
   action?: Prisma.ActionOmit
   permission?: Prisma.PermissionOmit
   activityParticipant?: Prisma.ActivityParticipantOmit
+  authIdentity?: Prisma.AuthIdentityOmit
+  accountInvitation?: Prisma.AccountInvitationOmit
 }
 
 /* Types for Logging */

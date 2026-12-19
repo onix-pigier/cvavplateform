@@ -369,3 +369,15 @@ export type Permission = Prisma.PermissionModel
  * 
  */
 export type ActivityParticipant = Prisma.ActivityParticipantModel
+/**
+ * Model AuthIdentity
+ * Identité externe liée à un compte. La correspondance se fait sur `subject`
+ * (le `sub` Google, stable), jamais sur l'e-mail.
+ */
+export type AuthIdentity = Prisma.AuthIdentityModel
+/**
+ * Model AccountInvitation
+ * Invitation à lier un compte Google à un compte existant. Seule l'empreinte
+ * du jeton est stockée ; usage unique, 72 h.
+ */
+export type AccountInvitation = Prisma.AccountInvitationModel

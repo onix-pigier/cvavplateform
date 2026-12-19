@@ -106,7 +106,9 @@ export const ModelName = {
   Resource: 'Resource',
   Action: 'Action',
   Permission: 'Permission',
-  ActivityParticipant: 'ActivityParticipant'
+  ActivityParticipant: 'ActivityParticipant',
+  AuthIdentity: 'AuthIdentity',
+  AccountInvitation: 'AccountInvitation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -829,7 +831,10 @@ export const DioceseSettingsScalarFieldEnum = {
   colors: 'colors',
   signatures: 'signatures',
   documentTemplates: 'documentTemplates',
-  contactInfo: 'contactInfo'
+  contactInfo: 'contactInfo',
+  allowedGoogleDomains: 'allowedGoogleDomains',
+  googleDomainRoles: 'googleDomainRoles',
+  staffPasswordLoginDisabled: 'staffPasswordLoginDisabled'
 } as const
 
 export type DioceseSettingsScalarFieldEnum = (typeof DioceseSettingsScalarFieldEnum)[keyof typeof DioceseSettingsScalarFieldEnum]
@@ -946,6 +951,34 @@ export const ActivityParticipantScalarFieldEnum = {
 } as const
 
 export type ActivityParticipantScalarFieldEnum = (typeof ActivityParticipantScalarFieldEnum)[keyof typeof ActivityParticipantScalarFieldEnum]
+
+
+export const AuthIdentityScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  subject: 'subject',
+  accountId: 'accountId',
+  emailAtLink: 'emailAtLink',
+  linkedAt: 'linkedAt',
+  lastUsedAt: 'lastUsedAt'
+} as const
+
+export type AuthIdentityScalarFieldEnum = (typeof AuthIdentityScalarFieldEnum)[keyof typeof AuthIdentityScalarFieldEnum]
+
+
+export const AccountInvitationScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  email: 'email',
+  tokenHash: 'tokenHash',
+  createdByAccountId: 'createdByAccountId',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt',
+  revokedAt: 'revokedAt'
+} as const
+
+export type AccountInvitationScalarFieldEnum = (typeof AccountInvitationScalarFieldEnum)[keyof typeof AccountInvitationScalarFieldEnum]
 
 
 export const SortOrder = {

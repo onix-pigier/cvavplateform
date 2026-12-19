@@ -1,0 +1,25 @@
+# Connexion Google
+
+Référence : `docs/CADRAGE_V1.md`, section 4.
+
+## Configuration (une fois)
+1. Google Cloud Console → « API et services » → « Identifiants » → « Créer des identifiants » → « ID client OAuth » → type **Application Web**.
+2. URI de redirection autorisée : `<SITE_URL>/auth/google/callback` (ex. `http://localhost:3000/auth/google/callback` en local, l'URL HTTPS de production ensuite).
+3. Écran de consentement : application externe, champs d'application `openid`, `email`, `profile` uniquement.
+4. Dans `.env` : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` et `SITE_URL`. Sans ces variables, le bouton renvoie un message « connexion Google non configurée » et le mot de passe reste disponible.
+
+## Parcours
+- **Premier administrateur et responsables existants** : connexion habituelle, puis « Mes appareils » → « Lier mon compte Google ».
+- **Nouveau responsable** : `/admin/acces` → saisir son adresse Google → transmettre le lien (72 h, usage unique). L'adresse choisie chez Google doit être exactement celle de l'invitation.
+- **Connexion** : « Continuer avec Google ». La correspondance se fait sur l'identifiant Google (`sub`), jamais sur l'e-mail. Un compte Google inconnu est refusé : aucun compte n'est créé.
+
+## Règles
+- Qui invite qui : SUPER_ADMIN → ADMIN_DOYENNE, AUMONIER_DIOCESE, AUMONIER_DOYENNE ; ADMIN_DOYENNE → ADMIN_PAROISSE, AUMONIER_PAROISSE (son doyenné) ; ADMIN_PAROISSE → CHEF (sa paroisse).
+- Dès qu'un compte d'encadrement (hors chefs) est lié à Google, son mot de passe est refusé.
+- `diocese_settings.staffPasswordLoginDisabled = true` refuse le mot de passe à tout l'encadrement : à activer quand tous les responsables sont liés (critère de sortie V1).
+- `diocese_settings.allowedGoogleDomains` + `googleDomainRoles` : restriction de domaine par rôle ; les chefs n'y sont jamais soumis.
+- Journal d'audit : `GOOGLE_LINKED_BY_OWNER`, `GOOGLE_LINKED_BY_INVITATION`, `INVITATION_CREATED`, `INVITATION_REVOKED`, `LOGIN_SUCCEEDED` (méthode `GOOGLE`).
+
+## À venir (lot 1)
+- Interface d'administration des réglages de domaine (aujourd'hui en base).
+- Re-authentification de moins de 15 minutes avant d'inviter ou d'attribuer un rôle.
