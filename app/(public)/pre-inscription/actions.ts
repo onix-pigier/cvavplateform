@@ -20,7 +20,7 @@ export type PreRegistrationState = { reference?: string; errors?: Record<string,
 
 const blankToUndefined = (value: unknown) => value == null || (typeof value === "string" && value.trim() === "") ? undefined : value;
 /** Un seul message français par champ, quelle que soit la règle non respectée. */
-const message = (text: string) => ({ errorMap: () => ({ message: text }) });
+const message = (text: string) => ({ error: () => text });
 const phoneMessage = "Saisissez un numéro de téléphone valide, 8 chiffres au moins.";
 const emailMessage = "Saisissez une adresse e-mail valide, ou laissez le champ vide.";
 // The parish directory uses stable historical slugs; accept those and UUIDs,
