@@ -64,7 +64,10 @@ function track(page: Page) {
   if (pendingByPage.has(page)) return pendingByPage.get(page)!;
   const pending = new Map<object, string>();
   pendingByPage.set(page, pending);
-  page.on("request", (request) => pending.set(request, `${request.method()} ${request.url().replace(baseUrl!, "")}`));
+  // Les images sont exclues : Chrome met en attente les images en chargement
+  // différé sous la ligne de flottaison sans jamais terminer leur requête
+  // (logo du pied de page, portraits du bento). Les couvertures sont vérifiées à part.
+  page.on("request", (request) => { if (request.resourceType() !== "image") pending.set(request, `${request.method()} ${request.url().replace(baseUrl!, "")}`); });
   page.on("requestfinished", (request) => pending.delete(request));
   page.on("requestfailed", (request) => pending.delete(request));
   return pending;
