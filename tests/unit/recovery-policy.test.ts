@@ -6,6 +6,7 @@ import {
   generateRecoveryCode,
   hashRecoveryCode,
   isRecentAuthentication,
+  isRecoveryFreezeWindow,
   isRecoveryPathAllowed,
   normalizeRecoveryCode,
   recoveryRoles,
@@ -55,4 +56,13 @@ test("la délivrance exige une connexion de moins de 15 minutes, hors accès de 
   assert.ok(isRecentAuthentication({ createdAt: new Date(now - 5 * 60_000), method: "GOOGLE" }, now));
   assert.ok(!isRecentAuthentication({ createdAt: new Date(now - 16 * 60_000), method: "PASSWORD" }, now));
   assert.ok(!isRecentAuthentication({ createdAt: new Date(now - 60_000), method: "RECOVERY" }, now));
+});
+
+test("en secours, le gel n'est permis que de 24 h avant le début jusqu'à la fin de l'activité", () => {
+  const start = Date.UTC(2026, 11, 27, 9);
+  const activity = { startDate: new Date(start), endDate: new Date(start + 2 * 3_600_000) };
+  assert.ok(isRecoveryFreezeWindow(activity, start - 23 * 3_600_000));
+  assert.ok(isRecoveryFreezeWindow(activity, start + 3_600_000));
+  assert.ok(!isRecoveryFreezeWindow(activity, start - 25 * 3_600_000));
+  assert.ok(!isRecoveryFreezeWindow(activity, start + 3 * 3_600_000));
 });

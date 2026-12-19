@@ -55,7 +55,7 @@ export default async function ActivityAttendancePage({ params, searchParams }: {
         closed={attendance.activity.rosterStatus === "CLOSED"}
         expected={attendance.expected}
         legacyReadOnly={attendance.legacyReadOnly}
-      /> : <ActivityRosterManager activity={roster.activity} authorizationPending={roster.authorizationPending} rosterUnavailable={Boolean("rosterUnavailable" in roster && roster.rosterUnavailable)} candidates={roster.candidates} participants={roster.participants} />}
+      /> : <ActivityRosterManager activity={roster.activity} authorizationPending={roster.authorizationPending} rosterUnavailable={Boolean("rosterUnavailable" in roster && roster.rosterUnavailable)} candidates={roster.candidates} participants={roster.participants} freezeOnly={session.authMethod === "RECOVERY"} />}
       {roster.activity.authorizationRequired && roster.activity.responsible?.id === session.personId && <ActivityAuthorizationResubmission activity={roster.activity} requests={roster.activity.authorizationRequests} />}
     </div>
   </ScopedAdminShell>;

@@ -15,7 +15,7 @@ Référence : `docs/CADRAGE_V1.md`, section 4.
 
 ## Règles
 - Qui invite qui : SUPER_ADMIN → ADMIN_DOYENNE, AUMONIER_DIOCESE, AUMONIER_DOYENNE ; ADMIN_DOYENNE → ADMIN_PAROISSE, AUMONIER_PAROISSE (son doyenné) ; ADMIN_PAROISSE → CHEF (sa paroisse).
-- Dès qu'un compte d'encadrement (hors chefs) est lié à Google, son mot de passe est refusé.
+- Dès qu'un compte d'encadrement ou de chef est lié à Google, son mot de passe est refusé. `staffPasswordLoginDisabled` ne vise jamais les chefs : un chef sans Google garde son mot de passe ou son accès de secours.
 - `diocese_settings.staffPasswordLoginDisabled = true` refuse le mot de passe à tout l'encadrement : à activer quand tous les responsables sont liés (critère de sortie V1).
 - `diocese_settings.allowedGoogleDomains` + `googleDomainRoles` : restriction de domaine par rôle ; les chefs n'y sont jamais soumis.
 - Journal d'audit : `GOOGLE_LINKED_BY_OWNER`, `GOOGLE_LINKED_BY_INVITATION`, `INVITATION_CREATED`, `INVITATION_REVOKED`, `LOGIN_SUCCEEDED` (méthode `GOOGLE`).

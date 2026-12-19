@@ -77,3 +77,12 @@ export function isRecoveryPathAllowed(pathname: string): boolean {
 export function isRecentAuthentication(session: { createdAt: Date; method: string }, now: number): boolean {
   return session.method !== "RECOVERY" && now - session.createdAt.getTime() <= RECOVERY_REAUTH_MS;
 }
+
+/**
+ * Gel du roster en accès de secours : seulement le jour de l'activité, de 24 h
+ * avant son début jusqu'à sa fin, pour ne pas bloquer l'appel sur le terrain.
+ */
+export const RECOVERY_FREEZE_LEAD_MS = 24 * HOUR;
+export function isRecoveryFreezeWindow(activity: { startDate: Date; endDate: Date }, now: number): boolean {
+  return now >= activity.startDate.getTime() - RECOVERY_FREEZE_LEAD_MS && now <= activity.endDate.getTime();
+}

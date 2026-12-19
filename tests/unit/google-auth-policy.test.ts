@@ -48,8 +48,10 @@ test("mot de passe refusé à l'encadrement lié à Google ou quand le diocèse 
   assert.equal(isPasswordLoginBlocked([{ roleCode: "ADMIN_PAROISSE" }], true, false), true);
   assert.equal(isPasswordLoginBlocked([{ roleCode: "ADMIN_PAROISSE" }], false, true), true);
   assert.equal(isPasswordLoginBlocked([{ roleCode: "ADMIN_PAROISSE" }], false, false), false);
-  // Chefs et militants gardent leur mot de passe.
-  assert.equal(isPasswordLoginBlocked([{ roleCode: "CHEF" }], true, true), false);
+  // Chef lié à Google : Google seulement. Chef sans Google : mot de passe, même si le diocèse le coupe à l'encadrement.
+  assert.equal(isPasswordLoginBlocked([{ roleCode: "CHEF" }], true, false), true);
+  assert.equal(isPasswordLoginBlocked([{ roleCode: "CHEF" }], false, true), false);
+  // Les militants gardent leur mot de passe.
   assert.equal(isPasswordLoginBlocked([{ roleCode: "MILITANT" }], false, true), false);
 });
 

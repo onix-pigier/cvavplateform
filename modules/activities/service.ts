@@ -1,4 +1,5 @@
 import { authorize } from "@/lib/rbac/authorize";
+import { isRecoveryFreezeWindow } from "@/lib/recovery-policy";
 import { getSession } from "@/lib/auth";
 import { closeAttendanceSchema, createActivitySchema, freezeRosterSchema, recordPresenceSchema, resubmitActivityAuthorizationSchema, rosterParticipantActionSchema, rosterParticipantSchema } from "./schema";
 import { authorizationPolicy, type ActivityScopeType } from "./authorization-policy";
@@ -257,12 +258,19 @@ export async function getActivityRoster(id: string) {
   return { activity, authorizationPending: false as const, rosterUnavailable: false as const, candidates, participants };
 }
 
-async function loadRosterForMutation(id: string, actionCode: "CREATE" | "READ") {
+async function loadRosterForMutation(id: string, actionCode: "CREATE" | "READ", options: { recoveryFreeze?: boolean } = {}) {
   const session = await getSession();
   if (!session) throw new ActivitiesForbiddenError("Connexion requise.");
   const activity = await repository.findRosterActivity(id);
   if (!activity) throw new ActivitiesValidationError("Activité introuvable.");
-  const permission = await authorize({ resourceCode: "ACTIVITE", actionCode, targetScopeType: activity.scopeType, targetScopeId: activity.scopeId });
+  // Accès de secours : le gel (et lui seul) passe par le droit d'appel, le jour de l'activité.
+  const recoveryFreeze = options.recoveryFreeze && session.authMethod === "RECOVERY";
+  if (recoveryFreeze && !isRecoveryFreezeWindow(activity, Date.now())) {
+    throw new ActivitiesForbiddenError("En accès de secours, le roster ne se gèle que le jour de l'activité.");
+  }
+  const permission = recoveryFreeze
+    ? await authorize({ resourceCode: "PRESENCE", actionCode: "CREATE", targetScopeType: activity.scopeType, targetScopeId: activity.scopeId })
+    : await authorize({ resourceCode: "ACTIVITE", actionCode, targetScopeType: activity.scopeType, targetScopeId: activity.scopeId });
   if (!permission.allowed) throw new ActivitiesForbiddenError(permission.reason);
   assertRosterAuthorization(activity);
   if (activity.rosterStatus !== "OPEN") throw new ActivitiesRosterError("Le roster n’est pas ouvert aux modifications.");
@@ -339,7 +347,7 @@ export async function withdrawOwnRosterParticipation(activityId: string, partici
 export async function freezeActivityRoster(id: string, raw: unknown) {
   const parsed = freezeRosterSchema.safeParse(raw);
   if (!parsed.success) throw new ActivitiesValidationError(parsed.error.message);
-  const { session, activity } = await loadRosterForMutation(id, "CREATE");
+  const { session, activity } = await loadRosterForMutation(id, "CREATE", { recoveryFreeze: true });
   const completeness = parsed.data.completeness ?? (activity.rosterMode === "AUTOMATIC" ? "COMPLETE" : undefined);
   if (!completeness) throw new ActivitiesRosterError("Déclarez si le roster EXPLICIT est complet ou partiel.");
   if (completeness === "PARTIAL" && !parsed.data.reason) throw new ActivitiesRosterError("Un motif est obligatoire pour geler un roster partiel.");

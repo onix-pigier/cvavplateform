@@ -69,6 +69,16 @@ recoveryTest("une session de secours ne donne accès qu'aux activités et à l'a
     const forbiddenCreate = await api("/api/activities", recovery.cookie, { method: "POST", body: JSON.stringify({ ...body, name: `Refus ${randomUUID()}` }) });
     assert.equal(forbiddenCreate.status, 403, await forbiddenCreate.clone().text());
 
+    // Gel en secours : permis le jour de l'activité (ici dans 2 jours : refusé), puis permis une fois l'activité à moins de 24 h.
+    const tooEarly = await api(`/api/activities/${activity.id}/roster/freeze`, recovery.cookie, { method: "POST", body: JSON.stringify({}) });
+    assert.equal(tooEarly.status, 403, await tooEarly.clone().text());
+    await prisma!.activity.update({ where: { id: activity.id }, data: { startDate: new Date(Date.now() + 2 * 3_600_000), endDate: new Date(Date.now() + 4 * 3_600_000) } });
+    const frozen = await api(`/api/activities/${activity.id}/roster/freeze`, recovery.cookie, { method: "POST", body: JSON.stringify({}) });
+    assert.equal(frozen.status, 200, await frozen.clone().text());
+    assert.equal((await prisma!.activity.findUniqueOrThrow({ where: { id: activity.id } })).rosterStatus, "FROZEN");
+    const register = await api(`/api/activities/${activity.id}/participants`, recovery.cookie, { method: "POST", body: JSON.stringify({ personId: randomUUID() }) });
+    assert.equal(register.status, 403, "pas d'inscription en accès de secours");
+
     // Chaque contrôle d'accès fait en secours est journalisé avec la méthode.
     const audited = await prisma!.auditLog.count({ where: { accountId: chef.id, after: { path: ["via"], equals: "RECOVERY" } } });
     assert.ok(audited > 0, "les actions en accès de secours sont journalisées");

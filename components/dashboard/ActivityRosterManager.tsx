@@ -59,7 +59,10 @@ export function ActivityRosterManager({
   rosterUnavailable,
   candidates,
   participants,
+  freezeOnly = false,
 }: {
+  /** Accès de secours : inscriptions en lecture seule, seul le gel reste possible (le jour de l'activité). */
+  freezeOnly?: boolean;
   activity: Activity;
   authorizationPending: boolean;
   rosterUnavailable: boolean;
@@ -135,16 +138,18 @@ export function ActivityRosterManager({
             <ul className="mt-4 divide-y divide-outline-variant rounded-xl border border-outline-variant">{candidates.map((candidate) => <li key={candidate.personId} className="p-3 text-sm"><strong>{candidate.firstName} {candidate.lastName}</strong><span className="block text-on-surface-variant">{candidate.parishName} · {candidate.sectionName}{candidate.teamName ? ` · ${candidate.teamName}` : ""}</span></li>)}</ul>
           </> : <>
             <h3 className="font-semibold text-primary">Inscriptions nominatives</h3>
+            {freezeOnly ? <p className="mt-1 text-sm text-on-surface-variant">{activeParticipants.length} participant(s) inscrit(s) ou confirmé(s). En accès de secours, la liste se gèle telle quelle ; les inscriptions se modifient avec votre connexion habituelle.</p> : <>
             <p className="mt-1 text-sm text-on-surface-variant">{activeParticipants.length} participant(s) inscrit(s) ou confirmé(s). Les inscriptions restent modifiables jusqu’au gel.</p>
             <label className="mt-4 block"><span className="sr-only">Rechercher une personne admissible</span><input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Rechercher parmi les membres admissibles…" className="min-h-11 w-full rounded-full border border-outline-variant bg-surface px-4 text-sm sm:max-w-lg" /></label>
             <ul className="mt-3 divide-y divide-outline-variant rounded-xl border border-outline-variant">{filteredCandidates.slice(0, 100).map((candidate) => <li key={candidate.personId} className="flex flex-wrap items-center justify-between gap-3 p-3"><span className="text-sm"><strong>{candidate.firstName} {candidate.lastName}</strong><span className="block text-on-surface-variant">{candidate.sectionName}{candidate.teamName ? ` · ${candidate.teamName}` : ""}</span></span><button type="button" disabled={busy} onClick={() => void mutate(`/api/activities/${activity.id}/participants`, "POST", { personId: candidate.personId })} className="min-h-10 rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary disabled:opacity-50">Inscrire</button></li>)}</ul>
             {filteredCandidates.length > 100 && <p className="mt-2 text-xs text-on-surface-variant">Affichage limité aux 100 premiers résultats; utilisez la recherche.</p>}
           </>}
+          </>}
         </div>
 
         {activity.rosterMode === "EXPLICIT" && <div className="border-t border-outline-variant p-5 sm:p-6">
           <h3 className="font-semibold text-primary">Liste inscrite</h3>
-          {!participants.length ? <p className="mt-2 text-sm text-on-surface-variant">Aucune inscription.</p> : <ul className="mt-3 divide-y divide-outline-variant">{participants.map((participant) => <li key={participant.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"><strong>{participant.person.firstName} {participant.person.lastName}</strong><ParticipantBadge status={participant.status} /></span><span className="flex gap-2">{participant.status === "REGISTERED" && <button type="button" disabled={busy} onClick={() => void mutate(`/api/activities/${activity.id}/participants/${participant.id}`, "PATCH", { action: "CONFIRM" })} className="min-h-10 rounded-full border border-outline-variant px-3 text-xs font-semibold">Confirmer</button>}{["REGISTERED", "CONFIRMED"].includes(participant.status) && <button type="button" disabled={busy} onClick={() => void mutate(`/api/activities/${activity.id}/participants/${participant.id}`, "PATCH", { action: "WITHDRAW" })} className="min-h-10 rounded-full border border-error/40 px-3 text-xs font-semibold text-error">Retirer</button>}</span></li>)}</ul>}
+          {!participants.length ? <p className="mt-2 text-sm text-on-surface-variant">Aucune inscription.</p> : <ul className="mt-3 divide-y divide-outline-variant">{participants.map((participant) => <li key={participant.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"><strong>{participant.person.firstName} {participant.person.lastName}</strong><ParticipantBadge status={participant.status} /></span><span className="flex gap-2">{!freezeOnly && participant.status === "REGISTERED" && <button type="button" disabled={busy} onClick={() => void mutate(`/api/activities/${activity.id}/participants/${participant.id}`, "PATCH", { action: "CONFIRM" })} className="min-h-10 rounded-full border border-outline-variant px-3 text-xs font-semibold">Confirmer</button>}{!freezeOnly && ["REGISTERED", "CONFIRMED"].includes(participant.status) && <button type="button" disabled={busy} onClick={() => void mutate(`/api/activities/${activity.id}/participants/${participant.id}`, "PATCH", { action: "WITHDRAW" })} className="min-h-10 rounded-full border border-error/40 px-3 text-xs font-semibold text-error">Retirer</button>}</span></li>)}</ul>}
         </div>}
 
         <div className="border-t border-outline-variant bg-surface-container-low p-5 sm:p-6">
