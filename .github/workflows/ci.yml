@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifications:
+    name: Typecheck et tests sans base
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  parcours:
+    name: Migrations, tests sur base et parcours Playwright
+    runs-on: ubuntu-latest
+    needs: verifications
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: app_test
+          POSTGRES_USER: cvav_test
+          POSTGRES_PASSWORD: cvav_test_ci
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U cvav_test -d app_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Base vierge éphémère : le garde-fou n'accepte que app_test sur localhost:5433.
+      - name: Environnement de test
+        run: |
+          {
+            echo 'DATABASE_URL="postgresql://cvav_test:cvav_test_ci@localhost:5433/app_test"'
+            echo "SESSION_SECRET=\"$(openssl rand -hex 32)\""
+            echo 'SITE_URL="http://127.0.0.1:3001"'
+            echo "CVAV_TEST_PASSWORD=\"$(openssl rand -hex 16)\""
+            echo 'TEST_BASE_URL="http://127.0.0.1:3001"'
+            echo 'TRUSTED_PROXY_COUNT=1'
+          } > .env.test
+      - run: npm run test:db:guard
+      - name: Migrations, seed et jeux de test
+        run: npm run test:db:setup
+      - name: Migrations à jour
+        run: npm run test:db:status
+      - run: npm run test:db:integration
+      - run: npm run test:db:functional
+      - name: Parcours Playwright (Chrome du runner)
+        env:
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+        run: npm run test:e2e
+      - name: Captures et traces en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-resultats
+          path: test-results/
+          retention-days: 7
