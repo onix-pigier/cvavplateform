@@ -17,7 +17,7 @@ test("accès de secours d'un chef : délivrance, appel seulement, révocation", 
     await login(admin, baseUrl, "test-admin-paroisse", password);
     await admin.waitForURL((url) => url.pathname !== "/login");
     await admin.goto(`${baseUrl}/admin/acces`);
-    const section = admin.getByRole("region", { name: "Accès de secours des chefs" });
+    const section = admin.getByRole("region", { name: "Accès de secours des responsables de section" });
     const chefRow = section.getByRole("listitem").filter({ hasText: "test-chef-equipe" });
     await chefRow.getByLabel("Motif (obligatoire)").fill("Test automatisé : chef sans smartphone pour l’appel");
     await chefRow.getByLabel("Durée (jours)").fill("2");
@@ -40,8 +40,8 @@ test("accès de secours d'un chef : délivrance, appel seulement, révocation", 
 
     // Révocation par l'admin : la session de secours tombe, le code est refusé.
     await admin.reload();
-    await admin.getByRole("region", { name: "Accès de secours des chefs" }).getByRole("listitem").filter({ hasText: "test-chef-equipe" }).getByRole("button", { name: "Révoquer le code" }).click();
-    await expect(admin.getByRole("region", { name: "Accès de secours des chefs" }).getByRole("listitem").filter({ hasText: "test-chef-equipe" }).getByRole("button", { name: "Révoquer le code" })).toHaveCount(0);
+    await admin.getByRole("region", { name: "Accès de secours des responsables de section" }).getByRole("listitem").filter({ hasText: "test-chef-equipe" }).getByRole("button", { name: "Révoquer le code" }).click();
+    await expect(admin.getByRole("region", { name: "Accès de secours des responsables de section" }).getByRole("listitem").filter({ hasText: "test-chef-equipe" }).getByRole("button", { name: "Révoquer le code" })).toHaveCount(0);
     await chef.goto(`${baseUrl}/admin/activites`);
     await chef.waitForURL((url) => url.pathname === "/login");
 

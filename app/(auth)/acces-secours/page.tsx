@@ -15,7 +15,7 @@ export default function RecoveryLoginPage() {
   return <AuthFrame>
     <Link href="/login" className="text-[15px] font-semibold text-marine-900 underline-offset-4 hover:underline">← Retour à la connexion</Link>
     <div className="mt-6"><AuthTitle>Accès de secours</AuthTitle></div>
-    <p className="mt-4 text-[17px] leading-relaxed text-marine-800">Pour les chefs sans compte Google. Saisissez le code remis par votre administrateur paroissial : vous ferez l’appel des activités de votre équipe pendant 4 heures. Rien d’autre n’est accessible.</p>
+    <p className="mt-4 text-[17px] leading-relaxed text-marine-800">Pour les responsables de section sans compte Google. Saisissez le code remis par votre administrateur paroissial : vous ferez l’appel des activités de votre équipe pendant 4 heures. Rien d’autre n’est accessible.</p>
     <form action={formAction} className="mt-7 space-y-5" noValidate>
       <div>
         <label htmlFor="secours-username" className={labelClass}>Numéro de membre</label>

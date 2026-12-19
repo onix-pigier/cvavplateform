@@ -98,8 +98,8 @@ function LoginForm() {
           <GoogleMark />
           Continuer avec Google
         </a>
-        <p className="mt-3 text-[14px] leading-6 text-marine-700">Administrateurs, aumôniers et chefs : votre compte Google doit d’abord être lié, par l’invitation reçue ou depuis « Mes appareils ».</p>
-        <p className="mt-2 text-[14px] leading-6 text-marine-700">Chef sans compte Google ? <Link href={"/acces-secours" as Route} className={linkClass}>Accès de secours</Link></p>
+        <p className="mt-3 text-[14px] leading-6 text-marine-700">Administrateurs, aumôniers et responsables de section : votre compte Google doit d’abord être lié, par l’invitation reçue ou depuis « Mes appareils ».</p>
+        <p className="mt-2 text-[14px] leading-6 text-marine-700">Responsable de section sans compte Google ? <Link href={"/acces-secours" as Route} className={linkClass}>Accès de secours</Link></p>
       </section>
 
       <p className="mt-8 border-t border-marine-900/15 pt-5 text-[14px] leading-6 text-marine-700">Pas encore membre ? <Link href={"/pre-inscription" as Route} className={linkClass}>Demander une adhésion</Link>. Un souci d’accès : le responsable CV-AV de votre paroisse.</p>

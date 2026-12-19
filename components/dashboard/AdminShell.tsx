@@ -25,7 +25,7 @@ export type AdminShellProps = {
 
 const labels: Record<string, string> = {
   SUPER_ADMIN: "Administration diocésaine", ADMIN_DOYENNE: "Administration du doyenné", ADMIN_PAROISSE: "Administration paroissiale",
-  CHEF: "Espace chef de section", CHEF_TERRAIN: "Accès de secours · appel de l’équipe", AUMONIER_DIOCESE: "Aumônerie diocésaine", AUMONIER_DOYENNE: "Aumônerie du doyenné",
+  CHEF: "Espace responsable de section", CHEF_TERRAIN: "Accès de secours · appel de l’équipe", AUMONIER_DIOCESE: "Aumônerie diocésaine", AUMONIER_DOYENNE: "Aumônerie du doyenné",
   AUMONIER_PAROISSE: "Aumônerie paroissiale", PARRAIN_MARRAINE: "Espace parrain / marraine",
 };
 

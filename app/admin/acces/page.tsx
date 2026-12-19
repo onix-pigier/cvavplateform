@@ -61,10 +61,10 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
           </ul>}
 
         {assignment.roleCode === "ADMIN_PAROISSE" && <section aria-labelledby="acces-secours" className="mt-12">
-          <h2 id="acces-secours" className="font-title-lg text-title-lg text-primary">Accès de secours des chefs</h2>
-          <p className="mt-2 max-w-2xl leading-7 text-on-surface-variant">Pour un chef de votre paroisse qui n’a pas de compte Google. Le code permet seulement l’appel des activités de son équipe, par sessions de 4 heures, pendant {RECOVERY_MAX_DAYS} jours au plus. Délivrance, connexions et pointages sont journalisés ; le code est révoqué dès que le chef lie un compte Google. Une connexion de moins de 15 minutes est demandée pour délivrer un code.</p>
+          <h2 id="acces-secours" className="font-title-lg text-title-lg text-primary">Accès de secours des responsables de section</h2>
+          <p className="mt-2 max-w-2xl leading-7 text-on-surface-variant">Pour un responsable de section de votre paroisse qui n’a pas de compte Google. Le code permet seulement l’appel des activités de son équipe, par sessions de 4 heures, pendant {RECOVERY_MAX_DAYS} jours au plus. Délivrance, connexions et pointages sont journalisés ; le code est révoqué dès que la personne lie un compte Google. Une connexion de moins de 15 minutes est demandée pour délivrer un code.</p>
           {recoveryTargets.length === 0
-            ? <p className="mt-6 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 text-on-surface-variant">Aucun chef sans compte Google dans votre paroisse.</p>
+            ? <p className="mt-6 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 text-on-surface-variant">Aucun responsable de section sans compte Google dans votre paroisse.</p>
             : <ul className="mt-6 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest">
               {recoveryTargets.map((target) => <li key={target.accountId} className="grid gap-3 p-4 sm:px-5">
                 <p className="font-semibold text-primary">{target.name} <span className="text-xs font-normal text-on-surface-variant">· {target.username}</span></p>
