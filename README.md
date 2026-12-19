@@ -20,7 +20,7 @@ implémentée.
 ## Démarrage
 
 ```bash
-cp .env.example .env   # renseigner DATABASE_URL (PostgreSQL) et SESSION_SECRET
+cp .env.example .env   # renseigner DATABASE_URL (PostgreSQL)
 npm install
 npx prisma generate
 npx prisma migrate dev --name init

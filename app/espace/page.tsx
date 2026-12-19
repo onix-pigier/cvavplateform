@@ -24,7 +24,10 @@ export default async function WorkspacePage() {
         <h1 className="mt-3 font-display-lg text-display-lg text-primary">{roles.length ? "Choisir mon espace" : "Aucun rôle actif"}</h1>
         <p className="mt-3 leading-7 text-on-surface-variant">{roles.length > 1 ? "Ce compte possède plusieurs rôles. Choisissez le périmètre de travail pour cette visite." : roles.length === 1 ? "Votre espace personnel est prêt." : "Aucun rôle actif n’est rattaché à ce compte. Contactez l’administrateur diocésain."}</p>
         {roles.length === 0 && <Link href="/login" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-on-primary">Retour à la connexion</Link>}
-        <Link href={"/espace/profil" as Route} className="mt-6 inline-flex min-h-11 items-center rounded-full border border-outline px-5 text-sm font-semibold text-primary hover:bg-surface-container-low">Mon profil et mes coordonnées</Link>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href={"/espace/profil" as Route} className="inline-flex min-h-11 items-center rounded-full border border-outline px-5 text-sm font-semibold text-primary hover:bg-surface-container-low">Mon profil et mes coordonnées</Link>
+          <Link href={"/espace/appareils" as Route} className="inline-flex min-h-11 items-center rounded-full border border-outline px-5 text-sm font-semibold text-primary hover:bg-surface-container-low">Mes appareils connectés</Link>
+        </div>
         <ul className="mt-7 divide-y divide-outline-variant border-y border-outline-variant">
           {roles.map((role) => <li key={`${role.roleCode}-${role.scopeId}`}>
             <Link href={destination(role.roleCode, role.scopeId)} className="flex min-h-16 items-center justify-between gap-4 py-4 font-semibold text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">

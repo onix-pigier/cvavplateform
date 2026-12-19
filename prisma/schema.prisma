@@ -484,8 +484,47 @@ model Account {
   teamLeadershipsUpdated       TeamLeadership[]       @relation("TeamLeadershipUpdater")
   gradeProposalsSubmitted      GradeProposal[]        @relation("GradeProposalCreator")
   gradeProposalsReviewed       GradeProposal[]        @relation("GradeProposalReviewer")
+  sessions                     Session[]
 
   @@map("accounts")
+}
+
+enum AuthMethod {
+  PASSWORD
+  GOOGLE
+  RECOVERY
+}
+
+enum SessionKind {
+  STANDARD
+  PASSWORD_CHANGE
+}
+
+/// Session serveur opaque : le cookie ne porte qu'un jeton aléatoire, seule
+/// son empreinte SHA-256 est stockée. Révocable par appareil ou en bloc.
+model Session {
+  id                String      @id @default(uuid())
+  tokenHash         String      @unique
+  accountId         String
+  account           Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  kind              SessionKind @default(STANDARD)
+  method            AuthMethod  @default(PASSWORD)
+  /// Copie de Account.sessionVersion à l'ouverture : un écart invalide la session.
+  sessionVersion    Int
+  createdAt         DateTime    @default(now())
+  lastSeenAt        DateTime    @default(now())
+  /// Échéance glissante (inactivité).
+  expiresAt         DateTime
+  /// Échéance maximale, jamais repoussée.
+  absoluteExpiresAt DateTime
+  revokedAt         DateTime?
+  revokedReason     String?
+  /// Navigateur et système résumés pour « Mes appareils » (jamais l'IP).
+  device            String?
+
+  @@index([accountId, revokedAt])
+  @@index([expiresAt])
+  @@map("sessions")
 }
 
 /// Ancrage territorial d'une fiche Personne, indépendant d'une appartenance,

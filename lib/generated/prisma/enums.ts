@@ -362,6 +362,23 @@ export const DataConfidence = {
 export type DataConfidence = (typeof DataConfidence)[keyof typeof DataConfidence]
 
 
+export const AuthMethod = {
+  PASSWORD: 'PASSWORD',
+  GOOGLE: 'GOOGLE',
+  RECOVERY: 'RECOVERY'
+} as const
+
+export type AuthMethod = (typeof AuthMethod)[keyof typeof AuthMethod]
+
+
+export const SessionKind = {
+  STANDARD: 'STANDARD',
+  PASSWORD_CHANGE: 'PASSWORD_CHANGE'
+} as const
+
+export type SessionKind = (typeof SessionKind)[keyof typeof SessionKind]
+
+
 export const GovernanceBodyType = {
   COUNCIL: 'COUNCIL',
   BUREAU: 'BUREAU'

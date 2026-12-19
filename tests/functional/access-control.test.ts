@@ -1,47 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { SignJWT } from "jose";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../lib/generated/prisma/client";
 import { assertTestDatabaseUrl } from "../../scripts/test-db-guard";
+import { insertTestSession } from "../support/test-session";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 const baseUrl = process.env.TEST_BASE_URL;
 const accessTest = databaseUrl && baseUrl ? test : test.skip;
-const secret = process.env.SESSION_SECRET;
 const prisma = databaseUrl ? new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) }) : null;
 
 assertTestDatabaseUrl(databaseUrl);
-if (!secret || secret.length < 32) throw new Error("SESSION_SECRET de test absente ou trop courte.");
 
 async function sessionCookie(username: string, mustChangePassword = false) {
-  const account = await prisma!.account.findUniqueOrThrow({
-    where: { username },
-    include: { userRoles: { where: { endDate: null }, include: { role: true } } },
-  });
-  const roles = account.userRoles.map((assignment) => ({
-    roleCode: assignment.role.code,
-    scopeType: assignment.scopeType,
-    scopeId: assignment.scopeId,
-  }));
-  const token = await new SignJWT({
-    accountId: account.id,
-    personId: account.personId,
-    username: account.username,
-    sessionVersion: account.sessionVersion,
-    passwordChangeRequired: account.passwordChangeRequired,
-    ...(mustChangePassword ? { mustChangePassword: true } : {}),
-    roles,
-    mandates: [],
-  })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuer("cvav-platform")
-    .setAudience("cvav-web")
-    .setIssuedAt()
-    .setExpirationTime("10m")
-    .sign(new TextEncoder().encode(secret));
-  return { account, cookie: `cvav_session=${token}` };
+  const account = await prisma!.account.findUniqueOrThrow({ where: { username } });
+  const { cookie } = await insertTestSession((sql, params) => prisma!.$executeRawUnsafe(sql, ...params), account, { kind: mustChangePassword ? "PASSWORD_CHANGE" : "STANDARD" });
+  return { account, cookie };
 }
 
 function api(path: string, cookie: string, init?: RequestInit) {
@@ -294,16 +269,9 @@ accessTest("les accès croisés entre rôles et périmètres sont refusés", asy
       endDate: new Date("2025-12-31T23:59:59.000Z"),
       status: "ACTIVE",
     } });
-    const staleMandateToken = await new SignJWT({
-      accountId: expiredAccount.id,
-      personId: expiredPerson.id,
-      username: expiredAccount.username,
-      sessionVersion: expiredAccount.sessionVersion,
-      passwordChangeRequired: false,
-      roles: [],
-      mandates: [{ fonctionCode: "TRESORIER", scopeType: "PAROISSE", scopeId: expiredMandate.scopeId }],
-    }).setProtectedHeader({ alg: "HS256" }).setIssuer("cvav-platform").setAudience("cvav-web").setIssuedAt().setExpirationTime("10m").sign(new TextEncoder().encode(secret));
-    const expiredMandateAccess = await api("/api/finance", `cvav_session=${staleMandateToken}`);
+    // La session ne transporte aucun mandat : ils sont relus en base à chaque requête.
+    const staleMandateSession = await insertTestSession((sql, params) => prisma!.$executeRawUnsafe(sql, ...params), expiredAccount);
+    const expiredMandateAccess = await api("/api/finance", staleMandateSession.cookie);
     assert.equal(expiredMandateAccess.status, 403, "un mandat expiré est exclu lors de la reconstruction serveur de session");
     await prisma!.mandate.delete({ where: { id: expiredMandate.id } });
     await prisma!.account.delete({ where: { id: expiredAccount.id } });

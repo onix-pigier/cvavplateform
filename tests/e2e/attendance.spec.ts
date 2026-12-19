@@ -1,14 +1,13 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { expect as baseExpect, test } from "@playwright/test";
-import { SignJWT } from "jose";
 import { assertTestDatabaseUrl } from "../../scripts/test-db-guard";
+import { insertTestSession, TEST_SESSION_COOKIE } from "../support/test-session";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 const baseUrl = process.env.TEST_BASE_URL;
-const secret = process.env.SESSION_SECRET;
 assertTestDatabaseUrl(databaseUrl);
-if (!databaseUrl || !baseUrl || !secret || secret.length < 32) throw new Error("Configuration E2E de test incomplète.");
+if (!databaseUrl || !baseUrl) throw new Error("Configuration E2E de test incomplète.");
 // Le serveur de test tourne en mode dev : première compilation d’une route API comprise.
 const expect = baseExpect.configure({ timeout: 30_000 });
 const prisma = new pg.Client({ connectionString: databaseUrl });
@@ -28,17 +27,9 @@ test("la feuille d’émargement d’un roster gelé fonctionne à 360 px", asyn
   await prisma.query(`INSERT INTO activity_participants (id, "activityId", "personId", status, "territorySnapshotAt", "teamId", "createdAt", "updatedAt") VALUES ($1,$2,$3,'CONFIRMED',now(),$4,now(),now())`, [participantId, activityId, target.id, target.teamId]);
 
   try {
-    const token = await new SignJWT({
-      accountId: account.id,
-      personId: account.personId,
-      username: account.username,
-      sessionVersion: account.sessionVersion,
-      passwordChangeRequired: account.passwordChangeRequired,
-      roles: account.roles,
-      mandates: [],
-    }).setProtectedHeader({ alg: "HS256" }).setIssuer("cvav-platform").setAudience("cvav-web").setIssuedAt().setExpirationTime("10m").sign(new TextEncoder().encode(secret));
+    const { token } = await insertTestSession((sql, params) => prisma.query(sql, params as unknown[]), account);
 
-    await context.addCookies([{ name: "cvav_session", value: token, url: baseUrl }]);
+    await context.addCookies([{ name: TEST_SESSION_COOKIE, value: token, url: baseUrl }]);
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(`${baseUrl}/admin/activites/${activityId}`);
     await expect(page.getByRole("heading", { name })).toBeVisible();
