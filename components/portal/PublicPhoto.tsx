@@ -17,7 +17,8 @@ export function PublicPhoto({
   quality = 90,
   priority = false,
 }: {
-  src: string;
+  /** null : aucune photo connue, le repli s’affiche sans requête. */
+  src: string | null;
   alt: string;
   label: string;
   className?: string;
@@ -32,7 +33,7 @@ export function PublicPhoto({
   priority?: boolean;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const available = failedSrc !== src;
+  const available = src !== null && failedSrc !== src;
   const fitClassName = fit === "contain" ? "object-contain" : "object-cover";
 
   return (

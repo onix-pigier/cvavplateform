@@ -1,9 +1,15 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DirectoryFooter, DirectoryHeader, ParishCard, PublicPhoto } from "@/components/portal";
+import { PortalFooter, PortalHeader } from "@/components/portal";
+import { confidenceDotClass, confidenceLabels } from "@/components/portal/ConfidenceBadge";
+import { ArrowIcon, ExternalIcon, Notch, ScarfMark } from "@/components/portal/PortalIcons";
 import { getPublicDoyenne } from "@/modules/organisation/public";
-import { getDeaneryPortrait } from "@/lib/portal/public-photos";
+import { getDeaneryCover, getParishCoverPhoto } from "@/lib/portal/public-photos";
+import { plural, stripDeaneryPrefix } from "@/lib/portal/directory";
+import { buttonDotClass, lightButtonClass } from "@/components/portal/form-styles";
+import type { DataConfidence } from "@/lib/generated/prisma/enums";
 
 export const dynamic = "force-dynamic";
 
@@ -15,47 +21,141 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     : { title: "Doyenné introuvable | CV-AV Daloa", robots: { index: false, follow: true } };
 }
 
+const levels: DataConfidence[] = ["CONFIRMED_CURRENT", "OFFICIAL_HISTORICAL", "HISTORICAL_TO_VERIFY", "TO_DOCUMENT"];
+const shapes = ["forme-a", "forme-b", "forme-c", "forme-d"];
+const plainGrounds = ["bg-ciel-200", "bg-sable-200", "bg-caramel-300"];
+
+function listing(items: string[]) {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} et ${items[items.length - 1]}`;
+}
+
 export default async function DoyenneDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const doyenne = await getPublicDoyenne(decodeURIComponent(id));
   if (!doyenne) notFound();
-  const teamCount = doyenne.paroisses.reduce((total, parish) => total + parish.sections.reduce((sectionTotal, section) => sectionTotal + section.teams.length, 0), 0);
-  const portrait = getDeaneryPortrait(doyenne.id);
+
+  const parishes = doyenne.paroisses.map((parish) => ({ ...parish, cover: getParishCoverPhoto(parish.id) }));
+  const teamCount = parishes.reduce((total, parish) => total + parish.teamCount, 0);
+  const villes = [...new Set(parishes.map((parish) => parish.ville.name))];
+  const tally = levels.map((level) => ({ level, count: parishes.filter((parish) => parish.confidence === level).length })).filter(({ count }) => count > 0);
+  const cover = getDeaneryCover(doyenne.id, parishes.map((parish) => ({ id: parish.id, name: parish.name, confidence: parish.confidence, villeName: parish.ville.name })));
+  const shortName = stripDeaneryPrefix(doyenne.name);
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-on-surface">
-      <DirectoryHeader />
+    <div className="portail flex min-h-screen flex-col overflow-x-clip">
+      <PortalHeader current="paroisses" />
       <main className="flex-1">
-        <section className="relative isolate overflow-hidden bg-sand">
-          {portrait && <div className="pointer-events-none absolute inset-y-0 right-0 w-[46%]" aria-hidden="true"><PublicPhoto src={portrait.src} alt="" label="" className="h-full w-full" fit="contain" backgroundClassName="bg-transparent" imageClassName="object-right" sizes="(max-width: 768px) 46vw, 700px" priority /></div>}
-          <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-9 sm:px-8 sm:py-14 lg:px-12 lg:py-16">
-            <nav aria-label="Fil d’Ariane" className="flex flex-wrap items-center gap-2 text-sm text-on-surface-variant"><Link href="/paroisses" className="min-h-11 inline-flex items-center font-semibold text-primary hover:underline">Annuaire</Link><span aria-hidden="true">/</span><span aria-current="page">{doyenne.name}</span></nav>
-            <div className="mt-5 grid gap-8 lg:grid-cols-[1fr_0.62fr] lg:items-end">
-              <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Doyenné · Diocèse de Daloa</p><h1 className="mt-3 max-w-3xl font-display-lg text-display-lg text-primary sm:text-6xl">{doyenne.name}</h1><p className="mt-4 max-w-2xl leading-7 text-on-surface-variant">Les paroisses et équipes rattachées à ce doyenné dans le référentiel public.</p>{portrait && <p className="mt-3 text-xs text-on-surface-variant">Portrait de {portrait.subject}, associé au nom du doyenné.</p>}</div>
-              <div className={`grid gap-4 rounded-feature border border-outline-variant bg-surface-container-lowest p-5 ${portrait ? "sm:grid-cols-[7rem_1fr]" : "grid-cols-2"}`}>
-                {portrait && <PublicPhoto src={portrait.src} alt={`Portrait de ${portrait.subject}, dont le doyenné porte le nom`} label="Portrait indisponible" className="aspect-square w-full rounded-card bg-stone-100" fit="contain" imageClassName="p-1" sizes="112px" />}
-                <div className="grid grid-cols-2 gap-3"><div><strong className="block text-3xl tabular-nums text-primary">{doyenne.paroisses.length}</strong><span className="text-sm text-on-surface-variant">paroisses listées</span></div><div><strong className="block text-3xl tabular-nums text-primary">{teamCount}</strong><span className="text-sm text-on-surface-variant">équipes référencées</span></div><p className="col-span-2 border-t border-outline-variant pt-3 text-xs leading-5 text-on-surface-variant">Les fiches précisent les informations dont la confirmation reste à faire.</p></div>
+        <section aria-labelledby="doyenne-titre" className="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-8 lg:px-12 lg:pt-8">
+          <nav aria-label="Fil d’Ariane" className="flex flex-wrap items-center gap-x-2 text-[15px] text-marine-800">
+            <Link href="/paroisses" className="inline-flex min-h-11 items-center font-semibold text-marine-900 underline-offset-[6px] hover:underline">Annuaire</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{doyenne.name}</span>
+          </nav>
+
+          <div className="mt-3 grid gap-3 lg:grid-cols-12 lg:gap-4">
+            <div className="forme-a flex flex-col bg-marine-900 p-6 text-sable-50 sm:p-10 lg:col-span-7 lg:min-h-[34rem] lg:p-12">
+              <h1 id="doyenne-titre" className="text-balance leading-[0.98] tracking-[-0.035em]">
+                <span className="block text-[clamp(1.25rem,2vw,1.6rem)] font-medium tracking-[-0.01em] text-ciel-200">Doyenné</span>
+                <span className="mt-2 block text-[clamp(2.4rem,5vw,4.5rem)] font-extrabold">{shortName}</span>
+              </h1>
+              <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-ciel-100">
+                {parishes.length > 0
+                  ? `${plural(parishes.length, "paroisse")} du diocèse de Daloa, à ${listing(villes)}.`
+                  : "Aucune paroisse n’est encore publiée pour ce doyenné."}
+              </p>
+              {tally.length > 0 && (
+                <dl className="mt-6 grid gap-2 text-[15px]" aria-label="Vérification des paroisses">
+                  {tally.map(({ level, count }) => (
+                    <div key={level} className="flex items-center gap-3">
+                      <dt className="order-2 flex items-center gap-2 text-ciel-100">
+                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-sable-50/80 ${confidenceDotClass[level]}`} aria-hidden="true" />
+                        {confidenceLabels[level]}
+                      </dt>
+                      <dd className="order-1 w-6 text-right font-bold tabular-nums">{count}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-10">
+                <Link href="/pre-inscription" className={lightButtonClass}>
+                  Demander une adhésion
+                  <span className={buttonDotClass}><ArrowIcon /></span>
+                </Link>
+                <Link href={`/paroisses?doyenneId=${encodeURIComponent(doyenne.id)}#liste`} className="inline-flex min-h-11 items-center gap-2 font-semibold text-sable-50 underline decoration-foulard-500 decoration-2 underline-offset-[6px]">
+                  Filtrer l’annuaire sur ce doyenné
+                </Link>
               </div>
             </div>
+
+            {cover?.kind === "portrait" ? (
+              <figure className="forme-b relative flex min-h-[24rem] flex-col justify-end overflow-hidden bg-caramel-400 lg:col-span-5 lg:min-h-0">
+                <Image src={cover.src} alt={cover.alt} fill priority sizes="(max-width: 1024px) 100vw, 40vw" className="object-contain object-bottom mix-blend-multiply" />
+                <figcaption className="relative z-10 m-3 max-w-xs rounded-[20px_20px_20px_6px] bg-sable-50 p-4 text-[15px] leading-snug text-marine-800 shadow-pose">
+                  {cover.subject}, dont le doyenné porte le nom.
+                </figcaption>
+              </figure>
+            ) : cover ? (
+              <figure className="forme-b relative flex min-h-[20rem] flex-col justify-end overflow-hidden bg-sable-200 lg:col-span-5 lg:min-h-0">
+                <Image src={cover.src} alt="Photo de l’église" fill priority sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
+                <figcaption className="relative z-10 m-3 max-w-xs rounded-[20px_20px_20px_6px] bg-sable-50 p-4 text-[15px] leading-snug text-marine-800 shadow-pose">Église de la paroisse {cover.subject}.</figcaption>
+              </figure>
+            ) : (
+              <div className="forme-b relative h-40 overflow-hidden bg-sable-100 sm:h-auto sm:min-h-[20rem] lg:col-span-5 lg:min-h-0" aria-hidden="true">
+                <ScarfMark className="absolute left-1/2 top-1/2 h-auto w-28 -translate-x-1/2 -translate-y-1/2 rotate-[10deg] sm:w-48 lg:w-64" />
+              </div>
+            )}
           </div>
         </section>
-        <section className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-16">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Communautés locales</p><h2 className="mt-2 font-headline-lg text-headline-lg text-primary">Les paroisses.</h2></div><Link href={`/paroisses?doyenneId=${encodeURIComponent(doyenne.id)}`} className="inline-flex min-h-11 items-center rounded-full border border-primary/25 px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">Filtrer l’annuaire <span className="ml-2" aria-hidden="true">↗</span></Link></div>
-          {doyenne.paroisses.length > 0 ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{doyenne.paroisses.map((parish) => <ParishCard key={parish.id} parish={parish} variant="photo" />)}</div> : <div className="rounded-feature border border-outline-variant bg-surface-container-lowest p-8"><h3 className="font-headline-md text-headline-md text-primary">Aucune paroisse active dans cette fiche.</h3><p className="mt-2 text-sm leading-6 text-on-surface-variant">Le référentiel ne contient pas actuellement de paroisse publiée pour ce doyenné.</p></div>}
 
-          <aside className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-feature border border-outline-variant bg-sand p-5 sm:p-6">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Repères sur le diocèse</p>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-on-surface-variant">Pour le contexte diocésain, consultez les ressources de l’Église locale. Les paroisses affichées ci-dessus proviennent du référentiel CV-AV public.</p>
+        <section aria-labelledby="paroisses-titre" className="mx-auto w-full max-w-[1440px] px-4 py-16 sm:px-8 lg:px-12 lg:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b-2 border-marine-900 pb-4">
+            <h2 id="paroisses-titre" className="text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-marine-950">Les paroisses du doyenné.</h2>
+            <p className="text-[17px] tabular-nums text-marine-800">
+              {plural(parishes.length, "paroisse")} · {teamCount > 0 ? `${plural(teamCount, "équipe")} ${teamCount > 1 ? "référencées" : "référencée"}` : "équipes à documenter"}
+            </p>
+          </div>
+
+          {parishes.length > 0 ? (
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+              {parishes.map((parish, index) => (
+                <li key={parish.id}>
+                  <Link href={`/paroisses/${encodeURIComponent(parish.id)}`} className={`tuile ${shapes[index % shapes.length]} h-full ${parish.cover ? "bg-sable-100" : plainGrounds[index % plainGrounds.length]}`}>
+                    {parish.cover ? (
+                      <div className="relative aspect-[4/3] overflow-hidden bg-sable-200">
+                        <Image src={parish.cover} alt={`Église de la paroisse ${parish.name}, ${parish.ville.name}`} fill loading={parish.cover === cover?.src ? "eager" : undefined} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="tuile-photo object-cover" />
+                      </div>
+                    ) : null}
+                    <div className={`flex flex-1 flex-col gap-1 p-5 pr-[76px] lg:pr-[88px] ${parish.cover ? "min-h-[8.5rem]" : "min-h-[13rem] justify-end"}`}>
+                      <h3 className={`font-extrabold leading-tight text-marine-950 ${parish.cover ? "text-[20px]" : "text-balance text-[clamp(1.5rem,2.4vw,2rem)] tracking-[-0.02em]"}`}>{parish.name}</h3>
+                      <p className="text-[15px] text-marine-800">{parish.ville.name}</p>
+                      <p className="mt-2 flex items-center gap-2 text-[14px] font-semibold text-marine-900">
+                        <span className={`h-2 w-2 shrink-0 rounded-full ${confidenceDotClass[parish.confidence]}`} aria-hidden="true" />
+                        {confidenceLabels[parish.confidence]}
+                      </p>
+                      <p className="text-[14px] tabular-nums text-marine-700">{parish.teamCount > 0 ? plural(parish.teamCount, "équipe") : "Équipes à documenter"}</p>
+                    </div>
+                    <Notch />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="mt-8 max-w-xl rounded-[24px_24px_24px_8px] bg-sable-100 p-6">
+              <h3 className="text-[20px] font-extrabold text-marine-950">Aucune paroisse publiée pour l’instant.</h3>
+              <p className="mt-2 text-[17px] leading-relaxed text-marine-800">Le référentiel ne contient pas encore de paroisse active pour ce doyenné.</p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <a href="https://www.diocesedaloa.net/" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-primary/25 bg-surface-container-lowest px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">Diocèse de Daloa <span className="ml-2" aria-hidden="true">↗</span></a>
-              <a href="https://fr.wikipedia.org/wiki/Dioc%C3%A8se_de_Daloa" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-primary/25 bg-surface-container-lowest px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">Repères encyclopédiques <span className="ml-2" aria-hidden="true">↗</span></a>
+          )}
+
+          <aside aria-label="Pour aller plus loin" className="mt-16 grid gap-4 border-t border-marine-900/15 pt-8 lg:grid-cols-12 lg:items-center">
+            <p className="max-w-2xl text-[15px] leading-relaxed text-marine-800 lg:col-span-7">Pour le contexte diocésain, consultez les ressources de l’Église locale. Les paroisses affichées ici proviennent du référentiel CV-AV public.</p>
+            <div className="flex flex-wrap gap-x-6 gap-y-1 lg:col-span-5 lg:justify-end">
+              <a href="https://www.diocesedaloa.net/" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 font-semibold text-marine-900 underline decoration-foulard-500 decoration-2 underline-offset-[6px]">Diocèse de Daloa <ExternalIcon /><span className="sr-only"> (nouvel onglet)</span></a>
+              <a href="https://fr.wikipedia.org/wiki/Dioc%C3%A8se_de_Daloa" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 font-semibold text-marine-900 underline decoration-foulard-500 decoration-2 underline-offset-[6px]">Repères encyclopédiques <ExternalIcon /><span className="sr-only"> (nouvel onglet)</span></a>
             </div>
           </aside>
         </section>
       </main>
-      <DirectoryFooter />
+      <PortalFooter />
     </div>
   );
 }

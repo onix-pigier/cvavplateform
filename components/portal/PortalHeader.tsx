@@ -1,53 +1,63 @@
 import Link from "next/link";
 import Image from "next/image";
+import { MenuIcon } from "./PortalIcons";
 
-export function PortalHeader() {
+const links = [
+  { href: "/#mouvement", label: "Le mouvement", key: "mouvement" },
+  { href: "/#activites", label: "Activités", key: "activites" },
+  { href: "/paroisses", label: "Paroisses", key: "paroisses" },
+  { href: "/#faq", label: "Questions", key: "faq" },
+  { href: "/#contact", label: "Contact", key: "contact" },
+] as const;
+
+type Section = (typeof links)[number]["key"];
+
+/**
+ * En-tête commun du portail public. Le menu repose sur <details> : il
+ * fonctionne sans JavaScript. Sous 640 px, « Espace membre » passe dans le menu.
+ */
+export function PortalHeader({ current }: { current?: Section }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-outline-variant/60 bg-surface-container-lowest">
-      <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3 px-3 py-3 sm:gap-6 sm:px-8 xl:px-12">
-        <Link href="/#accueil" className="flex min-w-0 items-center gap-2 sm:gap-3" aria-label="Accueil CV-AV Daloa">
-          <Image src="/assets/public/logo.png" alt="Logo CV-AV Daloa" width={80} height={80} className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10" priority />
-          <span className="flex min-w-0 flex-col">
-            <span className="font-title-md text-title-md text-primary">CV-AV Daloa</span>
-            <span className="hidden text-[11px] uppercase tracking-[0.14em] text-on-surface-variant min-[390px]:block">Diocèse de Daloa</span>
+    <header className="portail sticky top-0 z-40 border-b border-marine-900/10 bg-sable-50">
+      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:px-12">
+        <Link href="/" className="flex min-h-11 min-w-0 items-center gap-3" aria-label="Accueil CV-AV Daloa">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white p-0.5 shadow-pose">
+            <Image src="/assets/public/logo.png" alt="" width={80} height={80} className="h-full w-full object-contain" priority />
+          </span>
+          <span className="leading-tight">
+            <span className="block whitespace-nowrap text-[17px] font-bold text-marine-950">CV-AV Daloa</span>
+            <span className="hidden text-[13px] text-marine-700 sm:block">Diocèse de Daloa</span>
           </span>
         </Link>
-        <nav className="flex shrink-0 items-center gap-0.5 text-xs sm:gap-2 sm:text-sm" aria-label="Navigation principale">
-          <details className="relative lg:hidden">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-full border border-outline-variant px-3 font-semibold text-primary marker:hidden hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+
+        <nav className="flex items-center gap-1 text-[15px] font-medium" aria-label="Navigation principale">
+          {links.map((link) => (
+            <Link
+              key={link.key}
+              href={link.href}
+              aria-current={current === link.key ? "page" : undefined}
+              className={`hidden min-h-11 items-center rounded-full px-4 text-marine-900 transition-colors hover:bg-sable-100 lg:inline-flex ${current === link.key ? "bg-sable-100" : ""}`}
+            >
+              {link.label}
+            </Link>
+          ))}
+          <details className="group relative lg:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-marine-900/20 px-4 font-semibold text-marine-900 marker:hidden hover:bg-sable-100 [&::-webkit-details-marker]:hidden">
+              <MenuIcon />
               Menu
             </summary>
-            <div className="absolute right-0 top-12 z-50 grid min-w-52 gap-1 rounded-feature border border-outline-variant bg-surface-container-lowest p-2 text-sm shadow-floating">
-              <Link className="min-h-11 rounded-xl px-3 py-3 text-primary hover:bg-surface-container-low" href="/#mouvement">Le mouvement</Link>
-              <Link className="min-h-11 rounded-xl px-3 py-3 text-primary hover:bg-surface-container-low" href="/#parcours">Parcours</Link>
-              <Link className="min-h-11 rounded-xl px-3 py-3 text-primary hover:bg-surface-container-low" href="/#activites">Activités</Link>
-              <Link className="min-h-11 rounded-xl px-3 py-3 text-primary hover:bg-surface-container-low" href="/#territoire">Territoire</Link>
-              <Link className="min-h-11 rounded-xl px-3 py-3 text-primary hover:bg-surface-container-low" href="/#faq">FAQ</Link>
-              <Link className="min-h-11 rounded-xl px-3 py-3 text-primary hover:bg-surface-container-low" href="/#contact">Contact</Link>
+            <div className="absolute right-0 top-[calc(100%+0.5rem)] z-50 grid min-w-56 gap-1 rounded-[24px_8px_24px_24px] bg-sable-50 p-2 shadow-pose ring-1 ring-marine-900/10">
+              {links.map((link) => (
+                <Link key={link.key} href={link.href} aria-current={current === link.key ? "page" : undefined} className="flex min-h-11 items-center rounded-2xl px-4 text-marine-900 hover:bg-sable-100">
+                  {link.label}
+                </Link>
+              ))}
+              <Link href="/login" className="mt-1 flex min-h-11 items-center rounded-2xl bg-marine-900 px-4 font-semibold text-sable-50 hover:bg-marine-700 sm:hidden">
+                Espace membre
+              </Link>
             </div>
           </details>
-          <Link className="hidden min-h-11 items-center rounded-full px-3 text-on-surface-variant hover:bg-surface-container-low hover:text-primary lg:inline-flex" href="/#mouvement">
-            Le mouvement
-          </Link>
-          <Link className="hidden min-h-11 items-center rounded-full px-3 text-on-surface-variant hover:bg-surface-container-low hover:text-primary lg:inline-flex" href="/#parcours">
-            Parcours
-          </Link>
-          <Link className="hidden min-h-11 items-center rounded-full px-3 text-on-surface-variant hover:bg-surface-container-low hover:text-primary lg:inline-flex" href="/#activites">
-            Activités
-          </Link>
-          <Link className="hidden min-h-11 items-center rounded-full px-3 text-on-surface-variant hover:bg-surface-container-low hover:text-primary lg:inline-flex" href="/#territoire">
-            Territoire
-          </Link>
-          <Link className="hidden min-h-11 items-center rounded-full px-3 text-on-surface-variant hover:bg-surface-container-low hover:text-primary lg:inline-flex" href="/#faq">
-            FAQ
-          </Link>
-          <Link className="hidden min-h-11 items-center rounded-full px-3 text-on-surface-variant hover:bg-surface-container-low hover:text-primary sm:inline-flex" href="/paroisses">
-            Annuaire
-          </Link>
-          <Link className="hidden min-h-11 items-center rounded-full px-3 text-on-surface-variant hover:bg-surface-container-low hover:text-primary lg:inline-flex" href="/#contact">
-            Contact
-          </Link>
-          <Link className="min-h-11 whitespace-nowrap rounded-full bg-primary px-3 py-2.5 font-semibold text-on-primary transition-colors hover:bg-primary-container sm:px-4" href="/login">
+          <Link href="/login" className="ml-1 hidden min-h-11 items-center whitespace-nowrap rounded-full bg-marine-900 px-4 font-semibold text-sable-50 transition-colors hover:bg-marine-700 sm:inline-flex">
             Espace membre
           </Link>
         </nav>

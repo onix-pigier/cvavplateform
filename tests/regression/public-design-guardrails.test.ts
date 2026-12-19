@@ -4,9 +4,18 @@ import { join } from "node:path";
 import test from "node:test";
 
 const publicFiles = [
+  "app/(public)/page.tsx",
   "app/(public)/paroisses/page.tsx",
-  "components/portal/ParishCard.tsx",
-  "components/portal/ActivityCarousel.tsx",
+  "app/(public)/portail.css",
+  "components/portal/LandingHero.tsx",
+  "components/portal/ActivityTicker.tsx",
+  "components/portal/DeaneryBento.tsx",
+  "app/(public)/doyennes/[id]/page.tsx",
+  "app/(public)/paroisses/[id]/page.tsx",
+  "app/(public)/pre-inscription/page.tsx",
+  "components/portal/PublicContact.tsx",
+  "components/portal/form-styles.ts",
+  "components/registration/PreRegistrationForm.tsx",
 ];
 
 test("les pages publiques ne réintroduisent pas les motifs visuels exclus", async () => {

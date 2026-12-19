@@ -96,12 +96,12 @@ async function main() {
 
     ],
     "Doyenné Louis Blé": [
-      { id: "paroisse-doyenne-louis-ble-sainte-helene-tazibouo-ii", name: "Nôtre Dame du Rosaire — Tazibouo II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
+      { id: "paroisse-doyenne-louis-ble-sainte-helene-tazibouo-ii", name: "Notre-Dame du Rosaire — Tazibouo II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { name: "Saint-Joseph Mukasa Labia", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { name: "Sainte-Cécile — Orly II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
-      { id: "paroisse-doyenne-louis-ble-sainte-therese-abattoir-ii", name: "Sainte-Thérèse De l'Enfant Jésus — Abattoir II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
-      { name : "Sainte Rita — Ancien corridor issia", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Sainte Rita de Daloa" },
-      { name: "Saint Raphaêl Archange — Camp militaire", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint Raphaël Archange de Daloa" },
+      { id: "paroisse-doyenne-louis-ble-sainte-therese-abattoir-ii", name: "Sainte-Thérèse-de-l'Enfant-Jésus — Abattoir II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
+      { name: "Sainte-Rita — Ancien corridor Issia", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Sainte-Rita de Daloa" },
+      { name: "Saint-Raphaël-Archange — Camp militaire", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Raphaël-Archange de Daloa" },
     ],
     "Doyenné Père Jean Meynier": [
       { name: "Sainte-Bernadette", ville: "Bahoulifla", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
@@ -117,7 +117,7 @@ async function main() {
       { name: "Saint-Kizito", ville: "Issia", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { name: "Saint-Jacques", ville: "Saïoua", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Jacques de Saïoua" },
       { name: "Saint-Pierre-Apôtre", ville: "Boguédia", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
-      { name:"sainte famille", ville: "Issia", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Sainte Famille de Issia" }
+      { name: "Sainte-Famille", ville: "Issia", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Sainte-Famille d'Issia" },
     ],
     "Doyenné Père Alfred Dufour": [
       { name: "Saint-Jean-Marie Vianney", ville: "Iboguhé", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
@@ -128,22 +128,23 @@ async function main() {
       { name: "Saint-Michel-Archange", ville: "Sinfra", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { name: "Saint-Maurice", ville: "Gadouan", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { name: "Notre-Dame de l'Assomption", ville: "Kononfla", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
-      { name: "Saint-Benoît ", ville: "Sinfra", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Benoît de Sinfra" },
+      { name: "Saint-Benoît", ville: "Sinfra", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Benoît de Sinfra" },
       { id: "paroisse-doyenne-mgr-pierre-marie-coty-saint-benoit-quasi-paroisse-en-fondation", name: "Saint-Benoît (quasi-paroisse en fondation)", ville: "Sinfra", confidence: "HISTORICAL_TO_VERIFY", source: TABLEAU_2020_2021 },
     ],
     "Doyenné Jean-Paul Benoît": [
-      { name: "Sainte-Marie Mère de Dieu", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Marie Mère de Dieu de Daloa" },
-      { name: "Saint-Martin", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Jean-Baptiste de Daloa" },
-      { name: "Saint-Luc ", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Jean-Baptiste de Daloa" },
-      { name: "Saint-Charles Lwangea Sapia ", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Jean-Baptiste de Daloa" },
-      { name :"saint-jean", ville: "Gonaté", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Jean de Gonaté" },
+      { name: "Sainte-Marie Mère de Dieu", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Sainte-Marie Mère de Dieu de Daloa" },
+      { name: "Saint-Martin", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Martin de Daloa" },
+      { name: "Saint-Luc", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Luc de Daloa" },
+      // id figé : il dérivait de l'ancienne orthographe « Lwangea ».
+      { id: "paroisse-doyenne-jean-paul-benoit-saint-charles-lwangea-sapia", name: "Saint-Charles-Lwanga — Sapia", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Charles-Lwanga de Daloa" },
     ],
     "Doyenné Mgr Maurice Konan Kouassi": [
       { name: "Saint-François d'Assise", ville: "Bonon", confidence: "HISTORICAL_TO_VERIFY", source: "Données historiques liées au secteur Mgr Maurice Konan Kouassi — à recouper" },
       { name: "Saint-Augustin", ville: "Bouaflé", confidence: "HISTORICAL_TO_VERIFY", source: "Données historiques liées au secteur Mgr Maurice Konan Kouassi — à recouper" },
       { name: "Divine Miséricorde", ville: "Bouaflé", confidence: "HISTORICAL_TO_VERIFY", source: "Données historiques liées au secteur Mgr Maurice Konan Kouassi — à recouper" },
       { name:"Sainte-Joséphine Bakhita", ville: "Bozi", confidence: "HISTORICAL_TO_VERIFY", source: "Données historiques liées au secteur Mgr Maurice Konan Kouassi — à recouper" },
-      { id: "paroisse-doyenne-mgr-maurice-konan-kouassi-saint-jean", name: "Saint-Jean", ville: "Gonaté", confidence: "HISTORICAL_TO_VERIFY", source: "Données historiques liées au secteur Mgr Maurice Konan Kouassi — à recouper" },
+      // Rattachement confirmé par l'équipe CV-AV le 2026-12-18 (était aussi listée, à tort, dans le doyenné Jean-Paul Benoît).
+      { id: "paroisse-doyenne-mgr-maurice-konan-kouassi-saint-jean", name: "Saint-Jean", ville: "Gonaté", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Jean de Gonaté ; rattachement au doyenné Mgr Maurice Konan Kouassi confirmé par l'équipe CV-AV", sourceDate: "2026-12-18" },
     ],
     "Doyenné Mgr Pierre Rouanet": [
       { name: "Saint-Matthieu", ville: "Sucrivoire", confidence: "HISTORICAL_TO_VERIFY", source: "Ancien secteur Mgr Rouanet, annuaire diocésain — rattachement 2026 à confirmer" },

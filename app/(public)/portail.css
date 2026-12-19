@@ -1,0 +1,210 @@
+/* ---------------------------------------------------------------------------
+ * Portail public CV-AV : matières du monde « la cour de la paroisse ».
+ * Les valeurs reprennent les tokens de DESIGN.md. Tout est rangé sous
+ * `.portail` pour ne rien changer à l'espace privé.
+ * ------------------------------------------------------------------------- */
+
+/* :where() garde une spécificité nulle : les utilitaires Tailwind l'emportent. */
+:where(.portail) {
+  --page: theme("colors.sable.50");
+  --encre: theme("colors.marine.900");
+  --encre-forte: theme("colors.marine.950");
+  --accent: theme("colors.foulard.500");
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--font-epilogue), ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--page);
+  color: var(--encre);
+}
+
+/* Sélection et focus à spécificité minimale : un utilitaire `focus-visible:`
+ * posé sur un élément l'emporte (contour rentré de la bande, par exemple). */
+:where(.portail) ::selection {
+  background: var(--accent);
+  color: var(--encre-forte);
+}
+
+:where(.portail) :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Cadre photo du hero : coin bas-gauche arrondi comme un foulard plié. */
+.portail .cadre-foulard {
+  border-radius: 28px 28px 28px 96px;
+}
+.portail .photo-inclinee {
+  rotate: -5deg;
+}
+@media (min-width: 1024px) {
+  .portail .cadre-foulard {
+    border-radius: 40px 40px 40px 180px;
+  }
+}
+
+/* Tuiles du bento : un coin presque droit, trois coins larges.
+ * Au survol ou au focus, le coin droit change de place. */
+/* Disposition par défaut en colonne, à spécificité nulle : `grid` ou
+ * `lg:flex-row` posés sur une tuile l'emportent. */
+:where(.portail .tuile) {
+  display: flex;
+  flex-direction: column;
+}
+.portail .tuile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    border-radius 0.6s var(--ease-out),
+    opacity 0.35s,
+    filter 0.35s,
+    transform 0.6s var(--ease-out);
+}
+.portail .forme-a { border-radius: 28px 28px 28px 8px; }
+.portail .forme-b { border-radius: 8px 28px 28px 28px; }
+.portail .forme-c { border-radius: 28px 8px 28px 28px; }
+.portail .forme-d { border-radius: 28px 28px 8px 28px; }
+@media (min-width: 1024px) {
+  .portail .forme-a { border-radius: 40px 40px 40px 10px; }
+  .portail .forme-b { border-radius: 10px 40px 40px 40px; }
+  .portail .forme-c { border-radius: 40px 10px 40px 40px; }
+  .portail .forme-d { border-radius: 40px 40px 10px 40px; }
+  .portail a.forme-a:is(:hover, :focus-visible) { border-radius: 10px 40px 40px 40px; }
+  .portail a.forme-b:is(:hover, :focus-visible) { border-radius: 40px 10px 40px 40px; }
+  .portail a.forme-c:is(:hover, :focus-visible) { border-radius: 40px 40px 40px 10px; }
+  .portail a.forme-d:is(:hover, :focus-visible) { border-radius: 10px 40px 40px 40px; }
+}
+.portail .tuile-photo {
+  transition: transform 1.1s var(--ease-out);
+}
+.portail a.tuile:is(:hover, :focus-visible) .tuile-photo {
+  transform: scale(1.06);
+}
+.portail .tuile.est-estompee {
+  opacity: 0.28;
+  filter: grayscale(1);
+  transform: scale(0.98);
+}
+
+/* Découpe : le coin bas-droit est creusé dans la couleur de la page et la
+ * flèche s'y loge. Les deux congés concaves sont faits par une ombre pleine
+ * posée hors d'un quart de cercle. */
+.portail .encoche {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  place-items: end;
+  width: 62px;
+  height: 62px;
+  border-top-left-radius: 22px;
+  background: var(--page);
+}
+.portail .encoche::before,
+.portail .encoche::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-bottom-right-radius: 22px;
+  box-shadow: 11px 11px 0 11px var(--page);
+}
+.portail .encoche::before { right: 0; top: -22px; }
+.portail .encoche::after { left: -22px; bottom: 0; }
+.portail .encoche > span {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 999px;
+  background: var(--encre);
+  color: var(--page);
+  transform: rotate(-45deg);
+  transition:
+    transform 0.5s var(--ease-out),
+    background-color 0.25s,
+    color 0.25s;
+}
+.portail a.tuile:is(:hover, :focus-visible) .encoche > span {
+  transform: rotate(0deg);
+  background: var(--accent);
+  color: var(--encre-forte);
+}
+@media (min-width: 1024px) {
+  .portail .encoche { width: 72px; height: 72px; border-top-left-radius: 28px; }
+  .portail .encoche > span { width: 58px; height: 58px; }
+}
+
+/* Bande des activités : défilement lent, pause au survol ou au focus. */
+.portail .defile-piste {
+  display: flex;
+  width: max-content;
+}
+.portail .defile-liste {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portail .defile-piste {
+    animation: portail-defile 60s linear infinite;
+  }
+  .portail .defile:is(:hover, :focus-within) .defile-piste {
+    animation-play-state: paused;
+  }
+
+  /* Hero : la photo se découvre du bas, les cartes se posent. */
+  .portail .apparition-photo {
+    animation: portail-decouvre 1.1s var(--ease-out) both;
+  }
+  .portail .apparition-carte {
+    animation: portail-pose 0.9s var(--ease-out) both;
+    animation-delay: var(--delai, 0.35s);
+  }
+  .portail .photo-inclinee {
+    transition: rotate 0.5s var(--ease-out), scale 0.5s var(--ease-out);
+  }
+  .portail .photo-inclinee:hover {
+    rotate: 0deg;
+    scale: 1.04;
+  }
+
+  /* Bento : la tuile attend d'être visible, puis se dévoile du bas. */
+  .portail .tuile.tuile-attente {
+    opacity: 0;
+    transform: translateY(28px);
+    clip-path: inset(14% 0 0 0 round 40px);
+  }
+  .portail .tuile.tuile-revelee {
+    transition:
+      border-radius 0.6s var(--ease-out),
+      opacity 0.7s var(--ease-out) var(--delai, 0s),
+      filter 0.35s,
+      transform 0.8s var(--ease-out) var(--delai, 0s),
+      clip-path 0.9s var(--ease-out) var(--delai, 0s);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portail .defile-piste { width: auto; }
+  .portail .defile-liste { flex-wrap: wrap; white-space: normal; row-gap: 0.5rem; }
+  .portail .defile-liste[aria-hidden="true"] { display: none; }
+  .portail .tuile,
+  .portail .tuile-photo,
+  .portail .encoche > span { transition: none; }
+}
+
+@keyframes portail-defile {
+  to { transform: translateX(-50%); }
+}
+@keyframes portail-decouvre {
+  from { clip-path: inset(18% 0 0 0 round 40px); transform: scale(1.03); }
+  to { clip-path: inset(0 0 0 0 round 0); transform: none; }
+}
+@keyframes portail-pose {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}

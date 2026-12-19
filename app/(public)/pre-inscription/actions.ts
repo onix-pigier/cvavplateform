@@ -10,33 +10,52 @@ import { normalizePhoneDigits } from "@/lib/members/pre-registration-matching";
 import { preRegistrationRecipients } from "@/lib/members/pre-registration-review";
 import { clientIp } from "@/lib/client-ip";
 
-export type PreRegistrationState = { reference?: string; errors?: Record<string, string>; error?: string };
+/** Saisies renvoyées après un refus, pour que le formulaire les réaffiche. Ni date de naissance, ni champ piège. */
+const echoedFields = [
+  "firstName", "lastName", "sex", "phone", "email", "requestedParishId", "originParishId", "originMemberNumber",
+  "guardianFirstName", "guardianLastName", "guardianPhone", "guardianEmail", "guardianRelationship",
+] as const;
+export type PreRegistrationValues = Partial<Record<(typeof echoedFields)[number], string>> & { consent?: boolean };
+export type PreRegistrationState = { reference?: string; errors?: Record<string, string>; error?: string; values?: PreRegistrationValues };
 
 const blankToUndefined = (value: unknown) => value == null || (typeof value === "string" && value.trim() === "") ? undefined : value;
+/** Un seul message français par champ, quelle que soit la règle non respectée. */
+const message = (text: string) => ({ errorMap: () => ({ message: text }) });
+const phoneMessage = "Saisissez un numéro de téléphone valide, 8 chiffres au moins.";
+const emailMessage = "Saisissez une adresse e-mail valide, ou laissez le champ vide.";
 // The parish directory uses stable historical slugs; accept those and UUIDs,
 // but reject arbitrary strings before looking them up in the active directory.
-const parishIdSchema = z.string().trim().refine(
+const parishIdSchema = (text: string) => z.string(message(text)).trim().refine(
   (id) => z.string().uuid().safeParse(id).success || /^paroisse-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id),
-  "Identifiant de paroisse invalide.",
+  text,
 );
 const schema = z.object({
-  kind: z.enum(["NEW_MEMBER", "TRANSFER"]),
-  firstName: z.string().trim().min(2).max(80),
-  lastName: z.string().trim().min(2).max(80),
-  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  sex: z.enum(["M", "F"]),
-  phone: z.string().trim().min(8).max(24).regex(/^[+0-9 ()-]+$/),
-  email: z.preprocess(blankToUndefined, z.string().email().max(160).optional()),
-  requestedParishId: parishIdSchema,
-  originParishId: z.preprocess(blankToUndefined, parishIdSchema.optional()),
-  originMemberNumber: z.preprocess(blankToUndefined, z.string().trim().min(4).max(40).optional()),
-  guardianFirstName: z.preprocess(blankToUndefined, z.string().trim().min(2).max(80).optional()),
-  guardianLastName: z.preprocess(blankToUndefined, z.string().trim().min(2).max(80).optional()),
-  guardianPhone: z.preprocess(blankToUndefined, z.string().trim().min(8).max(24).regex(/^[+0-9 ()-]+$/).optional()),
-  guardianEmail: z.preprocess(blankToUndefined, z.string().email().max(160).optional()),
-  guardianRelationship: z.preprocess(blankToUndefined, z.string().trim().min(2).max(40).optional()),
-  consent: z.literal(true),
+  kind: z.enum(["NEW_MEMBER", "TRANSFER"], message("Choisissez le parcours : nouvelle adhésion ou mutation.")),
+  firstName: z.string(message("Indiquez le prénom, en 2 caractères au moins.")).trim().min(2).max(80),
+  lastName: z.string(message("Indiquez le nom, en 2 caractères au moins.")).trim().min(2).max(80),
+  birthDate: z.string(message("Saisissez une date de naissance valide.")).regex(/^\d{4}-\d{2}-\d{2}$/),
+  sex: z.enum(["M", "F"], message("Choisissez le sexe.")),
+  phone: z.string(message(phoneMessage)).trim().min(8).max(24).regex(/^[+0-9 ()-]+$/),
+  email: z.preprocess(blankToUndefined, z.string(message(emailMessage)).email().max(160).optional()),
+  requestedParishId: parishIdSchema("Choisissez la paroisse souhaitée."),
+  originParishId: z.preprocess(blankToUndefined, parishIdSchema("Choisissez la paroisse d’origine.").optional()),
+  originMemberNumber: z.preprocess(blankToUndefined, z.string(message("Indiquez le matricule actuel, en 4 caractères au moins.")).trim().min(4).max(40).optional()),
+  guardianFirstName: z.preprocess(blankToUndefined, z.string(message("Indiquez le prénom du parent ou du tuteur.")).trim().min(2).max(80).optional()),
+  guardianLastName: z.preprocess(blankToUndefined, z.string(message("Indiquez le nom du parent ou du tuteur.")).trim().min(2).max(80).optional()),
+  guardianPhone: z.preprocess(blankToUndefined, z.string(message(phoneMessage)).trim().min(8).max(24).regex(/^[+0-9 ()-]+$/).optional()),
+  guardianEmail: z.preprocess(blankToUndefined, z.string(message(emailMessage)).email().max(160).optional()),
+  guardianRelationship: z.preprocess(blankToUndefined, z.string(message("Choisissez le lien avec le jeune.")).trim().min(2).max(40).optional()),
+  consent: z.literal(true, message("Cochez la case de confirmation pour envoyer la demande.")),
 });
+
+function echoValues(formData: FormData): PreRegistrationValues {
+  const values: PreRegistrationValues = { consent: formData.get("consent") === "on" };
+  for (const name of echoedFields) {
+    const value = formData.get(name);
+    if (typeof value === "string" && value) values[name] = value.slice(0, 160);
+  }
+  return values;
+}
 
 function isUnder18(birthDate: Date, now = new Date()) {
   let age = now.getFullYear() - birthDate.getFullYear();
@@ -47,6 +66,11 @@ function isUnder18(birthDate: Date, now = new Date()) {
 
 export async function submitPreRegistration(_previous: PreRegistrationState, formData: FormData): Promise<PreRegistrationState> {
   if (String(formData.get("website") ?? "")) return { reference: "" };
+  const result = await processPreRegistration(formData);
+  return result.reference === undefined ? { ...result, values: echoValues(formData) } : result;
+}
+
+async function processPreRegistration(formData: FormData): Promise<PreRegistrationState> {
   const candidate = {
     kind: formData.get("kind"), firstName: formData.get("firstName"), lastName: formData.get("lastName"),
     birthDate: formData.get("birthDate"), sex: formData.get("sex"), phone: formData.get("phone"), email: formData.get("email"),
