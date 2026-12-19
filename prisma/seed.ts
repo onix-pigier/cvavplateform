@@ -84,6 +84,7 @@ async function main() {
   }
 
   const TABLEAU_2020_2021 = "Document diocésain Affectations, Mutations et Nominations 2020-2021 (diocesedaloa.net)";
+  const TABLEAU_2015_2016 = "Page diocésaine Affectations, Mutations et Nominations, année pastorale 2015-2016 (diocesedaloa.net)";
   const CVAV_FORMATION_2026 = "Document de mandat / formation CV-AV, avril 2026 (Doyenné Kirmann)";
 
   const paroissesParDoyenne: Record<string, ParoisseSeed[]> = {
@@ -96,7 +97,7 @@ async function main() {
 
     ],
     "Doyenné Louis Blé": [
-      { id: "paroisse-doyenne-louis-ble-sainte-helene-tazibouo-ii", name: "Notre-Dame du Rosaire — Tazibouo II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
+      { id: "paroisse-doyenne-louis-ble-sainte-helene-tazibouo-ii", name: "Notre-Dame du Rosaire — Tazibouo II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: `${TABLEAU_2020_2021}, sous le nom « Sainte-Hélène Tazibouo II » ; nom actuel à confirmer`, sourceDate: "2020-07-15" },
       { name: "Saint-Joseph Mukasa Labia", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { name: "Sainte-Cécile — Orly II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { id: "paroisse-doyenne-louis-ble-sainte-therese-abattoir-ii", name: "Sainte-Thérèse-de-l'Enfant-Jésus — Abattoir II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
@@ -109,7 +110,7 @@ async function main() {
       { name: "Notre-Dame de la Tendresse", ville: "Dania", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { name: "Saint-Jean-Baptiste", ville: "Dananon", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { name: "Sacré-Cœur", ville: "Vavoua", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
-      { name: "Saint-Esprit", ville:"Bazra", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
+      { name: "Saint-Esprit", ville: "Bazra", confidence: "HISTORICAL_TO_VERIFY", source: "Non retrouvée dans les pages lisibles du document diocésain 2020-2021 (doyenné Père Jean Meynier, n° 17 à 22) — à recouper" },
       { name: "Saint-Étienne", ville: "Pelezi", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
     ],
     "Doyenné Père Paul Pageaud": [
@@ -139,17 +140,17 @@ async function main() {
       { id: "paroisse-doyenne-jean-paul-benoit-saint-charles-lwangea-sapia", name: "Saint-Charles-Lwanga — Sapia", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Charles-Lwanga de Daloa" },
     ],
     "Doyenné Mgr Maurice Konan Kouassi": [
-      { name: "Saint-François d'Assise", ville: "Bonon", confidence: "HISTORICAL_TO_VERIFY", source: "Données historiques liées au secteur Mgr Maurice Konan Kouassi — à recouper" },
-      { name: "Saint-Augustin", ville: "Bouaflé", confidence: "HISTORICAL_TO_VERIFY", source: "Données historiques liées au secteur Mgr Maurice Konan Kouassi — à recouper" },
-      { name: "Divine Miséricorde", ville: "Bouaflé", confidence: "HISTORICAL_TO_VERIFY", source: "Données historiques liées au secteur Mgr Maurice Konan Kouassi — à recouper" },
-      { name:"Sainte-Joséphine Bakhita", ville: "Bozi", confidence: "HISTORICAL_TO_VERIFY", source: "Données historiques liées au secteur Mgr Maurice Konan Kouassi — à recouper" },
+      { name: "Saint-François d'Assise", ville: "Bonon", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021, sourceDate: "2020-07-15" },
+      { name: "Saint-Augustin", ville: "Bouaflé", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021, sourceDate: "2020-07-15" },
+      { name: "Divine Miséricorde", ville: "Bouaflé", confidence: "OFFICIAL_HISTORICAL", source: `${TABLEAU_2015_2016}, secteur Mgr Maurice Konan Kouassi ; absente des pages lisibles du document 2020-2021`, sourceDate: "2015-09-01" },
+      { name: "Sainte-Joséphine Bakhita", ville: "Bozi", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021, sourceDate: "2020-07-15" },
       // Rattachement confirmé par l'équipe CV-AV le 2026-12-18 (était aussi listée, à tort, dans le doyenné Jean-Paul Benoît).
       { id: "paroisse-doyenne-mgr-maurice-konan-kouassi-saint-jean", name: "Saint-Jean", ville: "Gonaté", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Jean de Gonaté ; rattachement au doyenné Mgr Maurice Konan Kouassi confirmé par l'équipe CV-AV", sourceDate: "2026-12-18" },
     ],
     "Doyenné Mgr Pierre Rouanet": [
-      { name: "Saint-Matthieu", ville: "Sucrivoire", confidence: "HISTORICAL_TO_VERIFY", source: "Ancien secteur Mgr Rouanet, annuaire diocésain — rattachement 2026 à confirmer" },
-      { name: "Sainte-Marie", ville: "Zuénoula", confidence: "HISTORICAL_TO_VERIFY", source: "Ancien secteur Mgr Rouanet, annuaire diocésain — rattachement 2026 à confirmer" },
-      { name: "Saint-Paul", ville: "Gohitafla", confidence: "HISTORICAL_TO_VERIFY", source: "Ancien secteur Mgr Rouanet, annuaire diocésain — rattachement 2026 à confirmer" },
+      { name: "Saint-Matthieu", ville: "Sucrivoire", confidence: "OFFICIAL_HISTORICAL", source: `${TABLEAU_2015_2016}, secteur Mgr Rouanet ; rattachement au doyenné en 2026 à confirmer`, sourceDate: "2015-09-01" },
+      { name: "Sainte-Marie", ville: "Zuénoula", confidence: "OFFICIAL_HISTORICAL", source: `${TABLEAU_2015_2016}, secteur Mgr Rouanet ; rattachement au doyenné en 2026 à confirmer`, sourceDate: "2015-09-01" },
+      { name: "Saint-Paul", ville: "Gohitafla", confidence: "OFFICIAL_HISTORICAL", source: `${TABLEAU_2015_2016}, secteur Mgr Rouanet ; rattachement au doyenné en 2026 à confirmer`, sourceDate: "2015-09-01" },
     ],
   };
 
