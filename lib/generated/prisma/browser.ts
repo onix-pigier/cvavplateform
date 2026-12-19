@@ -70,6 +70,12 @@ export type Person = Prisma.PersonModel
  */
 export type Account = Prisma.AccountModel
 /**
+ * Model Session
+ * Session serveur opaque : le cookie ne porte qu'un jeton aléatoire, seule
+ * son empreinte SHA-256 est stockée. Révocable par appareil ou en bloc.
+ */
+export type Session = Prisma.SessionModel
+/**
  * Model PersonRegistryEntry
  * Ancrage territorial d'une fiche Personne, indépendant d'une appartenance,
  * d'un mandat et de tout compte applicatif. Permet une fiche sans adhésion.

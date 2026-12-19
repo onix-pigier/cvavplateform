@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 
 // Galerie des maquettes : réservée aux administrateurs (décision du 2026-12-18).
-// Le middleware filtre déjà sur le jeton ; ici on revérifie les rôles en base.
+// proxy.ts ne voit que la présence du cookie : le contrôle des rôles se fait ici, en base.
 const ADMIN_ROLES = ["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"];
 
 export default async function EcransLayout({ children }: { children: ReactNode }) {

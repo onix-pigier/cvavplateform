@@ -60,6 +60,7 @@ export const ModelName = {
   TeamLeadership: 'TeamLeadership',
   Person: 'Person',
   Account: 'Account',
+  Session: 'Session',
   PersonRegistryEntry: 'PersonRegistryEntry',
   Role: 'Role',
   UserRole: 'UserRole',
@@ -248,6 +249,25 @@ export const AccountScalarFieldEnum = {
 } as const
 
 export type AccountScalarFieldEnum = (typeof AccountScalarFieldEnum)[keyof typeof AccountScalarFieldEnum]
+
+
+export const SessionScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  accountId: 'accountId',
+  kind: 'kind',
+  method: 'method',
+  sessionVersion: 'sessionVersion',
+  createdAt: 'createdAt',
+  lastSeenAt: 'lastSeenAt',
+  expiresAt: 'expiresAt',
+  absoluteExpiresAt: 'absoluteExpiresAt',
+  revokedAt: 'revokedAt',
+  revokedReason: 'revokedReason',
+  device: 'device'
+} as const
+
+export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
 
 
 export const PersonRegistryEntryScalarFieldEnum = {

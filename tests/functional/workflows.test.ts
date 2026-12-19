@@ -1,21 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { SignJWT } from "jose";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../lib/generated/prisma/client";
 import { assertTestDatabaseUrl } from "../../scripts/test-db-guard";
+import { insertTestSession, TEST_SESSION_COOKIE } from "../support/test-session";
 import { openChromePage } from "../support/chrome-page";
 import { decidePreRegistrationScript } from "../support/pre-registration-decision";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 const baseUrl = process.env.TEST_BASE_URL;
 const workflowTest = databaseUrl && baseUrl ? test : test.skip;
-const SESSION_COOKIE = "cvav_session";
-const SESSION_SECRET = process.env.SESSION_SECRET;
+const SESSION_COOKIE = TEST_SESSION_COOKIE;
 
 assertTestDatabaseUrl(databaseUrl);
-if (!SESSION_SECRET || SESSION_SECRET.length < 32) throw new Error("SESSION_SECRET de test absente ou trop courte.");
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
 
@@ -27,27 +25,8 @@ async function sessionCookie(username: string) {
       userRoles: { where: { endDate: null }, include: { role: true } },
     },
   });
-  const roles = account.userRoles.map((assignment) => ({
-    roleCode: assignment.role.code,
-    scopeType: assignment.scopeType,
-    scopeId: assignment.scopeId,
-  }));
-  const token = await new SignJWT({
-    accountId: account.id,
-    personId: account.personId,
-    username: account.username,
-    sessionVersion: account.sessionVersion,
-    passwordChangeRequired: account.passwordChangeRequired,
-    roles,
-    mandates: [],
-  })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuer("cvav-platform")
-    .setAudience("cvav-web")
-    .setIssuedAt()
-    .setExpirationTime("10m")
-    .sign(new TextEncoder().encode(SESSION_SECRET));
-  return { account, cookie: `${SESSION_COOKIE}=${token}` };
+  const { cookie } = await insertTestSession((sql, params) => prisma.$executeRawUnsafe(sql, ...params), account);
+  return { account, cookie };
 }
 
 async function api(path: string, cookie: string, init?: RequestInit) {
