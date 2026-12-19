@@ -97,7 +97,7 @@ async function main() {
 
     ],
     "Doyenné Louis Blé": [
-      { id: "paroisse-doyenne-louis-ble-sainte-helene-tazibouo-ii", name: "Notre-Dame du Rosaire — Tazibouo II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: `${TABLEAU_2020_2021}, sous le nom « Sainte-Hélène Tazibouo II » ; nom actuel à confirmer`, sourceDate: "2020-07-15" },
+      { id: "paroisse-doyenne-louis-ble-sainte-helene-tazibouo-ii", name: "Notre-Dame du Rosaire — Tazibouo II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: `Nom actuel confirmé par l'équipe CV-AV le 19/12/2026 ; « Sainte-Hélène Tazibouo II » au ${TABLEAU_2020_2021}`, sourceDate: "2020-07-15" },
       { name: "Saint-Joseph Mukasa Labia", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { name: "Sainte-Cécile — Orly II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { id: "paroisse-doyenne-louis-ble-sainte-therese-abattoir-ii", name: "Sainte-Thérèse-de-l'Enfant-Jésus — Abattoir II", ville: "Daloa", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
@@ -129,8 +129,9 @@ async function main() {
       { name: "Saint-Michel-Archange", ville: "Sinfra", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { name: "Saint-Maurice", ville: "Gadouan", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
       { name: "Notre-Dame de l'Assomption", ville: "Kononfla", confidence: "OFFICIAL_HISTORICAL", source: TABLEAU_2020_2021 },
-      { name: "Saint-Benoît", ville: "Sinfra", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Saint-Benoît de Sinfra" },
-      { id: "paroisse-doyenne-mgr-pierre-marie-coty-saint-benoit-quasi-paroisse-en-fondation", name: "Saint-Benoît (quasi-paroisse en fondation)", ville: "Sinfra", confidence: "HISTORICAL_TO_VERIFY", source: TABLEAU_2020_2021 },
+      { name: "Saint-Benoît", ville: "Sinfra", confidence: "CONFIRMED_CURRENT", source: `Activités diocésaines récentes confirmant l'existence pastorale de Saint-Benoît de Sinfra ; quasi-paroisse en fondation au ${TABLEAU_2020_2021} (n° 41) ; rattachement au doyenné Mgr Pierre-Marie Coty confirmé par l'équipe CV-AV le 19/12/2026` },
+      // « Saint-Benoît (quasi-paroisse en fondation) », n° 41 du document 2020-2021, est la même paroisse :
+      // fusionnée par la migration 20261219150000_fusion_saint_benoit_sinfra (décision de l'équipe CV-AV, 19/12/2026).
     ],
     "Doyenné Jean-Paul Benoît": [
       { name: "Sainte-Marie Mère de Dieu", ville: "Daloa", confidence: "CONFIRMED_CURRENT", source: "Activités diocésaines récentes confirmant l'existence pastorale de Sainte-Marie Mère de Dieu de Daloa" },
