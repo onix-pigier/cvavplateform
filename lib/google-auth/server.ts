@@ -75,6 +75,13 @@ async function linkIdentity(accountId: string, subject: string, email: string, a
       if (consumed.count !== 1) throw new Error("INVITATION_ALREADY_USED");
     }
     await tx.auditLog.create({ data: { accountId: audit.actorId, action: audit.action, entityType: "ACCOUNT", entityId: accountId, after: { provider: GOOGLE_PROVIDER, email, invitationId: audit.invitationId ?? null } } });
+    // Première liaison Google : l'accès de secours éventuel n'a plus lieu d'être.
+    const now = new Date();
+    const revoked = await tx.recoveryAccess.updateMany({ where: { accountId, revokedAt: null }, data: { revokedAt: now, revokedReason: "GOOGLE_LINKED" } });
+    await tx.session.updateMany({ where: { accountId, method: "RECOVERY", revokedAt: null }, data: { revokedAt: now, revokedReason: "GOOGLE_LINKED" } });
+    if (revoked.count > 0) {
+      await tx.auditLog.create({ data: { accountId: audit.actorId, action: "RECOVERY_ACCESS_REVOKED", entityType: "ACCOUNT", entityId: accountId, after: { reason: "GOOGLE_LINKED", count: revoked.count } } });
+    }
   });
 }
 

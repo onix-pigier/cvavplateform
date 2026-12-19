@@ -100,6 +100,14 @@ export type Account = Prisma.AccountModel
  */
 export type Session = Prisma.SessionModel
 /**
+ * Model RecoveryAccess
+ * Accès de secours d'un chef sans compte Google : code nominatif (seule son
+ * empreinte SHA-256 est stockée), délivré par l'admin de sa paroisse avec un
+ * motif, 30 jours au plus. Ouvre des sessions RECOVERY de 4 h réduites au
+ * rôle CHEF_TERRAIN. Révoqué à la liaison Google ou à un nouveau code.
+ */
+export type RecoveryAccess = Prisma.RecoveryAccessModel
+/**
  * Model PersonRegistryEntry
  * Ancrage territorial d'une fiche Personne, indépendant d'une appartenance,
  * d'un mandat et de tout compte applicatif. Permet une fiche sans adhésion.

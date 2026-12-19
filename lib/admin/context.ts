@@ -7,7 +7,7 @@ import { authorize } from "@/lib/rbac/authorize";
 
 export const adminRoleLabels: Record<string, string> = {
   SUPER_ADMIN: "Administrateur diocésain", ADMIN_DOYENNE: "Administrateur de doyenné", ADMIN_PAROISSE: "Administrateur paroissial",
-  CHEF: "Chef de section", AUMONIER_DIOCESE: "Aumônier diocésain", AUMONIER_DOYENNE: "Aumônier de doyenné",
+  CHEF: "Chef de section", CHEF_TERRAIN: "Chef · accès de secours", AUMONIER_DIOCESE: "Aumônier diocésain", AUMONIER_DOYENNE: "Aumônier de doyenné",
   AUMONIER_PAROISSE: "Aumônier paroissial", PARRAIN_MARRAINE: "Parrain ou marraine",
 };
 export const adminRoleCodes = Object.keys(adminRoleLabels);

@@ -488,6 +488,8 @@ model Account {
   authIdentities               AuthIdentity[]
   invitations                  AccountInvitation[]    @relation("InvitationTarget")
   invitationsSent              AccountInvitation[]    @relation("InvitationSender")
+  recoveryAccesses             RecoveryAccess[]       @relation("RecoveryAccessHolder")
+  recoveryAccessesIssued       RecoveryAccess[]       @relation("RecoveryAccessIssuer")
 
   @@map("accounts")
 }
@@ -528,6 +530,28 @@ model Session {
   @@index([accountId, revokedAt])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+/// Accès de secours d'un chef sans compte Google : code nominatif (seule son
+/// empreinte SHA-256 est stockée), délivré par l'admin de sa paroisse avec un
+/// motif, 30 jours au plus. Ouvre des sessions RECOVERY de 4 h réduites au
+/// rôle CHEF_TERRAIN. Révoqué à la liaison Google ou à un nouveau code.
+model RecoveryAccess {
+  id                 String    @id @default(uuid())
+  accountId          String
+  account            Account   @relation("RecoveryAccessHolder", fields: [accountId], references: [id], onDelete: Cascade)
+  codeHash           String    @unique
+  reason             String    @db.VarChar(300)
+  createdByAccountId String
+  createdBy          Account   @relation("RecoveryAccessIssuer", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+  createdAt          DateTime  @default(now())
+  expiresAt          DateTime
+  lastUsedAt         DateTime?
+  revokedAt          DateTime?
+  revokedReason      String?
+
+  @@index([accountId, revokedAt])
+  @@map("recovery_accesses")
 }
 
 /// Ancrage territorial d'une fiche Personne, indépendant d'une appartenance,

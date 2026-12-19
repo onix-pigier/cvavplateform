@@ -269,6 +269,8 @@ export type AccountWhereInput = {
   authIdentities?: Prisma.AuthIdentityListRelationFilter
   invitations?: Prisma.AccountInvitationListRelationFilter
   invitationsSent?: Prisma.AccountInvitationListRelationFilter
+  recoveryAccesses?: Prisma.RecoveryAccessListRelationFilter
+  recoveryAccessesIssued?: Prisma.RecoveryAccessListRelationFilter
 }
 
 export type AccountOrderByWithRelationInput = {
@@ -307,6 +309,8 @@ export type AccountOrderByWithRelationInput = {
   authIdentities?: Prisma.AuthIdentityOrderByRelationAggregateInput
   invitations?: Prisma.AccountInvitationOrderByRelationAggregateInput
   invitationsSent?: Prisma.AccountInvitationOrderByRelationAggregateInput
+  recoveryAccesses?: Prisma.RecoveryAccessOrderByRelationAggregateInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessOrderByRelationAggregateInput
 }
 
 export type AccountWhereUniqueInput = Prisma.AtLeast<{
@@ -348,6 +352,8 @@ export type AccountWhereUniqueInput = Prisma.AtLeast<{
   authIdentities?: Prisma.AuthIdentityListRelationFilter
   invitations?: Prisma.AccountInvitationListRelationFilter
   invitationsSent?: Prisma.AccountInvitationListRelationFilter
+  recoveryAccesses?: Prisma.RecoveryAccessListRelationFilter
+  recoveryAccessesIssued?: Prisma.RecoveryAccessListRelationFilter
 }, "id" | "personId" | "username">
 
 export type AccountOrderByWithAggregationInput = {
@@ -415,6 +421,8 @@ export type AccountCreateInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateInput = {
@@ -452,6 +460,8 @@ export type AccountUncheckedCreateInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUpdateInput = {
@@ -489,6 +499,8 @@ export type AccountUpdateInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateInput = {
@@ -526,6 +538,8 @@ export type AccountUncheckedUpdateInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateManyInput = {
@@ -699,6 +713,34 @@ export type AccountUpdateOneRequiredWithoutSessionsNestedInput = {
   upsert?: Prisma.AccountUpsertWithoutSessionsInput
   connect?: Prisma.AccountWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutSessionsInput, Prisma.AccountUpdateWithoutSessionsInput>, Prisma.AccountUncheckedUpdateWithoutSessionsInput>
+}
+
+export type AccountCreateNestedOneWithoutRecoveryAccessesInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutRecoveryAccessesInput, Prisma.AccountUncheckedCreateWithoutRecoveryAccessesInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutRecoveryAccessesInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountCreateNestedOneWithoutRecoveryAccessesIssuedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutRecoveryAccessesIssuedInput, Prisma.AccountUncheckedCreateWithoutRecoveryAccessesIssuedInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutRecoveryAccessesIssuedInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountUpdateOneRequiredWithoutRecoveryAccessesNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutRecoveryAccessesInput, Prisma.AccountUncheckedCreateWithoutRecoveryAccessesInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutRecoveryAccessesInput
+  upsert?: Prisma.AccountUpsertWithoutRecoveryAccessesInput
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutRecoveryAccessesInput, Prisma.AccountUpdateWithoutRecoveryAccessesInput>, Prisma.AccountUncheckedUpdateWithoutRecoveryAccessesInput>
+}
+
+export type AccountUpdateOneRequiredWithoutRecoveryAccessesIssuedNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutRecoveryAccessesIssuedInput, Prisma.AccountUncheckedCreateWithoutRecoveryAccessesIssuedInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutRecoveryAccessesIssuedInput
+  upsert?: Prisma.AccountUpsertWithoutRecoveryAccessesIssuedInput
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutRecoveryAccessesIssuedInput, Prisma.AccountUpdateWithoutRecoveryAccessesIssuedInput>, Prisma.AccountUncheckedUpdateWithoutRecoveryAccessesIssuedInput>
 }
 
 export type AccountCreateNestedOneWithoutPersonRegistryEntriesCreatedInput = {
@@ -1079,6 +1121,8 @@ export type AccountCreateWithoutTeamLeadershipsCreatedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutTeamLeadershipsCreatedInput = {
@@ -1115,6 +1159,8 @@ export type AccountUncheckedCreateWithoutTeamLeadershipsCreatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutTeamLeadershipsCreatedInput = {
@@ -1156,6 +1202,8 @@ export type AccountCreateWithoutTeamLeadershipsUpdatedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutTeamLeadershipsUpdatedInput = {
@@ -1192,6 +1240,8 @@ export type AccountUncheckedCreateWithoutTeamLeadershipsUpdatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutTeamLeadershipsUpdatedInput = {
@@ -1244,6 +1294,8 @@ export type AccountUpdateWithoutTeamLeadershipsCreatedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutTeamLeadershipsCreatedInput = {
@@ -1280,6 +1332,8 @@ export type AccountUncheckedUpdateWithoutTeamLeadershipsCreatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutTeamLeadershipsUpdatedInput = {
@@ -1327,6 +1381,8 @@ export type AccountUpdateWithoutTeamLeadershipsUpdatedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutTeamLeadershipsUpdatedInput = {
@@ -1363,6 +1419,8 @@ export type AccountUncheckedUpdateWithoutTeamLeadershipsUpdatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutPersonInput = {
@@ -1399,6 +1457,8 @@ export type AccountCreateWithoutPersonInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPersonInput = {
@@ -1435,6 +1495,8 @@ export type AccountUncheckedCreateWithoutPersonInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPersonInput = {
@@ -1487,6 +1549,8 @@ export type AccountUpdateWithoutPersonInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPersonInput = {
@@ -1523,6 +1587,8 @@ export type AccountUncheckedUpdateWithoutPersonInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutSessionsInput = {
@@ -1559,6 +1625,8 @@ export type AccountCreateWithoutSessionsInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutSessionsInput = {
@@ -1595,6 +1663,8 @@ export type AccountUncheckedCreateWithoutSessionsInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutSessionsInput = {
@@ -1647,6 +1717,8 @@ export type AccountUpdateWithoutSessionsInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutSessionsInput = {
@@ -1683,6 +1755,344 @@ export type AccountUncheckedUpdateWithoutSessionsInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type AccountCreateWithoutRecoveryAccessesInput = {
+  id?: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
+}
+
+export type AccountUncheckedCreateWithoutRecoveryAccessesInput = {
+  id?: string
+  personId: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateUncheckedCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type AccountCreateOrConnectWithoutRecoveryAccessesInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutRecoveryAccessesInput, Prisma.AccountUncheckedCreateWithoutRecoveryAccessesInput>
+}
+
+export type AccountCreateWithoutRecoveryAccessesIssuedInput = {
+  id?: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  person: Prisma.PersonCreateNestedOneWithoutAccountInput
+  activityRostersFrozen?: Prisma.ActivityCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalCreateNestedManyWithoutDecidedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+}
+
+export type AccountUncheckedCreateWithoutRecoveryAccessesIssuedInput = {
+  id?: string
+  personId: string
+  username: string
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  sessionVersion?: number
+  passwordChangeRequired?: boolean
+  createdAt?: Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterFrozenByInput
+  activityRostersClosed?: Prisma.ActivityUncheckedCreateNestedManyWithoutRosterClosedByInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutAccountInput
+  membershipCards?: Prisma.MembershipCardUncheckedCreateNestedManyWithoutAccountInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutAccountInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAccountInput
+  presencesRecorded?: Prisma.PresenceUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsRecorded?: Prisma.PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutRecordedByInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedCreateNestedManyWithoutAddedByInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUploadedByInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutReviewedByInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutCreatedAccountInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutArbitratedByInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutCreatedByInput
+  mandatesCreated?: Prisma.MandateUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  mandatesUpdated?: Prisma.MandateUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  mandatesValidated?: Prisma.MandateUncheckedCreateNestedManyWithoutValidatedByAccountInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutUpdatedByAccountInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutProposedByInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutDecidedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
+  invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+}
+
+export type AccountCreateOrConnectWithoutRecoveryAccessesIssuedInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutRecoveryAccessesIssuedInput, Prisma.AccountUncheckedCreateWithoutRecoveryAccessesIssuedInput>
+}
+
+export type AccountUpsertWithoutRecoveryAccessesInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutRecoveryAccessesInput, Prisma.AccountUncheckedUpdateWithoutRecoveryAccessesInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutRecoveryAccessesInput, Prisma.AccountUncheckedCreateWithoutRecoveryAccessesInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutRecoveryAccessesInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutRecoveryAccessesInput, Prisma.AccountUncheckedUpdateWithoutRecoveryAccessesInput>
+}
+
+export type AccountUpdateWithoutRecoveryAccessesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutRecoveryAccessesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  personId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUncheckedUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type AccountUpsertWithoutRecoveryAccessesIssuedInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutRecoveryAccessesIssuedInput, Prisma.AccountUncheckedUpdateWithoutRecoveryAccessesIssuedInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutRecoveryAccessesIssuedInput, Prisma.AccountUncheckedCreateWithoutRecoveryAccessesIssuedInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutRecoveryAccessesIssuedInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutRecoveryAccessesIssuedInput, Prisma.AccountUncheckedUpdateWithoutRecoveryAccessesIssuedInput>
+}
+
+export type AccountUpdateWithoutRecoveryAccessesIssuedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  person?: Prisma.PersonUpdateOneRequiredWithoutAccountNestedInput
+  activityRostersFrozen?: Prisma.ActivityUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUpdateManyWithoutDecidedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutRecoveryAccessesIssuedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  personId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityRostersFrozen?: Prisma.ActivityUncheckedUpdateManyWithoutRosterFrozenByNestedInput
+  activityRostersClosed?: Prisma.ActivityUncheckedUpdateManyWithoutRosterClosedByNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutAccountNestedInput
+  membershipCards?: Prisma.MembershipCardUncheckedUpdateManyWithoutAccountNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutAccountNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAccountNestedInput
+  presencesRecorded?: Prisma.PresenceUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsRecorded?: Prisma.PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  transactionsRecorded?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutRecordedByNestedInput
+  documentsAdded?: Prisma.DocumentRecordUncheckedUpdateManyWithoutAddedByNestedInput
+  uploadedMedia?: Prisma.MediaAssetUncheckedUpdateManyWithoutUploadedByNestedInput
+  preRegistrationReviews?: Prisma.PreRegistrationUncheckedUpdateManyWithoutReviewedByNestedInput
+  preRegistrationCreated?: Prisma.PreRegistrationUncheckedUpdateManyWithoutCreatedAccountNestedInput
+  preRegistrationArbitrations?: Prisma.PreRegistrationUncheckedUpdateManyWithoutArbitratedByNestedInput
+  personRegistryEntriesCreated?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput
+  mandatesCreated?: Prisma.MandateUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  mandatesUpdated?: Prisma.MandateUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  mandatesValidated?: Prisma.MandateUncheckedUpdateManyWithoutValidatedByAccountNestedInput
+  teamLeadershipsCreated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  teamLeadershipsUpdated?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutUpdatedByAccountNestedInput
+  gradeProposalsSubmitted?: Prisma.GradeProposalUncheckedUpdateManyWithoutProposedByNestedInput
+  gradeProposalsReviewed?: Prisma.GradeProposalUncheckedUpdateManyWithoutDecidedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
+  invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountCreateWithoutPersonRegistryEntriesCreatedInput = {
@@ -1719,6 +2129,8 @@ export type AccountCreateWithoutPersonRegistryEntriesCreatedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPersonRegistryEntriesCreatedInput = {
@@ -1755,6 +2167,8 @@ export type AccountUncheckedCreateWithoutPersonRegistryEntriesCreatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPersonRegistryEntriesCreatedInput = {
@@ -1807,6 +2221,8 @@ export type AccountUpdateWithoutPersonRegistryEntriesCreatedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPersonRegistryEntriesCreatedInput = {
@@ -1843,6 +2259,8 @@ export type AccountUncheckedUpdateWithoutPersonRegistryEntriesCreatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutUserRolesInput = {
@@ -1879,6 +2297,8 @@ export type AccountCreateWithoutUserRolesInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutUserRolesInput = {
@@ -1915,6 +2335,8 @@ export type AccountUncheckedCreateWithoutUserRolesInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutUserRolesInput = {
@@ -1967,6 +2389,8 @@ export type AccountUpdateWithoutUserRolesInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutUserRolesInput = {
@@ -2003,6 +2427,8 @@ export type AccountUncheckedUpdateWithoutUserRolesInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutMandatesCreatedInput = {
@@ -2039,6 +2465,8 @@ export type AccountCreateWithoutMandatesCreatedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutMandatesCreatedInput = {
@@ -2075,6 +2503,8 @@ export type AccountUncheckedCreateWithoutMandatesCreatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutMandatesCreatedInput = {
@@ -2116,6 +2546,8 @@ export type AccountCreateWithoutMandatesUpdatedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutMandatesUpdatedInput = {
@@ -2152,6 +2584,8 @@ export type AccountUncheckedCreateWithoutMandatesUpdatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutMandatesUpdatedInput = {
@@ -2193,6 +2627,8 @@ export type AccountCreateWithoutMandatesValidatedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutMandatesValidatedInput = {
@@ -2229,6 +2665,8 @@ export type AccountUncheckedCreateWithoutMandatesValidatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutMandatesValidatedInput = {
@@ -2281,6 +2719,8 @@ export type AccountUpdateWithoutMandatesCreatedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutMandatesCreatedInput = {
@@ -2317,6 +2757,8 @@ export type AccountUncheckedUpdateWithoutMandatesCreatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutMandatesUpdatedInput = {
@@ -2364,6 +2806,8 @@ export type AccountUpdateWithoutMandatesUpdatedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutMandatesUpdatedInput = {
@@ -2400,6 +2844,8 @@ export type AccountUncheckedUpdateWithoutMandatesUpdatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutMandatesValidatedInput = {
@@ -2447,6 +2893,8 @@ export type AccountUpdateWithoutMandatesValidatedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutMandatesValidatedInput = {
@@ -2483,6 +2931,8 @@ export type AccountUncheckedUpdateWithoutMandatesValidatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutGradeProposalsSubmittedInput = {
@@ -2519,6 +2969,8 @@ export type AccountCreateWithoutGradeProposalsSubmittedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutGradeProposalsSubmittedInput = {
@@ -2555,6 +3007,8 @@ export type AccountUncheckedCreateWithoutGradeProposalsSubmittedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutGradeProposalsSubmittedInput = {
@@ -2596,6 +3050,8 @@ export type AccountCreateWithoutGradeProposalsReviewedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutGradeProposalsReviewedInput = {
@@ -2632,6 +3088,8 @@ export type AccountUncheckedCreateWithoutGradeProposalsReviewedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutGradeProposalsReviewedInput = {
@@ -2684,6 +3142,8 @@ export type AccountUpdateWithoutGradeProposalsSubmittedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutGradeProposalsSubmittedInput = {
@@ -2720,6 +3180,8 @@ export type AccountUncheckedUpdateWithoutGradeProposalsSubmittedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutGradeProposalsReviewedInput = {
@@ -2767,6 +3229,8 @@ export type AccountUpdateWithoutGradeProposalsReviewedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutGradeProposalsReviewedInput = {
@@ -2803,6 +3267,8 @@ export type AccountUncheckedUpdateWithoutGradeProposalsReviewedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutPreRegistrationArbitrationsInput = {
@@ -2839,6 +3305,8 @@ export type AccountCreateWithoutPreRegistrationArbitrationsInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPreRegistrationArbitrationsInput = {
@@ -2875,6 +3343,8 @@ export type AccountUncheckedCreateWithoutPreRegistrationArbitrationsInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPreRegistrationArbitrationsInput = {
@@ -2916,6 +3386,8 @@ export type AccountCreateWithoutPreRegistrationReviewsInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPreRegistrationReviewsInput = {
@@ -2952,6 +3424,8 @@ export type AccountUncheckedCreateWithoutPreRegistrationReviewsInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPreRegistrationReviewsInput = {
@@ -2993,6 +3467,8 @@ export type AccountCreateWithoutPreRegistrationCreatedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPreRegistrationCreatedInput = {
@@ -3029,6 +3505,8 @@ export type AccountUncheckedCreateWithoutPreRegistrationCreatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPreRegistrationCreatedInput = {
@@ -3081,6 +3559,8 @@ export type AccountUpdateWithoutPreRegistrationArbitrationsInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPreRegistrationArbitrationsInput = {
@@ -3117,6 +3597,8 @@ export type AccountUncheckedUpdateWithoutPreRegistrationArbitrationsInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutPreRegistrationReviewsInput = {
@@ -3164,6 +3646,8 @@ export type AccountUpdateWithoutPreRegistrationReviewsInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPreRegistrationReviewsInput = {
@@ -3200,6 +3684,8 @@ export type AccountUncheckedUpdateWithoutPreRegistrationReviewsInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutPreRegistrationCreatedInput = {
@@ -3247,6 +3733,8 @@ export type AccountUpdateWithoutPreRegistrationCreatedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPreRegistrationCreatedInput = {
@@ -3283,6 +3771,8 @@ export type AccountUncheckedUpdateWithoutPreRegistrationCreatedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutMembershipCardsInput = {
@@ -3319,6 +3809,8 @@ export type AccountCreateWithoutMembershipCardsInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutMembershipCardsInput = {
@@ -3355,6 +3847,8 @@ export type AccountUncheckedCreateWithoutMembershipCardsInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutMembershipCardsInput = {
@@ -3407,6 +3901,8 @@ export type AccountUpdateWithoutMembershipCardsInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutMembershipCardsInput = {
@@ -3443,6 +3939,8 @@ export type AccountUncheckedUpdateWithoutMembershipCardsInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutActivityRostersFrozenInput = {
@@ -3479,6 +3977,8 @@ export type AccountCreateWithoutActivityRostersFrozenInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutActivityRostersFrozenInput = {
@@ -3515,6 +4015,8 @@ export type AccountUncheckedCreateWithoutActivityRostersFrozenInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutActivityRostersFrozenInput = {
@@ -3556,6 +4058,8 @@ export type AccountCreateWithoutActivityRostersClosedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutActivityRostersClosedInput = {
@@ -3592,6 +4096,8 @@ export type AccountUncheckedCreateWithoutActivityRostersClosedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutActivityRostersClosedInput = {
@@ -3644,6 +4150,8 @@ export type AccountUpdateWithoutActivityRostersFrozenInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutActivityRostersFrozenInput = {
@@ -3680,6 +4188,8 @@ export type AccountUncheckedUpdateWithoutActivityRostersFrozenInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutActivityRostersClosedInput = {
@@ -3727,6 +4237,8 @@ export type AccountUpdateWithoutActivityRostersClosedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutActivityRostersClosedInput = {
@@ -3763,6 +4275,8 @@ export type AccountUncheckedUpdateWithoutActivityRostersClosedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutPresencesRecordedInput = {
@@ -3799,6 +4313,8 @@ export type AccountCreateWithoutPresencesRecordedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPresencesRecordedInput = {
@@ -3835,6 +4351,8 @@ export type AccountUncheckedCreateWithoutPresencesRecordedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPresencesRecordedInput = {
@@ -3887,6 +4405,8 @@ export type AccountUpdateWithoutPresencesRecordedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPresencesRecordedInput = {
@@ -3923,6 +4443,8 @@ export type AccountUncheckedUpdateWithoutPresencesRecordedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutPaymentsRecordedInput = {
@@ -3959,6 +4481,8 @@ export type AccountCreateWithoutPaymentsRecordedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutPaymentsRecordedInput = {
@@ -3995,6 +4519,8 @@ export type AccountUncheckedCreateWithoutPaymentsRecordedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutPaymentsRecordedInput = {
@@ -4047,6 +4573,8 @@ export type AccountUpdateWithoutPaymentsRecordedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPaymentsRecordedInput = {
@@ -4083,6 +4611,8 @@ export type AccountUncheckedUpdateWithoutPaymentsRecordedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutTransactionsRecordedInput = {
@@ -4119,6 +4649,8 @@ export type AccountCreateWithoutTransactionsRecordedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutTransactionsRecordedInput = {
@@ -4155,6 +4687,8 @@ export type AccountUncheckedCreateWithoutTransactionsRecordedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutTransactionsRecordedInput = {
@@ -4207,6 +4741,8 @@ export type AccountUpdateWithoutTransactionsRecordedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutTransactionsRecordedInput = {
@@ -4243,6 +4779,8 @@ export type AccountUncheckedUpdateWithoutTransactionsRecordedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutDocumentsAddedInput = {
@@ -4279,6 +4817,8 @@ export type AccountCreateWithoutDocumentsAddedInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutDocumentsAddedInput = {
@@ -4315,6 +4855,8 @@ export type AccountUncheckedCreateWithoutDocumentsAddedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutDocumentsAddedInput = {
@@ -4367,6 +4909,8 @@ export type AccountUpdateWithoutDocumentsAddedInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutDocumentsAddedInput = {
@@ -4403,6 +4947,8 @@ export type AccountUncheckedUpdateWithoutDocumentsAddedInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutUploadedMediaInput = {
@@ -4439,6 +4985,8 @@ export type AccountCreateWithoutUploadedMediaInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutUploadedMediaInput = {
@@ -4475,6 +5023,8 @@ export type AccountUncheckedCreateWithoutUploadedMediaInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutUploadedMediaInput = {
@@ -4527,6 +5077,8 @@ export type AccountUpdateWithoutUploadedMediaInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutUploadedMediaInput = {
@@ -4563,6 +5115,8 @@ export type AccountUncheckedUpdateWithoutUploadedMediaInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutNotificationsInput = {
@@ -4599,6 +5153,8 @@ export type AccountCreateWithoutNotificationsInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutNotificationsInput = {
@@ -4635,6 +5191,8 @@ export type AccountUncheckedCreateWithoutNotificationsInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutNotificationsInput = {
@@ -4687,6 +5245,8 @@ export type AccountUpdateWithoutNotificationsInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutNotificationsInput = {
@@ -4723,6 +5283,8 @@ export type AccountUncheckedUpdateWithoutNotificationsInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutAuditLogsInput = {
@@ -4759,6 +5321,8 @@ export type AccountCreateWithoutAuditLogsInput = {
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutAuditLogsInput = {
@@ -4795,6 +5359,8 @@ export type AccountUncheckedCreateWithoutAuditLogsInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutAuditLogsInput = {
@@ -4847,6 +5413,8 @@ export type AccountUpdateWithoutAuditLogsInput = {
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutAuditLogsInput = {
@@ -4883,6 +5451,8 @@ export type AccountUncheckedUpdateWithoutAuditLogsInput = {
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutAuthIdentitiesInput = {
@@ -4919,6 +5489,8 @@ export type AccountCreateWithoutAuthIdentitiesInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutAuthIdentitiesInput = {
@@ -4955,6 +5527,8 @@ export type AccountUncheckedCreateWithoutAuthIdentitiesInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutAuthIdentitiesInput = {
@@ -5007,6 +5581,8 @@ export type AccountUpdateWithoutAuthIdentitiesInput = {
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutAuthIdentitiesInput = {
@@ -5043,6 +5619,8 @@ export type AccountUncheckedUpdateWithoutAuthIdentitiesInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountCreateWithoutInvitationsInput = {
@@ -5079,6 +5657,8 @@ export type AccountCreateWithoutInvitationsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutInvitationsInput = {
@@ -5115,6 +5695,8 @@ export type AccountUncheckedCreateWithoutInvitationsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitationsSent?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutInvitationsInput = {
@@ -5156,6 +5738,8 @@ export type AccountCreateWithoutInvitationsSentInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
   authIdentities?: Prisma.AuthIdentityCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationCreateNestedManyWithoutAccountInput
+  recoveryAccesses?: Prisma.RecoveryAccessCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountUncheckedCreateWithoutInvitationsSentInput = {
@@ -5192,6 +5776,8 @@ export type AccountUncheckedCreateWithoutInvitationsSentInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
   authIdentities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutAccountInput
   invitations?: Prisma.AccountInvitationUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutAccountInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type AccountCreateOrConnectWithoutInvitationsSentInput = {
@@ -5244,6 +5830,8 @@ export type AccountUpdateWithoutInvitationsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutInvitationsInput = {
@@ -5280,6 +5868,8 @@ export type AccountUncheckedUpdateWithoutInvitationsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitationsSent?: Prisma.AccountInvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUpsertWithoutInvitationsSentInput = {
@@ -5327,6 +5917,8 @@ export type AccountUpdateWithoutInvitationsSentInput = {
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
   authIdentities?: Prisma.AuthIdentityUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUpdateManyWithoutAccountNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUpdateManyWithoutCreatedByNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutInvitationsSentInput = {
@@ -5363,6 +5955,8 @@ export type AccountUncheckedUpdateWithoutInvitationsSentInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
   authIdentities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutAccountNestedInput
   invitations?: Prisma.AccountInvitationUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccesses?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutAccountNestedInput
+  recoveryAccessesIssued?: Prisma.RecoveryAccessUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 
@@ -5397,6 +5991,8 @@ export type AccountCountOutputType = {
   authIdentities: number
   invitations: number
   invitationsSent: number
+  recoveryAccesses: number
+  recoveryAccessesIssued: number
 }
 
 export type AccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5426,6 +6022,8 @@ export type AccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   authIdentities?: boolean | AccountCountOutputTypeCountAuthIdentitiesArgs
   invitations?: boolean | AccountCountOutputTypeCountInvitationsArgs
   invitationsSent?: boolean | AccountCountOutputTypeCountInvitationsSentArgs
+  recoveryAccesses?: boolean | AccountCountOutputTypeCountRecoveryAccessesArgs
+  recoveryAccessesIssued?: boolean | AccountCountOutputTypeCountRecoveryAccessesIssuedArgs
 }
 
 /**
@@ -5620,6 +6218,20 @@ export type AccountCountOutputTypeCountInvitationsSentArgs<ExtArgs extends runti
   where?: Prisma.AccountInvitationWhereInput
 }
 
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountRecoveryAccessesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RecoveryAccessWhereInput
+}
+
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountRecoveryAccessesIssuedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RecoveryAccessWhereInput
+}
+
 
 export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5657,6 +6269,8 @@ export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   authIdentities?: boolean | Prisma.Account$authIdentitiesArgs<ExtArgs>
   invitations?: boolean | Prisma.Account$invitationsArgs<ExtArgs>
   invitationsSent?: boolean | Prisma.Account$invitationsSentArgs<ExtArgs>
+  recoveryAccesses?: boolean | Prisma.Account$recoveryAccessesArgs<ExtArgs>
+  recoveryAccessesIssued?: boolean | Prisma.Account$recoveryAccessesIssuedArgs<ExtArgs>
   _count?: boolean | Prisma.AccountCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["account"]>
 
@@ -5724,6 +6338,8 @@ export type AccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   authIdentities?: boolean | Prisma.Account$authIdentitiesArgs<ExtArgs>
   invitations?: boolean | Prisma.Account$invitationsArgs<ExtArgs>
   invitationsSent?: boolean | Prisma.Account$invitationsSentArgs<ExtArgs>
+  recoveryAccesses?: boolean | Prisma.Account$recoveryAccessesArgs<ExtArgs>
+  recoveryAccessesIssued?: boolean | Prisma.Account$recoveryAccessesIssuedArgs<ExtArgs>
   _count?: boolean | Prisma.AccountCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5763,6 +6379,8 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     authIdentities: Prisma.$AuthIdentityPayload<ExtArgs>[]
     invitations: Prisma.$AccountInvitationPayload<ExtArgs>[]
     invitationsSent: Prisma.$AccountInvitationPayload<ExtArgs>[]
+    recoveryAccesses: Prisma.$RecoveryAccessPayload<ExtArgs>[]
+    recoveryAccessesIssued: Prisma.$RecoveryAccessPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -6194,6 +6812,8 @@ export interface Prisma__AccountClient<T, Null = never, ExtArgs extends runtime.
   authIdentities<T extends Prisma.Account$authIdentitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$authIdentitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthIdentityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitations<T extends Prisma.Account$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitationsSent<T extends Prisma.Account$invitationsSentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$invitationsSentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  recoveryAccesses<T extends Prisma.Account$recoveryAccessesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$recoveryAccessesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecoveryAccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  recoveryAccessesIssued<T extends Prisma.Account$recoveryAccessesIssuedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$recoveryAccessesIssuedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecoveryAccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7253,6 +7873,54 @@ export type Account$invitationsSentArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.AccountInvitationScalarFieldEnum | Prisma.AccountInvitationScalarFieldEnum[]
+}
+
+/**
+ * Account.recoveryAccesses
+ */
+export type Account$recoveryAccessesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RecoveryAccess
+   */
+  select?: Prisma.RecoveryAccessSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RecoveryAccess
+   */
+  omit?: Prisma.RecoveryAccessOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecoveryAccessInclude<ExtArgs> | null
+  where?: Prisma.RecoveryAccessWhereInput
+  orderBy?: Prisma.RecoveryAccessOrderByWithRelationInput | Prisma.RecoveryAccessOrderByWithRelationInput[]
+  cursor?: Prisma.RecoveryAccessWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RecoveryAccessScalarFieldEnum | Prisma.RecoveryAccessScalarFieldEnum[]
+}
+
+/**
+ * Account.recoveryAccessesIssued
+ */
+export type Account$recoveryAccessesIssuedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RecoveryAccess
+   */
+  select?: Prisma.RecoveryAccessSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RecoveryAccess
+   */
+  omit?: Prisma.RecoveryAccessOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecoveryAccessInclude<ExtArgs> | null
+  where?: Prisma.RecoveryAccessWhereInput
+  orderBy?: Prisma.RecoveryAccessOrderByWithRelationInput | Prisma.RecoveryAccessOrderByWithRelationInput[]
+  cursor?: Prisma.RecoveryAccessWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RecoveryAccessScalarFieldEnum | Prisma.RecoveryAccessScalarFieldEnum[]
 }
 
 /**

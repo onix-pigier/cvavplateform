@@ -10,7 +10,7 @@ export async function ScopedAdminShell(props: Props) {
     SUPER_ADMIN: "DIOCESE", AUMONIER_DIOCESE: "DIOCESE",
     ADMIN_DOYENNE: "DOYENNE", AUMONIER_DOYENNE: "DOYENNE",
     ADMIN_PAROISSE: "PAROISSE", AUMONIER_PAROISSE: "PAROISSE",
-    CHEF: "EQUIPE", PARRAIN_MARRAINE: "SECTION",
+    CHEF: "EQUIPE", CHEF_TERRAIN: "EQUIPE", PARRAIN_MARRAINE: "SECTION",
   };
   const scopePath = await getScopeBreadcrumb(scopeTypeByRole[props.roleCode] ?? "SELF", props.scopeId);
   return <AdminShell {...props} scopePath={scopePath} />;
