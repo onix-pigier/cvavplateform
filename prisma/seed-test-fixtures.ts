@@ -88,23 +88,27 @@ async function main() {
     create: { id: "test-foreign-team-cvav", name: "Équipe hors périmètre", sectionId: foreignSection.id },
   });
 
+  // Date d'adhésion fixe et ancienne : sans elle, une base vierge daterait les
+  // adhésions du jour du seed et les activités de test passées n'auraient
+  // aucun participant éligible.
+  const FIXTURE_MEMBERSHIP_START = new Date("2025-09-01T00:00:00.000Z");
   const militant = fixtureAccounts.get("militant")!;
   const chef = fixtureAccounts.get("chef")!;
   await prisma.membership.upsert({
     where: { id: "chef-test-membership-cvav" },
-    update: { personId: chef.personId, paroisseId: parish.id, sectionId: section.id, teamId: team.id, pastoralYear, isActive: true, endDate: null },
-    create: { id: "chef-test-membership-cvav", personId: chef.personId, paroisseId: parish.id, sectionId: section.id, teamId: team.id, pastoralYear, isActive: true },
+    update: { personId: chef.personId, paroisseId: parish.id, sectionId: section.id, teamId: team.id, pastoralYear, isActive: true, endDate: null, startDate: FIXTURE_MEMBERSHIP_START },
+    create: { id: "chef-test-membership-cvav", personId: chef.personId, paroisseId: parish.id, sectionId: section.id, teamId: team.id, pastoralYear, isActive: true, startDate: FIXTURE_MEMBERSHIP_START },
   });
   await prisma.membership.upsert({
     where: { id: "b5a47492-9919-4505-a145-8c179760b2c7" },
-    update: { personId: militant.personId, paroisseId: parish.id, sectionId: section.id, teamId: team.id, pastoralYear, isActive: true, endDate: null },
-    create: { id: "b5a47492-9919-4505-a145-8c179760b2c7", personId: militant.personId, paroisseId: parish.id, sectionId: section.id, teamId: team.id, pastoralYear, isActive: true },
+    update: { personId: militant.personId, paroisseId: parish.id, sectionId: section.id, teamId: team.id, pastoralYear, isActive: true, endDate: null, startDate: FIXTURE_MEMBERSHIP_START },
+    create: { id: "b5a47492-9919-4505-a145-8c179760b2c7", personId: militant.personId, paroisseId: parish.id, sectionId: section.id, teamId: team.id, pastoralYear, isActive: true, startDate: FIXTURE_MEMBERSHIP_START },
   });
   const accessTarget = fixtureAccounts.get("accessTarget")!;
   await prisma.membership.upsert({
     where: { id: "390b5813-5eae-4f55-8994-82dd2a3d0615" },
-    update: { personId: accessTarget.personId, paroisseId: parish.id, sectionId: section.id, teamId: team.id, pastoralYear, isActive: true, endDate: null },
-    create: { id: "390b5813-5eae-4f55-8994-82dd2a3d0615", personId: accessTarget.personId, paroisseId: parish.id, sectionId: section.id, teamId: team.id, pastoralYear, isActive: true },
+    update: { personId: accessTarget.personId, paroisseId: parish.id, sectionId: section.id, teamId: team.id, pastoralYear, isActive: true, endDate: null, startDate: FIXTURE_MEMBERSHIP_START },
+    create: { id: "390b5813-5eae-4f55-8994-82dd2a3d0615", personId: accessTarget.personId, paroisseId: parish.id, sectionId: section.id, teamId: team.id, pastoralYear, isActive: true, startDate: FIXTURE_MEMBERSHIP_START },
   });
 
   console.log("Fixtures déterministes app_test prêtes : paroisse, section, équipe et comptes de test.");
