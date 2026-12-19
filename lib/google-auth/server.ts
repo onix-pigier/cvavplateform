@@ -1,5 +1,4 @@
 import "server-only";
-import { Google } from "arctic";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { prisma } from "@/lib/prisma";
 import { hashSessionToken } from "@/lib/session-policy";
@@ -15,11 +14,6 @@ export function googleConfig() {
   return { clientId, clientSecret, redirectUri: new URL("/auth/google/callback", siteUrl).toString() };
 }
 
-export function googleClient() {
-  const config = googleConfig();
-  if (!config) return null;
-  return { config, client: new Google(config.clientId, config.clientSecret, config.redirectUri) };
-}
 
 /** Signature (JWKS Google), émetteur et audience par jose, puis contrôles applicatifs (nonce, e-mail vérifié). */
 export async function verifyGoogleIdToken(idToken: string, clientId: string, nonce: string): Promise<ClaimsCheck> {

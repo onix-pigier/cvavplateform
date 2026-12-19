@@ -42,7 +42,7 @@ Règle : aucun travail V1.1 avant que les critères de sortie V1 soient tous coc
 
 ## 4. Accès et sécurité (lot 1)
 
-- **Brique** : Arctic (client OAuth Google, PKCE, `state`, `nonce`) + jose (vérification de l'ID token : JWKS, `iss`, `aud`, `exp`, `nonce`, `email_verified`). Pas d'Auth.js ni de Better Auth.
+- **Brique** : client OAuth Google maison `lib/google-auth/oauth.ts` (code d'autorisation, PKCE S256, `state`, `nonce`, sans dépendance ; Arctic, retenu d'abord, est abandonné depuis juillet 2026) + jose (vérification de l'ID token : JWKS, `iss`, `aud`, `exp`, `nonce`, `email_verified`). Pas d'Auth.js ni de Better Auth.
 - **Politique** : SUPER_ADMIN, ADMIN_*, AUMONIER_* → Google uniquement. CHEF → Google, sinon accès de secours. MILITANT → identifiant + mot de passe (inchangé).
 - **Liaison sur invitation** : `AccountInvitation` (jeton 32 octets haché, 72 h, usage unique) → connexion Google → `AuthIdentity(provider, subject, accountId)`. Correspondance ensuite sur `sub`, jamais sur l'e-mail. `sub` inconnu → refus générique, aucune création de compte.
 - **Restriction de domaine** : `DioceseSettings.allowedGoogleDomains`, vide par défaut, applicable par rôle ; modification audité et sous re-authentification.
