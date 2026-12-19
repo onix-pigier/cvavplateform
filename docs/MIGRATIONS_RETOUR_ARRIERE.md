@@ -55,6 +55,7 @@ Chaque migration ajoutée depuis le cadrage V1 livre son script dans `prisma/rol
 | --- | --- | --- |
 | `20261219120000_server_sessions` (PR #7) | `prisma/rollback/20261219120000_server_sessions.down.sql` | Supprime la table `sessions` : tout le monde se reconnecte. Exige le code d'avant la PR #7. |
 | `20261219140000_google_identities` (PR #8) | `prisma/rollback/20261219140000_google_identities.down.sql` | Supprime liaisons Google, invitations et réglages de domaine (exporter d'abord, voir le script). Exige le code d'avant la PR #8. À retirer **avant** celle des sessions. |
+| `20261220090000_recovery_access` | `prisma/rollback/20261220090000_recovery_access.down.sql` | Révoque les sessions de secours ouvertes, retire le rôle `CHEF_TERRAIN` et la table `recovery_accesses` (codes perdus, à redélivrer). Exige le code d'avant cette PR. À retirer **avant** celle de Google. |
 | `20261219150000_fusion_saint_benoit_sinfra` (PR #6) | `prisma/rollback/20261219150000_fusion_saint_benoit_sinfra.down.sql` | Remet chaque valeur sauvegardée par la fusion (table `_fusion_saint_benoit_backup`) et réactive le doublon. Le seed actuel ne recrée pas le doublon : revenir aussi au seed d'avant si besoin. |
 
 Les migrations plus anciennes (octobre 2026) n'ont pas de script : pour elles, restaurer une sauvegarde.

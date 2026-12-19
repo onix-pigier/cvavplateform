@@ -201,6 +201,8 @@ async function main() {
     ["AUMONIER_DOYENNE", "DOYENNE"],
     ["AUMONIER_PAROISSE", "PAROISSE"],
     ["PARRAIN_MARRAINE", "SECTION"],
+    // Rôle réduit des sessions de secours des chefs, jamais attribué à un compte.
+    ["CHEF_TERRAIN", "EQUIPE"],
   ] as const;
   for (const [code, scopeType] of roles) {
     await prisma.role.upsert({ where: { code }, update: {}, create: { code, scopeType } });
@@ -368,10 +370,13 @@ async function main() {
     { role: "MILITANT", resource: "DEMANDE", action: "READ", maxScopeType: "SELF" },
     { role: "MILITANT", resource: "ATTESTATION", action: "READ", maxScopeType: "SELF" },
     { role: "CHEF", resource: "PRESENCE", action: "CREATE", maxScopeType: "EQUIPE" },
+    { role: "CHEF_TERRAIN", resource: "ACTIVITE", action: "READ", maxScopeType: "EQUIPE" },
+    { role: "CHEF_TERRAIN", resource: "PRESENCE", action: "CREATE", maxScopeType: "EQUIPE" },
     { role: "CHEF", resource: "UTILISATEUR", action: "READ", maxScopeType: "EQUIPE" },
     { role: "CHEF", resource: "DEMANDE", action: "CREATE", maxScopeType: "EQUIPE" },
     { role: "MILITANT", resource: "UTILISATEUR", action: "READ", maxScopeType: "SELF" },
-    ...roles.map(([role]) => ({ role, resource: "UTILISATEUR", action: "UPDATE", maxScopeType: "SELF" as const, condition: { selfOnly: true } })),
+    // Chaque compte modifie ses propres accès ; pas une session de secours (CHEF_TERRAIN).
+    ...roles.filter(([role]) => role !== "CHEF_TERRAIN").map(([role]) => ({ role, resource: "UTILISATEUR", action: "UPDATE", maxScopeType: "SELF" as const, condition: { selfOnly: true } })),
     { role: "MILITANT", resource: "COTISATION", action: "READ", maxScopeType: "SELF" },
     { fonction: "TRESORIER", resource: "COTISATION", action: "CREATE", maxScopeType: "PAROISSE" },
     { fonction: "TRESORIER", resource: "COTISATION", action: "READ", maxScopeType: "PAROISSE" },

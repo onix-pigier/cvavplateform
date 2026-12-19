@@ -57,10 +57,16 @@ export function isGoogleDomainAllowed(
   return domain !== null && settings.allowedGoogleDomains.map(normalizeEmail).includes(domain);
 }
 
-/** Le mot de passe est refusé à l'encadrement lié à Google, ou à tout l'encadrement si le diocèse l'impose. */
+/**
+ * Le mot de passe est refusé à l'encadrement et aux chefs liés à Google. Le
+ * réglage diocésain le refuse à tout l'encadrement, jamais aux chefs : un chef
+ * sans Google garde son mot de passe ou son accès de secours.
+ */
 export function isPasswordLoginBlocked(roles: { roleCode: string }[], hasGoogleIdentity: boolean, staffPasswordLoginDisabled: boolean): boolean {
-  if (!isStaff(roles)) return false;
-  return hasGoogleIdentity || staffPasswordLoginDisabled;
+  const chef = roles.some((role) => role.roleCode === "CHEF");
+  if (!isStaff(roles) && !chef) return false;
+  if (hasGoogleIdentity) return true;
+  return isStaff(roles) && staffPasswordLoginDisabled;
 }
 
 export interface GoogleClaims {

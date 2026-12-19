@@ -61,6 +61,7 @@ export const ModelName = {
   Person: 'Person',
   Account: 'Account',
   Session: 'Session',
+  RecoveryAccess: 'RecoveryAccess',
   PersonRegistryEntry: 'PersonRegistryEntry',
   Role: 'Role',
   UserRole: 'UserRole',
@@ -270,6 +271,22 @@ export const SessionScalarFieldEnum = {
 } as const
 
 export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
+
+
+export const RecoveryAccessScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  codeHash: 'codeHash',
+  reason: 'reason',
+  createdByAccountId: 'createdByAccountId',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  lastUsedAt: 'lastUsedAt',
+  revokedAt: 'revokedAt',
+  revokedReason: 'revokedReason'
+} as const
+
+export type RecoveryAccessScalarFieldEnum = (typeof RecoveryAccessScalarFieldEnum)[keyof typeof RecoveryAccessScalarFieldEnum]
 
 
 export const PersonRegistryEntryScalarFieldEnum = {

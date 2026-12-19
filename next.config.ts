@@ -5,7 +5,9 @@ const nextConfig: NextConfig = {
   agentRules: false,
   typedRoutes: true,
   poweredByHeader: false,
-  allowedDevOrigins: ["192.168.1.16"],
+  // Dev uniquement : adresses du réseau local autorisées à ouvrir le serveur
+  // (téléphone, autre poste). Séparées par des virgules dans DEV_ALLOWED_ORIGINS.
+  allowedDevOrigins: (process.env.DEV_ALLOWED_ORIGINS ?? "").split(",").map((origin) => origin.trim()).filter(Boolean),
   images: {
     qualities: [75, 90],
   },

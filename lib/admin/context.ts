@@ -7,7 +7,7 @@ import { authorize } from "@/lib/rbac/authorize";
 
 export const adminRoleLabels: Record<string, string> = {
   SUPER_ADMIN: "Administrateur diocésain", ADMIN_DOYENNE: "Administrateur de doyenné", ADMIN_PAROISSE: "Administrateur paroissial",
-  CHEF: "Chef de section", AUMONIER_DIOCESE: "Aumônier diocésain", AUMONIER_DOYENNE: "Aumônier de doyenné",
+  CHEF: "Responsable de section", CHEF_TERRAIN: "Responsable de section · accès de secours", AUMONIER_DIOCESE: "Aumônier diocésain", AUMONIER_DOYENNE: "Aumônier de doyenné",
   AUMONIER_PAROISSE: "Aumônier paroissial", PARRAIN_MARRAINE: "Parrain ou marraine",
 };
 export const adminRoleCodes = Object.keys(adminRoleLabels);
@@ -18,6 +18,7 @@ export async function getAdminContext(session: SessionPayload, requestedRole?: s
     ? assignments.find((role) => role.roleCode === requestedRole && (requestedScopeId === undefined || role.scopeId === (requestedScopeId || null)))
     : assignments[0];
   if (!assignment) return null;
+  if (assignment.roleCode === "CHEF_TERRAIN") return recoveryContext(session, assignment);
   const [parishIds, account, creationTargets, readOrganisation, readPeople, createPerson, updatePerson, manageMembership, createMandate, revokeMandate, createTeamLeadership, revokeTeamLeadership, readActivities, createActivity, readRequests] = await Promise.all([
     getParishIdsForScope(assignment.scopeType, assignment.scopeId),
     prisma.account.findUnique({ where: { id: session.accountId }, select: { person: { select: { firstName: true, lastName: true } } } }),
@@ -57,5 +58,38 @@ export async function getAdminContext(session: SessionPayload, requestedRole?: s
       || (assignment.roleCode === "ADMIN_PAROISSE" && assignment.scopeType === "PAROISSE" && Boolean(assignment.scopeId))
       || (assignment.roleCode === "ADMIN_DOYENNE" && assignment.scopeType === "DOYENNE" && Boolean(assignment.scopeId))
       || (assignment.roleCode === "CHEF" && assignment.scopeType === "EQUIPE" && Boolean(assignment.scopeId)),
+  };
+}
+
+/**
+ * Accès de secours : seul le droit de lecture des activités est interrogé.
+ * Les autres droits sont faux par construction (rôle CHEF_TERRAIN), ce qui
+ * évite une douzaine de contrôles, et autant de lignes d'audit, par page.
+ */
+async function recoveryContext(session: SessionPayload, assignment: SessionPayload["roles"][number]) {
+  const [parishIds, account, readActivities] = await Promise.all([
+    getParishIdsForScope(assignment.scopeType, assignment.scopeId),
+    prisma.account.findUnique({ where: { id: session.accountId }, select: { person: { select: { firstName: true, lastName: true } } } }),
+    authorize({ resourceCode: "ACTIVITE", actionCode: "READ", targetScopeType: assignment.scopeType, targetScopeId: assignment.scopeId ?? "" }),
+  ]);
+  return {
+    assignment,
+    parishIds,
+    userName: [account?.person.firstName, account?.person.lastName].filter(Boolean).join(" ") || session.username,
+    roleLabel: adminRoleLabels.CHEF_TERRAIN!,
+    canCreateMilitants: false,
+    canCreatePerson: false,
+    canUpdateIdentity: false,
+    canManageMembership: false,
+    canCreateMandate: false,
+    canEndMandate: false,
+    canManageTeamLeadership: false,
+    canReadOrganisation: false,
+    canReadPeople: false,
+    canReadActivities: readActivities.allowed,
+    canCreateActivity: false,
+    canReadRequests: false,
+    canReadAudit: false,
+    canReviewPreRegistrations: false,
   };
 }

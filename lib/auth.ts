@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import type { AuthMethod } from "@/lib/generated/prisma/enums";
 import { PASSWORD_CHANGE_MS, TOUCH_INTERVAL_MS, describeDevice, hashSessionToken, sessionLifetimes } from "@/lib/session-policy";
 import { findValidSessionByToken, type SessionKindName } from "@/lib/session-store";
+import { recoveryRoles, recoverySessionExpiry } from "@/lib/recovery-policy";
 
 export { describeDevice, hashSessionToken, sessionLifetimes };
 
@@ -107,6 +108,12 @@ export async function buildSessionPayload(accountId: string): Promise<SessionPay
   };
 }
 
+/** Session de secours : rôles CHEF réduits à CHEF_TERRAIN, aucune fonction (mandat) prise en compte. */
+function restrictForMethod(payload: SessionPayload, method: AuthMethod | undefined): SessionPayload {
+  if (method !== "RECOVERY") return payload;
+  return { ...payload, roles: recoveryRoles(payload.roles), mandates: [] };
+}
+
 // ----------------------------------------------------------------------------
 // Jetons et cookies
 // ----------------------------------------------------------------------------
@@ -131,12 +138,15 @@ async function setCookie(name: string, token: string, expires: Date) {
 // ----------------------------------------------------------------------------
 
 /** Ouvre une session applicative et renvoie son contenu (rôles), pour choisir la destination. */
-export async function createSession(accountId: string, options: { method?: AuthMethod } = {}): Promise<SessionPayload> {
-  const payload = await buildSessionPayload(accountId);
+export async function createSession(accountId: string, options: { method?: AuthMethod; recoveryExpiresAt?: Date } = {}): Promise<SessionPayload> {
+  const recovery = options.method === "RECOVERY";
+  if (recovery && !options.recoveryExpiresAt) throw new Error("RECOVERY_EXPIRY_REQUIRED");
+  const payload = restrictForMethod(await buildSessionPayload(accountId), options.method);
   const { idleMs, absoluteMs } = sessionLifetimes(payload.roles);
   const now = Date.now();
   const token = newSessionToken();
-  const absoluteExpiresAt = new Date(now + absoluteMs);
+  // Accès de secours : 4 h fixes, sans dépasser la validité du code.
+  const absoluteExpiresAt = recovery ? recoverySessionExpiry(now, options.recoveryExpiresAt!) : new Date(now + absoluteMs);
   const session = await prisma.session.create({
     data: {
       tokenHash: hashSessionToken(token),
@@ -144,7 +154,7 @@ export async function createSession(accountId: string, options: { method?: AuthM
       kind: "STANDARD",
       method: options.method ?? "PASSWORD",
       sessionVersion: payload.sessionVersion,
-      expiresAt: new Date(now + idleMs),
+      expiresAt: recovery ? absoluteExpiresAt : new Date(now + idleMs),
       absoluteExpiresAt,
       device: describeDevice((await headers()).get("user-agent")),
     },
@@ -192,7 +202,7 @@ export async function getSession(): Promise<SessionPayload | null> {
   const session = await findValidSession(SESSION_COOKIE, "STANDARD");
   if (!session || session.account.passwordChangeRequired) return null;
 
-  const payload = await buildSessionPayload(session.accountId);
+  const payload = restrictForMethod(await buildSessionPayload(session.accountId), session.method);
   const now = Date.now();
   if (now - session.lastSeenAt.getTime() > TOUCH_INTERVAL_MS) {
     const { idleMs } = sessionLifetimes(payload.roles);

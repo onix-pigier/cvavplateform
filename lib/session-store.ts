@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { hashSessionToken } from "@/lib/session-policy";
+import { recoveryRoles } from "@/lib/recovery-policy";
 
 // Validation d'une session à partir de son jeton brut, sans next/headers :
 // utilisée par lib/auth.ts (pages, actions, API) et par proxy.ts.
@@ -33,14 +34,21 @@ export async function findValidSessionByToken(token: string | undefined, kind: S
   return session;
 }
 
-/** Codes des rôles en vigueur pour une session standard valide, ou null si la session n'est pas utilisable. */
-export async function activeRoleCodesForToken(token: string | undefined): Promise<string[] | null> {
+/**
+ * Vue minimale d'une session pour proxy.ts : méthode d'ouverture et, si demandé,
+ * codes des rôles en vigueur (réduits à CHEF_TERRAIN pour un accès de secours).
+ * Null si la session n'est pas utilisable.
+ */
+export async function sessionViewForToken(token: string | undefined, options: { withRoles: boolean }): Promise<{ method: string; roles: string[] } | null> {
   const session = await findValidSessionByToken(token, "STANDARD");
   if (!session || session.account.passwordChangeRequired) return null;
+  if (!options.withRoles) return { method: session.method, roles: [] };
   const now = new Date();
-  const roles = await prisma.userRole.findMany({
+  const assignments = await prisma.userRole.findMany({
     where: { accountId: session.accountId, startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] },
-    select: { role: { select: { code: true } } },
+    select: { scopeType: true, scopeId: true, role: { select: { code: true } } },
   });
-  return roles.map((item) => item.role.code);
+  const roles = assignments.map((item) => ({ roleCode: item.role.code, scopeType: item.scopeType, scopeId: item.scopeId }));
+  const effective = session.method === "RECOVERY" ? recoveryRoles(roles) : roles;
+  return { method: session.method, roles: effective.map((role) => role.roleCode) };
 }

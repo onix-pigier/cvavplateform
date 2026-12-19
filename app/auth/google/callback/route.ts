@@ -5,7 +5,8 @@ import type { NextRequest } from "next/server";
 import { createSession, getSession } from "@/lib/auth";
 import { clientIp } from "@/lib/client-ip";
 import { takeFlowState } from "@/lib/google-auth/flow-cookie";
-import { googleClient, linkForCurrentAccount, linkWithInvitation, resolveGoogleLogin, verifyGoogleIdToken, type GoogleOutcome } from "@/lib/google-auth/server";
+import { exchangeGoogleCode } from "@/lib/google-auth/oauth";
+import { googleConfig, linkForCurrentAccount, linkWithInvitation, resolveGoogleLogin, verifyGoogleIdToken, type GoogleOutcome } from "@/lib/google-auth/server";
 import { logger } from "@/lib/logger";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { roleHomePath } from "@/lib/role-home";
@@ -20,8 +21,8 @@ export async function GET(request: NextRequest) {
   const ip = clientIp(await headers()) ?? "unknown";
   if (!consumeRateLimit(`google-callback:${ip}`, 30, WINDOW_MS).allowed) fail("trop-de-tentatives");
 
-  const google = googleClient();
-  if (!google) fail("google-indisponible");
+  const config = googleConfig();
+  if (!config) fail("google-indisponible");
 
   const flow = await takeFlowState();
   const params = request.nextUrl.searchParams;
@@ -33,14 +34,13 @@ export async function GET(request: NextRequest) {
 
   let idToken: string;
   try {
-    const tokens = await google.client.validateAuthorizationCode(code, flow.codeVerifier);
-    idToken = tokens.idToken();
+    idToken = await exchangeGoogleCode(config, code, flow.codeVerifier);
   } catch {
     logger.warn("google_callback_rejected", { reason: "code_exchange" });
     fail("google-refuse");
   }
 
-  const claims = await verifyGoogleIdToken(idToken, google.config.clientId, flow.nonce);
+  const claims = await verifyGoogleIdToken(idToken, config.clientId, flow.nonce);
   if (!claims.ok) {
     logger.warn("google_callback_rejected", { reason: claims.reason });
     fail("google-refuse");

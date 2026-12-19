@@ -58,13 +58,24 @@ async function closeHarness(harness: Harness) {
   expect.soft(harness.googleFontRequests, "aucune requête vers Google Fonts").toEqual([]);
 }
 
+// Image, quel que soit le type déclaré par Chrome (le logo sert aussi d'icône,
+// demandée en « other ») : fichier image ou passage par l'optimiseur de Next.
+function isImageRequest(request: { resourceType(): string; url(): string }) {
+  if (request.resourceType() === "image") return true;
+  const { pathname } = new URL(request.url());
+  return pathname === "/_next/image" || /\.(?:png|jpe?g|webp|avif|gif|svg|ico)$/i.test(pathname);
+}
+
 // Requêtes en cours par onglet : « networkidle » de Playwright ne dit pas laquelle bloque.
 const pendingByPage = new WeakMap<Page, Map<object, string>>();
 function track(page: Page) {
   if (pendingByPage.has(page)) return pendingByPage.get(page)!;
   const pending = new Map<object, string>();
   pendingByPage.set(page, pending);
-  page.on("request", (request) => pending.set(request, `${request.method()} ${request.url().replace(baseUrl!, "")}`));
+  // Les images sont exclues : Chrome met en attente les images en chargement
+  // différé sous la ligne de flottaison sans jamais terminer leur requête
+  // (logo du pied de page, portraits du bento). Les couvertures sont vérifiées à part.
+  page.on("request", (request) => { if (!isImageRequest(request)) pending.set(request, `${request.method()} ${request.url().replace(baseUrl!, "")}`); });
   page.on("requestfinished", (request) => pending.delete(request));
   page.on("requestfailed", (request) => pending.delete(request));
   return pending;

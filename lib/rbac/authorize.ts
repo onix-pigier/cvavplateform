@@ -39,14 +39,15 @@ export async function authorize(input: AuthorizeInput): Promise<AuthorizeResult>
 
   const result = await evaluate(session, input);
 
-  if (await isSensitiveResource(input.resourceCode)) {
+  // Toute action tentée en accès de secours est journalisée, quelle que soit la ressource.
+  if (session.authMethod === "RECOVERY" || await isSensitiveResource(input.resourceCode)) {
     await prisma.auditLog.create({
       data: {
         accountId: session.accountId,
         action: `${input.actionCode}:${input.resourceCode}`,
         entityType: input.resourceCode,
         entityId: input.targetScopeId,
-        after: { allowed: result.allowed, reason: result.reason },
+        after: { allowed: result.allowed, reason: result.reason, ...(session.authMethod === "RECOVERY" ? { via: "RECOVERY", sessionId: session.sessionId } : {}) },
       },
     });
   }

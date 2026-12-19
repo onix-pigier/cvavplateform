@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { activeRoleCodesForToken } from "@/lib/session-store";
+import { sessionViewForToken } from "@/lib/session-store";
+import { isRecoveryPathAllowed } from "@/lib/recovery-policy";
 
 // proxy.ts (Next 16, ex-middleware, runtime Node).
 //
@@ -8,6 +9,8 @@ import { activeRoleCodesForToken } from "@/lib/session-store";
 // une vraie redirection HTTP. Les layouts de ces espaces sont rendus en flux
 // (app/loading.tsx) : une redirection depuis le layout arrive après un statut
 // 200, et les pages statiques de /ecrans seraient déjà envoyées.
+// Session de secours d'un chef : seules les activités (liste, fiche, appel)
+// sont ouvertes ; tout le reste renvoie vers la liste des activités.
 // Le périmètre reste vérifié par getSession() + authorize() dans chaque page,
 // server action et route API.
 
@@ -16,7 +19,7 @@ const SESSION_COOKIE = PRODUCTION ? "__Host-cvav_session" : "cvav_session";
 const PASSWORD_CHANGE_COOKIE = PRODUCTION ? "__Host-cvav_setup" : "cvav_setup";
 
 // Mêmes listes que app/admin/layout.tsx et app/ecrans/layout.tsx.
-const ADMIN_AREA_ROLES = new Set(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE", "CHEF", "AUMONIER_DIOCESE", "AUMONIER_DOYENNE", "AUMONIER_PAROISSE"]);
+const ADMIN_AREA_ROLES = new Set(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE", "CHEF", "CHEF_TERRAIN", "AUMONIER_DIOCESE", "AUMONIER_DOYENNE", "AUMONIER_PAROISSE"]);
 const SCREENS_ROLES = new Set(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"]);
 
 function isUnder(pathname: string, prefix: string) {
@@ -47,13 +50,17 @@ export async function proxy(req: NextRequest) {
   const isPrivatePage = ["/admin", "/militant", "/espace", "/ecrans"].some((prefix) => isUnder(pathname, prefix));
   if (isPrivatePage && !hasSession) return loginRedirect(req);
 
+  if (!hasSession) return NextResponse.next();
   const guarded = isUnder(pathname, "/admin") ? ADMIN_AREA_ROLES : isUnder(pathname, "/ecrans") ? SCREENS_ROLES : null;
-  if (guarded) {
-    const roles = await activeRoleCodesForToken(req.cookies.get(SESSION_COOKIE)?.value);
-    if (!roles) return loginRedirect(req);
-    if (!roles.some((role) => guarded.has(role))) {
-      return NextResponse.redirect(new URL(guarded === SCREENS_ROLES ? "/espace" : "/militant/dashboard", req.url));
-    }
+  const view = await sessionViewForToken(req.cookies.get(SESSION_COOKIE)?.value, { withRoles: Boolean(guarded) });
+  if (!view) return isPrivatePage ? loginRedirect(req) : NextResponse.next();
+
+  if (view.method === "RECOVERY" && !isRecoveryPathAllowed(pathname)) {
+    if (isApi) return NextResponse.json({ error: "RECOVERY_SCOPE" }, { status: 403 });
+    return NextResponse.redirect(new URL("/admin/activites", req.url));
+  }
+  if (guarded && !view.roles.some((role) => guarded.has(role))) {
+    return NextResponse.redirect(new URL(guarded === SCREENS_ROLES ? "/espace" : "/militant/dashboard", req.url));
   }
 
   return NextResponse.next();

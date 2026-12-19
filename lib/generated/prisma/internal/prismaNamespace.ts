@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.10.0
- * Query Engine version: 0edf323efd1d98336f3f0a68684b56f689b900d3
+ * Prisma Client JS version: 7.10.1
+ * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.10.0",
-  engine: "0edf323efd1d98336f3f0a68684b56f689b900d3"
+  client: "7.10.1",
+  engine: "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8"
 }
 
 /**
@@ -407,6 +407,7 @@ export const ModelName = {
   Person: 'Person',
   Account: 'Account',
   Session: 'Session',
+  RecoveryAccess: 'RecoveryAccess',
   PersonRegistryEntry: 'PersonRegistryEntry',
   Role: 'Role',
   UserRole: 'UserRole',
@@ -470,7 +471,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "diocese" | "doyenne" | "ville" | "paroisse" | "section" | "team" | "teamLeadership" | "person" | "account" | "session" | "personRegistryEntry" | "role" | "userRole" | "fonction" | "governanceBody" | "mandate" | "grade" | "gradeHistory" | "gradeProposal" | "chefQualification" | "membership" | "preRegistration" | "tutor" | "membershipCard" | "activityType" | "activity" | "pilgrimageLogistics" | "presence" | "ceremonySession" | "ceremonyCandidate" | "spiritualOpinionRecord" | "feeGrid" | "contribution" | "payment" | "financialTransaction" | "requestType" | "certificateRequest" | "certificateValidationStep" | "certificate" | "documentRecord" | "libraryDocument" | "mediaAsset" | "notification" | "accountAccessRequest" | "broadcast" | "healthProfile" | "healthProfileConsent" | "dioceseSettings" | "publicContactRequest" | "newsletterSubscription" | "auditLog" | "backup" | "resource" | "action" | "permission" | "activityParticipant" | "authIdentity" | "accountInvitation"
+    modelProps: "diocese" | "doyenne" | "ville" | "paroisse" | "section" | "team" | "teamLeadership" | "person" | "account" | "session" | "recoveryAccess" | "personRegistryEntry" | "role" | "userRole" | "fonction" | "governanceBody" | "mandate" | "grade" | "gradeHistory" | "gradeProposal" | "chefQualification" | "membership" | "preRegistration" | "tutor" | "membershipCard" | "activityType" | "activity" | "pilgrimageLogistics" | "presence" | "ceremonySession" | "ceremonyCandidate" | "spiritualOpinionRecord" | "feeGrid" | "contribution" | "payment" | "financialTransaction" | "requestType" | "certificateRequest" | "certificateValidationStep" | "certificate" | "documentRecord" | "libraryDocument" | "mediaAsset" | "notification" | "accountAccessRequest" | "broadcast" | "healthProfile" | "healthProfileConsent" | "dioceseSettings" | "publicContactRequest" | "newsletterSubscription" | "auditLog" | "backup" | "resource" | "action" | "permission" | "activityParticipant" | "authIdentity" | "accountInvitation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1211,6 +1212,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.SessionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.SessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    RecoveryAccess: {
+      payload: Prisma.$RecoveryAccessPayload<ExtArgs>
+      fields: Prisma.RecoveryAccessFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RecoveryAccessFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecoveryAccessPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RecoveryAccessFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecoveryAccessPayload>
+        }
+        findFirst: {
+          args: Prisma.RecoveryAccessFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecoveryAccessPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RecoveryAccessFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecoveryAccessPayload>
+        }
+        findMany: {
+          args: Prisma.RecoveryAccessFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecoveryAccessPayload>[]
+        }
+        create: {
+          args: Prisma.RecoveryAccessCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecoveryAccessPayload>
+        }
+        createMany: {
+          args: Prisma.RecoveryAccessCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RecoveryAccessCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecoveryAccessPayload>[]
+        }
+        delete: {
+          args: Prisma.RecoveryAccessDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecoveryAccessPayload>
+        }
+        update: {
+          args: Prisma.RecoveryAccessUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecoveryAccessPayload>
+        }
+        deleteMany: {
+          args: Prisma.RecoveryAccessDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RecoveryAccessUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RecoveryAccessUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecoveryAccessPayload>[]
+        }
+        upsert: {
+          args: Prisma.RecoveryAccessUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecoveryAccessPayload>
+        }
+        aggregate: {
+          args: Prisma.RecoveryAccessAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRecoveryAccess>
+        }
+        groupBy: {
+          args: Prisma.RecoveryAccessGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecoveryAccessGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RecoveryAccessCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecoveryAccessCountAggregateOutputType> | number
         }
       }
     }
@@ -4950,6 +5025,22 @@ export const SessionScalarFieldEnum = {
 export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
 
 
+export const RecoveryAccessScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  codeHash: 'codeHash',
+  reason: 'reason',
+  createdByAccountId: 'createdByAccountId',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  lastUsedAt: 'lastUsedAt',
+  revokedAt: 'revokedAt',
+  revokedReason: 'revokedReason'
+} as const
+
+export type RecoveryAccessScalarFieldEnum = (typeof RecoveryAccessScalarFieldEnum)[keyof typeof RecoveryAccessScalarFieldEnum]
+
+
 export const PersonRegistryEntryScalarFieldEnum = {
   id: 'id',
   personId: 'personId',
@@ -6545,6 +6636,7 @@ export type GlobalOmitConfig = {
   person?: Prisma.PersonOmit
   account?: Prisma.AccountOmit
   session?: Prisma.SessionOmit
+  recoveryAccess?: Prisma.RecoveryAccessOmit
   personRegistryEntry?: Prisma.PersonRegistryEntryOmit
   role?: Prisma.RoleOmit
   userRole?: Prisma.UserRoleOmit

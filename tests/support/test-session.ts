@@ -11,7 +11,7 @@ type Query = (sql: string, params: unknown[]) => Promise<unknown>;
 export async function insertTestSession(
   query: Query,
   account: { id: string; sessionVersion: number },
-  options: { kind?: "STANDARD" | "PASSWORD_CHANGE"; ttlMs?: number } = {},
+  options: { kind?: "STANDARD" | "PASSWORD_CHANGE"; ttlMs?: number; method?: "PASSWORD" | "GOOGLE" | "RECOVERY" } = {},
 ): Promise<{ token: string; cookie: string; sessionId: string }> {
   const token = randomBytes(32).toString("base64url");
   const sessionId = randomUUID();
@@ -19,8 +19,8 @@ export async function insertTestSession(
   const expiresAt = new Date(Date.now() + (options.ttlMs ?? 30 * 60 * 1000));
   await query(
     `INSERT INTO sessions (id, "tokenHash", "accountId", kind, method, "sessionVersion", "expiresAt", "absoluteExpiresAt", device)
-     VALUES ($1, $2, $3, $4::"SessionKind", 'PASSWORD'::"AuthMethod", $5, $6, $6, 'Tests automatisés')`,
-    [sessionId, createHash("sha256").update(token).digest("hex"), account.id, kind, account.sessionVersion, expiresAt],
+     VALUES ($1, $2, $3, $4::"SessionKind", $7::"AuthMethod", $5, $6, $6, 'Tests automatisés')`,
+    [sessionId, createHash("sha256").update(token).digest("hex"), account.id, kind, account.sessionVersion, expiresAt, options.method ?? "PASSWORD"],
   );
   const cookieName = kind === "PASSWORD_CHANGE" ? TEST_PASSWORD_CHANGE_COOKIE : TEST_SESSION_COOKIE;
   return { token, cookie: `${cookieName}=${token}`, sessionId };

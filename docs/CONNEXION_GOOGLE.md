@@ -15,10 +15,17 @@ Référence : `docs/CADRAGE_V1.md`, section 4.
 
 ## Règles
 - Qui invite qui : SUPER_ADMIN → ADMIN_DOYENNE, AUMONIER_DIOCESE, AUMONIER_DOYENNE ; ADMIN_DOYENNE → ADMIN_PAROISSE, AUMONIER_PAROISSE (son doyenné) ; ADMIN_PAROISSE → CHEF (sa paroisse).
-- Dès qu'un compte d'encadrement (hors chefs) est lié à Google, son mot de passe est refusé.
+- Dès qu'un compte d'encadrement ou de chef est lié à Google, son mot de passe est refusé. `staffPasswordLoginDisabled` ne vise jamais les chefs : un chef sans Google garde son mot de passe ou son accès de secours.
 - `diocese_settings.staffPasswordLoginDisabled = true` refuse le mot de passe à tout l'encadrement : à activer quand tous les responsables sont liés (critère de sortie V1).
 - `diocese_settings.allowedGoogleDomains` + `googleDomainRoles` : restriction de domaine par rôle ; les chefs n'y sont jamais soumis.
 - Journal d'audit : `GOOGLE_LINKED_BY_OWNER`, `GOOGLE_LINKED_BY_INVITATION`, `INVITATION_CREATED`, `INVITATION_REVOKED`, `LOGIN_SUCCEEDED` (méthode `GOOGLE`).
+
+## Accès de secours des chefs sans Google
+- **Délivrance** : l'administrateur paroissial, depuis « Accès des responsables », section « Accès de secours des chefs ». Motif obligatoire (10 à 300 caractères), durée de 1 à 30 jours (7 par défaut), connexion de moins de 15 minutes exigée. Le code (12 caractères, `ABCD-EFGH-JKMN`) n'est affiché qu'une fois ; seule son empreinte est stockée. Un nouveau code remplace le précédent.
+- **Connexion** : `/acces-secours` (lien sur la page de connexion), numéro de membre + code. 5 essais par heure et par identifiant, 20 par adresse IP. Message d'erreur unique.
+- **Session** : méthode `RECOVERY`, 4 h fixes sans prolongation, jamais au-delà de la fin du code. Rôle réduit `CHEF_TERRAIN` sur les équipes du chef : lecture des activités et appel (pointage, clôture). Pas de création d'activité, pas de gel du roster, aucun autre écran : `proxy.ts` renvoie tout le reste vers `/admin/activites` (403 pour les API).
+- **Révocation** : par l'administrateur (bouton « Révoquer le code »), au remplacement, à la liaison Google, ou si le compte n'est plus chef. Chaque révocation ferme aussi les sessions de secours ouvertes.
+- **Audit** : `RECOVERY_ACCESS_ISSUED`, `RECOVERY_ACCESS_REVOKED`, `RECOVERY_LOGIN_FAILED`, `LOGIN_SUCCEEDED` (méthode `RECOVERY`), et chaque contrôle d'accès fait en secours (`via: RECOVERY`).
 
 ## À venir (lot 1)
 - Interface d'administration des réglages de domaine (aujourd'hui en base).
