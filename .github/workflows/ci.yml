@@ -26,6 +26,11 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # typedRoutes ne vérifie les redirections qu'avec les types générés par le build.
+      - name: Build de production (sans base)
+        env:
+          DATABASE_URL: postgresql://build:build@127.0.0.1:1/build
+        run: npm run build
 
   parcours:
     name: Migrations, tests sur base et parcours Playwright

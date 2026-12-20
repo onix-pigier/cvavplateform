@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { getSession } from "@/lib/auth";
@@ -22,5 +23,5 @@ export async function GET(request: NextRequest) {
 
   const flow = { state: randomUrlToken(), codeVerifier: randomUrlToken(), nonce: randomUrlToken() };
   await saveFlowState({ ...flow, intent });
-  redirect(googleAuthorizationUrl(config, flow).toString());
+  redirect(googleAuthorizationUrl(config, flow).toString() as Route);
 }
