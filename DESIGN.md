@@ -144,5 +144,9 @@ Même charte que l'accueil, en mode « Operate » : on vient y décider, cherche
 | Liste des participants, arrêter la liste | Roster, geler |
 | Appel, feuille d'appel | Émargement |
 | Journal des actions | Audit |
+| Ma section | Mon équipe (la section est le lieu du responsable) |
+| Comptes et accès | Accès des responsables |
+| Attestations et cérémonies | Demandes à valider (titre de page) |
+| Branche | Grade, dans les effectifs et les listes |
 
 Noms en « Prénom Nom ». Le mot « Doyenné » n'est écrit qu'une fois (`deaneryLabel`). Aucun code technique, identifiant interne ou nom d'état brut à l'écran.

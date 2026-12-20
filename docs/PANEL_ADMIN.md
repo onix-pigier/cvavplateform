@@ -19,7 +19,7 @@ Au CV-AV on dit **responsable**. Le mot « chef » et l'expression « responsabl
 | Roster, Geler le roster, Inscriptions nominatives | Liste des participants, Arrêter la liste, Participants |
 | Feuille d'émargement | Feuille d'appel |
 | Demandes d'accès | Mots de passe oubliés |
-| Demandes et attestations | Demandes à valider |
+| Demandes et attestations, Demandes à valider | Attestations et cérémonies |
 | Journal d'audit | Journal des actions |
 | Référentiel, workflow, mutation, TeamLeadership, scope | à reformuler en mots courants |
 
@@ -100,3 +100,76 @@ Côté interface (`designer-frontend`) : `<ScopedAdminShell context={context}>` 
 | `modules/**`, `prisma/**`, `lib/admin/*` sauf `nav.ts`, `app/admin/**/actions.ts`, `tests/unit`, `tests/functional` | serveur |
 | `app/admin/**/page.tsx` et `loading.tsx`, `components/**`, `lib/admin/nav.ts`, pages de `app/(public)` et `app/espace` (vocabulaire seulement), `DESIGN.md` | interface |
 | `tests/e2e/**` | `qa-testeur`, après les deux autres |
+
+## 8. Deuxième tour (demandes du 20 décembre)
+
+Les points 8.1 à 8.5 complètent ou remplacent ce qui précède.
+
+### 8.1 Le responsable dirige la section
+
+`CHEF` et `CHEF_TERRAIN` ont pour périmètre `SECTION`. Le responsable voit tous les membres, les activités, l'appel et les pré-inscriptions de sa section. Les équipes restent un simple rangement des membres : plus aucun écran ne désigne un responsable d'équipe (`TeamLeadership` reste en base, sans écran). Dans le menu, « Mon équipe » devient « Ma section ».
+
+La migration rattache les rôles `EQUIPE` existants à la section de leur équipe, sans doublon.
+
+### 8.2 Effectifs
+
+« Doyennés et paroisses » montre chaque doyenné avec son effectif. Un clic ouvre le doyenné : total, nombre par branche, puis ses paroisses avec les mêmes chiffres. Un clic ouvre la paroisse : mêmes chiffres, puis ses membres rangés par branche.
+
+Un membre compté = personne active, appartenance active dans le lieu, comptée une fois. Branche = grade en cours. « Sans branche » est affiché s'il y en a, pour que la somme fasse toujours le total.
+
+### 8.3 Inscrire un membre
+
+« Inscrire un membre » remplace « Ajouter un membre » : une seule page pour l'identité, le doyenné puis la paroisse, la branche, le tuteur si la personne est mineure. La section de la paroisse est trouvée seule. Le compte militant est créé en même temps ; l'identifiant et le mot de passe provisoire sont montrés une fois. Le diocèse choisit parmi toutes les paroisses, un doyenné et une paroisse parmi les leurs. Une personne déjà enregistrée (même nom, même date de naissance) est signalée et rien n'est créé.
+
+### 8.4 Comptes de l'encadrement
+
+« Accès des responsables » devient « Comptes et accès » et permet de :
+
+- créer un compte : une personne nouvelle ou déjà membre, un rôle, un lieu ;
+- donner un rôle de plus à un compte existant, retirer un rôle.
+
+Qui peut quoi : section 4 du cadrage. Personne ne se nomme soi-même. L'encadrement se connecte avec Google : si un e-mail est saisi, le lien d'invitation est produit tout de suite et montré une fois. Un mot de passe provisoire est aussi montré, utilisable tant que Google n'est pas lié et que le diocèse ne l'interdit pas. Créer, donner et retirer sont inscrits au journal ; retirer un rôle ferme les sessions du compte.
+
+### 8.5 Attestations et cérémonies
+
+Toute demande qui ne concerne pas une activité est décidée par l'administrateur diocésain, **directement** : pas d'étape paroisse ni doyenné. Le responsable de section, l'administrateur de paroisse ou de doyenné fait la demande pour un membre de son périmètre et suit la réponse. Types : attestation de fin de formation (nouveau), de grade, de réussite, de fonction, cérémonie, nomination, demande exceptionnelle. Un champ « Précisions » est libre, obligatoire pour une cérémonie (date souhaitée, lieu, personnes concernées). Celui qui décide n'est ni le bénéficiaire ni l'auteur de la demande. Un refus porte un motif, que l'auteur lit. Les autorisations d'activité gardent leur circuit.
+
+Menu : « Demandes à valider » devient « Attestations et cérémonies ».
+
+### 8.6 Contrat
+
+```ts
+// lib/admin/context.ts : en plus
+canRegisterMember: boolean     // SUPER_ADMIN, ADMIN_DOYENNE, ADMIN_PAROISSE (PERSONNE + APPARTENANCE + UTILISATEUR/CREATE)
+assignableRoles: string[]      // codes que l'on peut attribuer ; vide = pas de création de compte
+canCreateRequest: boolean      // CHEF, ADMIN_PAROISSE, ADMIN_DOYENNE
+// canManageTeamLeadership disparaît
+
+// lib/admin/headcounts.ts
+export type Headcount = { total: number; branches: { gradeId: string; code: string; name: string; count: number }[]; withoutBranch: number };
+export async function getDeaneryHeadcounts(context): Promise<{ total: Headcount; deaneries: { id: string; name: string; parishCount: number; headcount: Headcount }[] }>
+export async function getDeaneryDetail(context, deaneryId): Promise<{ id: string; name: string; headcount: Headcount; parishes: { id: string; name: string; city: string; headcount: Headcount }[] } | null> // null hors périmètre
+export async function getParishDetail(context, parishId): Promise<{ id: string; name: string; city: string; deanery: { id: string; name: string }; headcount: Headcount } | null>
+// getPeople (portal-data) accepte en plus { parishId?, branch? } ; branch = code du grade ou "SANS"
+export async function getParishOptions(context): Promise<{ deaneryId: string; deaneryName: string; parishes: { id: string; name: string }[] }[]>
+
+// app/admin/personnes/actions.ts
+registerMemberAction   // role, scopeId (rôle actif), firstName, lastName, birthDate, sex, phone, email, parishId, gradeId,
+                       // guardianFirstName, guardianLastName, guardianPhone, guardianEmail, guardianRelationship
+export type RegisterMemberState = { status: "idle" | "error" | "success"; message?: string; fieldErrors?: Record<string, string>; created?: { personId: string; name: string; username: string; temporaryPassword: string; parishName: string }; duplicates?: { personId: string | null; name: string; place: string }[] } // personId null si hors périmètre
+
+// app/admin/acces/actions.ts
+createStaffAccountAction // role, scopeId (rôle actif), personId OU (firstName, lastName, birthDate, sex, phone, email), targetRole, targetScopeId, googleEmail
+removeStaffRoleAction    // role, scopeId, userRoleId
+export type StaffAccountState = { status: "idle" | "error" | "success"; message?: string; fieldErrors?: Record<string, string>; created?: { name: string; username: string; temporaryPassword?: string; invitationUrl?: string } }
+// lib/admin/staff.ts
+export async function getAssignablePlaces(context): Promise<Record<string, { id: string; label: string }[]>> // par rôle attribuable ; CHEF → sections nommées par leur paroisse
+export async function listStaff(context, query?): Promise<{ userRoleId: string; personId: string; name: string; username: string; roleCode: string; place: string; canRemove: boolean }[]>
+
+// app/admin/demandes/actions.ts
+createRequestAction    // role, scopeId, requestTypeId, beneficiaryId, details
+export type CreateRequestState = { status: "idle" | "error" | "success"; message?: string; fieldErrors?: Record<string, string> }
+// portal-data : getRequestTypes() → { id, name, needsDetails }[] ; getCertificateQueue rend aussi details, decisionNote, createdBy, id du certificat délivré
+```
+
+Pages : `/admin/organisation`, `/admin/organisation/doyennes/[id]`, `/admin/organisation/paroisses/[id]`, `/admin/personnes/nouvelle`, `/admin/acces`, `/admin/acces/nouveau`, `/admin/demandes`, `/admin/demandes/nouvelle`. Mêmes zones qu'en section 7.
