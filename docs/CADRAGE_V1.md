@@ -2,7 +2,7 @@
 
 Référence unique pour le périmètre, les décisions et l'ordre de travail. En cas de conflit avec un autre document du dépôt, ce cadrage l'emporte : signaler le conflit, ne pas le trancher seul.
 
-Mis à jour le 19 décembre 2026. Document de travail complet (avec justifications) : artefact « CVAV Platform — Cadrage MVP, refonte frontend et sécurité ».
+Mis à jour le 20 décembre 2026. Document de travail complet (avec justifications) : artefact « CVAV Platform — Cadrage MVP, refonte frontend et sécurité ».
 
 ## 1. Objectif
 
@@ -38,6 +38,8 @@ Règle : aucun travail V1.1 avant que les critères de sortie V1 soient tous coc
 | 18 déc. | Hébergement géré par Césario, hors du flux de travail des agents ; le code reste portable (variables d'environnement) |
 | 18 déc. | Typographie : **Manrope** (interface), **Source Serif 4** (titres institutionnels), au lot 2 |
 | 18 déc. | Portail public : direction « chaleureuse, photo d'abord » décrite dans `DESIGN.md` (hero « L'album », bento des doyennés) |
+| 20 déc. | Refonte du panel d'administration avancée avant la fin du lot 1, à la charte du portail, avec recherche et gestion des doyennés et paroisses : voir `PANEL_ADMIN.md` |
+| 20 déc. | Vocabulaire affiché : « responsable », jamais « chef » ni « responsable d'équipe » ; les codes techniques ne changent pas |
 | 18 déc. | Stabiliser l'existant avant toute nouvelle fonctionnalité ; aucun reset ni réécriture d'architecture |
 
 ## 4. Accès et sécurité (lot 1)
@@ -61,7 +63,7 @@ Règle : aucun travail V1.1 avant que les critères de sortie V1 soient tous coc
 | 3. Parcours métier | P2 et P3 complets, espace militant, tableaux de bord | P2 et P3 en place avec e2e ; idempotence et brouillon hors ligne de l'appel à faire |
 | 4. Recette et pilote | Comptes du pilote, pages légales relues, formation des chefs, sauvegarde restaurée | Non commencé |
 
-Ordre : lot 0 terminé → lot 1 complet → lot 2 → lot 3 → lot 4. Pas de nouvel écran avant la fin du lot 1.
+Ordre : lot 0 terminé → lot 1 complet → lot 2 → lot 3 → lot 4. Pas de nouvel écran avant la fin du lot 1, sauf la refonte du panel d'administration (décision du 20 décembre).
 
 ## 6. Critères de sortie V1
 
