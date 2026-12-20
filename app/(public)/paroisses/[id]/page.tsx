@@ -124,7 +124,7 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
                               )}
                               <span className="min-w-0">
                                 <strong className="block truncate text-[16px] font-bold text-marine-950">{person.firstName} {person.lastName}</strong>
-                                <span className="text-[14px] text-marine-700">{role === "LEADER" ? "Chef d’équipe" : "Assistant"}</span>
+                                <span className="text-[14px] text-marine-700">{role === "LEADER" ? "Responsable" : "Assistant"}</span>
                               </span>
                             </li>
                           );

@@ -4,6 +4,10 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { StatusBadge, type BadgeTone } from "@/components/dashboard/StatusBadge";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
+import { EmptyState, Notice, Panel, rowClass, rowListClass } from "@/components/admin/AdminUi";
+import { formatDateTime } from "@/components/admin/format";
+import { dangerButtonClass, fieldClass, labelClass, secondaryButtonClass, toolButtonClass } from "@/components/portal/form-styles";
+import { normalizeSearchText, plural } from "@/lib/portal/directory";
 
 type Completeness = "COMPLETE" | "PARTIAL" | "UNKNOWN" | null;
 type Candidate = { personId: string; firstName: string; lastName: string; parishName: string; sectionName: string; teamName: string | null };
@@ -30,8 +34,8 @@ type Activity = {
 const rosterStatusBadges: Record<RosterStatus, { label: string; tone: BadgeTone }> = {
   NOT_OPEN: { label: "Inscriptions non ouvertes", tone: "neutral" },
   OPEN: { label: "Ouvert aux inscriptions", tone: "info" },
-  FROZEN: { label: "Roster gelé", tone: "positive" },
-  CLOSED: { label: "Clôturé", tone: "neutral" },
+  FROZEN: { label: "Liste arrêtée", tone: "positive" },
+  CLOSED: { label: "Appel terminé", tone: "neutral" },
 };
 
 const participantBadges: Record<ParticipantStatus, { label: string; tone: BadgeTone }> = {
@@ -48,23 +52,25 @@ function ParticipantBadge({ status }: { status: ParticipantStatus }) {
 }
 
 function completenessLabel(value: Completeness, historical: boolean) {
-  if (value === "COMPLETE") return "Complète";
-  if (value === "PARTIAL") return "Partielle";
-  return historical ? "Inconnue (données historiques)" : "Non déclarée";
+  if (value === "COMPLETE") return "oui";
+  if (value === "PARTIAL") return "non, il manque des participants";
+  return historical ? "inconnue, activité ancienne" : "non précisée";
 }
 
 export function ActivityRosterManager({
   activity,
   authorizationPending,
+  authorizationRefused,
   rosterUnavailable,
   candidates,
   participants,
   freezeOnly = false,
 }: {
-  /** Accès de secours : inscriptions en lecture seule, seul le gel reste possible (le jour de l'activité). */
+  /** Accès de secours : inscriptions en lecture seule, seul l'arrêt de la liste reste possible (le jour de l'activité). */
   freezeOnly?: boolean;
   activity: Activity;
   authorizationPending: boolean;
+  authorizationRefused: boolean;
   rosterUnavailable: boolean;
   candidates: Candidate[];
   participants: Participant[];
@@ -74,38 +80,38 @@ export function ActivityRosterManager({
   const [completeness, setCompleteness] = useState<"COMPLETE" | "PARTIAL" | "">(activity.rosterMode === "AUTOMATIC" ? "COMPLETE" : "");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<{ text: string; failed: boolean } | null>(null);
   const [confirmFreeze, setConfirmFreeze] = useState(false);
   const historical = activity.rosterMode === null && activity.rosterStatus === null;
-  // La création pose UNKNOWN : la complétude n'a de sens qu'une fois déclarée (gel) ou pour l'historique.
+  // La création pose UNKNOWN : la complétude n'a de sens qu'une fois déclarée (liste arrêtée) ou pour l'historique.
   const showCompleteness = historical
     || activity.rosterStatus === "FROZEN"
     || activity.rosterStatus === "CLOSED"
     || activity.rosterCompleteness === "COMPLETE"
     || activity.rosterCompleteness === "PARTIAL";
-  const statusBadge = activity.rosterStatus ? rosterStatusBadges[activity.rosterStatus] : { label: "Données historiques", tone: "neutral" as const };
+  const statusBadge = activity.rosterStatus ? rosterStatusBadges[activity.rosterStatus] : { label: "Activité ancienne", tone: "neutral" as const };
   const activeParticipants = participants.filter((participant) => ["EXPECTED", "REGISTERED", "CONFIRMED"].includes(participant.status));
   const registeredIds = new Set(participants
     .filter((participant) => ["EXPECTED", "REGISTERED", "CONFIRMED", "REMOVED"].includes(participant.status))
     .map((participant) => participant.personId));
   const filteredCandidates = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase("fr");
+    const needle = normalizeSearchText(query);
     return candidates.filter((candidate) => !registeredIds.has(candidate.personId)
-      && `${candidate.firstName} ${candidate.lastName} ${candidate.teamName ?? ""} ${candidate.sectionName}`.toLocaleLowerCase("fr").includes(needle));
+      && normalizeSearchText(`${candidate.firstName} ${candidate.lastName} ${candidate.teamName ?? ""} ${candidate.sectionName}`).includes(needle));
   }, [candidates, query, participants]);
 
   async function mutate(url: string, method: string, body?: unknown) {
     if (busy) return;
     setBusy(true);
-    setMessage("");
+    setMessage(null);
     try {
       const response = await fetch(url, { method, headers: body ? { "content-type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
       const result = await response.json().catch(() => null) as { error?: { message?: string } } | null;
       if (!response.ok) throw new Error(result?.error?.message ?? "L’opération n’a pas abouti.");
-      setMessage("Modification enregistrée.");
+      setMessage({ text: "Modification enregistrée.", failed: false });
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Le serveur ne répond pas.");
+      setMessage({ text: error instanceof Error ? error.message : "Le serveur ne répond pas. Réessayez.", failed: true });
     } finally {
       setBusy(false);
     }
@@ -119,55 +125,46 @@ export function ActivityRosterManager({
     void mutate(`/api/activities/${activity.id}/roster/freeze`, "POST", { completeness: completeness || undefined, reason: completeness === "PARTIAL" ? reason : undefined });
   }
 
-  return <section className="mt-6 overflow-hidden rounded-3xl border border-outline-variant bg-surface-container-lowest">
-    <header className="border-b border-outline-variant p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 className="font-title-lg text-title-lg text-primary">Préparation du roster</h2><p className="mt-1 text-sm text-on-surface-variant">Cette interface prépare la liste des participants. Le pointage sera traité dans une étape séparée.</p></div>
-        <StatusBadge tone={statusBadge.tone}>{statusBadge.label}</StatusBadge>
+  const title = <>Liste des participants <span className="ml-1 inline-block align-middle"><StatusBadge tone={statusBadge.tone}>{statusBadge.label}</StatusBadge></span></>;
+
+  if (authorizationPending) return <Panel id="participants" title={title}>{authorizationRefused
+    ? <Notice tone="error">L’autorisation de cette activité a été refusée. La personne qui l’organise peut la corriger et envoyer une nouvelle demande.</Notice>
+    : <Notice>Cette activité attend son autorisation. La liste et l’appel s’ouvriront dès qu’elle sera accordée.</Notice>}</Panel>;
+  if (rosterUnavailable || !activity.rosterStatus || activity.rosterStatus === "NOT_OPEN") return <Panel id="participants" title={title}><Notice>Les inscriptions ne sont pas ouvertes pour cette activité.</Notice></Panel>;
+
+  const details = showCompleteness && <>Liste complète : <strong>{completenessLabel(activity.rosterCompleteness, historical)}</strong>.</>;
+  const participantName = (participant: Participant) => `${participant.person.firstName} ${participant.person.lastName}`;
+
+  if (activity.rosterStatus !== "OPEN") return <Panel flush id="participants" title={title} intro={<>{plural(activeParticipants.length, "participant")}{activity.rosterFrozenAt ? `, liste arrêtée le ${formatDateTime(new Date(activity.rosterFrozenAt))}` : ""}. {details}</>}>
+    <ul className={rowListClass}>{participants.map((participant) => <li key={participant.id} className={`${rowClass} flex flex-wrap items-center justify-between gap-2`}><strong className="text-[17px] text-marine-950">{participantName(participant)}</strong><ParticipantBadge status={participant.status} /></li>)}</ul>
+  </Panel>;
+
+  return <>
+    {activity.rosterMode === "AUTOMATIC" ? <Panel flush id="participants" title={title} intro={<>{plural(candidates.length, "membre")} attendu{candidates.length > 1 ? "s" : ""} : tous ceux du lieu au début de l’activité. {details}</>}>
+      {candidates.length ? <ul className={`${rowListClass} max-h-[32rem] overflow-y-auto`} tabIndex={0} aria-label="Membres attendus">{candidates.map((candidate) => <li key={candidate.personId} className={rowClass}><strong className="text-[17px] text-marine-950">{candidate.firstName} {candidate.lastName}</strong><span className="block text-[15px]">{[candidate.parishName, candidate.sectionName, candidate.teamName].filter(Boolean).join(" · ")}</span></li>)}</ul> : <EmptyState title="Aucun membre dans ce lieu">Ajoutez d’abord des membres à la paroisse ou à l’équipe, puis revenez faire l’appel.</EmptyState>}
+    </Panel> : <>
+      <Panel flush id="participants" title={title} intro={<>{activeParticipants.length > 1 ? `${activeParticipants.length} inscrits` : `${activeParticipants.length} inscrit`}. {freezeOnly ? "Avec l’accès de secours, la liste s’arrête telle quelle ; les inscriptions se modifient avec votre connexion habituelle." : "Vous pouvez la modifier tant qu’elle n’est pas arrêtée."} {details}</>}>
+        {participants.length ? <ul className={rowListClass}>{participants.map((participant) => <li key={participant.id} className={`${rowClass} flex flex-wrap items-center justify-between gap-3`}><span className="flex flex-wrap items-center gap-x-3 gap-y-1"><strong className="text-[17px] text-marine-950">{participantName(participant)}</strong><ParticipantBadge status={participant.status} /></span><span className="flex flex-wrap gap-2">{!freezeOnly && participant.status === "REGISTERED" && <button type="button" disabled={busy} onClick={() => void mutate(`/api/activities/${activity.id}/participants/${participant.id}`, "PATCH", { action: "CONFIRM" })} className={secondaryButtonClass}>Confirmer<span className="sr-only"> {participantName(participant)}</span></button>}{!freezeOnly && ["REGISTERED", "CONFIRMED"].includes(participant.status) && <button type="button" disabled={busy} onClick={() => void mutate(`/api/activities/${activity.id}/participants/${participant.id}`, "PATCH", { action: "WITHDRAW" })} className={dangerButtonClass}>Retirer<span className="sr-only"> {participantName(participant)}</span></button>}</span></li>)}</ul> : <EmptyState title="Personne n’est encore inscrit">{freezeOnly ? null : "Inscrivez les participants depuis la liste ci-dessous."}</EmptyState>}
+      </Panel>
+      {!freezeOnly && <Panel flush id="inscrire" title="Inscrire des participants" shape="b">
+        <div className="px-5 pb-5 sm:px-7"><label htmlFor="chercher-participant" className={labelClass}>Chercher un membre</label><input id="chercher-participant" value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Prénom, nom ou équipe" className={`${fieldClass()} max-w-lg`} /></div>
+        {filteredCandidates.length ? <ul className={`${rowListClass} !border-t`}>{filteredCandidates.slice(0, 100).map((candidate) => <li key={candidate.personId} className={`${rowClass} flex flex-wrap items-center justify-between gap-3`}><span><strong className="text-[17px] text-marine-950">{candidate.firstName} {candidate.lastName}</strong><span className="block text-[15px]">{[candidate.sectionName, candidate.teamName].filter(Boolean).join(" · ")}</span></span><button type="button" disabled={busy} onClick={() => void mutate(`/api/activities/${activity.id}/participants`, "POST", { personId: candidate.personId })} className={secondaryButtonClass}>Inscrire<span className="sr-only"> {candidate.firstName} {candidate.lastName}</span></button></li>)}</ul> : <EmptyState title={query ? "Aucun membre ne correspond" : "Tous les membres sont déjà inscrits"} />}
+        {filteredCandidates.length > 100 && <p className="border-t border-marine-900/10 px-5 py-4 text-[15px] sm:px-7">100 premiers membres affichés. Cherchez un nom pour voir les autres.</p>}
+      </Panel>}
+    </>}
+
+    <Panel id="arreter" title="Passer à l’appel" shape="d" intro="Arrêtez la liste : la feuille d’appel s’ouvre avec ces participants.">
+      <div className="max-w-lg">
+        <label htmlFor="liste-complete" className={labelClass}>La liste est-elle complète ?</label>
+        <select id="liste-complete" required={activity.rosterMode === "EXPLICIT"} value={completeness} onChange={(event) => setCompleteness(event.target.value as "" | "COMPLETE" | "PARTIAL")} className={fieldClass()}><option value="">Choisir</option><option value="COMPLETE">Oui, la liste est complète</option><option value="PARTIAL">Non, il manque des participants</option></select>
+        {completeness === "PARTIAL" && <div className="mt-4"><label htmlFor="liste-motif" className={labelClass}>Pourquoi manque-t-il des participants ?</label><textarea id="liste-motif" value={reason} onChange={(event) => setReason(event.target.value)} minLength={5} maxLength={500} required className={`${fieldClass()} min-h-24`} /></div>}
       </div>
-      {showCompleteness && <p className="mt-3 text-sm">Complétude : <strong>{completenessLabel(activity.rosterCompleteness, historical)}</strong></p>}
-    </header>
-
-    {authorizationPending ? <div role="status" className="p-5 text-sm text-on-surface-variant">L’autorisation officielle est en attente. Le roster reste inaccessible jusqu’à son approbation.</div>
-      : rosterUnavailable ? <div role="status" className="p-5 text-sm text-on-surface-variant">Le roster n’est pas ouvert. Vérifiez l’autorisation et l’état de l’activité.</div>
-      : activity.rosterStatus === "OPEN" ? <>
-        <div className="p-5 sm:p-6">
-          {activity.rosterMode === "AUTOMATIC" ? <>
-            <h3 className="font-semibold text-primary">Prévisualisation automatique</h3>
-            <p className="mt-1 text-sm text-on-surface-variant">{candidates.length} personne(s) admissible(s), calculées selon les appartenances valides au début de l’activité. Cette prévisualisation n’écrit aucun participant.</p>
-            <ul className="mt-4 divide-y divide-outline-variant rounded-xl border border-outline-variant">{candidates.map((candidate) => <li key={candidate.personId} className="p-3 text-sm"><strong>{candidate.firstName} {candidate.lastName}</strong><span className="block text-on-surface-variant">{candidate.parishName} · {candidate.sectionName}{candidate.teamName ? ` · ${candidate.teamName}` : ""}</span></li>)}</ul>
-          </> : <>
-            <h3 className="font-semibold text-primary">Inscriptions nominatives</h3>
-            {freezeOnly ? <p className="mt-1 text-sm text-on-surface-variant">{activeParticipants.length} participant(s) inscrit(s) ou confirmé(s). En accès de secours, la liste se gèle telle quelle ; les inscriptions se modifient avec votre connexion habituelle.</p> : <>
-            <p className="mt-1 text-sm text-on-surface-variant">{activeParticipants.length} participant(s) inscrit(s) ou confirmé(s). Les inscriptions restent modifiables jusqu’au gel.</p>
-            <label className="mt-4 block"><span className="sr-only">Rechercher une personne admissible</span><input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Rechercher parmi les membres admissibles…" className="min-h-11 w-full rounded-full border border-outline-variant bg-surface px-4 text-sm sm:max-w-lg" /></label>
-            <ul className="mt-3 divide-y divide-outline-variant rounded-xl border border-outline-variant">{filteredCandidates.slice(0, 100).map((candidate) => <li key={candidate.personId} className="flex flex-wrap items-center justify-between gap-3 p-3"><span className="text-sm"><strong>{candidate.firstName} {candidate.lastName}</strong><span className="block text-on-surface-variant">{candidate.sectionName}{candidate.teamName ? ` · ${candidate.teamName}` : ""}</span></span><button type="button" disabled={busy} onClick={() => void mutate(`/api/activities/${activity.id}/participants`, "POST", { personId: candidate.personId })} className="min-h-10 rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary disabled:opacity-50">Inscrire</button></li>)}</ul>
-            {filteredCandidates.length > 100 && <p className="mt-2 text-xs text-on-surface-variant">Affichage limité aux 100 premiers résultats; utilisez la recherche.</p>}
-          </>}
-          </>}
-        </div>
-
-        {activity.rosterMode === "EXPLICIT" && <div className="border-t border-outline-variant p-5 sm:p-6">
-          <h3 className="font-semibold text-primary">Liste inscrite</h3>
-          {!participants.length ? <p className="mt-2 text-sm text-on-surface-variant">Aucune inscription.</p> : <ul className="mt-3 divide-y divide-outline-variant">{participants.map((participant) => <li key={participant.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"><strong>{participant.person.firstName} {participant.person.lastName}</strong><ParticipantBadge status={participant.status} /></span><span className="flex gap-2">{!freezeOnly && participant.status === "REGISTERED" && <button type="button" disabled={busy} onClick={() => void mutate(`/api/activities/${activity.id}/participants/${participant.id}`, "PATCH", { action: "CONFIRM" })} className="min-h-10 rounded-full border border-outline-variant px-3 text-xs font-semibold">Confirmer</button>}{!freezeOnly && ["REGISTERED", "CONFIRMED"].includes(participant.status) && <button type="button" disabled={busy} onClick={() => void mutate(`/api/activities/${activity.id}/participants/${participant.id}`, "PATCH", { action: "WITHDRAW" })} className="min-h-10 rounded-full border border-error/40 px-3 text-xs font-semibold text-error">Retirer</button>}</span></li>)}</ul>}
-        </div>}
-
-        <div className="border-t border-outline-variant bg-surface-container-low p-5 sm:p-6">
-          <h3 className="font-semibold text-primary">Déclaration de complétude et gel</h3>
-          <p className="mt-1 text-sm text-on-surface-variant">Le gel fige la sélection et les rattachements territoriaux; il ne lance pas le pointage.</p>
-          <label className="mt-4 block"><span className="mb-1 block text-sm font-medium">{activity.rosterMode === "EXPLICIT" ? "Déclaration obligatoire" : "Complétude déclarée (complète par défaut)"}</span><select required={activity.rosterMode === "EXPLICIT"} value={completeness} onChange={(event) => setCompleteness(event.target.value as "" | "COMPLETE" | "PARTIAL")} className="min-h-11 w-full rounded-xl border border-outline-variant bg-surface px-3 sm:max-w-sm"><option value="">Choisir…</option><option value="COMPLETE">La liste est complète</option><option value="PARTIAL">La liste est incomplète</option></select></label>
-          {completeness === "PARTIAL" && <label className="mt-3 block"><span className="mb-1 block text-sm font-medium">Motif obligatoire</span><textarea value={reason} onChange={(event) => setReason(event.target.value)} minLength={5} maxLength={500} required className="min-h-24 w-full rounded-xl border border-outline-variant bg-surface p-3" /></label>}
-          {message && <p role="status" className="mt-3 text-sm text-on-surface-variant">{message}</p>}
-          <button type="button" disabled={busy || !canFreeze} onClick={() => setConfirmFreeze(true)} className="mt-4 min-h-11 rounded-full bg-primary px-5 font-semibold text-on-primary disabled:opacity-50">{busy ? "Enregistrement…" : "Geler le roster"}</button>
-          <ConfirmDialog open={confirmFreeze} title="Geler le roster ?" confirmLabel="Confirmer le gel" onConfirm={freeze} onCancel={() => setConfirmFreeze(false)}>
-            <p>La liste sera figée avec {freezeCount} participant{freezeCount > 1 ? "s" : ""}, déclarée {completeness === "PARTIAL" ? "incomplète" : "complète"}. Les inscriptions ne pourront plus être modifiées.</p>
-            <p>Cette action est irréversible. La feuille d’émargement s’ouvrira ensuite pour le pointage.</p>
-          </ConfirmDialog>
-        </div>
-      </> : activity.rosterStatus === "FROZEN" || activity.rosterStatus === "CLOSED" ? <div className="p-5 sm:p-6">
-        <h3 className="font-semibold text-primary">Roster gelé · {activeParticipants.length} participant(s)</h3>
-        {activity.rosterFrozenAt && <p className="mt-1 text-sm text-on-surface-variant">Gelé le {new Date(activity.rosterFrozenAt).toLocaleString("fr-FR")}</p>}
-        <ul className="mt-4 divide-y divide-outline-variant rounded-xl border border-outline-variant">{participants.map((participant) => <li key={participant.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 p-3 text-sm"><strong>{participant.person.firstName} {participant.person.lastName}</strong><ParticipantBadge status={participant.status} /></li>)}</ul>
-      </div> : <div className="p-5 text-sm text-on-surface-variant">État du roster non reconnu; aucune opération n’est disponible.</div>}
-  </section>;
+      <div role="status" aria-live="polite">{message && <p className={`mt-4 rounded-2xl px-4 py-3 text-[15px] font-medium leading-6 ${message.failed ? "border-2 border-laterite-700/40 text-laterite-800" : "bg-ciel-100 text-marine-950"}`}>{message.text}</p>}</div>
+      <button type="button" disabled={busy || !canFreeze} onClick={() => setConfirmFreeze(true)} className={`mt-5 ${toolButtonClass}`}>{busy ? "Enregistrement…" : "Arrêter la liste"}</button>
+      <ConfirmDialog open={confirmFreeze} title="Arrêter la liste ?" confirmLabel="Arrêter et faire l’appel" onConfirm={freeze} onCancel={() => setConfirmFreeze(false)}>
+        <p>La liste comptera {plural(freezeCount, "participant")} et sera notée {completeness === "PARTIAL" ? "incomplète" : "complète"}.</p>
+        <p>Vous ne pourrez plus ajouter ni retirer de participant ensuite.</p>
+      </ConfirmDialog>
+    </Panel>
+  </>;
 }

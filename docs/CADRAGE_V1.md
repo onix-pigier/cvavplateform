@@ -40,6 +40,7 @@ Règle : aucun travail V1.1 avant que les critères de sortie V1 soient tous coc
 | 18 déc. | Portail public : direction « chaleureuse, photo d'abord » décrite dans `DESIGN.md` (hero « L'album », bento des doyennés) |
 | 20 déc. | Refonte du panel d'administration avancée avant la fin du lot 1, à la charte du portail, avec recherche et gestion des doyennés et paroisses : voir `PANEL_ADMIN.md` |
 | 20 déc. | Vocabulaire affiché : « responsable », jamais « chef » ni « responsable d'équipe » ; les codes techniques ne changent pas |
+| 20 déc. | Une paroisse enregistrée dans le logiciel a toujours sa section CV-AV : elles sont créées ensemble |
 | 18 déc. | Stabiliser l'existant avant toute nouvelle fonctionnalité ; aucun reset ni réécriture d'architecture |
 
 ## 4. Accès et sécurité (lot 1)
@@ -53,13 +54,13 @@ Règle : aucun travail V1.1 avant que les critères de sortie V1 soient tous coc
 - **Qui nomme qui** : SUPER_ADMIN → ADMIN_DOYENNE, AUMONIER_DIOCESE, AUMONIER_DOYENNE ; ADMIN_DOYENNE → ADMIN_PAROISSE, AUMONIER_PAROISSE (son doyenné) ; ADMIN_PAROISSE → CHEF (sa paroisse). Jamais soi-même, jamais un niveau égal ou supérieur.
 - **Transversal** : `proxy.ts` (redirection optimiste seulement) ; couche `server-only` `requireSession()` + `authorize()` dans chaque server action et route ; CSP à nonce ; limitation de débit partagée avant tout multi-instance ; Turnstile sur pré-inscription et contact ; audit obligatoire des événements d'accès.
 
-## 5. Lots et état au 19 décembre 2026
+## 5. Lots et état au 20 décembre 2026
 
 | Lot | Contenu | État |
 | --- | --- | --- |
-| 0. Stabilisation | Commits propres, sauvegarde, `main` compilable, cadrage dans le dépôt, CI | En cours : CI et vérification de la base manquantes |
-| 1. Accès et sécurité | Section 4 | Commencé : limitation des tentatives, IP client derrière proxy, redirection par rôle, `/ecrans` réservé aux admins |
-| 2. Design system | Tailwind v4 + tokens OKLCH, Manrope + Source Serif 4, `components/ui`, connexion, coquille admin, sortie de Stitch | Portail public refait ; le reste à faire |
+| 0. Stabilisation | Commits propres, sauvegarde, `main` compilable, cadrage dans le dépôt, CI | Terminé ; la CI vérifie aussi le build de production |
+| 1. Accès et sécurité | Section 4 | En cours : sessions en base, connexion Google sur invitation et accès de secours en place. Restent la nomination et le retrait d'un rôle à l'écran, la re-authentification avant d'inviter, l'écran des réglages Google, la CSP et Turnstile |
+| 2. Design system | Tailwind v4 + tokens OKLCH, Manrope + Source Serif 4, `components/ui`, connexion, coquille admin, sortie de Stitch | Portail public, connexion et panel d'administration refaits ; restent l'espace militant, les polices et la sortie de Stitch |
 | 3. Parcours métier | P2 et P3 complets, espace militant, tableaux de bord | P2 et P3 en place avec e2e ; idempotence et brouillon hors ligne de l'appel à faire |
 | 4. Recette et pilote | Comptes du pilote, pages légales relues, formation des chefs, sauvegarde restaurée | Non commencé |
 

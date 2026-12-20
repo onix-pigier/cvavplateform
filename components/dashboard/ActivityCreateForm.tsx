@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
 import { useState, type FormEvent } from "react";
+import { Notice, Panel } from "@/components/admin/AdminUi";
+import { fieldClass, labelClass, secondaryButtonClass, toolButtonClass } from "@/components/portal/form-styles";
 
 type ActivityType = { id: string; name: string; requiresValidation: boolean; requiresAuthorization: boolean; defaultRosterMode: "AUTOMATIC" | "EXPLICIT" | null };
 
@@ -58,17 +61,20 @@ export function ActivityCreateForm({ types, scopeType, scopeId, returnTo }: {
     }
   }
 
-  return <form onSubmit={submit} className="mt-6 rounded-3xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-7">
-    <div className="grid gap-5 sm:grid-cols-2">
-      <label className="sm:col-span-2"><span className="mb-2 block text-sm font-semibold text-primary">Nom de l’activité</span><input required name="name" minLength={2} maxLength={160} autoComplete="off" className="min-h-12 w-full rounded-xl border border-outline-variant bg-surface px-4 text-on-surface outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="Ex. Rencontre de section" /></label>
-      <label><span className="mb-2 block text-sm font-semibold text-primary">Type</span><select required name="activityTypeId" value={activityTypeId} onChange={(event) => { setActivityTypeId(event.target.value); setRosterMode(""); }} className="min-h-12 w-full rounded-xl border border-outline-variant bg-surface px-4 text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"><option value="" disabled>Choisir un type</option>{types.map((type) => <option key={type.id} value={type.id}>{type.name}{type.requiresAuthorization ? " · autorisation officielle préalable" : type.requiresValidation ? " · validation interne" : ""}</option>)}</select></label>
-      {selectedType?.defaultRosterMode ? <p className="self-center text-sm text-on-surface-variant">Mode de participation : {selectedType.defaultRosterMode === "EXPLICIT" ? "inscription nominative" : "membres du périmètre"} (défini par le type d’activité).</p> : needsRosterChoice ? <label><span className="mb-2 block text-sm font-semibold text-primary">Participants attendus</span><select required name="rosterMode" value={rosterMode} onChange={(event) => setRosterMode(event.target.value as "" | "AUTOMATIC" | "EXPLICIT")} className="min-h-12 w-full rounded-xl border border-outline-variant bg-surface px-4 text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"><option value="">Choisir un mode</option><option value="EXPLICIT">Inscription nominative</option><option value="AUTOMATIC">Membres du périmètre</option></select></label> : null}
-      <label><span className="mb-2 block text-sm font-semibold text-primary">Lieu <span className="font-normal text-on-surface-variant">(facultatif)</span></span><input name="location" maxLength={240} className="min-h-12 w-full rounded-xl border border-outline-variant bg-surface px-4 text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>
-      <label><span className="mb-2 block text-sm font-semibold text-primary">Début</span><input required type="datetime-local" name="startDate" className="min-h-12 w-full rounded-xl border border-outline-variant bg-surface px-4 text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>
-      <label><span className="mb-2 block text-sm font-semibold text-primary">Fin</span><input required type="datetime-local" name="endDate" className="min-h-12 w-full rounded-xl border border-outline-variant bg-surface px-4 text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>
-    </div>
-    {error && <p role="alert" className="mt-4 rounded-xl border border-error/30 bg-error-container/40 p-3 text-sm text-on-error-container">{error}</p>}
-    {!types.length && <p className="mt-4 rounded-xl bg-tertiary-container/40 p-3 text-sm text-on-tertiary-container">Aucun type d’activité n’est configuré. Demandez à un administrateur de compléter le référentiel.</p>}
-    <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><a href={`/admin/activites?${returnTo}`} className="inline-flex min-h-12 items-center justify-center rounded-full border border-outline-variant px-5 font-semibold text-primary">Annuler</a><button disabled={pending || !types.length} className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-60">{pending ? "Enregistrement…" : "Créer l’activité"}</button></div>
+  return <form onSubmit={submit}>
+    <Panel>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="min-w-0 sm:col-span-2"><label htmlFor="activite-nom" className={labelClass}>Nom de l’activité</label><input id="activite-nom" required name="name" minLength={2} maxLength={160} autoComplete="off" placeholder="Ex. Rencontre de section" className={fieldClass()} /></div>
+        <div className="min-w-0"><label htmlFor="activite-type" className={labelClass}>Type</label><select id="activite-type" required name="activityTypeId" value={activityTypeId} onChange={(event) => { setActivityTypeId(event.target.value); setRosterMode(""); }} className={fieldClass()}><option value="" disabled>Choisir un type</option>{types.map((type) => <option key={type.id} value={type.id}>{type.name}{type.requiresAuthorization ? " (autorisation nécessaire)" : ""}</option>)}</select></div>
+        <div className="min-w-0"><label htmlFor="activite-lieu" className={labelClass}>Lieu <span className="font-normal">(facultatif)</span></label><input id="activite-lieu" name="location" maxLength={240} className={fieldClass()} /></div>
+        {selectedType?.requiresAuthorization && <Notice className="sm:col-span-2">Ce type d’activité demande une autorisation. La demande part dès la création ; l’appel s’ouvrira une fois l’autorisation accordée.</Notice>}
+        {selectedType?.defaultRosterMode ? <p className="text-[15px] leading-6 sm:col-span-2">{selectedType.defaultRosterMode === "EXPLICIT" ? "Les participants seront inscrits un par un avant l’appel." : "Tous les membres du lieu seront attendus à l’appel."}</p> : needsRosterChoice ? <div className="min-w-0 sm:col-span-2"><label htmlFor="activite-participants" className={labelClass}>Participants attendus</label><select id="activite-participants" required name="rosterMode" value={rosterMode} onChange={(event) => setRosterMode(event.target.value as "" | "AUTOMATIC" | "EXPLICIT")} className={fieldClass()}><option value="">Choisir</option><option value="AUTOMATIC">Tous les membres du lieu</option><option value="EXPLICIT">Les personnes que j’inscris une par une</option></select></div> : null}
+        <div className="min-w-0"><label htmlFor="activite-debut" className={labelClass}>Début</label><input id="activite-debut" required type="datetime-local" name="startDate" className={fieldClass()} /></div>
+        <div className="min-w-0"><label htmlFor="activite-fin" className={labelClass}>Fin</label><input id="activite-fin" required type="datetime-local" name="endDate" className={fieldClass()} /></div>
+      </div>
+      {error && <Notice tone="error" className="mt-5">{error}</Notice>}
+      {!types.length && <Notice className="mt-5">Aucun type d’activité n’est enregistré. Contactez l’administration diocésaine.</Notice>}
+      <div className="mt-6 flex flex-col gap-2 sm:flex-row"><button disabled={pending || !types.length} className={toolButtonClass}>{pending ? "Enregistrement…" : "Créer l’activité"}</button><Link href={`/admin/activites?${returnTo}` as Route} className={secondaryButtonClass}>Annuler</Link></div>
+    </Panel>
   </form>;
 }

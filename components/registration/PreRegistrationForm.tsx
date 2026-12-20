@@ -75,7 +75,7 @@ export function PreRegistrationForm({ parishes }: { parishes: ParishOption[] }) 
           <strong className="mt-1 block break-all font-mono text-[22px] font-bold tracking-wide text-marine-950">{state.reference}</strong>
         </p>
       )}
-      <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-ciel-200">La paroisse choisie examinera le dossier. Si un rapprochement ou une mutation doit être vérifié, le diocèse pourra intervenir. Aucun accès ne sera créé avant approbation.</p>
+      <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-ciel-200">La paroisse choisie examinera le dossier. Si un rapprochement ou un changement de paroisse doit être vérifié, le diocèse pourra intervenir. Aucun accès ne sera créé avant approbation.</p>
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
         <Link href="/" className="inline-flex min-h-[52px] items-center gap-3 rounded-full bg-sable-50 pl-6 pr-2 font-semibold text-marine-950 transition-colors hover:bg-sable-100">
           Retour au portail
@@ -101,7 +101,7 @@ export function PreRegistrationForm({ parishes }: { parishes: ParishOption[] }) 
         <legend className="mb-3 text-[22px] font-extrabold leading-tight text-marine-950">Quel est votre parcours ?</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {kindOption("NEW_MEMBER", "Nouvelle adhésion", "La personne ne possède pas de rattachement CV-AV antérieur.")}
-          {kindOption("TRANSFER", "Mutation", "La personne est déjà membre d’une autre paroisse.")}
+          {kindOption("TRANSFER", "Changement de paroisse", "La personne est déjà membre d’une autre paroisse.")}
         </div>
         {field("kind") && <p id="kind-error" className={errorTextClass}>{field("kind")}</p>}
       </fieldset>
@@ -152,7 +152,7 @@ export function PreRegistrationForm({ parishes }: { parishes: ParishOption[] }) 
       <div>
         <label className={`flex cursor-pointer items-start gap-3 rounded-[20px_20px_20px_6px] border-2 p-4 text-[15px] leading-relaxed text-marine-800 ${field("consent") ? "border-laterite-700" : "border-marine-900/20"}`}>
           <input id="consent" className={checkboxClass} type="checkbox" name="consent" defaultChecked={values.consent} required {...describe("consent")} />
-          <span>Je confirme l’exactitude des informations et autorise leur utilisation pour examiner cette demande d’adhésion ou de mutation. Elles ne seront pas publiées dans l’annuaire. *</span>
+          <span>Je confirme l’exactitude des informations et autorise leur utilisation pour examiner cette demande d’adhésion ou de changement de paroisse. Elles ne seront pas publiées dans l’annuaire. *</span>
         </label>
         {field("consent") && <p id="consent-error" className={errorTextClass}>{field("consent")}</p>}
       </div>
@@ -173,7 +173,7 @@ export function PreRegistrationForm({ parishes }: { parishes: ParishOption[] }) 
       )}
 
       <div className="flex flex-col gap-4 border-t-2 border-marine-900 pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-md text-[14px] leading-relaxed text-marine-700">La transmission ne vaut pas approbation. Un contrôle complémentaire peut être requis en cas de doublon ou de mutation non confirmée.</p>
+        <p className="max-w-md text-[14px] leading-relaxed text-marine-700">La transmission ne vaut pas approbation. Un contrôle complémentaire peut être requis en cas de doublon ou de changement de paroisse non confirmé.</p>
         <button type="submit" disabled={pending} className={primaryButtonClass}>
           {pending ? "Transmission…" : "Envoyer la demande"}
           <span className={buttonDotClass}>{pending ? <SpinnerIcon /> : <ArrowIcon />}</span>

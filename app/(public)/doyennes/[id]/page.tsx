@@ -142,7 +142,7 @@ export default async function DoyenneDetailPage({ params }: { params: Promise<{ 
           ) : (
             <div className="mt-8 max-w-xl rounded-[24px_24px_24px_8px] bg-sable-100 p-6">
               <h3 className="text-[20px] font-extrabold text-marine-950">Aucune paroisse publiée pour l’instant.</h3>
-              <p className="mt-2 text-[17px] leading-relaxed text-marine-800">Le référentiel ne contient pas encore de paroisse active pour ce doyenné.</p>
+              <p className="mt-2 text-[17px] leading-relaxed text-marine-800">Aucune paroisse active n’est encore enregistrée pour ce doyenné.</p>
             </div>
           )}
 

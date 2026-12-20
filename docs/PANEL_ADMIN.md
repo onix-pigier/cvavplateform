@@ -57,6 +57,8 @@ L'administrateur diocésain, et lui seul, peut :
 - ajouter une paroisse dans un doyenné (ville existante ou nouvelle), corriger son nom, sa ville, son adresse ;
 - rattacher une paroisse existante à un autre doyenné (cas d'un doyenné créé par découpage).
 
+**Une paroisse enregistrée a toujours sa section CV-AV** (règle donnée par l'utilisateur le 20 décembre) : « Section CV-AV » est créée en même temps que la paroisse. Aucun écran ne doit donc présenter une paroisse sans section comme un cas normal.
+
 Deux doyennés, ou deux paroisses d'une même ville, ne peuvent pas porter le même nom (comparaison sans accents ni casse). Chaque changement est inscrit dans le journal et visible sur l'annuaire public. Pas de suppression ni de désactivation dans cette version.
 
 ## 6. Charte

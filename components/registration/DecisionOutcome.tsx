@@ -10,12 +10,12 @@ export type Outcome = NonNullable<ReviewState["success"]>;
 /** Libellé, pastille et rappel affichés une fois la décision enregistrée. */
 export function describeOutcome(outcome: Outcome): { badge: string; tone: BadgeTone; title: string; isRefusal: boolean; detail?: string } {
   if (outcome.temporaryPassword) return { badge: "Compte créé", tone: "positive", title: `Compte créé · matricule : ${outcome.username}`, isRefusal: false };
-  if (outcome.arbitrationResolution === "LINK_EXISTING") return { badge: "Rattachée", tone: "positive", title: `Arbitrage confirmé : personne rattachée · compte conservé : ${outcome.username}`, isRefusal: false };
-  if (outcome.arbitrationResolution === "FALSE_POSITIVE") return { badge: "Compte créé", tone: "positive", title: `Faux positif confirmé · nouveau compte créé : ${outcome.username}`, isRefusal: false };
-  if (outcome.arbitrationResolution === "REJECTED") return { badge: "Refusée", tone: "danger", title: `Arbitrage rejeté · ${outcome.reference}`, isRefusal: true };
-  if (outcome.proposalSubmitted) return { badge: "Proposition transmise", tone: "info", title: `Proposition transmise · ${outcome.reference}`, isRefusal: false, detail: "L’administration paroissiale validera ou refusera le rattachement. Aucun compte n’a encore été créé." };
+  if (outcome.arbitrationResolution === "LINK_EXISTING") return { badge: "Rattachée", tone: "positive", title: `Rattachée à la fiche existante · compte conservé : ${outcome.username}`, isRefusal: false };
+  if (outcome.arbitrationResolution === "FALSE_POSITIVE") return { badge: "Compte créé", tone: "positive", title: `Ce n’était pas un doublon · nouveau compte créé : ${outcome.username}`, isRefusal: false };
+  if (outcome.arbitrationResolution === "REJECTED") return { badge: "Refusée", tone: "danger", title: `Demande ${outcome.reference} refusée.`, isRefusal: true };
+  if (outcome.proposalSubmitted) return { badge: "Proposition transmise", tone: "info", title: `Proposition transmise · ${outcome.reference}`, isRefusal: false, detail: "La paroisse validera ou refusera. Aucun compte n’a encore été créé." };
   if (outcome.proposalRejected) return { badge: "Proposition refusée", tone: "neutral", title: `Proposition refusée · la demande ${outcome.reference} reste à traiter.`, isRefusal: true, detail: "Actualisez la page pour reprendre la demande." };
-  if (outcome.username) return { badge: "Mutation validée", tone: "positive", title: `Mutation approuvée · compte conservé : ${outcome.username}`, isRefusal: false };
+  if (outcome.username) return { badge: "Transfert validé", tone: "positive", title: `Transfert validé · compte conservé : ${outcome.username}`, isRefusal: false };
   return { badge: "Refusée", tone: "danger", title: `Demande ${outcome.reference} refusée.`, isRefusal: true };
 }
 
@@ -25,17 +25,17 @@ export function DecisionOutcome({ personName, outcome, note }: { personName: str
   const summary = describeOutcome(outcome);
   // Le formulaire (et le bouton qui avait le focus) disparaît : le focus suit le résultat.
   useEffect(() => { panelRef.current?.focus(); }, []);
-  return <div ref={panelRef} tabIndex={-1} role="status" className="mt-6 rounded-card border border-outline-variant bg-surface-container-low p-3.5 focus:outline-none sm:p-5">
-    <strong className="block break-words font-title-md text-title-md text-primary">{summary.title}</strong>
+  return <div ref={panelRef} tabIndex={-1} role="status" className="rounded-2xl bg-ciel-100 p-4 focus:outline-none sm:p-5">
+    <strong className="block break-words text-[17px] font-bold text-marine-950">{summary.title}</strong>
     {outcome.temporaryPassword && <>
-      <p className="mt-4 text-xs font-semibold text-on-surface-variant">Mot de passe temporaire</p>
+      <p className="mt-4 text-[15px]">Mot de passe temporaire</p>
       <div className="mt-1 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
-        <code className="max-w-full select-all break-all rounded-xl bg-surface-container-lowest px-2.5 py-2 font-mono text-base text-primary ring-1 ring-inset ring-outline-variant sm:px-3 sm:text-lg sm:tracking-wide">{outcome.temporaryPassword}</code>
+        <code className="max-w-full select-all break-all rounded-xl bg-white px-3 py-2 font-mono text-[17px] font-semibold text-marine-950">{outcome.temporaryPassword}</code>
         <CopyButton text={outcome.temporaryPassword} label="Copier le mot de passe" />
       </div>
-      <p className="mt-4 max-w-prose text-sm leading-6 text-on-surface">Transmettez-le maintenant à {personName}, en main propre ou par un canal sûr. <span className="font-semibold">Il ne sera plus affiché après actualisation ou fermeture de cette page.</span> La personne devra le changer à sa première connexion.</p>
+      <p className="mt-4 max-w-prose text-[15px] leading-6">Transmettez-le maintenant à {personName}, en main propre ou par message direct. <span className="font-semibold text-marine-950">Il ne sera plus affiché une fois cette page quittée.</span> La personne le changera à sa première connexion.</p>
     </>}
-    {summary.isRefusal && note && <p className="mt-2 max-w-prose break-words text-sm leading-6"><span className="text-on-surface-variant">Motif : </span>{note}</p>}
-    {summary.detail && <p className="mt-2 max-w-prose text-sm leading-6 text-on-surface-variant">{summary.detail}</p>}
+    {summary.isRefusal && note && <p className="mt-2 max-w-prose break-words text-[15px] leading-6">Motif : {note}</p>}
+    {summary.detail && <p className="mt-2 max-w-prose text-[15px] leading-6">{summary.detail}</p>}
   </div>;
 }

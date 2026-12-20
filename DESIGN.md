@@ -1,6 +1,6 @@
-# DESIGN — Portail public CV-AV Daloa
+# DESIGN — Portail et panel CV-AV Daloa
 
-Ce document décrit le système visuel du **portail public** (`app/(public)/`, `components/portal/`). L'espace privé (admin, espace militant) garde ses tokens d'origine (`primary`, `surface-container-*`…), qui ne sont ni renommés ni modifiés.
+Ce document décrit le système visuel du **portail public** (`app/(public)/`, `components/portal/`) et du **panel d'administration** (`app/admin/`, voir la section du même nom), qui partagent la même charte. Seul l'espace militant (`/espace/*`) garde encore ses tokens d'origine (`primary`, `surface-container-*`…), qui ne sont ni renommés ni modifiés.
 
 Validé par l'utilisateur le 18 décembre 2026 : hero « L'album » suivi de la bande des activités, branches sans tranches d'âge, bento pour les doyennés et lignes pour les paroisses.
 
@@ -45,7 +45,7 @@ Les niveaux de vérification sont portés par une **pastille** colorée (`confid
 
 **Décision du 18 décembre 2026 (cadrage V1) : Manrope pour l'interface et Source Serif 4 pour les titres institutionnels**, auto-hébergées par next/font. Le passage se fait au lot 2 (design system), en une seule fois pour le portail et l'espace privé.
 
-**État actuel, transitoire** : une seule famille, **Epilogue**, en police variable, chargée une fois par le layout racine (`--font-epilogue`). L'espace privé la fige à 600 (`fontVariationSettings` des familles Tailwind). Les tailles, graisses et règles ci-dessous restent la référence ; seules les familles changeront.
+**État actuel, transitoire** : une seule famille, **Epilogue**, en police variable, chargée une fois par le layout racine (`--font-epilogue`). L'espace militant la fige à 600 (`fontVariationSettings` des familles Tailwind) ; le portail et le panel, sous la classe `.portail`, utilisent toutes ses graisses. Les tailles, graisses et règles ci-dessous restent la référence ; seules les familles changeront.
 
 À trancher au lot 2 : le titre du hero et les titres de section du portail passent-ils en Source Serif 4, ou gardent-ils une sans à graisse forte (Manrope 800) pour rester dans le registre « chaleureux, photo d'abord » ?
 
@@ -118,3 +118,31 @@ Courbe unique : `--ease-out: cubic-bezier(.16, 1, .3, 1)`.
 - Cibles tactiles ≥ 44 px ; champs de recherche à 16 px (pas de zoom iOS).
 - Photos via `next/image`, avec des textes alternatifs qui décrivent ce qui est visible, sans inventer d'événement.
 - Pas de débordement horizontal à 360 px (contrôlé par capture).
+
+## Panel d'administration
+
+Même charte que l'accueil, en mode « Operate » : on vient y décider, chercher, inscrire et faire l'appel. La marque tient aux couleurs, à l'Epilogue, aux coins `forme-*` et à la pastille orange ; pas de photo, pas d'animation d'entrée.
+
+- **Coquille** : `<ScopedAdminShell context={context}>`, sous la classe `.portail`. En-tête sur sable avec la recherche (`/admin/recherche`), le lieu et le compte (changement de rôle compris) ; navigation sur une carte marine, groupée par besoin, avec des compteurs. Au téléphone, menu en `<details>` : il marche sans JavaScript. La coquille porte le `<main>` : une page n'en ajoute pas.
+- **Briques** (`components/admin/AdminUi.tsx`) : `PageHeader`, `Panel`, `rowListClass` et `rowClass`, `Fact`, `EmptyState`, `Notice`, `Disclosure`, `Pagination`, `ScopeInputs`. États en `StatusBadge`, icônes dessinées en `AdminIcon`, dates et libellés d'état dans `components/admin/format.ts`.
+- **Surfaces** : panneaux blancs à 70 % sur sable avec `shadow-pose`. Pas de carte dans une carte : à l'intérieur d'un panneau, des lignes et des séparateurs.
+- **Boutons** (`components/portal/form-styles.ts`) : une seule action principale par page (`primaryButtonClass`, pastille orange), puis `toolButtonClass` (marine), `secondaryButtonClass` (contour), `dangerButtonClass` (latérite). 44 px au minimum.
+- **Listes** : tableau à partir de 1024 px quand on compare des colonnes, lignes empilées en dessous. Jamais de défilement horizontal.
+- **Formulaires** : `keepValues(action)` en `onSubmit` garde la saisie quand le serveur renvoie une erreur. L'erreur est sous son champ, elle dit quoi corriger.
+- **Liens** : toujours `adminHref(assignment, chemin, paramètres)`, qui garde le rôle et le lieu en cours.
+
+### Vocabulaire
+
+| On écrit | On n'écrit pas |
+|---|---|
+| Responsable | Chef, responsable d'équipe |
+| Membre | Personne du registre, militant enregistré |
+| Fonction | Mandat |
+| Section, équipe | Appartenance, rattachement, périmètre |
+| Transfert | Mutation |
+| Doublon possible | Arbitrage |
+| Liste des participants, arrêter la liste | Roster, geler |
+| Appel, feuille d'appel | Émargement |
+| Journal des actions | Audit |
+
+Noms en « Prénom Nom ». Le mot « Doyenné » n'est écrit qu'une fois (`deaneryLabel`). Aucun code technique, identifiant interne ou nom d'état brut à l'écran.

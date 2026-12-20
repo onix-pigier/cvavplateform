@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { secondaryButtonClass, toolButtonClass } from "@/components/portal/form-styles";
 
 /**
  * Confirmation modale native (<dialog> + showModal) : page inerte, Échap et
@@ -55,13 +56,13 @@ export function ConfirmDialog({
     aria-labelledby={titleId}
     aria-describedby={descriptionId}
     onClose={handleClose}
-    className="m-auto w-[calc(100%-2rem)] max-w-md overscroll-contain rounded-card bg-surface-container-lowest p-6 text-on-surface shadow-floating backdrop:bg-primary/50"
+    className="m-auto w-[calc(100%-2rem)] max-w-md overscroll-contain rounded-[28px_28px_28px_8px] bg-sable-50 p-6 text-marine-900 shadow-floating backdrop:bg-marine-950/60"
   >
-    <h2 id={titleId} className="font-headline-sm text-headline-sm text-balance text-primary">{title}</h2>
-    <div id={descriptionId} className="mt-3 space-y-2 text-sm leading-6 text-on-surface-variant">{children}</div>
+    <h2 id={titleId} className="text-balance text-[21px] font-extrabold leading-tight tracking-[-0.02em] text-marine-950">{title}</h2>
+    <div id={descriptionId} className="mt-3 space-y-2 text-[15px] leading-6">{children}</div>
     <form method="dialog" className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-      <button autoFocus type="submit" value="cancel" className="min-h-11 rounded-full border border-outline px-5 text-sm font-semibold text-primary hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{cancelLabel}</button>
-      <button type="submit" value="confirm" className={`min-h-11 rounded-full px-5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${tone === "danger" ? "bg-error text-on-error hover:bg-error/90 focus-visible:outline-error" : "bg-primary text-on-primary hover:bg-primary/90 focus-visible:outline-primary"}`}>{confirmLabel}</button>
+      <button autoFocus type="submit" value="cancel" className={secondaryButtonClass}>{cancelLabel}</button>
+      <button type="submit" value="confirm" className={tone === "danger" ? `${toolButtonClass} !bg-laterite-700 hover:!bg-laterite-800` : toolButtonClass}>{confirmLabel}</button>
     </form>
   </dialog>;
 }

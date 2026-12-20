@@ -1,10 +1,16 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { getAdminContext } from "@/lib/admin/context";
-import { scopeLabel } from "@/lib/admin/territory";
+import { adminHref, currentPlace } from "@/lib/admin/nav";
 import { getDashboardAnalytics, parsePeriod } from "@/lib/admin/portal-data";
-import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
+import { plural } from "@/lib/portal/directory";
+import { Notice, PageHeader, Panel } from "@/components/admin/AdminUi";
+import { deaneryLabel } from "@/components/admin/format";
+import { PeriodForm } from "@/components/admin/PeriodForm";
+import { textLinkClass } from "@/components/portal/form-styles";
 import { AdminAnalyticsSection } from "@/components/dashboard/AdminAnalyticsSection";
+import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 
 export const dynamic = "force-dynamic";
 
@@ -14,11 +20,41 @@ export default async function AdminStatisticsPage({ searchParams }: { searchPara
   const query = await searchParams;
   const context = await getAdminContext(session, query.role, query.scopeId);
   if (!context) redirect("/espace");
+  const { assignment } = context;
   const period = parsePeriod(new URLSearchParams(Object.entries(query).filter((entry): entry is [string, string] => typeof entry[1] === "string")));
   const analytics = await getDashboardAnalytics(context, period);
-  return <ScopedAdminShell roleCode={context.assignment.roleCode} roleLabel={context.roleLabel} scopeLabel={scopeLabel(context.assignment.scopeType)} userName={context.userName} scopeId={context.assignment.scopeId} canCreateMilitants={context.canCreateMilitants} canReviewPreRegistrations={context.canReviewPreRegistrations} canReadOrganisation={context.canReadOrganisation} canReadPeople={context.canReadPeople} canReadActivities={context.canReadActivities} canReadRequests={context.canReadRequests} canReadAudit={context.canReadAudit}>
-    <div className="mx-auto max-w-[1500px]"><header className="border-b border-outline-variant pb-5"><p className="text-xs font-semibold uppercase tracking-[0.15em] text-secondary">Pilotage · {scopeLabel(context.assignment.scopeType)}</p><h1 className="mt-2 font-display-lg text-display-lg text-primary">Statistiques CV-AV</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-on-surface-variant">Indicateurs agrégés calculés depuis les rattachements, activités et présences réellement enregistrés.</p></header>
-      {!analytics ? <p className="mt-6 rounded-2xl border border-error/30 bg-error-container/40 p-5 text-sm text-on-error-container">Vous n’avez pas l’autorisation de consulter les statistiques dans ce périmètre.</p> : <><section className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicateurs statistiques"><article className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5"><p className="text-xs font-semibold uppercase tracking-wide text-secondary">Militants actifs</p><p className="mt-4 font-display-lg text-display-lg tabular-nums text-primary">{analytics.activeMembers.toLocaleString("fr-FR")}</p><p className="mt-1 text-sm text-on-surface-variant">{analytics.allMembers.toLocaleString("fr-FR")} au total dans le registre</p></article><article className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5"><p className="text-xs font-semibold uppercase tracking-wide text-secondary">Équipes actives</p><p className="mt-4 font-display-lg text-display-lg tabular-nums text-primary">{analytics.teams.toLocaleString("fr-FR")}</p></article><article className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5"><p className="text-xs font-semibold uppercase tracking-wide text-secondary">Activités sur la période</p><p className="mt-4 font-display-lg text-display-lg tabular-nums text-primary">{analytics.activityCount.toLocaleString("fr-FR")}</p></article><article className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5"><p className="text-xs font-semibold uppercase tracking-wide text-secondary">Présences enregistrées</p><p className="mt-4 font-display-lg text-display-lg tabular-nums text-primary">{analytics.attendanceCount.toLocaleString("fr-FR")}</p></article></section><AdminAnalyticsSection period={period} points={analytics.monthly} roleCode={context.assignment.roleCode} scopeId={context.assignment.scopeId} /><section className="mt-7 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-6"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">Territoire</p><h2 className="mt-1 font-headline-lg text-headline-lg text-primary">Rattachements par doyenné</h2><div className="mt-5 space-y-4">{analytics.deaneryBreakdown.map((item) => { const max = Math.max(...analytics.deaneryBreakdown.map((entry) => entry.members), 1); return <div key={item.id} className="grid gap-2 sm:grid-cols-[minmax(10rem,0.8fr)_minmax(12rem,1.6fr)_auto] sm:items-center"><div><p className="font-medium text-primary">{item.name}</p><p className="text-xs text-on-surface-variant">{item.parishes} paroisses visibles</p></div><div className="h-2 overflow-hidden rounded-full bg-surface-container-high" role="img" aria-label={`${item.members} rattachements actifs`}><div className="h-full rounded-full bg-primary" style={{ width: `${(item.members / max) * 100}%` }} /></div><p className="font-mono text-sm font-semibold tabular-nums text-primary">{item.members.toLocaleString("fr-FR")}</p></div>; })}</div></section></>}
-    </div>
-  </ScopedAdminShell>;
+  const iso = (date: Date) => date.toISOString().slice(0, 10);
+  const maxMembers = Math.max(1, ...(analytics?.deaneryBreakdown ?? []).map((item) => item.members));
+
+  return (
+    <ScopedAdminShell context={context}>
+      <PageHeader title="Statistiques" intro={`${currentPlace(context)}. Les chiffres viennent des membres, activités et appels enregistrés.`} />
+      {!analytics ? <Notice>Votre rôle ne donne pas accès aux statistiques.</Notice> : (
+        <div className="grid gap-6">
+          <Panel id="aujourdhui" title="Aujourd’hui">
+            <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-3">
+              {[
+                { label: "Membres actifs", value: analytics.activeMembers, note: analytics.allMembers > analytics.activeMembers ? `${(analytics.allMembers - analytics.activeMembers).toLocaleString("fr-FR")} autres suspendus ou archivés` : null },
+                { label: "Équipes", value: analytics.teams, note: null },
+                { label: "Paroisses", value: analytics.activeParishes, note: null },
+              ].map((item) => <div key={item.label} className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-marine-900/10 pb-3 sm:block sm:border-0 sm:pb-0"><dt className="text-[15px]">{item.label}</dt><dd className="text-[26px] font-extrabold tabular-nums leading-tight text-marine-950">{item.value.toLocaleString("fr-FR")}</dd>{item.note && <dd className="w-full text-[14px]">{item.note}</dd>}</div>)}
+            </dl>
+          </Panel>
+          <PeriodForm key={`${period.value}-${iso(period.from)}`} assignment={assignment} value={period.value} from={iso(period.from)} to={iso(period.to)} />
+          <AdminAnalyticsSection points={analytics.monthly} />
+          {analytics.deaneryBreakdown.length > 1 && (
+            <Panel id="par-doyenne" title="Membres par doyenné">
+              <ul className="grid gap-4">{analytics.deaneryBreakdown.map((item) => (
+                <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,18rem)_minmax(0,1fr)_3rem]">
+                  <span className="min-w-0 text-[15px]">{context.canReadOrganisation ? <Link href={adminHref(assignment, `/admin/organisation#doyenne-${item.id}`, { ouvert: item.id })} className={textLinkClass}>{deaneryLabel(item.name)}</Link> : <strong>{deaneryLabel(item.name)}</strong>}<span className="block text-[14px]">{plural(item.parishes, "paroisse")}</span></span>
+                  <span className="text-right text-[17px] font-extrabold tabular-nums text-marine-950 sm:order-last">{item.members.toLocaleString("fr-FR")}<span className="sr-only"> membres</span></span>
+                  <span aria-hidden="true" className="col-span-2 h-3 rounded-full bg-marine-900/10 sm:col-span-1"><span className="block h-full rounded-full bg-marine-900" style={{ width: `${(item.members / maxMembers) * 100}%` }} /></span>
+                </li>
+              ))}</ul>
+            </Panel>
+          )}
+        </div>
+      )}
+    </ScopedAdminShell>
+  );
 }

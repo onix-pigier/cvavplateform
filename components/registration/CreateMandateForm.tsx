@@ -4,6 +4,9 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import type { Route } from "next";
 import { createPersonMandate, type MandateState } from "@/app/admin/personnes/actions";
+import { Notice } from "@/components/admin/AdminUi";
+import { keepValues } from "@/components/admin/submit";
+import { errorTextClass, fieldClass, labelClass, toolButtonClass } from "@/components/portal/form-styles";
 
 type ScopeOption = { type: "DIOCESE" | "DOYENNE" | "PAROISSE" | "SECTION" | "EQUIPE"; id: string; name: string; path: string };
 type FonctionOption = { code: string; label: string };
@@ -25,23 +28,23 @@ export function CreateMandateForm({ personId, role, actorScopeId, scopes, foncti
   const [scopeKey, setScopeKey] = useState("");
   const [scopeType, scopeId] = scopeKey.split("|");
 
-  if (state.created) return <p role="status" className="rounded-xl border border-secondary/30 bg-secondary-container/40 p-4 text-sm leading-6 text-primary">Mandat enregistré et journalisé. Aucun compte ou rôle applicatif n’a été créé. <Link href={returnHref as Route} className="font-semibold underline underline-offset-4">Recharger la fiche</Link></p>;
+  const isChaplain = fonctionCode === "AUMONIER";
 
-  return <form action={action} className="space-y-4 rounded-xl bg-surface-container-low p-4">
+  if (state.created) return <Notice tone="success">Fonction enregistrée. Elle ne donne pas de compte de connexion. <Link href={returnHref as Route} className="underline underline-offset-4">Revoir la fiche</Link></Notice>;
+
+  return <form action={action} onSubmit={keepValues(action)}>
     <input type="hidden" name="personId" value={personId} />
     <input type="hidden" name="role" value={role} />
     <input type="hidden" name="actorScopeId" value={actorScopeId ?? ""} />
-    <div><h3 className="font-semibold text-primary">Enregistrer une fonction</h3><p className="mt-1 text-sm leading-6 text-on-surface-variant">Cette nomination décrit une responsabilité dans le mouvement ; elle ne donne aucun accès à l’application.</p></div>
-    <div className="grid gap-4 sm:grid-cols-2">
-      <label htmlFor="mandate-function" className="text-sm font-medium text-on-surface">Fonction<select id="mandate-function" name="fonctionCode" required value={fonctionCode} onChange={(event) => setFonctionCode(event.target.value)} disabled={pending || fonctions.length === 0} className="mt-1.5 min-h-11 w-full rounded-xl border border-outline bg-surface-container-lowest px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><option value="" disabled>Choisir une fonction</option>{fonctions.map((fonction) => <option key={fonction.code} value={fonction.code}>{fonction.label}</option>)}</select></label>
-      <label htmlFor="mandate-scope" className="text-sm font-medium text-on-surface">Périmètre<select id="mandate-scope" required disabled={pending || scopes.length === 0} value={scopeKey} onChange={(event) => setScopeKey(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-outline bg-surface-container-lowest px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><option value="" disabled>Choisir le périmètre</option>{scopes.map((scope) => <option key={`${scope.type}:${scope.id}`} value={`${scope.type}|${scope.id}`}>{scope.path}</option>)}</select></label>
-      <input type="hidden" name="scopeType" value={scopeType ?? ""} /><input type="hidden" name="scopeId" value={scopeId ?? ""} />
-      <label htmlFor="mandate-start" className="text-sm font-medium text-on-surface">Début du mandat<input id="mandate-start" type="date" name="startDate" required defaultValue={today} disabled={pending} className="mt-1.5 min-h-11 w-full rounded-xl border border-outline bg-surface-container-lowest px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" />{state.errors?.startDate && <span className="mt-1 block text-sm text-error">{state.errors.startDate}</span>}</label>
-      <label htmlFor="mandate-end" className="text-sm font-medium text-on-surface">Fin prévue <span className="font-normal text-on-surface-variant">(facultatif)</span><input id="mandate-end" type="date" name="endDate" disabled={pending} className="mt-1.5 min-h-11 w-full rounded-xl border border-outline bg-surface-container-lowest px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" />{state.errors?.endDate && <span className="mt-1 block text-sm text-error">{state.errors.endDate}</span>}</label>
-      <label htmlFor="mandate-reference" className="text-sm font-medium text-on-surface sm:col-span-2">Référence de la décision d’aumônerie <span className="font-normal text-on-surface-variant">(obligatoire pour une nomination d’aumônier)</span><input id="mandate-reference" name="appointmentReference" maxLength={160} disabled={pending} placeholder="Référence du décret ou de la décision déjà validée" className="mt-1.5 min-h-11 w-full rounded-xl border border-outline bg-surface-container-lowest px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" /></label>
+    <input type="hidden" name="scopeType" value={scopeType ?? ""} /><input type="hidden" name="scopeId" value={scopeId ?? ""} />
+    <div className="grid gap-5 sm:grid-cols-2">
+      <div className="min-w-0"><label htmlFor="mandate-function" className={labelClass}>Fonction</label><select id="mandate-function" name="fonctionCode" required value={fonctionCode} onChange={(event) => setFonctionCode(event.target.value)} disabled={fonctions.length === 0} className={fieldClass()}><option value="" disabled>Choisir une fonction</option>{fonctions.map((fonction) => <option key={fonction.code} value={fonction.code}>{fonction.code === "CHEF_SECTION" ? `${fonction.label} d’une section` : fonction.label}</option>)}</select></div>
+      <div className="min-w-0"><label htmlFor="mandate-scope" className={labelClass}>Pour quel lieu</label><select id="mandate-scope" required disabled={scopes.length === 0} value={scopeKey} onChange={(event) => setScopeKey(event.target.value)} className={fieldClass()}><option value="" disabled>Choisir un lieu</option>{scopes.map((scope) => <option key={`${scope.type}:${scope.id}`} value={`${scope.type}|${scope.id}`}>{scope.path}</option>)}</select></div>
+      <div className="min-w-0"><label htmlFor="mandate-start" className={labelClass}>Début</label><input id="mandate-start" type="date" name="startDate" required defaultValue={today} aria-describedby={state.errors?.startDate ? "mandate-start-erreur" : undefined} className={fieldClass(Boolean(state.errors?.startDate))} />{state.errors?.startDate && <p id="mandate-start-erreur" className={errorTextClass}>{state.errors.startDate}</p>}</div>
+      <div className="min-w-0"><label htmlFor="mandate-end" className={labelClass}>Fin prévue <span className="font-normal">(facultatif)</span></label><input id="mandate-end" type="date" name="endDate" aria-describedby={state.errors?.endDate ? "mandate-end-erreur" : undefined} className={fieldClass(Boolean(state.errors?.endDate))} />{state.errors?.endDate && <p id="mandate-end-erreur" className={errorTextClass}>{state.errors.endDate}</p>}</div>
+      {isChaplain && <div className="min-w-0 sm:col-span-2"><label htmlFor="mandate-reference" className={labelClass}>Référence de la nomination</label><input id="mandate-reference" name="appointmentReference" required maxLength={160} aria-describedby="mandate-reference-aide" className={fieldClass()} /><p id="mandate-reference-aide" className="mt-2 text-[14px] leading-snug">Référence du décret ou de la décision du diocèse déjà prise.</p></div>}
     </div>
-    <p className="rounded-lg bg-surface-container-lowest p-3 text-xs leading-5 text-on-surface-variant">L’attribution d’un mandat d’aumônier est réservée au diocèse et exige la référence de la décision déjà prise. Le référent sécurité, lié à une activité, n’est pas attribuable depuis cette fiche.</p>
-    {state.error && <p role="alert" className="rounded-lg border border-error/30 bg-error-container/50 p-3 text-sm text-on-error-container">{state.error}</p>}
-    <button type="submit" disabled={pending || !scopes.length || !fonctions.length || !scopeId || !fonctionCode} className="min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60">{pending ? "Enregistrement…" : "Enregistrer le mandat"}</button>
+    {state.error && <Notice tone="error" className="mt-4">{state.error}</Notice>}
+    <button disabled={pending || !scopes.length || !fonctions.length} className={`mt-5 ${toolButtonClass}`}>{pending ? "Enregistrement…" : "Enregistrer la fonction"}</button>
   </form>;
 }

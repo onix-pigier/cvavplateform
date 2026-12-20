@@ -8,14 +8,14 @@ import { PreRegistrationForm } from "@/components/registration/PreRegistrationFo
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Demander à rejoindre le CV-AV | Diocèse de Daloa",
-  description: "Déposez une pré-inscription ou une demande de mutation vers une paroisse du diocèse de Daloa.",
+  description: "Déposez une pré-inscription ou une demande de changement de paroisse vers une paroisse du diocèse de Daloa.",
 };
 
 // Les étapes reprennent le fonctionnement réel du parcours : aucun compte
 // n'est créé avant l'approbation de la paroisse.
 const steps = [
   ["Vous envoyez cette demande.", "Elle n’active aucun compte."],
-  ["Un responsable de la paroisse la vérifie.", "Il contrôle les informations et le rattachement ; le diocèse intervient si une mutation doit être confirmée."],
+  ["Un responsable de la paroisse la vérifie.", "Il contrôle les informations et le rattachement ; le diocèse intervient si un changement de paroisse doit être confirmé."],
   ["Le compte personnel est créé après approbation.", "Avant cette approbation, aucun accès à l’espace membre n’existe."],
 ] as const;
 
@@ -31,7 +31,7 @@ export default async function PreRegistrationPage() {
         <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-4 pb-16 pt-8 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-12 lg:pb-24 lg:pt-14">
           <header className="lg:col-span-4">
             <h1 className="text-balance text-[clamp(2.2rem,4vw,3.5rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-marine-950">Demander à rejoindre le mouvement</h1>
-            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-marine-800">Pour un jeune ou pour vous-même, vers l’une des paroisses du diocèse de Daloa. Une demande de mutation se fait ici aussi.</p>
+            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-marine-800">Pour un jeune ou pour vous-même, vers l’une des paroisses du diocèse de Daloa. Une demande de changement de paroisse se fait ici aussi.</p>
             <ol className="mt-8 border-t-2 border-marine-900" aria-label="Après l’envoi">
               {steps.map(([title, text], index) => (
                 <li key={title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 border-b border-marine-900/15 py-4">

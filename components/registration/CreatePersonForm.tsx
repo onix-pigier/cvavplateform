@@ -1,31 +1,41 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
+import type { Route } from "next";
 import { createPersonRecord, type CreatePersonState } from "@/app/admin/personnes/actions";
+import { Notice, Panel } from "@/components/admin/AdminUi";
+import { keepValues } from "@/components/admin/submit";
+import { errorTextClass, fieldClass, labelClass, secondaryButtonClass, toolButtonClass } from "@/components/portal/form-styles";
 
 const initialState: CreatePersonState = {};
-type Props = { scopeType: string; scopeId: string; scopeName: string };
+type Props = { scopeType: string; scopeId: string; scopeName: string; listHref: Route };
 
-export function CreatePersonForm({ scopeType, scopeId, scopeName }: Props) {
+export function CreatePersonForm({ scopeType, scopeId, scopeName, listHref }: Props) {
   const [state, action, pending] = useActionState(createPersonRecord, initialState);
-  const fieldError = (name: string) => state.errors?.[name];
-  const inputClass = (name: string) => `mt-1.5 min-h-12 w-full rounded-xl border bg-surface-container-lowest px-4 py-3 text-sm text-on-surface focus-visible:outline focus-visible:outline-2 ${fieldError(name) ? "border-error focus-visible:outline-error" : "border-outline-variant focus-visible:outline-primary"}`;
+  const field = (name: string) => {
+    const error = state.errors?.[name];
+    return { props: { id: name, name, "aria-invalid": Boolean(error) || undefined, "aria-describedby": error ? `${name}-erreur` : undefined, className: fieldClass(Boolean(error)) }, error: error && <p id={`${name}-erreur`} className={errorTextClass}>{error}</p> };
+  };
+  const firstName = field("firstName"), lastName = field("lastName"), birthDate = field("birthDate"), sex = field("sex"), phone = field("phone"), email = field("email");
 
-  if (state.created) return <section role="status" className="rounded-2xl border border-secondary/30 bg-secondary-container/30 p-5"><h2 className="font-title-md text-title-md text-primary">Personne enregistrée</h2><p className="mt-2 text-sm leading-6 text-on-surface-variant">La fiche est rattachée au registre de {scopeName}. Aucun compte, rôle applicatif, mandat ou appartenance n’a été créé.</p><a href="/admin/personnes" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-on-primary">Retour au registre</a></section>;
+  if (state.created) return <Panel><div role="status"><h2 className="text-[21px] font-extrabold text-marine-950">Membre enregistré</h2><p className="mt-1 text-[15px] leading-6">Sa fiche est visible dans « {scopeName} ». Ouvrez-la depuis la liste pour indiquer sa paroisse, son équipe ou sa fonction. Aucun compte de connexion n’a été créé.</p></div><Link href={listHref} className={`mt-4 ${toolButtonClass}`}>Voir les membres</Link></Panel>;
 
-  return <form action={action} className="space-y-5 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-7">
+  const optional = <span className="font-normal">(facultatif)</span>;
+  return <form action={action} onSubmit={keepValues(action)}>
     <input type="hidden" name="scopeType" value={scopeType} /><input type="hidden" name="scopeId" value={scopeId} />
-    <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">Identité uniquement</p><h2 className="mt-1 font-title-lg text-title-lg text-primary">Nouvelle personne</h2><p className="mt-2 text-sm leading-6 text-on-surface-variant">L’enregistrement n’attribue ni appartenance, ni fonction, ni compte.</p></div>
-    <div className="grid gap-4 sm:grid-cols-2">
-      <label className="text-sm font-medium" htmlFor="firstName">Prénom(s)<input id="firstName" name="firstName" required maxLength={80} autoComplete="given-name" className={inputClass("firstName")} />{fieldError("firstName") && <span className="mt-1 block text-sm text-error">{fieldError("firstName")}</span>}</label>
-      <label className="text-sm font-medium" htmlFor="lastName">Nom<input id="lastName" name="lastName" required maxLength={80} autoComplete="family-name" className={inputClass("lastName")} />{fieldError("lastName") && <span className="mt-1 block text-sm text-error">{fieldError("lastName")}</span>}</label>
-      <label className="text-sm font-medium" htmlFor="birthDate">Date de naissance<input id="birthDate" name="birthDate" type="date" required max={new Date().toISOString().slice(0, 10)} className={inputClass("birthDate")} />{fieldError("birthDate") && <span className="mt-1 block text-sm text-error">{fieldError("birthDate")}</span>}</label>
-      <label className="text-sm font-medium" htmlFor="sex">Sexe<select id="sex" name="sex" required defaultValue="" className={inputClass("sex")}><option value="" disabled>Choisir</option><option value="F">Féminin</option><option value="M">Masculin</option></select>{fieldError("sex") && <span className="mt-1 block text-sm text-error">{fieldError("sex")}</span>}</label>
-      <label className="text-sm font-medium" htmlFor="phone">Téléphone (facultatif)<input id="phone" name="phone" type="tel" maxLength={24} autoComplete="tel" className={inputClass("phone")} />{fieldError("phone") && <span className="mt-1 block text-sm text-error">{fieldError("phone")}</span>}</label>
-      <label className="text-sm font-medium" htmlFor="email">E-mail (facultatif)<input id="email" name="email" type="email" maxLength={160} autoComplete="email" className={inputClass("email")} />{fieldError("email") && <span className="mt-1 block text-sm text-error">{fieldError("email")}</span>}</label>
-    </div>
-    <p className="rounded-xl bg-surface-container-low p-4 text-sm leading-6 text-on-surface-variant">Périmètre d’enregistrement : <strong className="text-primary">{scopeName}</strong>. Les données d’identité restent privées et visibles uniquement selon les permissions de ce périmètre.</p>
-    {state.error && <p role="alert" className="rounded-xl border border-error/30 bg-error-container/50 p-4 text-sm text-on-error-container">{state.error}</p>}
-    <button type="submit" disabled={pending} className="min-h-12 rounded-full bg-primary px-6 font-semibold text-on-primary disabled:cursor-wait disabled:opacity-60">{pending ? "Enregistrement…" : "Enregistrer la personne"}</button>
+    <Panel>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="min-w-0"><label htmlFor="firstName" className={labelClass}>Prénom(s)</label><input {...firstName.props} required maxLength={80} autoComplete="off" />{firstName.error}</div>
+        <div className="min-w-0"><label htmlFor="lastName" className={labelClass}>Nom</label><input {...lastName.props} required maxLength={80} autoComplete="off" />{lastName.error}</div>
+        <div className="min-w-0"><label htmlFor="birthDate" className={labelClass}>Date de naissance</label><input {...birthDate.props} type="date" required max={new Date().toISOString().slice(0, 10)} />{birthDate.error}</div>
+        <div className="min-w-0"><label htmlFor="sex" className={labelClass}>Sexe</label><select {...sex.props} required defaultValue=""><option value="" disabled>Choisir</option><option value="F">Féminin</option><option value="M">Masculin</option></select>{sex.error}</div>
+        <div className="min-w-0"><label htmlFor="phone" className={labelClass}>Téléphone {optional}</label><input {...phone.props} type="tel" maxLength={24} autoComplete="off" />{phone.error}</div>
+        <div className="min-w-0"><label htmlFor="email" className={labelClass}>E-mail {optional}</label><input {...email.props} type="email" maxLength={160} autoComplete="off" />{email.error}</div>
+      </div>
+      <p className="mt-5 text-[15px] leading-6">La fiche sera enregistrée dans « {scopeName} ». Seuls les responsables de ce lieu verront ses coordonnées.</p>
+      {state.error && <Notice tone="error" className="mt-5">{state.error}</Notice>}
+      <div className="mt-6 flex flex-col gap-2 sm:flex-row"><button disabled={pending} className={toolButtonClass}>{pending ? "Enregistrement…" : "Enregistrer le membre"}</button><Link href={listHref} className={secondaryButtonClass}>Annuler</Link></div>
+    </Panel>
   </form>;
 }

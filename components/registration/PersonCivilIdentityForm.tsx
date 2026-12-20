@@ -1,24 +1,30 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, type ComponentProps } from "react";
 import { updatePersonCivilIdentity, type UpdatePersonState } from "@/app/admin/personnes/actions";
+import { Notice } from "@/components/admin/AdminUi";
+import { keepValues } from "@/components/admin/submit";
+import { errorTextClass, fieldClass, labelClass, toolButtonClass } from "@/components/portal/form-styles";
 
 const initial: UpdatePersonState = {};
 type Props = { personId: string; role: string; scopeId: string; firstName: string; lastName: string; birthDate: Date; guardian?: { id: string; firstName: string; lastName: string } };
 
 export function PersonCivilIdentityForm({ personId, role, scopeId, firstName, lastName, birthDate, guardian }: Props) {
   const [state, action, pending] = useActionState(updatePersonCivilIdentity, initial);
-  const input = "mt-1.5 min-h-12 w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
-  return <form action={action} className="space-y-4 rounded-xl bg-surface-container-low p-4">
+  const field = (id: string, name: string, label: string, props: ComponentProps<"input">) => {
+    const error = state.errors?.[name];
+    return <div className="min-w-0"><label htmlFor={id} className={labelClass}>{label}</label><input id={id} name={name} required maxLength={80} aria-invalid={Boolean(error) || undefined} aria-describedby={error ? `${id}-erreur` : undefined} className={fieldClass(Boolean(error))} {...props} />{error && <p id={`${id}-erreur`} className={errorTextClass}>{error}</p>}</div>;
+  };
+  return <form action={action} onSubmit={keepValues(action)} className="grid gap-5">
     <input type="hidden" name="personId" value={personId} /><input type="hidden" name="role" value={role} /><input type="hidden" name="scopeId" value={scopeId} />
-    <p className="text-sm text-on-surface-variant">Modification administrative, limitée au périmètre affiché et inscrite au journal d’audit.</p>
-    <div className="grid gap-4 sm:grid-cols-3">
-      <label className="text-sm font-medium" htmlFor="civil-first-name">Prénom(s)<input id="civil-first-name" name="firstName" required maxLength={80} defaultValue={firstName} className={input} />{state.errors?.firstName && <span className="text-error">{state.errors.firstName}</span>}</label>
-      <label className="text-sm font-medium" htmlFor="civil-last-name">Nom<input id="civil-last-name" name="lastName" required maxLength={80} defaultValue={lastName} className={input} />{state.errors?.lastName && <span className="text-error">{state.errors.lastName}</span>}</label>
-      <label className="text-sm font-medium" htmlFor="civil-birth-date">Date de naissance<input id="civil-birth-date" name="birthDate" type="date" required max={new Date().toISOString().slice(0, 10)} defaultValue={birthDate.toISOString().slice(0, 10)} className={input} />{state.errors?.birthDate && <span className="text-error">{state.errors.birthDate}</span>}</label>
-    </div>
-    {guardian && <div className="grid gap-4 border-t border-outline-variant pt-4 sm:grid-cols-2"><input type="hidden" name="guardianId" value={guardian.id} /><p className="text-sm font-semibold text-primary sm:col-span-2">Représentant légal</p><label className="text-sm font-medium" htmlFor="guardian-first-name">Prénom(s)<input id="guardian-first-name" name="guardianFirstName" required maxLength={80} defaultValue={guardian.firstName} className={input} />{state.errors?.guardianFirstName && <span className="text-error">{state.errors.guardianFirstName}</span>}</label><label className="text-sm font-medium" htmlFor="guardian-last-name">Nom<input id="guardian-last-name" name="guardianLastName" required maxLength={80} defaultValue={guardian.lastName} className={input} />{state.errors?.guardianLastName && <span className="text-error">{state.errors.guardianLastName}</span>}</label></div>}
-    {state.error && <p role="alert" className="text-sm text-error">{state.error}</p>}{state.updated && <p role="status" className="text-sm font-medium text-secondary">État civil mis à jour et audité.</p>}
-    <button disabled={pending} className="min-h-10 rounded-full border border-outline px-4 text-sm font-semibold text-primary disabled:opacity-60">{pending ? "Enregistrement…" : "Mettre à jour l’état civil"}</button>
+    {field("civil-first-name", "firstName", "Prénom(s)", { defaultValue: firstName })}
+    {field("civil-last-name", "lastName", "Nom", { defaultValue: lastName })}
+    {field("civil-birth-date", "birthDate", "Date de naissance", { type: "date", max: new Date().toISOString().slice(0, 10), defaultValue: birthDate.toISOString().slice(0, 10) })}
+    {guardian && <fieldset className="grid gap-5 border-t border-marine-900/10 pt-4"><legend className="sr-only">Représentant légal</legend><input type="hidden" name="guardianId" value={guardian.id} />
+      {field("guardian-first-name", "guardianFirstName", "Prénom(s) du représentant légal", { defaultValue: guardian.firstName })}
+      {field("guardian-last-name", "guardianLastName", "Nom du représentant légal", { defaultValue: guardian.lastName })}
+    </fieldset>}
+    {state.error && <Notice tone="error">{state.error}</Notice>}{state.updated && <Notice tone="success">La fiche est à jour. Le changement est inscrit dans le journal.</Notice>}
+    <button disabled={pending} className={`${toolButtonClass} justify-self-start`}>{pending ? "Enregistrement…" : "Enregistrer les corrections"}</button>
   </form>;
 }

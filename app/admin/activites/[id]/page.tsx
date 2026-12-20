@@ -1,8 +1,10 @@
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { getAdminContext } from "@/lib/admin/context";
-import { scopeLabel } from "@/lib/admin/territory";
+import { adminHref } from "@/lib/admin/nav";
+import { getScopeName } from "@/lib/admin/territory";
+import { Fact, PageHeader } from "@/components/admin/AdminUi";
+import { formatPeriod } from "@/components/admin/format";
 import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 import { ActivityRosterManager } from "@/components/dashboard/ActivityRosterManager";
 import { AttendanceSheet } from "@/components/dashboard/AttendanceSheet";
@@ -10,17 +12,6 @@ import { ActivityAuthorizationResubmission } from "@/components/dashboard/Activi
 import { getActivityRoster, listActivityPresences, ActivitiesForbiddenError, ActivitiesValidationError } from "@/modules/activities/service";
 
 export const dynamic = "force-dynamic";
-
-const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
-const timeFormat = new Intl.DateTimeFormat("fr-FR", { timeStyle: "short" });
-
-/** « 20 décembre 2026 · 09:00 – 11:00 », ou deux dates complètes si l'activité dure plusieurs jours. */
-function formatActivityPeriod(start: Date, end: Date) {
-  const startDay = dateFormat.format(start);
-  const endDay = dateFormat.format(end);
-  if (startDay === endDay) return `${startDay} · ${timeFormat.format(start)} – ${timeFormat.format(end)}`;
-  return `${startDay} · ${timeFormat.format(start)} – ${endDay} · ${timeFormat.format(end)}`;
-}
 
 export default async function ActivityAttendancePage({ params, searchParams }: {
   params: Promise<{ id: string }>;
@@ -38,25 +29,38 @@ export default async function ActivityAttendancePage({ params, searchParams }: {
     if (error instanceof ActivitiesForbiddenError || error instanceof ActivitiesValidationError) notFound();
     throw error;
   }
-  const showAttendance = roster.activity.rosterStatus === "FROZEN"
-    || roster.activity.rosterStatus === "CLOSED"
-    || (roster.activity.rosterStatus === null && roster.activity.rosterMode === null);
-  const attendance = showAttendance ? await listActivityPresences(id) : null;
-  const returnTo = `role=${encodeURIComponent(context.assignment.roleCode)}&scopeId=${encodeURIComponent(context.assignment.scopeId ?? "")}`;
-  const period = formatActivityPeriod(roster.activity.startDate, roster.activity.endDate);
+  const { activity } = roster;
+  const showAttendance = activity.rosterStatus === "FROZEN"
+    || activity.rosterStatus === "CLOSED"
+    || (activity.rosterStatus === null && activity.rosterMode === null);
+  const [attendance, place] = await Promise.all([
+    showAttendance ? listActivityPresences(id) : null,
+    getScopeName(activity.scopeType, activity.scopeId),
+  ]);
 
-  return <ScopedAdminShell roleCode={context.assignment.roleCode} roleLabel={context.roleLabel} scopeLabel={scopeLabel(context.assignment.scopeType)} userName={context.userName} scopeId={context.assignment.scopeId} canCreateMilitants={context.canCreateMilitants} canReviewPreRegistrations={context.canReviewPreRegistrations} canReadOrganisation={context.canReadOrganisation} canReadPeople={context.canReadPeople} canReadActivities={context.canReadActivities} canReadRequests={context.canReadRequests} canReadAudit={context.canReadAudit}>
-    <div className="mx-auto max-w-5xl"><Link href={`/admin/activites?${returnTo}`} className="text-sm font-semibold text-primary hover:underline">← Registre des activités</Link>
-      <header className="mt-5 rounded-3xl bg-primary p-6 text-on-primary sm:p-8"><p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary-fixed">{roster.activity.activityType.name} · {scopeLabel(roster.activity.scopeType)}</p><h1 className="mt-3 max-w-3xl text-balance font-display-lg text-display-lg-mobile sm:text-display-lg">{roster.activity.name}</h1><p className="mt-3 text-sm text-primary-fixed">{period}{roster.activity.location ? ` · ${roster.activity.location}` : ""}</p><p className="mt-1 text-sm text-primary-fixed">Périmètre : {scopeLabel(context.assignment.scopeType)}</p></header>
-      {attendance ? <AttendanceSheet
-        activityId={id}
-        initialMembers={attendance.members}
-        canRecord={attendance.canRecord}
-        closed={attendance.activity.rosterStatus === "CLOSED"}
-        expected={attendance.expected}
-        legacyReadOnly={attendance.legacyReadOnly}
-      /> : <ActivityRosterManager activity={roster.activity} authorizationPending={roster.authorizationPending} rosterUnavailable={Boolean("rosterUnavailable" in roster && roster.rosterUnavailable)} candidates={roster.candidates} participants={roster.participants} freezeOnly={session.authMethod === "RECOVERY"} />}
-      {roster.activity.authorizationRequired && roster.activity.responsible?.id === session.personId && <ActivityAuthorizationResubmission activity={roster.activity} requests={roster.activity.authorizationRequests} />}
-    </div>
-  </ScopedAdminShell>;
+  return (
+    <ScopedAdminShell context={context}>
+      <div className="max-w-5xl">
+        <PageHeader title={activity.name} back={{ href: adminHref(context.assignment, "/admin/activites"), label: "Activités et appel" }}>
+          <dl className="mt-5 grid gap-x-8 gap-y-3 border-t border-marine-900/15 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Fact label="Type">{activity.activityType.name}</Fact>
+            <Fact label="Quand">{formatPeriod(activity.startDate, activity.endDate)}</Fact>
+            <Fact label="Lieu">{activity.location ?? "Non renseigné"}</Fact>
+            <Fact label="Pour">{place}</Fact>
+          </dl>
+        </PageHeader>
+        <div className="grid gap-6">
+          {attendance ? <AttendanceSheet
+            activityId={id}
+            initialMembers={attendance.members}
+            canRecord={attendance.canRecord}
+            closed={attendance.activity.rosterStatus === "CLOSED"}
+            expected={attendance.expected}
+            legacyReadOnly={attendance.legacyReadOnly}
+          /> : <ActivityRosterManager activity={activity} authorizationPending={roster.authorizationPending} authorizationRefused={activity.authorizationRequests[0]?.status === "REJECTED"} rosterUnavailable={Boolean("rosterUnavailable" in roster && roster.rosterUnavailable)} candidates={roster.candidates} participants={roster.participants} freezeOnly={session.authMethod === "RECOVERY"} />}
+          {activity.authorizationRequired && activity.responsible?.id === session.personId && <ActivityAuthorizationResubmission activity={activity} requests={activity.authorizationRequests} />}
+        </div>
+      </div>
+    </ScopedAdminShell>
+  );
 }
