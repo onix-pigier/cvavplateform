@@ -2,6 +2,7 @@ import "server-only";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { prisma } from "@/lib/prisma";
 import { hashSessionToken } from "@/lib/session-policy";
+import { inviterStillHasAuthority } from "@/lib/google-auth/invitations";
 import { GOOGLE_ISSUERS, GOOGLE_PROVIDER, checkGoogleClaims, isGoogleDomainAllowed, normalizeEmail, type ClaimsCheck } from "@/lib/google-auth/policy";
 
 const GOOGLE_JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
@@ -101,6 +102,7 @@ export async function linkWithInvitation(invitationToken: string, subject: strin
   });
   if (!invitation || invitation.consumedAt || invitation.revokedAt || invitation.expiresAt <= new Date()) return { ok: false, error: "invitation-invalide" };
   if (normalizeEmail(invitation.email) !== normalizeEmail(email)) return { ok: false, error: "invitation-email" };
+  if (!(await inviterStillHasAuthority(invitation.createdByAccountId, invitation.accountId))) return { ok: false, error: "invitation-invalide" };
   const blocked = await linkChecks(invitation.accountId, subject, email);
   if (blocked) return blocked;
   try {

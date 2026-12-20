@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkGoogleClaims, emailDomain, invitableRolesFor, isGoogleDomainAllowed, isPasswordLoginBlocked, normalizeEmail } from "../../lib/google-auth/policy";
+import { checkGoogleClaims, emailDomain, invitableRolesFor, isGoogleDomainAllowed, isPasswordLoginBlocked, normalizeEmail, outranksRole } from "../../lib/google-auth/policy";
 
 const expected = { clientId: "client-cvav", nonce: "nonce-123", nowSeconds: 1_800_000_000 };
 const valid = { iss: "https://accounts.google.com", aud: "client-cvav", exp: 1_800_000_600, sub: "1092", email: "Chef.Equipe@Gmail.com", email_verified: true, nonce: "nonce-123" };
@@ -29,6 +29,16 @@ test("matrice d'invitation : jamais un niveau égal ou supérieur", () => {
   assert.deepEqual([...invitableRolesFor("CHEF")], []);
   assert.deepEqual([...invitableRolesFor("MILITANT")], []);
   for (const inviter of ["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"]) assert.ok(!invitableRolesFor(inviter).includes(inviter));
+});
+
+test("l'invitant doit être au-dessus de chaque rôle du compte", () => {
+  assert.equal(outranksRole("ADMIN_PAROISSE", "CHEF"), true);
+  assert.equal(outranksRole("ADMIN_PAROISSE", "MILITANT"), true);
+  assert.equal(outranksRole("ADMIN_DOYENNE", "CHEF"), true);
+  assert.equal(outranksRole("SUPER_ADMIN", "ADMIN_PAROISSE"), true);
+  for (const role of ["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE", "AUMONIER_PAROISSE", "ROLE_INCONNU"]) assert.equal(outranksRole("ADMIN_PAROISSE", role), false, role);
+  assert.equal(outranksRole("SUPER_ADMIN", "SUPER_ADMIN"), false);
+  assert.equal(outranksRole("CHEF", "ADMIN_PAROISSE"), false);
 });
 
 test("restriction de domaine configurable par rôle, jamais pour les chefs", () => {

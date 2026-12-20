@@ -41,6 +41,18 @@ export function invitableRolesFor(inviterRoleCode: string): readonly string[] {
   return INVITABLE_ROLES[inviterRoleCode] ?? [];
 }
 
+/** Rôles sans pouvoir d'encadrement : ils n'empêchent jamais une invitation. */
+const NON_STAFF_ROLES = new Set(["MILITANT", "PARRAIN_MARRAINE"]);
+
+/**
+ * Lier un compte Google donne accès à TOUS les rôles du compte. L'invitant doit
+ * donc être au-dessus de chacun d'eux, pas seulement de celui qu'il invite.
+ */
+export function outranksRole(inviterRoleCode: string, roleCode: string): boolean {
+  if (NON_STAFF_ROLES.has(roleCode)) return true;
+  return invitableRolesFor(inviterRoleCode).some((code) => code === roleCode || outranksRole(code, roleCode));
+}
+
 /**
  * Restriction de domaine : ne s'applique que si des domaines sont configurés
  * ET que le compte porte l'un des rôles visés. CHEF n'est jamais visé.
