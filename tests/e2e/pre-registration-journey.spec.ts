@@ -357,7 +357,7 @@ test("un doublon part en arbitrage diocésain : seuls les SUPER_ADMIN sont notif
     const card = requestCard(diocese, request.reference);
     await expect(card).toBeVisible();
     await card.getByLabel("Section réelle *").selectOption({ label: sectionName });
-    await card.getByRole("button", { name: "Confirmer un faux positif" }).click();
+    await card.getByRole("button", { name: "Ce n’est pas un doublon" }).click();
     await expect(card.getByText("Erreur : indiquez le motif de la décision d’arbitrage (au moins 5 caractères).")).toBeVisible();
     await expect(card.getByLabel(/Motif de décision/)).toBeFocused();
     await expect(diocese.getByRole("dialog")).toHaveCount(0);

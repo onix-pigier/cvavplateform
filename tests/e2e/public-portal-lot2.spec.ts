@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import { expect as baseExpect, test, type Page, type Route } from "@playwright/test";
 import { assertTestDatabaseUrl } from "../../scripts/test-db-guard";
+import { lockDirectoryForReading } from "../support/admin-panel";
 import { e2eHarness } from "../support/e2e-harness";
 
 // Lot 2 de la refonte du portail public : fiches doyenné et paroisse,
@@ -24,7 +25,10 @@ const meynier = "doyenne-doyenne-pere-jean-meynier";
 // Données créées, supprimées en fin de fichier.
 const created = { leadershipIds: [] as string[], requestIds: [] as string[], references: [] as string[] };
 
-test.beforeAll(async () => db.connect());
+test.beforeAll(async () => {
+  await db.connect();
+  await lockDirectoryForReading(db);
+});
 test.afterAll(async () => {
   await db.query(`DELETE FROM team_leaderships WHERE id = ANY($1)`, [created.leadershipIds]);
   await db.query(`DELETE FROM audit_logs WHERE "entityId" = ANY($1)`, [created.requestIds]);

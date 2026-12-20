@@ -13,7 +13,7 @@ const expect = baseExpect.configure({ timeout: 30_000 });
 const prisma = new pg.Client({ connectionString: databaseUrl });
 test.beforeAll(async () => prisma.connect());
 
-test("la feuille d’émargement d’un roster gelé fonctionne à 360 px", async ({ page, context }) => {
+test("la feuille d’appel d’une liste arrêtée fonctionne à 360 px", async ({ page, context }) => {
   // Serveur de test en mode dev : la première visite compile la page (plus de 20 s en charge).
   test.setTimeout(120_000);
   const { rows: [account] } = await prisma.query(`SELECT a.id, a."personId", a.username, a."sessionVersion", a."passwordChangeRequired", json_agg(json_build_object('roleCode', r.code, 'scopeType', ur."scopeType", 'scopeId', ur."scopeId")) AS roles FROM accounts a JOIN user_roles ur ON ur."accountId" = a.id JOIN roles r ON r.id = ur."roleId" WHERE a.username = $1 AND ur."endDate" IS NULL GROUP BY a.id`, ["test-chef-equipe"]);
