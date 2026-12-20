@@ -62,13 +62,13 @@ export async function updatePersonCivilIdentity(_previous: UpdatePersonState, fo
   }
   const data = parsed.data;
   const context = await getAdminContext(session, data.role, data.scopeId);
-  if (!context?.canUpdateIdentity || !context.canReadPeople) return { error: "La modification d’état civil n’est pas autorisée dans ce périmètre." };
+  if (!context?.canUpdateIdentity || !context.canReadPeople) return { error: "La modification d’état civil n’est pas autorisée ici." };
   const person = await getPersonRecord(context, data.personId);
-  if (!person) return { error: "Cette personne n’est pas visible dans votre périmètre." };
+  if (!person) return { error: "Cette personne ne fait pas partie des membres que vous gérez." };
   const birthDate = new Date(`${data.birthDate}T00:00:00.000Z`);
   if (!Number.isFinite(birthDate.getTime()) || birthDate > new Date() || birthDate.toISOString().slice(0, 10) !== data.birthDate) return { errors: { birthDate: "Indiquez une date de naissance valide." } };
   const duplicate = await prisma.person.findFirst({ where: { id: { not: data.personId }, firstName: { equals: data.firstName, mode: "insensitive" }, lastName: { equals: data.lastName, mode: "insensitive" }, birthDate }, select: { id: true } });
-  if (duplicate) return { error: "Une autre personne possède déjà ces éléments d’identité. Vérifiez le registre avant de modifier." };
+  if (duplicate) return { error: "Une autre personne possède déjà ces éléments d’identité. Vérifiez la liste des membres avant de modifier." };
   const ipAddress = clientIp(await headers());
   try {
     await prisma.$transaction(async (tx) => {
@@ -111,14 +111,14 @@ export async function createPersonRecord(_previous: CreatePersonState, formData:
   const birthDate = new Date(`${data.birthDate}T00:00:00.000Z`);
   if (!Number.isFinite(birthDate.getTime()) || birthDate > new Date() || birthDate.toISOString().slice(0, 10) !== data.birthDate) return { errors: { birthDate: "Indiquez une date de naissance valide." } };
   const allowed = await authorize({ resourceCode: "PERSONNE", actionCode: "CREATE", targetScopeType: data.scopeType, targetScopeId: data.scopeId });
-  if (!allowed.allowed) return { error: "Vous ne pouvez pas enregistrer une personne dans ce périmètre." };
+  if (!allowed.allowed) return { error: "Vous ne pouvez pas enregistrer une personne à cet endroit." };
 
   const activeScope = data.scopeType === "DIOCESE" ? await prisma.diocese.findFirst({ where: { id: data.scopeId, isActive: true }, select: { id: true } })
     : data.scopeType === "DOYENNE" ? await prisma.doyenne.findFirst({ where: { id: data.scopeId, isActive: true }, select: { id: true } })
     : data.scopeType === "PAROISSE" ? await prisma.paroisse.findFirst({ where: { id: data.scopeId, isActive: true, doyenne: { isActive: true } }, select: { id: true } })
       : data.scopeType === "SECTION" ? await prisma.section.findFirst({ where: { id: data.scopeId, isActive: true, paroisse: { isActive: true, doyenne: { isActive: true } } }, select: { id: true } })
         : await prisma.team.findFirst({ where: { id: data.scopeId, isActive: true, section: { isActive: true, paroisse: { isActive: true, doyenne: { isActive: true } } } }, select: { id: true } });
-  if (!activeScope) return { error: "Ce périmètre n’existe plus ou n’est pas actif. Actualisez la page." };
+  if (!activeScope) return { error: "Ce lieu n’existe plus ou n’est pas actif. Actualisez la page." };
 
   const duplicate = await prisma.person.findFirst({ where: { firstName: { equals: data.firstName, mode: "insensitive" }, lastName: { equals: data.lastName, mode: "insensitive" }, birthDate }, select: { id: true } });
   if (duplicate) return { error: "Une personne ayant ces éléments d’identité existe déjà. Vérifiez le dossier avant de continuer." };
@@ -159,11 +159,11 @@ export async function createPersonMembership(_previous: CreateMembershipState, f
   }
   const data = parsed.data;
   const context = await getAdminContext(session, data.role, data.scopeId);
-  if (!context?.canManageMembership || !context.canReadPeople) return { error: "Vous n’avez pas le droit de rattacher une personne dans ce périmètre." };
-  if (context.assignment.scopeType !== "PAROISSE") return { error: "Le périmètre paroissial sélectionné n’est pas valide." };
+  if (!context?.canManageMembership || !context.canReadPeople) return { error: "Vous n’avez pas le droit de rattacher une personne à cette paroisse." };
+  if (context.assignment.scopeType !== "PAROISSE") return { error: "La paroisse sélectionnée n’est pas valide." };
   const person = await getPersonRecord(context, data.personId);
-  if (!person) return { error: "Cette personne n’est pas visible dans votre périmètre." };
-  if (person.status !== "ACTIVE") return { error: "Une personne suspendue ou archivée ne peut pas recevoir de nouvelle appartenance." };
+  if (!person) return { error: "Cette personne ne fait pas partie des membres que vous gérez." };
+  if (person.status !== "ACTIVE") return { error: "Une personne suspendue ou archivée ne peut pas être rattachée à une paroisse." };
 
   let parishId: string;
   let sectionId: string;
@@ -203,8 +203,8 @@ export async function createPersonMembership(_previous: CreateMembershipState, f
     return { created: true };
   } catch (error) {
     const code = typeof error === "object" && error && "code" in error ? String(error.code) : error instanceof Error ? error.message : "UNKNOWN";
-    if (code === "ACTIVE_MEMBERSHIP_EXISTS") return { error: "Cette personne a déjà une appartenance active. Pour un changement ou un transfert, utilisez le workflow de mutation avec validation." };
-    if (code === "PERSON_NOT_ACTIVE") return { error: "Une personne suspendue ou archivée ne peut pas recevoir une nouvelle appartenance." };
+    if (code === "ACTIVE_MEMBERSHIP_EXISTS") return { error: "Cette personne est déjà rattachée à une paroisse. Pour en changer, elle fait une demande de changement de paroisse sur la page de pré-inscription." };
+    if (code === "PERSON_NOT_ACTIVE") return { error: "Une personne suspendue ou archivée ne peut pas être rattachée à une paroisse." };
     if (code === "P2034") return { error: "Un rattachement concurrent a été détecté. Actualisez la fiche avant de réessayer." };
     return { error: "Le rattachement n’a pas abouti. Actualisez la fiche puis réessayez." };
   }
@@ -304,25 +304,25 @@ export async function createPersonMandate(_previous: MandateState, formData: For
   }
   const data = parsed.data;
   const context = await getAdminContext(session, data.role, data.actorScopeId);
-  if (!context?.canCreateMandate || !context.canReadPeople) return { error: "Vous n’êtes pas autorisé à enregistrer un mandat dans ce périmètre." };
+  if (!context?.canCreateMandate || !context.canReadPeople) return { error: "Vous n’êtes pas autorisé à attribuer une fonction ici." };
   const person = await getPersonRecord(context, data.personId);
-  if (!person) return { error: "Cette personne n’est pas visible dans votre périmètre." };
-  if (person.status !== "ACTIVE") return { error: "Une personne suspendue ou archivée ne peut pas recevoir de nouveau mandat." };
+  if (!person) return { error: "Cette personne ne fait pas partie des membres que vous gérez." };
+  if (person.status !== "ACTIVE") return { error: "Une personne suspendue ou archivée ne peut pas recevoir de nouvelle fonction." };
 
   const startDate = parseMandateDate(data.startDate);
   const endDate = data.endDate ? parseMandateDate(data.endDate) : null;
   if (!startDate) return { errors: { startDate: "Indiquez une date de début valide." } };
   if (data.endDate && !endDate) return { errors: { endDate: "Indiquez une date de fin valide." } };
-  if (endDate && endDate < startDate) return { errors: { endDate: "La fin du mandat ne peut pas précéder son début." } };
-  if (!(await isMandateTargetAllowed(context, { scopeType: data.scopeType, scopeId: data.scopeId }))) return { error: "Le périmètre choisi est inactif ou dépasse votre autorité." };
+  if (endDate && endDate < startDate) return { errors: { endDate: "La fin de la fonction ne peut pas précéder son début." } };
+  if (!(await isMandateTargetAllowed(context, { scopeType: data.scopeType, scopeId: data.scopeId }))) return { error: "Le lieu choisi est inactif ou ne dépend pas de vous." };
 
   const fonction = await prisma.fonction.findUnique({ where: { code: data.fonctionCode }, select: { id: true, code: true } });
   if (!fonction || fonction.code === "REFERENT_SECURITE") return { error: "Cette fonction n’est pas attribuable depuis la fiche personne." };
   if (fonction.code === "AUMONIER" && (data.role !== "SUPER_ADMIN" || !data.appointmentReference)) return { error: "Une nomination d’aumônier doit être enregistrée par le diocèse avec la référence de la décision déjà validée." };
-  if (fonction.code === "CHEF_SECTION" && (data.role !== "ADMIN_PAROISSE" || data.scopeType !== "SECTION")) return { error: "La fonction Chef de section doit être attribuée par l’administrateur paroissial au périmètre d’une section." };
+  if (fonction.code === "CHEF_SECTION" && (data.role !== "ADMIN_PAROISSE" || data.scopeType !== "SECTION")) return { error: "La fonction de responsable est attribuée par l’administrateur paroissial, pour une section." };
 
   const permission = await authorize({ resourceCode: "MANDAT", actionCode: "CREATE", targetScopeType: data.scopeType, targetScopeId: data.scopeId });
-  if (!permission.allowed) return { error: "L’autorisation d’enregistrer ce mandat a été refusée." };
+  if (!permission.allowed) return { error: "Vous n’êtes pas autorisé à attribuer cette fonction." };
   const now = new Date();
   const headersList = await headers();
   const ipAddress = clientIp(headersList);
@@ -349,9 +349,9 @@ export async function createPersonMandate(_previous: MandateState, formData: For
     return { created: true };
   } catch (error) {
     const code = typeof error === "object" && error && "code" in error ? String(error.code) : error instanceof Error ? error.message : "UNKNOWN";
-    if (code === "OVERLAPPING_MANDATE") return { error: "Un mandat identique chevauche déjà cette période pour cette personne." };
+    if (code === "OVERLAPPING_MANDATE") return { error: "Cette personne a déjà cette fonction sur cette période." };
     if (code === "P2034") return { error: "Une modification concurrente a été détectée. Actualisez la fiche avant de réessayer." };
-    return { error: "Le mandat n’a pas pu être enregistré. Actualisez la fiche puis réessayez." };
+    return { error: "La fonction n’a pas pu être enregistrée. Actualisez la fiche puis réessayez." };
   }
 }
 
@@ -361,17 +361,17 @@ export async function endPersonMandate(_previous: MandateState, formData: FormDa
   const session = await getSession();
   if (!session) return { error: "Votre session a expiré. Reconnectez-vous." };
   const parsed = endMandateSchema.safeParse(Object.fromEntries(["mandateId", "personId", "role", "actorScopeId"].map((key) => [key, formData.get(key)])));
-  if (!parsed.success) return { error: "Les informations de fin de mandat sont invalides. Actualisez la fiche." };
+  if (!parsed.success) return { error: "Les informations de fin de fonction sont invalides. Actualisez la fiche." };
   const data = parsed.data;
   const context = await getAdminContext(session, data.role, data.actorScopeId);
-  if (!context?.canEndMandate || !context.canReadPeople || !(await getPersonRecord(context, data.personId))) return { error: "Vous n’êtes pas autorisé à terminer ce mandat dans ce périmètre." };
+  if (!context?.canEndMandate || !context.canReadPeople || !(await getPersonRecord(context, data.personId))) return { error: "Vous n’êtes pas autorisé à terminer cette fonction." };
   const mandate = await prisma.mandate.findFirst({ where: { id: data.mandateId, personId: data.personId, status: "ACTIVE" }, select: { scopeType: true, scopeId: true, startDate: true, endDate: true, fonction: { select: { code: true } } } });
-  if (!mandate || !mandate.scopeId || !["DIOCESE", "DOYENNE", "PAROISSE", "SECTION", "EQUIPE"].includes(mandate.scopeType)) return { error: "Ce mandat n’est plus actif ou ne peut pas être terminé depuis cette fiche." };
+  if (!mandate || !mandate.scopeId || !["DIOCESE", "DOYENNE", "PAROISSE", "SECTION", "EQUIPE"].includes(mandate.scopeType)) return { error: "Cette fonction n’est plus active ou ne peut pas être terminée depuis cette fiche." };
   const now = new Date();
-  if (mandate.startDate > now || (mandate.endDate && mandate.endDate < now)) return { error: "Seul un mandat actuellement en cours peut être terminé depuis cette action." };
-  if (!(await isMandateTargetAllowed(context, { scopeType: mandate.scopeType as MandateScopeType, scopeId: mandate.scopeId }))) return { error: "Ce mandat dépasse votre périmètre d’autorité." };
+  if (mandate.startDate > now || (mandate.endDate && mandate.endDate < now)) return { error: "Seule une fonction en cours peut être terminée." };
+  if (!(await isMandateTargetAllowed(context, { scopeType: mandate.scopeType as MandateScopeType, scopeId: mandate.scopeId }))) return { error: "Cette fonction ne dépend pas de vous." };
   const permission = await authorize({ resourceCode: "MANDAT", actionCode: "REVOKE", targetScopeType: mandate.scopeType, targetScopeId: mandate.scopeId });
-  if (!permission.allowed) return { error: "L’autorisation de fin de mandat a été refusée." };
+  if (!permission.allowed) return { error: "Vous n’êtes pas autorisé à terminer cette fonction." };
   const headersList = await headers();
   const ipAddress = clientIp(headersList);
   try {
@@ -381,11 +381,11 @@ export async function endPersonMandate(_previous: MandateState, formData: FormDa
       await tx.auditLog.create({ data: { accountId: session.accountId, action: "END_MANDATE", entityType: "MANDATE", entityId: data.mandateId, after: { personId: data.personId, fonctionCode: mandate.fonction.code, status: "ENDED", endDate: now }, ipAddress } });
       return true;
     }, { isolationLevel: "Serializable" });
-    if (!result) return { error: "Le mandat vient d’être terminé ou modifié. Actualisez la fiche." };
+    if (!result) return { error: "La fonction vient d’être terminée ou modifiée. Actualisez la fiche." };
     revalidatePath(`/admin/personnes/${data.personId}`);
     return { ended: true };
   } catch {
-    return { error: "La fin du mandat n’a pas abouti. Actualisez la fiche puis réessayez." };
+    return { error: "La fin de la fonction n’a pas abouti. Actualisez la fiche puis réessayez." };
   }
 }
 
@@ -408,7 +408,7 @@ export async function createTeamLeadership(_previous: TeamLeadershipState, formD
   const data = parsed.data;
   const context = await getAdminContext(session, "ADMIN_PAROISSE", data.actorScopeId);
   if (!context?.canManageTeamLeadership || !context.canReadPeople || context.assignment.scopeType !== "PAROISSE" || context.assignment.scopeId !== data.actorScopeId) {
-    return { error: "Seul l’administrateur paroissial peut gérer les responsables d’équipe de sa paroisse." };
+    return { error: "Seul l’administrateur paroissial peut gérer les responsables de sa paroisse." };
   }
   const person = await getPersonRecord(context, data.personId);
   if (!person || person.status !== "ACTIVE") return { error: "Cette personne n’est pas active ou visible dans votre paroisse." };
@@ -418,7 +418,7 @@ export async function createTeamLeadership(_previous: TeamLeadershipState, formD
   });
   if (!team || team.section.paroisseId !== data.actorScopeId) return { error: "Cette équipe est inactive ou ne dépend pas de votre paroisse." };
   const permission = await authorize({ resourceCode: "RESPONSABILITE_EQUIPE", actionCode: "CREATE", targetScopeType: "PAROISSE", targetScopeId: data.actorScopeId });
-  if (!permission.allowed) return { error: "L’autorisation de désigner un responsable d’équipe a été refusée." };
+  if (!permission.allowed) return { error: "Vous n’êtes pas autorisé à désigner un responsable." };
 
   const year = new Date().getFullYear();
   const pastoralYear = `${year}-${year + 1}`;
@@ -447,7 +447,7 @@ export async function createTeamLeadership(_previous: TeamLeadershipState, formD
   } catch (error) {
     const code = error instanceof Error ? error.message : "UNKNOWN";
     if (code === "DUPLICATE_LEADERSHIP") return { error: "Cette personne est déjà enregistrée dans l’équipe pour l’année pastorale en cours." };
-    if (code === "LEADER_ALREADY_ASSIGNED") return { error: "Cette équipe a déjà un chef principal pour l’année pastorale en cours. Terminez d’abord sa responsabilité." };
+    if (code === "LEADER_ALREADY_ASSIGNED") return { error: "Cette équipe a déjà un responsable pour l’année pastorale en cours. Terminez d’abord sa responsabilité." };
     if (code === "P2034") return { error: "Une modification concurrente a été détectée. Actualisez la fiche puis réessayez." };
     return { error: "La désignation n’a pas abouti. Actualisez la fiche puis réessayez." };
   }
@@ -463,7 +463,7 @@ export async function endTeamLeadership(_previous: TeamLeadershipState, formData
   const data = parsed.data;
   const context = await getAdminContext(session, "ADMIN_PAROISSE", data.actorScopeId);
   if (!context?.canManageTeamLeadership || context.assignment.scopeType !== "PAROISSE" || context.assignment.scopeId !== data.actorScopeId || !(await getPersonRecord(context, data.personId))) {
-    return { error: "Vous n’êtes pas autorisé à terminer cette responsabilité dans ce périmètre." };
+    return { error: "Vous n’êtes pas autorisé à terminer cette responsabilité." };
   }
   const leadership = await prisma.teamLeadership.findFirst({
     where: { id: data.leadershipId, personId: data.personId, endedAt: null, team: { section: { paroisseId: data.actorScopeId } } },
@@ -507,7 +507,7 @@ export async function proposePersonGrade(_previous: GradeProposalState, formData
   if (!parsed.success) return { error: "Les informations de proposition sont invalides." };
   const { personId, gradeId, teamId } = parsed.data;
   const context = await getAdminContext(session, "CHEF", teamId);
-  if (!context || context.assignment.scopeType !== "EQUIPE" || context.assignment.scopeId !== teamId || !context.canReadPeople) return { error: "Seul le chef autorisé de cette équipe peut proposer un grade." };
+  if (!context || context.assignment.scopeType !== "EQUIPE" || context.assignment.scopeId !== teamId || !context.canReadPeople) return { error: "Seul le responsable de cette équipe peut proposer un grade." };
   const person = await getPersonRecord(context, personId);
   if (!person || person.status !== "ACTIVE") return { error: "La personne n’est pas active ou visible dans votre équipe." };
   const membership = await prisma.membership.findFirst({ where: { personId, isActive: true, endDate: null, teamId }, select: { id: true } });
@@ -571,7 +571,7 @@ export async function decideGradeProposal(_previous: GradeProposalState, formDat
         if (current && proposal.grade.order <= current.grade.order) throw new Error("GRADE_NO_LONGER_PROGRESSIVE");
         const now = new Date();
         if (current) await tx.gradeHistory.update({ where: { id: current.id }, data: { endedAt: now } });
-        const history = await tx.gradeHistory.create({ data: { personId: proposal.personId, gradeId: proposal.gradeId, obtainedAt: now, awardedById: session.personId, justification: data.note || "Proposition du chef validée par l’administrateur paroissial." } });
+        const history = await tx.gradeHistory.create({ data: { personId: proposal.personId, gradeId: proposal.gradeId, obtainedAt: now, awardedById: session.personId, justification: data.note || "Proposition du responsable validée par l’administrateur paroissial." } });
         await tx.auditLog.create({ data: { accountId: session.accountId, action: "APPROVE_MILITANT_GRADE_PROPOSAL", entityType: "GRADE_HISTORY", entityId: history.id, ...(current ? { before: { gradeId: current.grade.id } } : {}), after: { personId: proposal.personId, gradeId: proposal.gradeId, proposalId: proposal.id }, ipAddress } });
       } else {
         await tx.auditLog.create({ data: { accountId: session.accountId, action: "REJECT_MILITANT_GRADE_PROPOSAL", entityType: "GRADE_PROPOSAL", entityId: proposal.id, before: { status: "PENDING" }, after: { status: "REJECTED", note: data.note || null }, ipAddress } });

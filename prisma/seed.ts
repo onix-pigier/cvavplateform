@@ -163,14 +163,8 @@ async function main() {
       const paroisseId = p.id ?? `paroisse-${slug(doyenneName)}-${slug(p.name)}`;
       await prisma.paroisse.upsert({
         where: { id: paroisseId },
-        update: {
-          name: p.name,
-          doyenneId,
-          villeId,
-          confidence: p.confidence,
-          source: p.source,
-          sourceDate: p.sourceDate ? new Date(p.sourceDate) : null,
-        },
+        // Le diocèse corrige ses paroisses à l'écran : relancer le seed ne doit pas annuler ses choix.
+        update: {},
         create: {
           id: paroisseId,
           name: p.name,
@@ -179,6 +173,8 @@ async function main() {
           confidence: p.confidence,
           source: p.source,
           sourceDate: p.sourceDate ? new Date(p.sourceDate) : null,
+          // Une paroisse enregistrée a toujours sa section CV-AV.
+          sections: { create: { id: `section-${paroisseId}`, name: "Section CV-AV" } },
         },
       });
     }
@@ -211,7 +207,7 @@ async function main() {
   const fonctions = [
     ["TRESORIER", "Trésorier", true],
     ["SECRETAIRE", "Secrétaire", true],
-    ["CHEF_SECTION", "Chef de Section", true],
+    ["CHEF_SECTION", "Responsable", true],
     ["AUMONIER", "Aumônier", true],
     ["SOEUR_CONSEILLERE", "Sœur conseillère", false], // D-079 : pas de droit de vote
     ["REFERENT_SECURITE", "Référent Sécurité", false], // D-072 : fonction consultative bornée à une activité
@@ -341,6 +337,8 @@ async function main() {
     { role: "ADMIN_PAROISSE", resource: "RESPONSABILITE_EQUIPE", action: "CREATE", maxScopeType: "PAROISSE" },
     { role: "ADMIN_PAROISSE", resource: "RESPONSABILITE_EQUIPE", action: "REVOKE", maxScopeType: "PAROISSE" },
     { role: "SUPER_ADMIN", resource: "ORGANISATION", action: "READ", maxScopeType: "DIOCESE" },
+    { role: "SUPER_ADMIN", resource: "ORGANISATION", action: "CREATE", maxScopeType: "DIOCESE" },
+    { role: "SUPER_ADMIN", resource: "ORGANISATION", action: "UPDATE", maxScopeType: "DIOCESE" },
     { role: "SUPER_ADMIN", resource: "UTILISATEUR", action: "READ", maxScopeType: "DIOCESE" },
     { role: "SUPER_ADMIN", resource: "AUDIT", action: "READ", maxScopeType: "DIOCESE" },
     { role: "SUPER_ADMIN", resource: "ACTIVITE", action: "CREATE", maxScopeType: "DIOCESE" },

@@ -5,7 +5,7 @@ import { summarizeDirectory, type PublicDirectorySummary } from "@/lib/portal/di
 
 export const DALOA_DIOCESE_ID = "diocese-daloa";
 
-// À invalider via revalidateTag quand l'admin pourra modifier ces données.
+// Invalidé par app/admin/organisation/actions.ts à chaque ajout ou correction.
 export const PUBLIC_DIRECTORY_TAG = "public-directory";
 
 // cache (React) : generateMetadata et la page partagent la même lecture par requête.

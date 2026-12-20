@@ -1,5 +1,6 @@
 import { authorize } from "@/lib/rbac/authorize";
 import { getSession } from "@/lib/auth";
+import { adminRoleLabels } from "@/lib/admin/context";
 import { createHash, randomBytes } from "node:crypto";
 import QRCode from "qrcode";
 import { createCertificatePdf } from "@/lib/pdf/simple";
@@ -28,7 +29,7 @@ function expectedStatusForLevel(level: ValidationLevel) {
 function ensureValidatorRole(session: NonNullable<Awaited<ReturnType<typeof getSession>>>, level: ValidationLevel) {
   const expectedRole = level === "PAROISSE" ? "ADMIN_PAROISSE" : level === "DOYENNE" ? "ADMIN_DOYENNE" : "SUPER_ADMIN";
   if (!session.roles.some((role) => role.roleCode === expectedRole)) {
-    throw new RequestForbiddenError(`Cette étape doit être traitée par le rôle ${expectedRole}.`);
+    throw new RequestForbiddenError(`Étape réservée : ${adminRoleLabels[expectedRole]}.`);
   }
 }
 
@@ -54,7 +55,7 @@ export async function createCertificateRequest(raw: unknown) {
   const membership = await repository.findRequesterMembership(parsed.data.requesterId);
   if (!membership) throw new RequestValidationError("Le demandeur n'a pas de rattachement actif.");
   const scope = scopeForRequest(session, membership);
-  if (!scope) throw new RequestForbiddenError("Seul un chef ou un administrateur autorisé peut créer cette demande.");
+  if (!scope) throw new RequestForbiddenError("Seul un responsable ou un administrateur autorisé peut créer cette demande.");
   const check = await authorize({ resourceCode: "DEMANDE", actionCode: "CREATE", targetScopeType: scope.type, targetScopeId: scope.id });
   if (!check.allowed) throw new RequestForbiddenError(check.reason);
   const existing = await repository.findExistingPendingRequest(parsed.data.requesterId, parsed.data.requestTypeId);
@@ -109,7 +110,7 @@ export async function overrideCertificateRequest(id: string, raw: unknown) {
   const parsed = overrideCertificateRequestSchema.safeParse(raw);
   if (!parsed.success) throw new RequestValidationError(parsed.error.message);
   if (!session.roles.some((role) => role.roleCode === "SUPER_ADMIN" && role.scopeType === "DIOCESE")) {
-    throw new RequestForbiddenError("Seul le SUPER_ADMIN diocésain peut utiliser cette dérogation.");
+    throw new RequestForbiddenError("Seul l’administrateur diocésain peut utiliser cette dérogation.");
   }
 
   const request = await repository.findRequestForApproval(id);
@@ -129,7 +130,7 @@ export async function overrideCertificateRequest(id: string, raw: unknown) {
   if (!currentStep) throw new RequestValidationError("L'étape courante n'est plus en attente.");
   const pendingForMs = Date.now() - currentStep.createdAt.getTime();
   if (!isOverrideDelayMet(currentStep.createdAt)) throw new RequestValidationError("La dérogation n'est possible qu'après 72 heures d'attente de l'étape courante.");
-  if (await repository.hasActiveValidator(level, target)) throw new RequestForbiddenError("Un validateur actif existe pour cette étape et ce périmètre.");
+  if (await repository.hasActiveValidator(level, target)) throw new RequestForbiddenError("Une personne peut déjà valider cette étape.");
 
   const nextStatus = statusAfterApproval(level, request.requiredValidationLevel);
   const certificate = nextStatus === "APPROVED" && request.requestType.generatesCertificate
@@ -157,7 +158,7 @@ export async function overrideCertificateRequest(id: string, raw: unknown) {
   } catch (error) {
     if (error instanceof Error && error.message === "OVERRIDE_DELAY_NOT_MET") throw new RequestValidationError("La dérogation n'est possible qu'après 72 heures d'attente de l'étape courante.");
     if (error instanceof Error && ["ACTIVITY_AUTHORIZATION_NOT_APPROVED", "ACTIVITY_AUTHORIZATION_NOT_REQUIRED", "ACTIVITY_AUTHORIZATION_NOT_APPLICABLE", "ACTIVITY_AUTHORIZATION_CHANGED"].includes(error.message)) throw new RequestValidationError("L’autorisation de l’activité a changé ou ne correspond plus à cette demande. Actualisez le dossier.");
-    if (error instanceof Error && error.message === "OVERRIDE_VALIDATOR_AVAILABLE") throw new RequestForbiddenError("Un validateur actif existe pour cette étape et ce périmètre.");
+    if (error instanceof Error && error.message === "OVERRIDE_VALIDATOR_AVAILABLE") throw new RequestForbiddenError("Une personne peut déjà valider cette étape.");
     if (error instanceof Error && ["REQUEST_ALREADY_DECIDED", "REQUEST_STEP_NOT_PENDING"].includes(error.message)) throw new RequestValidationError("La demande vient d’être traitée par une autre personne. Actualisez la liste.");
     throw error;
   }

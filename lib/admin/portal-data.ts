@@ -5,6 +5,7 @@ import { authorize } from "@/lib/rbac/authorize";
 import { AccountStatus, ScopeType } from "@/lib/generated/prisma/enums";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import type { PeriodFilter } from "@/lib/admin/period";
+import { scopedDeaneryWhere } from "@/lib/admin/territory";
 export { parsePeriod } from "@/lib/admin/period";
 export type { PeriodFilter } from "@/lib/admin/period";
 
@@ -121,11 +122,12 @@ export async function getPersonRegistry(scope: AdminScope, options: PersonRegist
     { mandatesHeld: { some: { ...inScopeMandate, fonction: { code: options.fonction } } } },
     ...(options.fonction === "CHEF_EQUIPE" && inScopeLeadership.teamId.in.length ? [{ teamLeaderships: { some: inScopeLeadership } }] : []),
   ] });
-  if (query) andFilters.push({ OR: [
-    { firstName: { contains: query, mode: "insensitive" as const } },
-    { lastName: { contains: query, mode: "insensitive" as const } },
-    { phone: { contains: query } },
-    { account: { is: { username: { contains: query, mode: "insensitive" as const } } } },
+  // Mot par mot : « Awa Kouassi » et « Kouassi Awa » désignent la même personne.
+  for (const word of query?.split(/\s+/).filter(Boolean) ?? []) andFilters.push({ OR: [
+    { firstName: { contains: word, mode: "insensitive" as const } },
+    { lastName: { contains: word, mode: "insensitive" as const } },
+    { phone: { contains: word } },
+    { account: { is: { username: { contains: word, mode: "insensitive" as const } } } },
   ] });
   const where = {
     OR: [
@@ -244,7 +246,7 @@ async function getPersonScopeTargets(scope: AdminScope) {
     add("SECTION", sections.map(({ id }) => id));
     add("EQUIPE", teams.map(({ id }) => id));
     if (scopeType === "DIOCESE" || scopeType === "DOYENNE") {
-      const deaneries = await prisma.doyenne.findMany({ where: { paroisses: { some: { id: { in: parishIds } } }, isActive: true }, select: { id: true } });
+      const deaneries = await prisma.doyenne.findMany({ where: scopedDeaneryWhere(scope), select: { id: true } });
       add("DOYENNE", deaneries.map(({ id }) => id));
     }
   } else if (scopeType === "SECTION") {
@@ -336,12 +338,12 @@ async function getScopedActivityMetrics(scope: AdminScope, period: PeriodFilter)
   };
 }
 
-async function resolveActivityScopes(scope: AdminScope) {
+export async function resolveActivityScopes(scope: AdminScope) {
   const { scopeType, scopeId } = scope.assignment;
   const scopes: { scopeType: ScopeType; scopeId: string }[] = [];
   if (scopeType === "DIOCESE" && scopeId) {
     scopes.push({ scopeType: ScopeType.DIOCESE, scopeId });
-    const deaneries = await prisma.doyenne.findMany({ where: { isActive: true, paroisses: { some: { id: { in: scope.parishIds } } } }, select: { id: true } });
+    const deaneries = await prisma.doyenne.findMany({ where: scopedDeaneryWhere(scope), select: { id: true } });
     scopes.push(...deaneries.map(({ id }) => ({ scopeType: ScopeType.DOYENNE, scopeId: id })));
   }
   if (scopeType === "DOYENNE" && scopeId) scopes.push({ scopeType: ScopeType.DOYENNE, scopeId });
@@ -394,9 +396,10 @@ export async function getDashboardUpcomingActivities(scope: AdminScope, now = ne
       ] },
     ] },
     orderBy: { startDate: "asc" }, take: limit,
-    select: { id: true, name: true, startDate: true, endDate: true, location: true, status: true, scopeType: true, activityType: { select: { name: true } }, _count: { select: { presences: true } } },
+    select: { id: true, name: true, startDate: true, endDate: true, location: true, status: true, scopeType: true, activityType: { select: { name: true } }, authorizationRequired: true, authorizingRequest: { select: { status: true } }, _count: { select: { presences: true } } },
   });
-  return rows;
+  // Sans autorisation accordée, l'appel ne peut pas s'ouvrir.
+  return rows.map(({ authorizationRequired, authorizingRequest, ...row }) => ({ ...row, authorized: !authorizationRequired || authorizingRequest?.status === "APPROVED" }));
 }
 
 export async function getDashboardRecentAttendance(scope: AdminScope) {
@@ -413,14 +416,24 @@ export async function getDashboardRecentAttendance(scope: AdminScope) {
   return { ...activity, present };
 }
 
+/** Valeur du filtre qui affiche les contrôles de droits au lieu des actions. */
+export const AUDIT_CHECKS = "DROITS_VERIFIES";
+
 export async function getAuditRegistry(scope: AdminScope, options: { query?: string; from?: Date; to?: Date; page?: number; pageSize?: number }) {
   if (scope.assignment.roleCode !== "SUPER_ADMIN" || !(await assertAdminRead(scope, "AUDIT"))) return null;
   const page = Math.max(1, options.page ?? 1);
   const pageSize = Math.min(50, Math.max(1, options.pageSize ?? 20));
   const query = options.query?.trim().slice(0, 80);
+  // Chaque page ouverte journalise ses contrôles de droits (after.allowed) : montrés seulement sur demande, ils noieraient les vraies actions.
+  const checksOnly = query === AUDIT_CHECKS;
   const where = {
+    AND: checksOnly ? { action: { contains: ":" }, after: { path: ["reason"], string_contains: "" } } : { OR: [
+      { action: { not: { contains: ":" } } },
+      { action: "CREATE:ACTIVITE", after: { path: ["name"], string_contains: "" } },
+      { action: { in: ["CREATE:PRESENCE", "UPDATE:PRESENCE"] }, after: { path: ["status"], string_contains: "" } },
+    ] },
     ...(options.from || options.to ? { timestamp: { ...(options.from ? { gte: options.from } : {}), ...(options.to ? { lte: options.to } : {}) } } : {}),
-    ...(query ? { OR: [{ action: { contains: query, mode: "insensitive" as const } }, { entityType: { contains: query, mode: "insensitive" as const } }, { entityId: { contains: query, mode: "insensitive" as const } }] } : {}),
+    ...(query && !checksOnly ? { OR: [{ action: { contains: query, mode: "insensitive" as const } }, { entityType: { contains: query, mode: "insensitive" as const } }, { entityId: { contains: query, mode: "insensitive" as const } }] } : {}),
   };
   const [items, total] = await Promise.all([
     prisma.auditLog.findMany({ where, orderBy: { timestamp: "desc" }, skip: (page - 1) * pageSize, take: pageSize,

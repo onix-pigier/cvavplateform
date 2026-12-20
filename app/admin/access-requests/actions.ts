@@ -80,7 +80,7 @@ export async function regenerateTemporarySecret(_previous: TemporarySecretState,
 
   const target = await findRequestAccount(requestId);
   if (!target || !canManageParish(session, target.parishId)) {
-    return { error: "Compte introuvable, appartenance non vérifiable ou action hors de votre paroisse." };
+    return { error: "Compte introuvable, paroisse non vérifiable ou hors de votre paroisse." };
   }
   if (["CLOSED"].includes(target.request.status)) return { error: "Cette demande est déjà clôturée." };
 

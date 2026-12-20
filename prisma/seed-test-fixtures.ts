@@ -55,6 +55,8 @@ async function main() {
     where: { isActive: true, doyenneId: { not: parish.doyenneId } },
     select: { id: true, doyenneId: true },
   });
+  // Les tests travaillent sur leurs propres sections : celles du seed ne doivent pas s'y ajouter.
+  await prisma.section.updateMany({ where: { id: { in: [`section-${parish.id}`, `section-${foreignParish.id}`] } }, data: { isActive: false } });
   const section = await prisma.section.upsert({
     where: { id: sectionId },
     update: { name: "Section de test", paroisseId: parish.id, isActive: true },

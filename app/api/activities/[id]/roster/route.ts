@@ -12,6 +12,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     if (error instanceof ActivitiesAuthorizationPendingError) return jsonError("ACTIVITY_AUTHORIZATION_PENDING", error.message, 423, req);
     if (error instanceof ActivitiesValidationError) return jsonError("VALIDATION_ERROR", error.message, 422, req);
     if (error instanceof ActivitiesForbiddenError) return jsonError("FORBIDDEN_SCOPE", error.message, 403, req);
-    return jsonError("ACTIVITY_ROSTER_UNAVAILABLE", "Impossible de charger le roster.", 500, req);
+    return jsonError("ACTIVITY_ROSTER_UNAVAILABLE", "Impossible de charger la liste des participants.", 500, req);
   }
 }

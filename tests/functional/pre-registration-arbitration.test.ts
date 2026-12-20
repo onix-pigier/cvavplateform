@@ -62,7 +62,7 @@ enabledTest("arbitrages diocésains LINK_EXISTING, FALSE_POSITIVE et REJECTED vi
     const submitDecision = async (fixture: typeof fixtures[number], decision: "LINK_EXISTING" | "CREATE_NEW" | "REJECT") => {
       await browser!.waitForText(fixture.registration.firstName + " " + fixture.registration.lastName);
       await browser!.waitForHydration();
-      const labels = { LINK_EXISTING: ["Rattacher à la personne", "Confirmer le rattachement"], CREATE_NEW: ["Confirmer un faux positif", "Confirmer le faux positif"], REJECT: ["Refuser la demande", "Confirmer le refus"] } as const;
+      const labels = { LINK_EXISTING: ["C’est la même personne", "Confirmer"], CREATE_NEW: ["Ce n’est pas un doublon", "Créer la personne"], REJECT: ["Refuser la demande", "Confirmer le refus"] } as const;
       const fields = { sectionId: fixture.sectionId, note: "Décision vérifiée par test", ...(decision === "CREATE_NEW" ? { matchedPersonId: "" } : {}) };
       const [openLabel, confirmLabel] = labels[decision];
       await browser!.evaluate(decidePreRegistrationScript(fixture.registration.id, fields, openLabel, confirmLabel));

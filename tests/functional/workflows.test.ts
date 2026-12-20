@@ -128,7 +128,7 @@ workflowTest("pré-inscription → décision → compte, activité → présence
       document.querySelector('form').requestSubmit(document.querySelector('form button[type="submit"]'));
       return true;
     })()`);
-    await browser.waitForText("PRIORITÉS DU PÉRIMÈTRE");
+    await browser.waitForText("À traiter");
     // Stabilise le sujet de la requête admin : le JWT est signé à partir du
     // compte de test déterministe et contient explicitement ses rôles actifs.
     await browser.setCookie(baseUrl!, SESSION_COOKIE, admin.cookie.slice(`${SESSION_COOKIE}=`.length));

@@ -96,7 +96,7 @@ export async function createInvitation(session: SessionPayload, assignment: Sess
   const email = normalizeEmail(rawEmail);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { ok: false, error: "Saisissez une adresse e-mail Google valide." };
   const target = (await listInvitableTargets(assignment, session.accountId)).find((item) => item.accountId === targetAccountId);
-  if (!target) return { ok: false, error: "Ce compte n'est pas dans votre périmètre d'invitation." };
+  if (!target) return { ok: false, error: "Vous ne pouvez pas inviter ce compte." };
   if (target.googleEmail) return { ok: false, error: "Ce compte est déjà lié à Google." };
   const siteUrl = process.env.SITE_URL;
   if (!siteUrl) return { ok: false, error: "SITE_URL n'est pas configurée sur le serveur." };

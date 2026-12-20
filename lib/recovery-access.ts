@@ -77,7 +77,7 @@ export async function issueRecoveryAccess(session: SessionPayload, assignment: S
     return { ok: false, error: `Indiquez un motif de ${RECOVERY_REASON_MIN} à ${RECOVERY_REASON_MAX} caractères.` };
   }
   const target = (await listRecoveryTargets(assignment, session.accountId)).find((item) => item.accountId === input.accountId);
-  if (!target) return { ok: false, error: "Ce responsable de section ne relève pas de votre paroisse." };
+  if (!target) return { ok: false, error: "Ce responsable ne relève pas de votre paroisse." };
   if (target.googleLinked) return { ok: false, error: "Cette personne se connecte avec Google : l’accès de secours n’est pas nécessaire." };
 
   const code = generateRecoveryCode();

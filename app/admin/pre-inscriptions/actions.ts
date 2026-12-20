@@ -48,7 +48,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
   // A diocesan arbitration is an explicit human decision: either link the
   // existing identity, or record a false positive and create a new identity.
   if (request.status === "ARBITRATION" && request.kind === "NEW_MEMBER" && parsed.data.decision !== "REJECT") {
-    if (!permission.arbitration) return { error: "Seul le SUPER_ADMIN diocésain peut résoudre ce doublon." };
+    if (!permission.arbitration) return { error: "Seul l’administrateur diocésain peut résoudre ce doublon." };
     if (!["LINK_EXISTING", "CREATE_NEW", "REJECT"].includes(parsed.data.decision)) {
       return { error: "Choisissez explicitement : rattacher à une personne existante, confirmer un faux positif ou rejeter le dossier." };
     }
@@ -182,11 +182,11 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
 
   if (["LINK_EXISTING", "CREATE_NEW"].includes(parsed.data.decision)) return { error: "Cette décision est réservée aux dossiers de nouvelle adhésion en arbitrage diocésain." };
   if (parsed.data.decision === "PROPOSE") {
-    if (!permission.isChef || request.status === "ARBITRATION" || !["PENDING", "IN_REVIEW"].includes(request.status)) return { error: "Seul le chef du périmètre peut proposer un rattachement pour une demande en attente." };
+    if (!permission.isChef || request.status === "ARBITRATION" || !["PENDING", "IN_REVIEW"].includes(request.status)) return { error: "Seul le responsable d’une équipe de la paroisse peut proposer un rattachement, pour une demande en attente." };
     if (!parsed.data.sectionId) return { error: "Choisissez une section active de la paroisse pour soumettre la proposition." };
     const proposedSection = await prisma.section.findFirst({ where: { id: parsed.data.sectionId, paroisseId: request.requestedParishId, isActive: true }, select: { id: true } });
     if (!proposedSection) return { error: "La section proposée n’est pas active dans la paroisse demandée." };
-    if (!permission.chefSectionIds.includes(proposedSection.id)) return { error: "Un chef ne peut proposer un rattachement qu’à la section de son équipe." };
+    if (!permission.chefSectionIds.includes(proposedSection.id)) return { error: "Un responsable ne peut proposer un rattachement qu’à la section de son équipe." };
     if (parsed.data.teamId) {
       const proposedTeam = await prisma.team.findFirst({ where: { id: parsed.data.teamId, sectionId: proposedSection.id, isActive: true }, select: { id: true } });
       if (!proposedTeam) return { error: "L’équipe proposée ne dépend pas de la section sélectionnée." };
@@ -223,7 +223,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
     }
   } else if (!["PENDING", "IN_REVIEW", "ARBITRATION"].includes(request.status)) return { error: "Cette demande a déjà été traitée." };
 
-  if (permission.isChef) return { error: "Le chef peut soumettre une proposition, mais la validation finale appartient à l’administrateur de la paroisse ou du doyenné." };
+  if (permission.isChef) return { error: "Un responsable peut soumettre une proposition, mais la validation finale appartient à l’administrateur de la paroisse ou du doyenné." };
   if (request.status === "PENDING_PROPOSAL" && parsed.data.decision !== "APPROVE") return { error: "Décision de proposition invalide." };
 
   try {

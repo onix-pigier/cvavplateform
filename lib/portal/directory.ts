@@ -72,7 +72,8 @@ export function normalizeSearchText(value: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("fr-FR")
-    .replace(/[\s'’-]+/g, " ")
+    .replace(/œ/g, "oe")
+    .replace(/[\s'’–—-]+/g, " ")
     .trim();
 }
 

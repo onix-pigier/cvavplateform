@@ -54,7 +54,7 @@ export const freezeRosterSchema = z.object({
   reason: z.string().trim().min(5).max(500).optional(),
 }).superRefine((value, ctx) => {
   if (value.completeness === "PARTIAL" && !value.reason) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["reason"], message: "Un motif est obligatoire pour un roster partiel." });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["reason"], message: "Un motif est obligatoire pour une liste partielle." });
   }
 });
 
