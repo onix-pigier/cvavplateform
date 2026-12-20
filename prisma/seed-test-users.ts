@@ -36,13 +36,12 @@ async function main() {
   const paroisse = await prisma.paroisse.findFirstOrThrow({ where: { doyenne: { dioceseId: diocese.id } }, orderBy: { name: "asc" }, select: { id: true, doyenneId: true } });
   const doyenne = { id: paroisse.doyenneId };
   const section = await prisma.section.upsert({ where: { id: "test-only-section-cvav" }, update: { isActive: true }, create: { id: "test-only-section-cvav", name: " comptes de démonstration", paroisseId: paroisse.id } });
-  const team = await prisma.team.upsert({ where: { id: "test-only-team-cvav" }, update: { isActive: true }, create: { id: "test-only-team-cvav", name: " — équipe de démonstration", sectionId: section.id } });
+  await prisma.team.upsert({ where: { id: "test-only-team-cvav" }, update: { isActive: true }, create: { id: "test-only-team-cvav", name: " — équipe de démonstration", sectionId: section.id } });
   const scopeFor = (code: (typeof roleCodes)[number]) => {
     if (code === "SUPER_ADMIN" || code === "AUMONIER_DIOCESE") return { scopeType: "DIOCESE" as const, scopeId: diocese.id };
     if (code === "ADMIN_DOYENNE" || code === "AUMONIER_DOYENNE") return { scopeType: "DOYENNE" as const, scopeId: doyenne.id };
     if (code === "ADMIN_PAROISSE" || code === "AUMONIER_PAROISSE") return { scopeType: "PAROISSE" as const, scopeId: paroisse.id };
-    if (code === "CHEF") return { scopeType: "EQUIPE" as const, scopeId: team.id };
-    if (code === "PARRAIN_MARRAINE") return { scopeType: "SECTION" as const, scopeId: section.id };
+    if (code === "CHEF" || code === "PARRAIN_MARRAINE") return { scopeType: "SECTION" as const, scopeId: section.id };
     return { scopeType: "SELF" as const, scopeId: null };
   };
 

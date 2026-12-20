@@ -20,7 +20,7 @@ const people = [
   { key: "adminOtherParish", id: "10df92e7-99f7-457f-834a-59f971e05cbd", username: "test-admin-autre-paroisse", role: "ADMIN_PAROISSE", firstName: "Admin", lastName: "Autre paroisse", scopeType: "PAROISSE" as const, scopeId: null },
   { key: "adminOtherDeanery", id: "7e62c266-1d03-4e95-8bac-d80e30b49903", username: "test-admin-autre-doyenne", role: "ADMIN_DOYENNE", firstName: "Admin", lastName: "Autre doyenné", scopeType: "DOYENNE" as const, scopeId: null },
   { key: "admin", id: "ae68f4dd-379e-4fc0-9433-dcc318a8bce9", username: "test-admin-paroisse", role: "ADMIN_PAROISSE", firstName: "Admin", lastName: "Paroisse", scopeType: "PAROISSE" as const, scopeId: parishId },
-  { key: "chef", id: "8eb4c133-901d-49ce-8e43-7bde202baabf", username: "test-chef-equipe", role: "CHEF", firstName: "Chef", lastName: "Équipe", scopeType: "EQUIPE" as const, scopeId: teamId },
+  { key: "chef", id: "8eb4c133-901d-49ce-8e43-7bde202baabf", username: "test-chef-equipe", role: "CHEF", firstName: "Chef", lastName: "Équipe", scopeType: "SECTION" as const, scopeId: sectionId },
   { key: "militant", id: "5ddc0227-d633-45a4-9bc4-75a5b8a8ab5a", username: "test-militant", role: "MILITANT", firstName: "Militant", lastName: "Test", scopeType: "SELF" as const, scopeId: "5ddc0227-d633-45a4-9bc4-75a5b8a8ab5a" },
   { key: "accessTarget", id: "78504455-39c7-4eb7-b2ea-1eaded3cc065", username: "test-target-militant", role: "MILITANT", firstName: "Cible", lastName: "Contrôle accès", scopeType: "SELF" as const, scopeId: "78504455-39c7-4eb7-b2ea-1eaded3cc065" },
 ];

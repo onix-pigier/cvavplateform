@@ -37,6 +37,7 @@ export type CertificateRequestMinAggregateOutputType = {
   level2ValidatorId: string | null
   level3ValidatorId: string | null
   escalated: boolean | null
+  details: string | null
   decisionNote: string | null
   createdAt: Date | null
   closedAt: Date | null
@@ -54,6 +55,7 @@ export type CertificateRequestMaxAggregateOutputType = {
   level2ValidatorId: string | null
   level3ValidatorId: string | null
   escalated: boolean | null
+  details: string | null
   decisionNote: string | null
   createdAt: Date | null
   closedAt: Date | null
@@ -71,6 +73,7 @@ export type CertificateRequestCountAggregateOutputType = {
   level2ValidatorId: number
   level3ValidatorId: number
   escalated: number
+  details: number
   decisionNote: number
   createdAt: number
   closedAt: number
@@ -90,6 +93,7 @@ export type CertificateRequestMinAggregateInputType = {
   level2ValidatorId?: true
   level3ValidatorId?: true
   escalated?: true
+  details?: true
   decisionNote?: true
   createdAt?: true
   closedAt?: true
@@ -107,6 +111,7 @@ export type CertificateRequestMaxAggregateInputType = {
   level2ValidatorId?: true
   level3ValidatorId?: true
   escalated?: true
+  details?: true
   decisionNote?: true
   createdAt?: true
   closedAt?: true
@@ -124,6 +129,7 @@ export type CertificateRequestCountAggregateInputType = {
   level2ValidatorId?: true
   level3ValidatorId?: true
   escalated?: true
+  details?: true
   decisionNote?: true
   createdAt?: true
   closedAt?: true
@@ -214,6 +220,7 @@ export type CertificateRequestGroupByOutputType = {
   level2ValidatorId: string | null
   level3ValidatorId: string | null
   escalated: boolean
+  details: string | null
   decisionNote: string | null
   createdAt: Date
   closedAt: Date | null
@@ -252,6 +259,7 @@ export type CertificateRequestWhereInput = {
   level2ValidatorId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   level3ValidatorId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   escalated?: Prisma.BoolFilter<"CertificateRequest"> | boolean
+  details?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   decisionNote?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CertificateRequest"> | Date | string
   closedAt?: Prisma.DateTimeNullableFilter<"CertificateRequest"> | Date | string | null
@@ -279,6 +287,7 @@ export type CertificateRequestOrderByWithRelationInput = {
   level2ValidatorId?: Prisma.SortOrderInput | Prisma.SortOrder
   level3ValidatorId?: Prisma.SortOrderInput | Prisma.SortOrder
   escalated?: Prisma.SortOrder
+  details?: Prisma.SortOrderInput | Prisma.SortOrder
   decisionNote?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -309,6 +318,7 @@ export type CertificateRequestWhereUniqueInput = Prisma.AtLeast<{
   level2ValidatorId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   level3ValidatorId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   escalated?: Prisma.BoolFilter<"CertificateRequest"> | boolean
+  details?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   decisionNote?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CertificateRequest"> | Date | string
   closedAt?: Prisma.DateTimeNullableFilter<"CertificateRequest"> | Date | string | null
@@ -336,6 +346,7 @@ export type CertificateRequestOrderByWithAggregationInput = {
   level2ValidatorId?: Prisma.SortOrderInput | Prisma.SortOrder
   level3ValidatorId?: Prisma.SortOrderInput | Prisma.SortOrder
   escalated?: Prisma.SortOrder
+  details?: Prisma.SortOrderInput | Prisma.SortOrder
   decisionNote?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -359,6 +370,7 @@ export type CertificateRequestScalarWhereWithAggregatesInput = {
   level2ValidatorId?: Prisma.StringNullableWithAggregatesFilter<"CertificateRequest"> | string | null
   level3ValidatorId?: Prisma.StringNullableWithAggregatesFilter<"CertificateRequest"> | string | null
   escalated?: Prisma.BoolWithAggregatesFilter<"CertificateRequest"> | boolean
+  details?: Prisma.StringNullableWithAggregatesFilter<"CertificateRequest"> | string | null
   decisionNote?: Prisma.StringNullableWithAggregatesFilter<"CertificateRequest"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CertificateRequest"> | Date | string
   closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CertificateRequest"> | Date | string | null
@@ -369,6 +381,7 @@ export type CertificateRequestCreateInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   status?: $Enums.CertificateRequestStatus
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -396,6 +409,7 @@ export type CertificateRequestUncheckedCreateInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -409,6 +423,7 @@ export type CertificateRequestUpdateInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -436,6 +451,7 @@ export type CertificateRequestUncheckedUpdateInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -456,6 +472,7 @@ export type CertificateRequestCreateManyInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -466,6 +483,7 @@ export type CertificateRequestUpdateManyMutationInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -483,6 +501,7 @@ export type CertificateRequestUncheckedUpdateManyInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -515,6 +534,7 @@ export type CertificateRequestCountOrderByAggregateInput = {
   level2ValidatorId?: Prisma.SortOrder
   level3ValidatorId?: Prisma.SortOrder
   escalated?: Prisma.SortOrder
+  details?: Prisma.SortOrder
   decisionNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -532,6 +552,7 @@ export type CertificateRequestMaxOrderByAggregateInput = {
   level2ValidatorId?: Prisma.SortOrder
   level3ValidatorId?: Prisma.SortOrder
   escalated?: Prisma.SortOrder
+  details?: Prisma.SortOrder
   decisionNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -549,6 +570,7 @@ export type CertificateRequestMinOrderByAggregateInput = {
   level2ValidatorId?: Prisma.SortOrder
   level3ValidatorId?: Prisma.SortOrder
   escalated?: Prisma.SortOrder
+  details?: Prisma.SortOrder
   decisionNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -906,6 +928,7 @@ export type CertificateRequestCreateWithoutRequesterInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   status?: $Enums.CertificateRequestStatus
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -931,6 +954,7 @@ export type CertificateRequestUncheckedCreateWithoutRequesterInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -954,6 +978,7 @@ export type CertificateRequestCreateWithoutCreatedByInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   status?: $Enums.CertificateRequestStatus
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -979,6 +1004,7 @@ export type CertificateRequestUncheckedCreateWithoutCreatedByInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1002,6 +1028,7 @@ export type CertificateRequestCreateWithoutLevel1ValidatorInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   status?: $Enums.CertificateRequestStatus
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1027,6 +1054,7 @@ export type CertificateRequestUncheckedCreateWithoutLevel1ValidatorInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1050,6 +1078,7 @@ export type CertificateRequestCreateWithoutLevel2ValidatorInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   status?: $Enums.CertificateRequestStatus
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1075,6 +1104,7 @@ export type CertificateRequestUncheckedCreateWithoutLevel2ValidatorInput = {
   level1ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1098,6 +1128,7 @@ export type CertificateRequestCreateWithoutLevel3ValidatorInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   status?: $Enums.CertificateRequestStatus
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1123,6 +1154,7 @@ export type CertificateRequestUncheckedCreateWithoutLevel3ValidatorInput = {
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1172,6 +1204,7 @@ export type CertificateRequestScalarWhereInput = {
   level2ValidatorId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   level3ValidatorId?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   escalated?: Prisma.BoolFilter<"CertificateRequest"> | boolean
+  details?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   decisionNote?: Prisma.StringNullableFilter<"CertificateRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CertificateRequest"> | Date | string
   closedAt?: Prisma.DateTimeNullableFilter<"CertificateRequest"> | Date | string | null
@@ -1246,6 +1279,7 @@ export type CertificateRequestCreateWithoutAuthorizesActivityInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   status?: $Enums.CertificateRequestStatus
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1272,6 +1306,7 @@ export type CertificateRequestUncheckedCreateWithoutAuthorizesActivityInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1289,6 +1324,7 @@ export type CertificateRequestCreateWithoutActivityInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   status?: $Enums.CertificateRequestStatus
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1314,6 +1350,7 @@ export type CertificateRequestUncheckedCreateWithoutActivityInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1348,6 +1385,7 @@ export type CertificateRequestUpdateWithoutAuthorizesActivityInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1374,6 +1412,7 @@ export type CertificateRequestUncheckedUpdateWithoutAuthorizesActivityInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1402,6 +1441,7 @@ export type CertificateRequestCreateWithoutRequestTypeInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   status?: $Enums.CertificateRequestStatus
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1427,6 +1467,7 @@ export type CertificateRequestUncheckedCreateWithoutRequestTypeInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1466,6 +1507,7 @@ export type CertificateRequestCreateWithoutValidationStepsInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   status?: $Enums.CertificateRequestStatus
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1492,6 +1534,7 @@ export type CertificateRequestUncheckedCreateWithoutValidationStepsInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1520,6 +1563,7 @@ export type CertificateRequestUpdateWithoutValidationStepsInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1546,6 +1590,7 @@ export type CertificateRequestUncheckedUpdateWithoutValidationStepsInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1558,6 +1603,7 @@ export type CertificateRequestCreateWithoutCertificateInput = {
   requiredValidationLevel: $Enums.ValidationLevel
   status?: $Enums.CertificateRequestStatus
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1584,6 +1630,7 @@ export type CertificateRequestUncheckedCreateWithoutCertificateInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1612,6 +1659,7 @@ export type CertificateRequestUpdateWithoutCertificateInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1638,6 +1686,7 @@ export type CertificateRequestUncheckedUpdateWithoutCertificateInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1656,6 +1705,7 @@ export type CertificateRequestCreateManyRequesterInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1672,6 +1722,7 @@ export type CertificateRequestCreateManyCreatedByInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1688,6 +1739,7 @@ export type CertificateRequestCreateManyLevel1ValidatorInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1704,6 +1756,7 @@ export type CertificateRequestCreateManyLevel2ValidatorInput = {
   level1ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1720,6 +1773,7 @@ export type CertificateRequestCreateManyLevel3ValidatorInput = {
   level1ValidatorId?: string | null
   level2ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -1730,6 +1784,7 @@ export type CertificateRequestUpdateWithoutRequesterInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1755,6 +1810,7 @@ export type CertificateRequestUncheckedUpdateWithoutRequesterInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1774,6 +1830,7 @@ export type CertificateRequestUncheckedUpdateManyWithoutRequesterInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1784,6 +1841,7 @@ export type CertificateRequestUpdateWithoutCreatedByInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1809,6 +1867,7 @@ export type CertificateRequestUncheckedUpdateWithoutCreatedByInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1828,6 +1887,7 @@ export type CertificateRequestUncheckedUpdateManyWithoutCreatedByInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1838,6 +1898,7 @@ export type CertificateRequestUpdateWithoutLevel1ValidatorInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1863,6 +1924,7 @@ export type CertificateRequestUncheckedUpdateWithoutLevel1ValidatorInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1882,6 +1944,7 @@ export type CertificateRequestUncheckedUpdateManyWithoutLevel1ValidatorInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1892,6 +1955,7 @@ export type CertificateRequestUpdateWithoutLevel2ValidatorInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1917,6 +1981,7 @@ export type CertificateRequestUncheckedUpdateWithoutLevel2ValidatorInput = {
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1936,6 +2001,7 @@ export type CertificateRequestUncheckedUpdateManyWithoutLevel2ValidatorInput = {
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1946,6 +2012,7 @@ export type CertificateRequestUpdateWithoutLevel3ValidatorInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1971,6 +2038,7 @@ export type CertificateRequestUncheckedUpdateWithoutLevel3ValidatorInput = {
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1990,6 +2058,7 @@ export type CertificateRequestUncheckedUpdateManyWithoutLevel3ValidatorInput = {
   level1ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2006,6 +2075,7 @@ export type CertificateRequestCreateManyActivityInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -2016,6 +2086,7 @@ export type CertificateRequestUpdateWithoutActivityInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2041,6 +2112,7 @@ export type CertificateRequestUncheckedUpdateWithoutActivityInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2060,6 +2132,7 @@ export type CertificateRequestUncheckedUpdateManyWithoutActivityInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2076,6 +2149,7 @@ export type CertificateRequestCreateManyRequestTypeInput = {
   level2ValidatorId?: string | null
   level3ValidatorId?: string | null
   escalated?: boolean
+  details?: string | null
   decisionNote?: string | null
   createdAt?: Date | string
   closedAt?: Date | string | null
@@ -2086,6 +2160,7 @@ export type CertificateRequestUpdateWithoutRequestTypeInput = {
   requiredValidationLevel?: Prisma.EnumValidationLevelFieldUpdateOperationsInput | $Enums.ValidationLevel
   status?: Prisma.EnumCertificateRequestStatusFieldUpdateOperationsInput | $Enums.CertificateRequestStatus
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2111,6 +2186,7 @@ export type CertificateRequestUncheckedUpdateWithoutRequestTypeInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2130,6 +2206,7 @@ export type CertificateRequestUncheckedUpdateManyWithoutRequestTypeInput = {
   level2ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level3ValidatorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   escalated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  details?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2178,6 +2255,7 @@ export type CertificateRequestSelect<ExtArgs extends runtime.Types.Extensions.In
   level2ValidatorId?: boolean
   level3ValidatorId?: boolean
   escalated?: boolean
+  details?: boolean
   decisionNote?: boolean
   createdAt?: boolean
   closedAt?: boolean
@@ -2206,6 +2284,7 @@ export type CertificateRequestSelectCreateManyAndReturn<ExtArgs extends runtime.
   level2ValidatorId?: boolean
   level3ValidatorId?: boolean
   escalated?: boolean
+  details?: boolean
   decisionNote?: boolean
   createdAt?: boolean
   closedAt?: boolean
@@ -2230,6 +2309,7 @@ export type CertificateRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.
   level2ValidatorId?: boolean
   level3ValidatorId?: boolean
   escalated?: boolean
+  details?: boolean
   decisionNote?: boolean
   createdAt?: boolean
   closedAt?: boolean
@@ -2254,12 +2334,13 @@ export type CertificateRequestSelectScalar = {
   level2ValidatorId?: boolean
   level3ValidatorId?: boolean
   escalated?: boolean
+  details?: boolean
   decisionNote?: boolean
   createdAt?: boolean
   closedAt?: boolean
 }
 
-export type CertificateRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestTypeId" | "requiredValidationLevel" | "requesterId" | "createdById" | "activityId" | "status" | "level1ValidatorId" | "level2ValidatorId" | "level3ValidatorId" | "escalated" | "decisionNote" | "createdAt" | "closedAt", ExtArgs["result"]["certificateRequest"]>
+export type CertificateRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestTypeId" | "requiredValidationLevel" | "requesterId" | "createdById" | "activityId" | "status" | "level1ValidatorId" | "level2ValidatorId" | "level3ValidatorId" | "escalated" | "details" | "decisionNote" | "createdAt" | "closedAt", ExtArgs["result"]["certificateRequest"]>
 export type CertificateRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requestType?: boolean | Prisma.RequestTypeDefaultArgs<ExtArgs>
   requester?: boolean | Prisma.PersonDefaultArgs<ExtArgs>
@@ -2325,6 +2406,10 @@ export type $CertificateRequestPayload<ExtArgs extends runtime.Types.Extensions.
     level2ValidatorId: string | null
     level3ValidatorId: string | null
     escalated: boolean
+    /**
+     * Précisions de l'auteur (cérémonie : date souhaitée, lieu, personnes concernées).
+     */
+    details: string | null
     decisionNote: string | null
     createdAt: Date
     closedAt: Date | null
@@ -2772,6 +2857,7 @@ export interface CertificateRequestFieldRefs {
   readonly level2ValidatorId: Prisma.FieldRef<"CertificateRequest", 'String'>
   readonly level3ValidatorId: Prisma.FieldRef<"CertificateRequest", 'String'>
   readonly escalated: Prisma.FieldRef<"CertificateRequest", 'Boolean'>
+  readonly details: Prisma.FieldRef<"CertificateRequest", 'String'>
   readonly decisionNote: Prisma.FieldRef<"CertificateRequest", 'String'>
   readonly createdAt: Prisma.FieldRef<"CertificateRequest", 'DateTime'>
   readonly closedAt: Prisma.FieldRef<"CertificateRequest", 'DateTime'>

@@ -688,6 +688,7 @@ export const CertificateRequestScalarFieldEnum = {
   level2ValidatorId: 'level2ValidatorId',
   level3ValidatorId: 'level3ValidatorId',
   escalated: 'escalated',
+  details: 'details',
   decisionNote: 'decisionNote',
   createdAt: 'createdAt',
   closedAt: 'closedAt'
