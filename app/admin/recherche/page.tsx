@@ -26,8 +26,8 @@ export default async function AdminSearchPage({ searchParams }: { searchParams: 
   type Group = { title: string; hits: AdminSearchHit[]; href: (id: string) => Route; more?: { href: Route; label: string } };
   const allGroups: Group[] = [
     { title: "Membres", hits: results.people, href: (id) => adminHref(assignment, `/admin/personnes/${id}`), more: { href: adminHref(assignment, "/admin/personnes", { q: query }), label: "Voir dans la liste des membres" } },
-    { title: "Paroisses", hits: results.parishes, href: (id) => adminHref(assignment, `/admin/organisation#parish-${id}`, { ouvert: id }) },
-    { title: "Doyennés", hits: results.deaneries, href: (id) => adminHref(assignment, `/admin/organisation#doyenne-${id}`, { ouvert: id }) },
+    { title: "Paroisses", hits: results.parishes, href: (id) => adminHref(assignment, `/admin/organisation/paroisses/${id}`) },
+    { title: "Doyennés", hits: results.deaneries, href: (id) => adminHref(assignment, `/admin/organisation/doyennes/${id}`) },
     { title: "Activités", hits: results.activities, href: (id) => adminHref(assignment, `/admin/activites/${id}`) },
   ];
   const groups = allGroups.filter((group) => group.hits.length);

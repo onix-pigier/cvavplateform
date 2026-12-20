@@ -16,13 +16,13 @@ export const requestStatusToDecide: Partial<Record<string, "PENDING" | "SECTION_
 /** Même file que /admin/pre-inscriptions, qui réunit tous les rôles de la session. */
 function preRegistrationWhere(roles: RoleScope[]): Prisma.PreRegistrationWhereInput {
   if (isDiocesanArbiter(roles)) return { status: { in: ["PENDING", "IN_REVIEW", "PENDING_PROPOSAL", "ARBITRATION"] } };
-  const teamIds = roles.filter((role) => role.roleCode === "CHEF" && role.scopeType === "EQUIPE" && role.scopeId).map((role) => role.scopeId as string);
+  const sectionIds = roles.filter((role) => role.roleCode === "CHEF" && role.scopeType === "SECTION" && role.scopeId).map((role) => role.scopeId as string);
   return {
     status: { in: ["PENDING", "IN_REVIEW", "PENDING_PROPOSAL"] },
     requestedParish: { OR: [
       { id: { in: administeredParishIds(roles) } },
       { doyenneId: { in: administeredDeaneryIds(roles) } },
-      { sections: { some: { teams: { some: { id: { in: teamIds }, isActive: true } } } } },
+      { sections: { some: { id: { in: sectionIds }, isActive: true } } },
     ] },
   };
 }

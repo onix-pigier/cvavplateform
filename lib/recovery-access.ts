@@ -160,9 +160,9 @@ export async function verifyRecoveryLogin(username: string, rawCode: string, ip:
     return { ok: false, error: "invalid" };
   }
 
-  // Le chef doit encore être chef d'une équipe, et sans liaison Google.
+  // Il doit encore être responsable d'une section, et sans liaison Google.
   const [chefRole, google] = await Promise.all([
-    prisma.userRole.findFirst({ where: { accountId: access.accountId, role: { code: "CHEF" }, scopeType: "EQUIPE", startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] }, select: { id: true } }),
+    prisma.userRole.findFirst({ where: { accountId: access.accountId, role: { code: "CHEF" }, scopeType: "SECTION", startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] }, select: { id: true } }),
     prisma.authIdentity.findFirst({ where: { accountId: access.accountId }, select: { id: true } }),
   ]);
   if (!chefRole || google) {

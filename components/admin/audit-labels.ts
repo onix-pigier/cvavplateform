@@ -4,15 +4,16 @@ const actionGroups: Record<string, Record<string, string>> = {
     LOGIN_SUCCEEDED: "Connexion", LOGOUT: "Déconnexion", SESSION_REVOKED: "Connexion fermée", SESSIONS_REVOKED: "Toutes les connexions fermées",
     INITIAL_PASSWORD_CHANGED: "Premier mot de passe changé", REGENERATE_TEMPORARY_PASSWORD: "Nouveau mot de passe donné", UPDATE_ACCOUNT_ACCESS_REQUEST: "Demande de mot de passe suivie",
     INVITATION_CREATED: "Invitation Google créée", INVITATION_REVOKED: "Invitation Google annulée", GOOGLE_LINKED_BY_INVITATION: "Compte Google lié par invitation", GOOGLE_LINKED_BY_OWNER: "Compte Google lié par la personne",
+    CREATE_STAFF_ACCOUNT: "Compte de responsable créé", ASSIGN_STAFF_ROLE: "Rôle donné", REMOVE_STAFF_ROLE: "Rôle retiré",
     RECOVERY_ACCESS_ISSUED: "Code de secours délivré", RECOVERY_ACCESS_REVOKED: "Code de secours révoqué", RECOVERY_LOGIN_FAILED: "Échec de connexion avec un code de secours",
   },
   "Pré-inscriptions": {
-    SUBMIT: "Pré-inscription envoyée", APPROVE_AND_CREATE_ACCOUNT: "Pré-inscription approuvée, compte créé", REJECT: "Pré-inscription refusée", TRANSFER_APPROVE: "Transfert validé",
+    SUBMIT: "Pré-inscription envoyée", APPROVE_AND_CREATE_ACCOUNT: "Pré-inscription approuvée, compte créé", REJECT: "Pré-inscription refusée", TRANSFER_APPROVE: "Changement de paroisse validé",
     PROPOSE_PRE_REGISTRATION_MEMBERSHIP: "Section proposée", APPROVE_PRE_REGISTRATION_MEMBERSHIP_PROPOSAL: "Section proposée validée", REJECT_PRE_REGISTRATION_MEMBERSHIP_PROPOSAL: "Section proposée refusée",
     PRE_REGISTRATION_ARBITRATION_LINK_EXISTING: "Doublon confirmé", PRE_REGISTRATION_ARBITRATION_FALSE_POSITIVE: "Doublon écarté", PRE_REGISTRATION_ARBITRATION_REJECT: "Doublon possible, dossier refusé",
   },
   "Membres et fonctions": {
-    CREATE_PERSON_RECORD: "Membre ajouté", UPDATE_PERSON_CIVIL_IDENTITY: "Identité corrigée", UPDATE_OWN_CONTACT: "Coordonnées modifiées par la personne", CREATE_PERSON_MEMBERSHIP: "Section attribuée",
+    REGISTER_MEMBER: "Membre inscrit, compte créé", CREATE_PERSON_RECORD: "Membre ajouté", UPDATE_PERSON_CIVIL_IDENTITY: "Identité corrigée", UPDATE_OWN_CONTACT: "Coordonnées modifiées par la personne", CREATE_PERSON_MEMBERSHIP: "Section attribuée",
     CREATE_MANDATE: "Fonction attribuée", END_MANDATE: "Fonction terminée", RECORD_DIOCESAN_CHAPLAIN_NOMINATION: "Aumônier diocésain nommé", ASSIGN_TEAM_LEADERSHIP: "Responsable désigné", END_TEAM_LEADERSHIP: "Responsabilité terminée",
     PROPOSE_MILITANT_GRADE: "Grade proposé", APPROVE_MILITANT_GRADE: "Grade validé", APPROVE_MILITANT_GRADE_PROPOSAL: "Grade validé", REJECT_MILITANT_GRADE_PROPOSAL: "Grade refusé",
   },
@@ -22,8 +23,8 @@ const actionGroups: Record<string, Record<string, string>> = {
     REGISTER_ACTIVITY_PARTICIPANT: "Participant inscrit", REREGISTER_ACTIVITY_PARTICIPANT: "Participant réinscrit", CONFIRM_ACTIVITY_PARTICIPANT: "Participant confirmé", WITHDRAW_ACTIVITY_PARTICIPANT: "Participant retiré",
     FREEZE_ACTIVITY_ROSTER: "Liste des participants arrêtée", CLOSE_ACTIVITY_ATTENDANCE: "Appel clôturé",
   },
-  "Attestations": {
-    CREATE_CERTIFICATE_REQUEST: "Attestation demandée", APPROVE_CERTIFICATE_REQUEST_LEVEL: "Demande validée", REJECT_CERTIFICATE_REQUEST_LEVEL: "Demande refusée", OVERRIDE_APPROVE_CERTIFICATE_REQUEST_LEVEL: "Demande validée à la place du responsable absent",
+  "Attestations et cérémonies": {
+    CREATE_CERTIFICATE_REQUEST: "Demande envoyée", APPROVE_CERTIFICATE_REQUEST_LEVEL: "Demande validée", REJECT_CERTIFICATE_REQUEST_LEVEL: "Demande refusée", OVERRIDE_APPROVE_CERTIFICATE_REQUEST_LEVEL: "Demande validée à la place de la personne absente",
   },
   "Organisation": { CREATE_DEANERY: "Doyenné ajouté", UPDATE_DEANERY: "Doyenné corrigé", CREATE_PARISH: "Paroisse ajoutée", UPDATE_PARISH: "Paroisse corrigée" },
 };

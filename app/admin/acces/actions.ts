@@ -1,7 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/auth";
+import { headers } from "next/headers";
+import { getSession, type SessionPayload } from "@/lib/auth";
+import { getAdminContext, type AdminContext } from "@/lib/admin/context";
+import { createStaffAccount, removeStaffRole } from "@/lib/admin/staff";
+import { clientIp } from "@/lib/client-ip";
+import { errorCode, logger } from "@/lib/logger";
 import { createInvitation, inviterAssignment, revokeInvitation } from "@/lib/google-auth/invitations";
 import { issueRecoveryAccess, recoveryIssuerAssignment, revokeRecoveryAccessByIssuer } from "@/lib/recovery-access";
 
@@ -49,4 +54,29 @@ export async function revokeRecoveryAction(formData: FormData) {
   if (!assignment) return;
   await revokeRecoveryAccessByIssuer(session, assignment, String(formData.get("accountId") ?? ""));
   revalidatePath("/admin/acces");
+}
+
+export type StaffAccountState = { status: "idle" | "error" | "success"; message?: string; fieldErrors?: Record<string, string>; created?: { name: string; username: string; temporaryPassword?: string; invitationUrl?: string } };
+
+async function staffSubmit(formData: FormData, work: (session: SessionPayload, context: AdminContext, ipAddress: string | null) => Promise<StaffAccountState>): Promise<StaffAccountState> {
+  const session = await getSession();
+  if (!session) return { status: "error", message: "Votre session a expiré. Reconnectez-vous." };
+  try {
+    const context = await getAdminContext(session, String(formData.get("role") ?? "") || "-", String(formData.get("scopeId") ?? ""));
+    if (!context?.assignableRoles.length) return { status: "error", message: "Votre rôle ne permet pas de gérer les comptes." };
+    const state = await work(session, context, clientIp(await headers()));
+    if (state.status === "success") revalidatePath("/admin/acces");
+    return state;
+  } catch (error) {
+    logger.error("staff_account_failed", { code: errorCode(error) });
+    return { status: "error", message: "L’enregistrement n’a pas abouti. Réessayez." };
+  }
+}
+
+export async function createStaffAccountAction(_previous: StaffAccountState, formData: FormData): Promise<StaffAccountState> {
+  return staffSubmit(formData, (session, context, ipAddress) => createStaffAccount(session, context, Object.fromEntries(formData), ipAddress));
+}
+
+export async function removeStaffRoleAction(_previous: StaffAccountState, formData: FormData): Promise<StaffAccountState> {
+  return staffSubmit(formData, (session, context, ipAddress) => removeStaffRole(session, context, String(formData.get("userRoleId") ?? ""), ipAddress));
 }

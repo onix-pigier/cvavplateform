@@ -7,16 +7,14 @@ import { getPersonRecord } from "@/lib/admin/portal-data";
 import { getScopeName, scopeLabel } from "@/lib/admin/territory";
 import { prisma } from "@/lib/prisma";
 import { Disclosure, Fact, Notice, PageHeader, Panel } from "@/components/admin/AdminUi";
-import { deaneryLabel, formatDate, leadershipLabel, personStatusBadges } from "@/components/admin/format";
+import { deaneryLabel, formatDate, personStatusBadges } from "@/components/admin/format";
 import { PersonAvatar } from "@/components/admin/PersonAvatar";
-import { textLinkClass } from "@/components/portal/form-styles";
+import { secondaryButtonClass, textLinkClass } from "@/components/portal/form-styles";
 import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { CreateMembershipForm } from "@/components/registration/CreateMembershipForm";
 import { CreateMandateForm } from "@/components/registration/CreateMandateForm";
 import { EndMandateButton } from "@/components/registration/EndMandateButton";
-import { CreateTeamLeadershipForm } from "@/components/registration/CreateTeamLeadershipForm";
-import { EndTeamLeadershipButton } from "@/components/registration/EndTeamLeadershipButton";
 import { PersonCivilIdentityForm } from "@/components/registration/PersonCivilIdentityForm";
 import { GradeProposalForm } from "@/components/registration/GradeProposalForm";
 
@@ -43,11 +41,11 @@ export default async function PersonProfilePage({ params, searchParams }: { para
   const activeGrade = person.gradeHistory.find((grade) => !grade.endedAt);
   let gradeProposalOptions: { id: string; name: string }[] = [];
   let hasPendingGradeProposal = false;
-  if (context.assignment.roleCode === "CHEF" && context.assignment.scopeType === "EQUIPE" && context.assignment.scopeId) {
-    const currentTeamMembership = await prisma.membership.findFirst({ where: { personId: person.id, teamId: context.assignment.scopeId, isActive: true, endDate: null }, select: { id: true } });
-    if (currentTeamMembership) {
+  if (context.assignment.roleCode === "CHEF" && context.assignment.scopeType === "SECTION" && context.assignment.scopeId) {
+    const currentMembership = await prisma.membership.findFirst({ where: { personId: person.id, sectionId: context.assignment.scopeId, isActive: true, endDate: null }, select: { id: true } });
+    if (currentMembership) {
       const [grades, pendingProposal] = await Promise.all([
-        prisma.grade.findMany({ where: { isActive: true, category: "MILITANT", ...(activeGrade ? { order: { gt: activeGrade.grade.order } } : {}) }, orderBy: { order: "asc" }, select: { id: true, name: true } }),
+        prisma.grade.findMany({ where: { isActive: true, ...(activeGrade ? { order: { gt: activeGrade.grade.order } } : {}) }, orderBy: { order: "asc" }, select: { id: true, name: true } }),
         prisma.gradeProposal.findFirst({ where: { personId: person.id, status: "PENDING" }, select: { id: true } }),
       ]);
       gradeProposalOptions = grades;
@@ -56,29 +54,16 @@ export default async function PersonProfilePage({ params, searchParams }: { para
   }
   const activeQualifications = person.chefQualifications.filter((qualification) => !qualification.endedAt);
   let membershipSections: { id: string; name: string; teams: { id: string; name: string }[] }[] = [];
-  let fixedTeam: { id: string; name: string } | undefined;
   let mandateScopes: { type: "DIOCESE" | "DOYENNE" | "PAROISSE" | "SECTION" | "EQUIPE"; id: string; name: string; path: string }[] = [];
   let mandateFonctions: { code: string; label: string }[] = [];
-  let leadershipTeams: { id: string; name: string; sectionName: string }[] = [];
   const mandateRole = ["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"].includes(context.assignment.roleCode)
     ? context.assignment.roleCode as "SUPER_ADMIN" | "ADMIN_DOYENNE" | "ADMIN_PAROISSE"
     : null;
   if (context.canManageMembership && person.status === "ACTIVE" && person.activeMembershipCount === 0) {
-    if (context.assignment.roleCode === "ADMIN_PAROISSE" && context.assignment.scopeType === "PAROISSE" && context.assignment.scopeId) {
-      membershipSections = await prisma.section.findMany({
-        where: { paroisseId: context.assignment.scopeId, isActive: true, paroisse: { isActive: true, doyenne: { isActive: true } } },
-        orderBy: { name: "asc" }, select: { id: true, name: true, teams: { where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } } },
-      });
-    } else if (context.assignment.roleCode === "CHEF" && context.assignment.scopeType === "EQUIPE" && context.assignment.scopeId) {
-      const team = await prisma.team.findFirst({
-        where: { id: context.assignment.scopeId, isActive: true, section: { isActive: true, paroisse: { isActive: true, doyenne: { isActive: true } } } },
-        select: { id: true, name: true, section: { select: { id: true, name: true } } },
-      });
-      if (team) {
-        fixedTeam = { id: team.id, name: team.name };
-        membershipSections = [{ ...team.section, teams: [{ id: team.id, name: team.name }] }];
-      }
-    }
+    membershipSections = await prisma.section.findMany({
+      where: { paroisseId: context.assignment.scopeId ?? "", isActive: true, paroisse: { isActive: true, doyenne: { isActive: true } } },
+      orderBy: { name: "asc" }, select: { id: true, name: true, teams: { where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } } },
+    });
   }
   if (context.canCreateMandate && mandateRole) {
     mandateFonctions = await prisma.fonction.findMany({
@@ -113,13 +98,6 @@ export default async function PersonProfilePage({ params, searchParams }: { para
       }
     }
   }
-  if (context.canManageTeamLeadership && context.assignment.scopeType === "PAROISSE" && context.assignment.scopeId) {
-    leadershipTeams = (await prisma.team.findMany({
-      where: { isActive: true, section: { isActive: true, paroisseId: context.assignment.scopeId, paroisse: { isActive: true, doyenne: { isActive: true } } } },
-      orderBy: [{ section: { name: "asc" } }, { name: "asc" }], select: { id: true, name: true, section: { select: { name: true } } },
-    })).map((team) => ({ id: team.id, name: team.name, sectionName: team.section.name }));
-  }
-
   // Les lieux des fonctions et des rôles, en clair : « Section Saint-Jean », pas « Section ».
   const placeKey = (scopeType: string, scopeId: string | null) => `${scopeType}:${scopeId ?? ""}`;
   const placesToName = new Map<string, { scopeType: string; scopeId: string | null }>([
@@ -139,7 +117,7 @@ export default async function PersonProfilePage({ params, searchParams }: { para
     const canEnd = context.canEndMandate && mandateRole !== null && (mandateRole !== "ADMIN_DOYENNE" || (mandate.scopeType === "DOYENNE" && mandate.scopeId === assignment.scopeId));
     return { ...mandate, current, scheduled, canEnd };
   });
-  const currentFunctions = [...mandates.filter((mandate) => mandate.current).map((mandate) => mandate.fonction.label), ...person.teamLeaderships.filter((leadership) => !leadership.endedAt).map((leadership) => `${leadershipLabel(leadership.role)}, ${leadership.team.name}`)];
+  const currentFunctions = mandates.filter((mandate) => mandate.current).map((mandate) => mandate.fonction.label);
   const account = !person.account ? "Aucun compte" : person.account.status === "ACTIVE" ? "Compte actif" : person.account.status === "SUSPENDED" ? "Compte suspendu" : "Compte bloqué";
   const status = personStatusBadges[person.status];
   const canAddMembership = context.canManageMembership && person.status === "ACTIVE" && person.activeMembershipCount === 0;
@@ -172,12 +150,12 @@ export default async function PersonProfilePage({ params, searchParams }: { para
                 <p className="text-[15px] leading-6">Année {membership.pastoralYear}, depuis le {formatDate(membership.startDate)}{membership.endDate ? ` jusqu’au ${formatDate(membership.endDate)}` : ""}</p>
               </li>
             ))}</ol> : <p className="text-[15px] leading-6">{name} n’est rattaché à aucune paroisse {context.assignment.scopeType === "DIOCESE" ? "" : "que vous gérez"}.</p>}
-            {canAddMembership && (membershipSections.length > 0 || ["ADMIN_PAROISSE", "CHEF"].includes(assignment.roleCode)) && <div className="mt-5"><Disclosure label={fixedTeam ? "Ajouter à mon équipe" : "Choisir une section et une équipe"}><CreateMembershipForm personId={person.id} role={assignment.roleCode as "ADMIN_PAROISSE" | "CHEF"} scopeId={assignment.scopeId ?? ""} sections={membershipSections} fixedTeamId={fixedTeam?.id} fixedTeamName={fixedTeam?.name} returnHref={profileHref} /></Disclosure></div>}
-            {context.canManageMembership && person.status === "ACTIVE" && person.activeMembershipCount > 0 && <p className="mt-5 text-[15px] leading-6">Pour changer de paroisse, la personne envoie une demande de transfert depuis la page <Link href="/pre-inscription" className={textLinkClass}>pré-inscription</Link> ; vous la validez ensuite.</p>}
+            {canAddMembership && <div className="mt-5"><Disclosure label="Choisir une section et une équipe"><CreateMembershipForm personId={person.id} role={assignment.roleCode} scopeId={assignment.scopeId ?? ""} sections={membershipSections} returnHref={profileHref} /></Disclosure></div>}
+            {context.canManageMembership && person.status === "ACTIVE" && person.activeMembershipCount > 0 && <p className="mt-5 text-[15px] leading-6">Pour changer de paroisse, la personne envoie une demande de changement de paroisse depuis la page <Link href="/pre-inscription" className={textLinkClass}>pré-inscription</Link>. La paroisse de destination décide.</p>}
           </Panel>
 
           <Panel id="fonctions" title="Fonctions" shape="b">
-            {mandates.length || person.teamLeaderships.length ? <ul className={listClass}>
+            {mandates.length ? <ul className={listClass}>
               {mandates.map((mandate) => (
                 <li key={mandate.id} className="py-4 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-[17px] font-bold text-marine-950">{mandate.fonction.label}</h3><StatusBadge tone={mandate.current ? "positive" : mandate.scheduled ? "info" : "neutral"}>{mandate.current ? "En cours" : mandate.scheduled ? "À venir" : "Terminée"}</StatusBadge></div>
@@ -187,19 +165,8 @@ export default async function PersonProfilePage({ params, searchParams }: { para
                   {mandate.canEnd && mandate.current && mandateRole && <EndMandateButton mandateId={mandate.id} personId={person.id} role={mandateRole} actorScopeId={assignment.scopeId} />}
                 </li>
               ))}
-              {person.teamLeaderships.map((leadership) => (
-                <li key={leadership.id} className="py-4 first:pt-0 last:pb-0">
-                  <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-[17px] font-bold text-marine-950">{leadershipLabel(leadership.role)}</h3><StatusBadge tone={leadership.endedAt ? "neutral" : "positive"}>{leadership.endedAt ? "Terminée" : "En cours"}</StatusBadge></div>
-                  <p className="mt-0.5 text-[15px] leading-6">{leadership.team.name} · {leadership.team.section.name}</p>
-                  <p className="text-[15px] leading-6">Année {leadership.pastoralYear}{leadership.endedAt ? `, terminée le ${formatDate(leadership.endedAt)}` : ""}</p>
-                  {context.canManageTeamLeadership && !leadership.endedAt && <EndTeamLeadershipButton leadershipId={leadership.id} personId={person.id} actorScopeId={assignment.scopeId!} />}
-                </li>
-              ))}
             </ul> : <p className="text-[15px] leading-6">Aucune fonction enregistrée.</p>}
-            {person.status === "ACTIVE" && <div className="mt-5 grid gap-3">
-              {context.canManageTeamLeadership && assignment.scopeId && <Disclosure label="Désigner un responsable"><CreateTeamLeadershipForm personId={person.id} personName={name} actorScopeId={assignment.scopeId} teams={leadershipTeams} returnHref={profileHref} /></Disclosure>}
-              {context.canCreateMandate && mandateRole && <Disclosure label="Donner une fonction"><CreateMandateForm personId={person.id} role={mandateRole} actorScopeId={assignment.scopeId} scopes={mandateScopes} fonctions={mandateFonctions} returnHref={profileHref} today={now.toISOString().slice(0, 10)} /></Disclosure>}
-            </div>}
+            {person.status === "ACTIVE" && context.canCreateMandate && mandateRole && <div className="mt-5"><Disclosure label="Donner une fonction"><CreateMandateForm personId={person.id} role={mandateRole} actorScopeId={assignment.scopeId} scopes={mandateScopes} fonctions={mandateFonctions} returnHref={profileHref} today={now.toISOString().slice(0, 10)} /></Disclosure></div>}
           </Panel>
 
           <Panel id="grades" title="Grade et formation" shape="c">
@@ -208,7 +175,7 @@ export default async function PersonProfilePage({ params, searchParams }: { para
               <Fact label="Formation de responsable">{activeQualifications.length ? activeQualifications.map((qualification) => <span key={`${qualification.code}-${qualification.obtainedAt.toISOString()}`} className="block">{qualification.code}<span className="block font-normal">Obtenue le {formatDate(qualification.obtainedAt)}</span></span>) : "Aucune"}</Fact>
               {finishedGrades.length > 0 && <Fact label="Grades précédents" className="sm:col-span-2">{finishedGrades.map((grade, index) => <span key={`${grade.grade.name}-${index}`} className="block font-normal">{grade.grade.name}, du {formatDate(grade.obtainedAt)} au {formatDate(grade.endedAt!)}</span>)}</Fact>}
             </dl>
-            {assignment.roleCode === "CHEF" && (hasPendingGradeProposal ? <Notice className="mt-5">Votre proposition de grade attend la décision de la paroisse.</Notice> : gradeProposalOptions.length > 0 ? <div className="mt-5"><Disclosure label="Proposer un grade"><GradeProposalForm personId={person.id} teamId={assignment.scopeId!} grades={gradeProposalOptions} /></Disclosure></div> : null)}
+            {assignment.roleCode === "CHEF" && (hasPendingGradeProposal ? <Notice className="mt-5">Votre proposition de grade attend la décision de la paroisse.</Notice> : gradeProposalOptions.length > 0 ? <div className="mt-5"><Disclosure label="Proposer un grade"><GradeProposalForm personId={person.id} scopeId={assignment.scopeId!} grades={gradeProposalOptions} /></Disclosure></div> : null)}
           </Panel>
         </div>
 
@@ -229,6 +196,7 @@ export default async function PersonProfilePage({ params, searchParams }: { para
             <p className="text-[17px] font-bold text-marine-950">{account}</p>
             {activeRoles.length ? <ul className="mt-2 grid gap-2">{activeRoles.map((role) => <li key={`${role.role.code}-${role.scopeType}-${role.scopeId ?? ""}`} className="text-[15px] leading-6"><strong className="text-marine-950">{roleLabels[role.role.code] ?? "Autre rôle"}</strong>, {placeName(role.scopeType, role.scopeId)}<span className="block">Depuis le {formatDate(role.startDate)}</span></li>)}</ul>
               : <p className="mt-1 text-[15px] leading-6">{person.account ? "Aucun rôle en cours dans les lieux que vous gérez." : "Cette personne ne peut pas se connecter. Elle reste membre du mouvement."}</p>}
+            {context.assignableRoles.length > 0 && person.status === "ACTIVE" && person.id !== session.personId && <Link href={adminHref(assignment, "/admin/acces/nouveau", { personId: person.id })} className={`mt-4 ${secondaryButtonClass}`}>Donner un rôle de responsable</Link>}
           </Panel>
 
           <p className="text-[14px] leading-6">Fiche créée le {formatDate(person.createdAt)}{person.registryEntries.length ? ` dans ${person.registryEntries.map((entry) => placeName(entry.scopeType, entry.scopeId)).join(", ")}` : ""}.</p>

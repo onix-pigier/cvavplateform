@@ -42,9 +42,6 @@ export const personStatusBadges: Record<"ACTIVE" | "SUSPENDED" | "ARCHIVED", Bad
   ARCHIVED: { label: "Archivé", tone: "neutral" },
 };
 
-/** Responsabilité dans une équipe (LEADER ou ASSISTANT). */
-export const leadershipLabel = (role: string) => role === "LEADER" ? "Responsable" : "Assistant";
-
 /** Bouton d'une activité à venir : l'appel n'est proposé que si elle est autorisée. */
 export function callAction(activity: { authorized: boolean; status: string; startDate: Date }) {
   const now = activity.authorized && (activity.status === "ONGOING" || isToday(activity.startDate));

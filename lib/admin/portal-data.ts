@@ -6,6 +6,7 @@ import { AccountStatus, ScopeType } from "@/lib/generated/prisma/enums";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import type { PeriodFilter } from "@/lib/admin/period";
 import { scopedDeaneryWhere } from "@/lib/admin/territory";
+import { CEREMONY_REQUEST_CODE, individualRequestTypeWhere } from "@/modules/requests/schema";
 export { parsePeriod } from "@/lib/admin/period";
 export type { PeriodFilter } from "@/lib/admin/period";
 
@@ -37,53 +38,14 @@ export async function assertAdminRead(scope: AdminScope, resourceCode: string) {
   return result.allowed;
 }
 
-export async function getMilitantRegistry(scope: AdminScope, options: {
-  query?: string;
-  status?: string;
-  grade?: string;
-  page?: number;
-  pageSize?: number;
-}) {
-  if (!(await assertAdminRead(scope, "UTILISATEUR"))) return null;
-  const page = Math.max(1, options.page ?? 1);
-  const pageSize = Math.min(50, Math.max(1, options.pageSize ?? 20));
-  const query = options.query?.trim().slice(0, 80);
-  const where = {
-    memberships: { some: membershipScopeWhere(scope) },
-    ...(options.status && ["ACTIVE", "SUSPENDED", "ARCHIVED"].includes(options.status) ? { status: options.status as "ACTIVE" | "SUSPENDED" | "ARCHIVED" } : {}),
-    ...(options.grade ? { gradeHistory: { some: { endedAt: null, grade: { code: options.grade } } } } : {}),
-    ...(query ? { OR: [{ firstName: { contains: query, mode: "insensitive" as const } }, { lastName: { contains: query, mode: "insensitive" as const } }] } : {}),
-  };
-  const [people, total, grades] = await Promise.all([
-    prisma.person.findMany({
-      where,
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      select: {
-        id: true, firstName: true, lastName: true, status: true,
-        memberships: {
-          where: membershipScopeWhere(scope), take: 1, orderBy: { startDate: "desc" },
-          select: {
-            pastoralYear: true,
-            paroisse: { select: { id: true, name: true, doyenne: { select: { name: true } } } },
-            section: { select: { name: true } }, team: { select: { name: true } },
-          },
-        },
-        gradeHistory: { where: { endedAt: null }, take: 1, orderBy: { obtainedAt: "desc" }, select: { grade: { select: { name: true } } } },
-      },
-    }),
-    prisma.person.count({ where }),
-    prisma.grade.findMany({ where: { isActive: true, category: "MILITANT" }, orderBy: { order: "asc" }, select: { code: true, name: true } }),
-  ]);
-  return { people, total, grades, page, pageSize, pageCount: Math.ceil(total / pageSize) };
-}
-
 type PersonRegistryFilters = {
   query?: string;
   membership?: string;
   fonction?: string;
-  grade?: string;
+  /** Code du grade en cours, ou "SANS". */
+  branch?: string;
+  deaneryId?: string;
+  parishId?: string;
   qualification?: string;
   access?: string;
   status?: string;
@@ -103,25 +65,22 @@ export async function getPersonRegistry(scope: AdminScope, options: PersonRegist
   const query = options.query?.trim().slice(0, 80);
   const qualificationCodes = ["AA", "AC", "AP", "APHG"] as const;
   const now = new Date();
-  const currentPastoralYear = `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`;
   const inScopeMembership = membershipScopeWhere(scope);
   const inScopeMandate = { status: "ACTIVE" as const, startDate: { lte: now }, AND: [{ OR: targets }, { OR: [{ endDate: null }, { endDate: { gte: now } }] }] };
-  const inScopeLeadership = { teamId: { in: targets.filter((target) => target.scopeType === "EQUIPE").map((target) => target.scopeId) }, pastoralYear: currentPastoralYear, endedAt: null };
   const inScopeUserRole = {
     endDate: null,
     startDate: { lte: now },
     OR: [...targets, ...(scopeType === "DIOCESE" ? [{ scopeType: ScopeType.DIOCESE, scopeId: null }] : [])],
   };
-  const hasFunction = { OR: [
-    { mandatesHeld: { some: inScopeMandate } },
-    ...(inScopeLeadership.teamId.in.length ? [{ teamLeaderships: { some: inScopeLeadership } }] : []),
-  ] };
   const andFilters: Record<string, unknown>[] = [];
-  if (options.fonction === "NONE") andFilters.push({ NOT: hasFunction });
-  else if (options.fonction) andFilters.push({ OR: [
-    { mandatesHeld: { some: { ...inScopeMandate, fonction: { code: options.fonction } } } },
-    ...(options.fonction === "CHEF_EQUIPE" && inScopeLeadership.teamId.in.length ? [{ teamLeaderships: { some: inScopeLeadership } }] : []),
-  ] });
+  if (options.fonction === "NONE") andFilters.push({ mandatesHeld: { none: inScopeMandate } });
+  else if (options.fonction) andFilters.push({ mandatesHeld: { some: { ...inScopeMandate, fonction: { code: options.fonction } } } });
+  // Lieu choisi, toujours croisé avec le périmètre : un lieu d'ailleurs donne une liste vide.
+  if (options.parishId || options.deaneryId) andFilters.push({ memberships: { some: { AND: [inScopeMembership, { paroisse: {
+    ...(options.parishId ? { id: options.parishId } : {}),
+    ...(options.deaneryId ? { doyenneId: options.deaneryId } : {}),
+  } }] } } });
+  if (options.branch) andFilters.push({ gradeHistory: options.branch === "SANS" ? { none: { endedAt: null } } : { some: { endedAt: null, grade: { code: options.branch } } } });
   // Mot par mot : « Awa Kouassi » et « Kouassi Awa » désignent la même personne.
   for (const word of query?.split(/\s+/).filter(Boolean) ?? []) andFilters.push({ OR: [
     { firstName: { contains: word, mode: "insensitive" as const } },
@@ -134,13 +93,11 @@ export async function getPersonRegistry(scope: AdminScope, options: PersonRegist
       { registryEntries: { some: { OR: targets } } },
       { memberships: { some: inScopeMembership } },
       { mandatesHeld: { some: inScopeMandate } },
-      ...(inScopeLeadership.teamId.in.length ? [{ teamLeaderships: { some: inScopeLeadership } }] : []),
       { account: { is: { userRoles: { some: inScopeUserRole } } } },
     ],
     ...(options.membership === "ACTIVE" ? { memberships: { some: inScopeMembership } } : {}),
     ...(options.membership === "NONE" ? { memberships: { none: inScopeMembership } } : {}),
     ...(andFilters.length ? { AND: andFilters } : {}),
-    ...(options.grade ? { gradeHistory: { some: { endedAt: null, grade: { code: options.grade } } } } : {}),
     ...(options.qualification === "NONE" ? { chefQualifications: { none: { endedAt: null } } } : options.qualification && qualificationCodes.includes(options.qualification as typeof qualificationCodes[number]) ? { chefQualifications: { some: { endedAt: null, code: options.qualification as typeof qualificationCodes[number] } } } : {}),
     ...(options.status && ["ACTIVE", "SUSPENDED", "ARCHIVED"].includes(options.status) ? { status: options.status as "ACTIVE" | "SUSPENDED" | "ARCHIVED" } : {}),
     ...(options.access === "NONE" ? { account: { is: null } } : {}),
@@ -155,7 +112,6 @@ export async function getPersonRegistry(scope: AdminScope, options: PersonRegist
         memberships: { where: inScopeMembership, take: 1, orderBy: { startDate: "desc" }, select: { paroisse: { select: { name: true } }, section: { select: { name: true } }, team: { select: { name: true } } } },
         registryEntries: { where: { OR: targets }, select: { scopeType: true, scopeId: true }, take: 1 },
         mandatesHeld: { where: inScopeMandate, orderBy: { startDate: "desc" }, take: 2, select: { fonction: { select: { code: true, label: true } }, scopeType: true, startDate: true, endDate: true } },
-        teamLeaderships: { where: inScopeLeadership, take: 2, select: { id: true, role: true, team: { select: { name: true } }, pastoralYear: true, endedAt: true } },
         gradeHistory: { where: { endedAt: null }, take: 1, orderBy: { obtainedAt: "desc" }, select: { grade: { select: { code: true, name: true } } } },
         chefQualifications: { where: { endedAt: null }, take: 1, orderBy: { obtainedAt: "desc" }, select: { code: true } },
         account: { select: { status: true, userRoles: { where: inScopeUserRole, select: { role: { select: { code: true } }, scopeType: true, scopeId: true } } } },
@@ -175,7 +131,6 @@ export async function getPersonRecord(scope: AdminScope, personId: string) {
   const targets = await getPersonScopeTargets(scope);
   if (!targets.length) return null;
   const now = new Date();
-  const leadershipTeamIds = targets.filter((item) => item.scopeType === ScopeType.EQUIPE).map((item) => item.scopeId);
   const diocesanRoleScope = scope.assignment.scopeType === "DIOCESE"
     ? [{ scopeType: ScopeType.DIOCESE, scopeId: null }]
     : [];
@@ -191,7 +146,6 @@ export async function getPersonRecord(scope: AdminScope, personId: string) {
         { registryEntries: { some: { OR: targets } } },
         { memberships: { some: scopedMembership } },
         { mandatesHeld: { some: { OR: targets } } },
-        ...(leadershipTeamIds.length ? [{ teamLeaderships: { some: { teamId: { in: leadershipTeamIds } } } }] : []),
         { account: { is: { userRoles: { some: { OR: [...targets, ...diocesanRoleScope] } } } } },
       ],
     },
@@ -211,11 +165,6 @@ export async function getPersonRecord(scope: AdminScope, personId: string) {
         select: { id: true, startDate: true, endDate: true, status: true, scopeType: true, scopeId: true, appointmentReference: true, validatedAt: true,
           fonction: { select: { label: true } }, governanceBody: { select: { name: true } } },
       },
-      teamLeaderships: {
-        where: { teamId: { in: leadershipTeamIds.length ? leadershipTeamIds : ["__no_access__"] } },
-        orderBy: { pastoralYear: "desc" }, take: 20,
-        select: { id: true, role: true, pastoralYear: true, endedAt: true, team: { select: { name: true, section: { select: { name: true } } } } },
-      },
       gradeHistory: { orderBy: { obtainedAt: "desc" }, take: 20, select: { obtainedAt: true, endedAt: true, grade: { select: { id: true, name: true, order: true, category: true } } } },
       chefQualifications: { orderBy: { obtainedAt: "desc" }, take: 20, select: { code: true, obtainedAt: true, endedAt: true } },
       account: { select: { status: true, userRoles: {
@@ -230,7 +179,7 @@ export async function getPersonRecord(scope: AdminScope, personId: string) {
   return { ...person, activeMembershipCount };
 }
 
-async function getPersonScopeTargets(scope: AdminScope) {
+export async function getPersonScopeTargets(scope: AdminScope) {
   const { scopeType, scopeId } = scope.assignment;
   if (!scopeId) return [];
   const targets: { scopeType: ScopeType; scopeId: string }[] = [];
@@ -254,24 +203,6 @@ async function getPersonScopeTargets(scope: AdminScope) {
     add("EQUIPE", teams.map(({ id }) => id));
   }
   return [...new Map(targets.map((target) => [`${target.scopeType}:${target.scopeId}`, target])).values()];
-}
-
-export async function getMilitantProfile(scope: AdminScope, personId: string) {
-  if (!(await assertAdminRead(scope, "UTILISATEUR"))) return null;
-  return prisma.person.findFirst({
-    where: { id: personId, memberships: { some: membershipScopeWhere(scope) } },
-    select: {
-      id: true, firstName: true, lastName: true, status: true, createdAt: true,
-      memberships: {
-        where: membershipScopeWhere(scope), orderBy: { startDate: "desc" },
-        select: { pastoralYear: true, startDate: true, endDate: true, isActive: true,
-          paroisse: { select: { name: true, doyenne: { select: { name: true } } } },
-          section: { select: { name: true } }, team: { select: { name: true } } },
-      },
-      gradeHistory: { orderBy: { obtainedAt: "desc" }, take: 20, select: { obtainedAt: true, endedAt: true, grade: { select: { name: true } } } },
-      chefQualifications: { orderBy: { obtainedAt: "desc" }, take: 20, select: { code: true, obtainedAt: true, endedAt: true } },
-    },
-  });
 }
 
 export async function getDashboardAnalytics(scope: AdminScope, period: PeriodFilter) {
@@ -309,7 +240,7 @@ async function getTerritoryBreakdown(scope: AdminScope, membershipWhere: ReturnT
   if (!scope.parishIds.length) return [];
   const [parishes, counts] = await Promise.all([
     prisma.paroisse.findMany({ where: { id: { in: scope.parishIds }, isActive: true }, select: { id: true, doyenne: { select: { id: true, name: true } } }, orderBy: { name: "asc" } }),
-    prisma.membership.groupBy({ by: ["paroisseId"], where: membershipWhere, _count: { _all: true } }),
+    prisma.membership.groupBy({ by: ["paroisseId"], where: { ...membershipWhere, person: { status: "ACTIVE" } }, _count: { _all: true } }),
   ]);
   const countByParish = new Map(counts.map((item) => [item.paroisseId, item._count._all]));
   const byDeanery = new Map<string, { id: string; name: string; members: number; parishes: number }>();
@@ -461,6 +392,12 @@ function buildMonthlySeries(period: PeriodFilter, memberships: { startDate: Date
 
 function monthKey(date: Date) { return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`; }
 
+/** Demandes hors activité : celles des activités naissent avec l'activité et gardent leur circuit. */
+export async function getRequestTypes() {
+  const types = await prisma.requestType.findMany({ where: individualRequestTypeWhere, orderBy: { name: "asc" }, select: { id: true, code: true, name: true } });
+  return types.map(({ id, code, name }) => ({ id, name, needsDetails: code === CEREMONY_REQUEST_CODE }));
+}
+
 export async function getCertificateQueue(scope: AdminScope, options: { status?: string; page?: number; pageSize?: number }) {
   if (!(await assertAdminRead(scope, "DEMANDE"))) return null;
   const page = Math.max(1, options.page ?? 1);
@@ -471,7 +408,7 @@ export async function getCertificateQueue(scope: AdminScope, options: { status?:
   };
   const [items, total] = await Promise.all([
     prisma.certificateRequest.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize,
-      select: { id: true, status: true, requiredValidationLevel: true, createdAt: true, closedAt: true, escalated: true, requestType: { select: { name: true, generatesCertificate: true } }, activity: { select: { id: true, name: true, scopeType: true, scopeId: true } }, requester: { select: { firstName: true, lastName: true, memberships: { where: membershipScopeWhere(scope), take: 1, select: { paroisse: { select: { name: true } } } } } } } }),
+      select: { id: true, status: true, requiredValidationLevel: true, createdAt: true, closedAt: true, escalated: true, details: true, decisionNote: true, createdBy: { select: { id: true, firstName: true, lastName: true } }, certificate: { select: { id: true } }, requestType: { select: { name: true, generatesCertificate: true } }, activity: { select: { id: true, name: true, scopeType: true, scopeId: true } }, requester: { select: { firstName: true, lastName: true, memberships: { where: membershipScopeWhere(scope), take: 1, select: { paroisse: { select: { name: true } } } } } } } }),
     prisma.certificateRequest.count({ where }),
   ]);
   return { items, total, page, pageSize, pageCount: Math.ceil(total / pageSize) };

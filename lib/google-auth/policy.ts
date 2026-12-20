@@ -16,9 +16,9 @@ export const STAFF_ROLES = new Set([
   "AUMONIER_PAROISSE",
 ]);
 
-/** Qui peut inviter qui (cadrage, « Qui nomme qui »). Jamais soi-même, jamais un niveau égal ou supérieur. */
+/** Qui peut nommer et inviter qui (cadrage, « Qui nomme qui »). Jamais soi-même, jamais un niveau égal ou supérieur. */
 export const INVITABLE_ROLES: Record<string, readonly string[]> = {
-  SUPER_ADMIN: ["ADMIN_DOYENNE", "AUMONIER_DIOCESE", "AUMONIER_DOYENNE"],
+  SUPER_ADMIN: ["ADMIN_DOYENNE", "ADMIN_PAROISSE", "CHEF", "AUMONIER_DIOCESE", "AUMONIER_DOYENNE", "AUMONIER_PAROISSE"],
   ADMIN_DOYENNE: ["ADMIN_PAROISSE", "AUMONIER_PAROISSE"],
   ADMIN_PAROISSE: ["CHEF"],
 };
@@ -39,6 +39,14 @@ export function isStaff(roles: { roleCode: string }[]): boolean {
 /** Rôles qu'un compte portant `inviterRoleCode` peut inviter. */
 export function invitableRolesFor(inviterRoleCode: string): readonly string[] {
   return INVITABLE_ROLES[inviterRoleCode] ?? [];
+}
+
+/** Niveau attendu du rôle qui nomme : une affectation incohérente ne donne aucune autorité. */
+export const INVITER_SCOPES: Record<string, string> = { SUPER_ADMIN: "DIOCESE", ADMIN_DOYENNE: "DOYENNE", ADMIN_PAROISSE: "PAROISSE" };
+
+/** Rôles attribuables par une affectation précise. */
+export function assignableRolesFor(assignment: { roleCode: string; scopeType: string; scopeId: string | null }): string[] {
+  return INVITER_SCOPES[assignment.roleCode] === assignment.scopeType && assignment.scopeId ? [...invitableRolesFor(assignment.roleCode)] : [];
 }
 
 /** Rôles sans pouvoir d'encadrement : ils n'empêchent jamais une invitation. */

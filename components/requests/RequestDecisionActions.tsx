@@ -38,7 +38,7 @@ export function RequestDecisionActions({ requestId, status, requiredValidationLe
       });
       const payload = await response.json() as { error?: { message?: string } };
       if (!response.ok) throw new Error(payload.error?.message ?? "La décision n’a pas pu être enregistrée.");
-      setSuccess(action === "approve" ? "Demande validée pour votre étape." : action === "reject" ? "Demande refusée." : "Demande validée à la place du responsable absent.");
+      setSuccess(action === "approve" ? nextLevel === requiredValidationLevel ? "Demande validée." : "Demande validée et transmise." : action === "reject" ? "Demande refusée." : "Demande validée à la place de la personne absente.");
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Impossible de contacter le serveur. Réessayez.");

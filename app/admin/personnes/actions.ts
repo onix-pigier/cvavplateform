@@ -1,16 +1,22 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { headers } from "next/headers";
 import { z } from "zod";
-import { getSession } from "@/lib/auth";
+import { getSession, hashPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { authorize } from "@/lib/rbac/authorize";
 import { getAdminContext } from "@/lib/admin/context";
 import { getPersonRecord } from "@/lib/admin/portal-data";
 import { revalidatePath } from "next/cache";
 import { clientIp } from "@/lib/client-ip";
+import { errorCode, logger } from "@/lib/logger";
+import { enrollMember, findSamePeople } from "@/lib/members/enrollment";
+import { isUnder18 } from "@/lib/members/age";
+import { fieldErrorsOf, identitySchema, optionalEmail as registrationEmail, optionalPhone as registrationPhone } from "@/lib/members/identity";
+import { withSerializationRetry } from "@/modules/requests/serialization-retry";
+import { placeId } from "@/modules/organisation/schema";
 
-export type CreatePersonState = { error?: string; errors?: Record<string, string>; created?: boolean };
 export type UpdatePersonState = { error?: string; errors?: Record<string, string>; updated?: boolean };
 
 const optionalPhone = z.preprocess((value) => typeof value === "string" && !value.trim() ? undefined : value, z.string().trim().max(24).regex(/^[+0-9 ()-]+$/).optional());
@@ -46,7 +52,7 @@ export async function updateOwnContact(_previous: UpdatePersonState, formData: F
   }
 }
 
-const civilIdentitySchema = z.object({ personId: z.string().uuid(), role: z.enum(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"]), scopeId: z.string().min(1).max(80), firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().min(1).max(80), birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), guardianId: z.preprocess((value) => value === "" ? undefined : value, z.string().uuid().optional()), guardianFirstName: optionalText(80), guardianLastName: optionalText(80) }).superRefine((value, ctx) => {
+const civilIdentitySchema = z.object({ personId: z.string().uuid(), role: z.enum(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"]), scopeId: placeId(), firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().min(1).max(80), birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), guardianId: z.preprocess((value) => value === "" ? undefined : value, z.string().uuid().optional()), guardianFirstName: optionalText(80), guardianLastName: optionalText(80) }).superRefine((value, ctx) => {
   if (value.guardianId && (!value.guardianFirstName || !value.guardianLastName)) ctx.addIssue({ code: "custom", path: ["guardianFirstName"], message: "Renseignez les deux noms du représentant légal." });
   if (!value.guardianId && (value.guardianFirstName || value.guardianLastName)) ctx.addIssue({ code: "custom", path: ["guardianId"], message: "Le représentant légal n’est plus associé à cette fiche." });
 });
@@ -87,63 +93,14 @@ export async function updatePersonCivilIdentity(_previous: UpdatePersonState, fo
   }
 }
 
-const schema = z.object({
-  firstName: z.string().trim().min(1).max(80),
-  lastName: z.string().trim().min(1).max(80),
-  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  sex: z.enum(["M", "F"]),
-  phone: z.preprocess((value) => typeof value === "string" && !value.trim() ? undefined : value, z.string().trim().max(24).regex(/^[+0-9 ()-]+$/).optional()),
-  email: z.preprocess((value) => typeof value === "string" && !value.trim() ? undefined : value, z.string().trim().email().max(160).optional()),
-  scopeType: z.enum(["DIOCESE", "DOYENNE", "PAROISSE", "SECTION", "EQUIPE"]),
-  scopeId: z.string().min(1).max(80),
-});
-
-export async function createPersonRecord(_previous: CreatePersonState, formData: FormData): Promise<CreatePersonState> {
-  const session = await getSession();
-  if (!session) return { error: "Votre session a expiré. Reconnectez-vous." };
-  const parsed = schema.safeParse(Object.fromEntries(["firstName", "lastName", "birthDate", "sex", "phone", "email", "scopeType", "scopeId"].map((key) => [key, formData.get(key)])));
-  if (!parsed.success) {
-    const errors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) errors[String(issue.path[0] ?? "form")] = issue.message;
-    return { errors };
-  }
-  const data = parsed.data;
-  const birthDate = new Date(`${data.birthDate}T00:00:00.000Z`);
-  if (!Number.isFinite(birthDate.getTime()) || birthDate > new Date() || birthDate.toISOString().slice(0, 10) !== data.birthDate) return { errors: { birthDate: "Indiquez une date de naissance valide." } };
-  const allowed = await authorize({ resourceCode: "PERSONNE", actionCode: "CREATE", targetScopeType: data.scopeType, targetScopeId: data.scopeId });
-  if (!allowed.allowed) return { error: "Vous ne pouvez pas enregistrer une personne à cet endroit." };
-
-  const activeScope = data.scopeType === "DIOCESE" ? await prisma.diocese.findFirst({ where: { id: data.scopeId, isActive: true }, select: { id: true } })
-    : data.scopeType === "DOYENNE" ? await prisma.doyenne.findFirst({ where: { id: data.scopeId, isActive: true }, select: { id: true } })
-    : data.scopeType === "PAROISSE" ? await prisma.paroisse.findFirst({ where: { id: data.scopeId, isActive: true, doyenne: { isActive: true } }, select: { id: true } })
-      : data.scopeType === "SECTION" ? await prisma.section.findFirst({ where: { id: data.scopeId, isActive: true, paroisse: { isActive: true, doyenne: { isActive: true } } }, select: { id: true } })
-        : await prisma.team.findFirst({ where: { id: data.scopeId, isActive: true, section: { isActive: true, paroisse: { isActive: true, doyenne: { isActive: true } } } }, select: { id: true } });
-  if (!activeScope) return { error: "Ce lieu n’existe plus ou n’est pas actif. Actualisez la page." };
-
-  const duplicate = await prisma.person.findFirst({ where: { firstName: { equals: data.firstName, mode: "insensitive" }, lastName: { equals: data.lastName, mode: "insensitive" }, birthDate }, select: { id: true } });
-  if (duplicate) return { error: "Une personne ayant ces éléments d’identité existe déjà. Vérifiez le dossier avant de continuer." };
-  const requestHeaders = await headers();
-  const ipAddress = clientIp(requestHeaders);
-  try {
-    await prisma.$transaction(async (tx) => {
-      const person = await tx.person.create({ data: { firstName: data.firstName, lastName: data.lastName, birthDate, sex: data.sex, phone: data.phone ?? null, email: data.email ?? null } });
-      await tx.personRegistryEntry.create({ data: { personId: person.id, scopeType: data.scopeType, scopeId: data.scopeId, createdByAccountId: session.accountId } });
-      await tx.auditLog.create({ data: { accountId: session.accountId, action: "CREATE_PERSON_RECORD", entityType: "PERSON", entityId: person.id, after: { scopeType: data.scopeType, scopeId: data.scopeId, accountCreated: false, membershipCreated: false }, ipAddress } });
-    });
-    return { created: true };
-  } catch {
-    return { error: "L’enregistrement n’a pas abouti. Actualisez la page puis réessayez." };
-  }
-}
-
 export type CreateMembershipState = { error?: string; errors?: Record<string, string>; created?: boolean };
 
 const membershipSchema = z.object({
   personId: z.string().uuid(),
   role: z.literal("ADMIN_PAROISSE"),
-  scopeId: z.string().uuid(),
-  sectionId: z.string().uuid(),
-  teamId: z.preprocess((value) => value === "" ? undefined : value, z.string().uuid().optional()),
+  scopeId: placeId(),
+  sectionId: placeId("Choisissez une section."),
+  teamId: z.preprocess((value) => value || undefined, placeId().optional()),
 });
 
 /** Crée uniquement un rattachement initial. Une mutation/transfert suit le
@@ -180,7 +137,7 @@ export async function createPersonMembership(_previous: CreateMembershipState, f
   parishId = section.paroisseId;
   sectionId = section.id;
 
-  const allowed = await authorize({ resourceCode: "APPARTENANCE", actionCode: "CREATE", targetScopeType: "PAROISSE", targetScopeId: parishId });
+  const allowed = await authorize({ resourceCode: "APPARTENANCE", actionCode: "CREATE", targetScopeType: context.assignment.scopeType, targetScopeId: context.assignment.scopeId! });
   if (!allowed.allowed) return { error: "L’autorisation de rattachement a été refusée." };
 
   const now = new Date();
@@ -215,10 +172,10 @@ type MandateScopeType = "DIOCESE" | "DOYENNE" | "PAROISSE" | "SECTION" | "EQUIPE
 const mandateSchema = z.object({
   personId: z.string().uuid(),
   role: z.enum(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"]),
-  actorScopeId: z.string().uuid().or(z.literal("")),
+  actorScopeId: placeId().or(z.literal("")),
   fonctionCode: z.string().trim().min(2).max(50),
   scopeType: z.enum(["DIOCESE", "DOYENNE", "PAROISSE", "SECTION", "EQUIPE"]),
-  scopeId: z.string().uuid(),
+  scopeId: placeId("Choisissez un lieu."),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   endDate: z.preprocess((value) => value === "" ? undefined : value, z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()),
   appointmentReference: z.preprocess((value) => typeof value === "string" && !value.trim() ? undefined : value, z.string().trim().max(160).optional()),
@@ -355,7 +312,7 @@ export async function createPersonMandate(_previous: MandateState, formData: For
   }
 }
 
-const endMandateSchema = z.object({ mandateId: z.string().uuid(), personId: z.string().uuid(), role: z.enum(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"]), actorScopeId: z.string().uuid().or(z.literal("")) });
+const endMandateSchema = z.object({ mandateId: z.string().uuid(), personId: z.string().uuid(), role: z.enum(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"]), actorScopeId: placeId().or(z.literal("")) });
 
 export async function endPersonMandate(_previous: MandateState, formData: FormData): Promise<MandateState> {
   const session = await getSession();
@@ -389,135 +346,30 @@ export async function endPersonMandate(_previous: MandateState, formData: FormDa
   }
 }
 
-export type TeamLeadershipState = { error?: string; errors?: Record<string, string>; created?: boolean; ended?: boolean };
-
-const teamLeadershipSchema = z.object({
-  personId: z.string().uuid(),
-  teamId: z.string().uuid(),
-  role: z.enum(["LEADER", "ASSISTANT"]),
-  actorScopeId: z.string().uuid(),
-});
-
-/** Désigne un chef ou assistant d'équipe. Cette responsabilité métier ne
- * crée jamais de compte applicatif ni de rôle CHEF. */
-export async function createTeamLeadership(_previous: TeamLeadershipState, formData: FormData): Promise<TeamLeadershipState> {
-  const session = await getSession();
-  if (!session) return { error: "Votre session a expiré. Reconnectez-vous." };
-  const parsed = teamLeadershipSchema.safeParse(Object.fromEntries(["personId", "teamId", "role", "actorScopeId"].map((key) => [key, formData.get(key)])));
-  if (!parsed.success) return { error: "Les informations de désignation sont invalides. Actualisez la fiche." };
-  const data = parsed.data;
-  const context = await getAdminContext(session, "ADMIN_PAROISSE", data.actorScopeId);
-  if (!context?.canManageTeamLeadership || !context.canReadPeople || context.assignment.scopeType !== "PAROISSE" || context.assignment.scopeId !== data.actorScopeId) {
-    return { error: "Seul l’administrateur paroissial peut gérer les responsables de sa paroisse." };
-  }
-  const person = await getPersonRecord(context, data.personId);
-  if (!person || person.status !== "ACTIVE") return { error: "Cette personne n’est pas active ou visible dans votre paroisse." };
-  const team = await prisma.team.findFirst({
-    where: { id: data.teamId, isActive: true, section: { isActive: true, paroisseId: data.actorScopeId, paroisse: { isActive: true, doyenne: { isActive: true } } } },
-    select: { id: true, section: { select: { paroisseId: true } } },
-  });
-  if (!team || team.section.paroisseId !== data.actorScopeId) return { error: "Cette équipe est inactive ou ne dépend pas de votre paroisse." };
-  const permission = await authorize({ resourceCode: "RESPONSABILITE_EQUIPE", actionCode: "CREATE", targetScopeType: "PAROISSE", targetScopeId: data.actorScopeId });
-  if (!permission.allowed) return { error: "Vous n’êtes pas autorisé à désigner un responsable." };
-
-  const year = new Date().getFullYear();
-  const pastoralYear = `${year}-${year + 1}`;
-  const headersList = await headers();
-  const ipAddress = clientIp(headersList);
-  try {
-    await prisma.$transaction(async (tx) => {
-      const existing = await tx.teamLeadership.findFirst({ where: { teamId: data.teamId, personId: data.personId, pastoralYear, endedAt: null }, select: { id: true } });
-      if (existing) throw new Error("DUPLICATE_LEADERSHIP");
-      if (data.role === "LEADER") {
-        const leader = await tx.teamLeadership.findFirst({ where: { teamId: data.teamId, role: "LEADER", pastoralYear, endedAt: null }, select: { id: true } });
-        if (leader) throw new Error("LEADER_ALREADY_ASSIGNED");
-      }
-      const leadership = await tx.teamLeadership.create({ data: {
-        teamId: data.teamId, personId: data.personId, role: data.role, pastoralYear,
-        createdByAccountId: session.accountId, updatedByAccountId: session.accountId,
-      } });
-      await tx.auditLog.create({ data: {
-        accountId: session.accountId, action: "ASSIGN_TEAM_LEADERSHIP", entityType: "TEAM_LEADERSHIP", entityId: leadership.id,
-        after: { personId: data.personId, teamId: data.teamId, role: data.role, pastoralYear, accountCreated: false, appRoleAssigned: false }, ipAddress,
-      } });
-    }, { isolationLevel: "Serializable" });
-    revalidatePath(`/admin/personnes/${data.personId}`);
-    revalidatePath("/admin/personnes");
-    return { created: true };
-  } catch (error) {
-    const code = error instanceof Error ? error.message : "UNKNOWN";
-    if (code === "DUPLICATE_LEADERSHIP") return { error: "Cette personne est déjà enregistrée dans l’équipe pour l’année pastorale en cours." };
-    if (code === "LEADER_ALREADY_ASSIGNED") return { error: "Cette équipe a déjà un responsable pour l’année pastorale en cours. Terminez d’abord sa responsabilité." };
-    if (code === "P2034") return { error: "Une modification concurrente a été détectée. Actualisez la fiche puis réessayez." };
-    return { error: "La désignation n’a pas abouti. Actualisez la fiche puis réessayez." };
-  }
-}
-
-const endTeamLeadershipSchema = z.object({ leadershipId: z.string().uuid(), personId: z.string().uuid(), actorScopeId: z.string().uuid() });
-
-export async function endTeamLeadership(_previous: TeamLeadershipState, formData: FormData): Promise<TeamLeadershipState> {
-  const session = await getSession();
-  if (!session) return { error: "Votre session a expiré. Reconnectez-vous." };
-  const parsed = endTeamLeadershipSchema.safeParse(Object.fromEntries(["leadershipId", "personId", "actorScopeId"].map((key) => [key, formData.get(key)])));
-  if (!parsed.success) return { error: "Les informations de fin de responsabilité sont invalides." };
-  const data = parsed.data;
-  const context = await getAdminContext(session, "ADMIN_PAROISSE", data.actorScopeId);
-  if (!context?.canManageTeamLeadership || context.assignment.scopeType !== "PAROISSE" || context.assignment.scopeId !== data.actorScopeId || !(await getPersonRecord(context, data.personId))) {
-    return { error: "Vous n’êtes pas autorisé à terminer cette responsabilité." };
-  }
-  const leadership = await prisma.teamLeadership.findFirst({
-    where: { id: data.leadershipId, personId: data.personId, endedAt: null, team: { section: { paroisseId: data.actorScopeId } } },
-    select: { id: true, teamId: true, role: true, pastoralYear: true },
-  });
-  if (!leadership) return { error: "Cette responsabilité est déjà terminée ou n’appartient pas à votre paroisse." };
-  const permission = await authorize({ resourceCode: "RESPONSABILITE_EQUIPE", actionCode: "REVOKE", targetScopeType: "PAROISSE", targetScopeId: data.actorScopeId });
-  if (!permission.allowed) return { error: "L’autorisation de fin de responsabilité a été refusée." };
-  const now = new Date();
-  const headersList = await headers();
-  const ipAddress = clientIp(headersList);
-  try {
-    const ended = await prisma.$transaction(async (tx) => {
-      const result = await tx.teamLeadership.updateMany({ where: { id: leadership.id, endedAt: null }, data: { endedAt: now, updatedByAccountId: session.accountId } });
-      if (result.count !== 1) return false;
-      await tx.auditLog.create({ data: {
-        accountId: session.accountId, action: "END_TEAM_LEADERSHIP", entityType: "TEAM_LEADERSHIP", entityId: leadership.id,
-        after: { personId: data.personId, teamId: leadership.teamId, role: leadership.role, pastoralYear: leadership.pastoralYear, endedAt: now }, ipAddress,
-      } });
-      return true;
-    }, { isolationLevel: "Serializable" });
-    if (!ended) return { error: "La responsabilité vient d’être terminée. Actualisez la fiche." };
-    revalidatePath(`/admin/personnes/${data.personId}`);
-    revalidatePath("/admin/personnes");
-    return { ended: true };
-  } catch {
-    return { error: "La fin de responsabilité n’a pas abouti. Actualisez la fiche puis réessayez." };
-  }
-}
-
 export type GradeProposalState = { error?: string; submitted?: boolean; decided?: boolean };
 
-const proposeGradeSchema = z.object({ personId: z.string().uuid(), gradeId: z.string().uuid(), teamId: z.string().uuid() });
+const proposeGradeSchema = z.object({ personId: z.string().uuid(), gradeId: z.string().uuid(), scopeId: placeId() });
 
-/** Le chef recommande un grade pour un membre de son équipe ; il ne modifie
+/** Le responsable recommande un grade pour un membre de sa section ; il ne modifie
  * jamais GradeHistory. Seul l'administrateur paroissial applique la décision. */
 export async function proposePersonGrade(_previous: GradeProposalState, formData: FormData): Promise<GradeProposalState> {
   const session = await getSession();
   if (!session) return { error: "Votre session a expiré. Reconnectez-vous." };
-  const parsed = proposeGradeSchema.safeParse(Object.fromEntries(["personId", "gradeId", "teamId"].map((key) => [key, formData.get(key)])));
+  const parsed = proposeGradeSchema.safeParse(Object.fromEntries(["personId", "gradeId", "scopeId"].map((key) => [key, formData.get(key)])));
   if (!parsed.success) return { error: "Les informations de proposition sont invalides." };
-  const { personId, gradeId, teamId } = parsed.data;
-  const context = await getAdminContext(session, "CHEF", teamId);
-  if (!context || context.assignment.scopeType !== "EQUIPE" || context.assignment.scopeId !== teamId || !context.canReadPeople) return { error: "Seul le responsable de cette équipe peut proposer un grade." };
+  const { personId, gradeId, scopeId } = parsed.data;
+  const context = await getAdminContext(session, "CHEF", scopeId);
+  if (!context || context.assignment.scopeType !== "SECTION" || context.assignment.scopeId !== scopeId || !context.canReadPeople) return { error: "Seul le responsable de cette section peut proposer un grade." };
   const person = await getPersonRecord(context, personId);
-  if (!person || person.status !== "ACTIVE") return { error: "La personne n’est pas active ou visible dans votre équipe." };
-  const membership = await prisma.membership.findFirst({ where: { personId, isActive: true, endDate: null, teamId }, select: { id: true } });
-  if (!membership) return { error: "Vous ne pouvez proposer un grade que pour un membre actif de votre équipe." };
+  if (!person || person.status !== "ACTIVE") return { error: "La personne n’est pas active ou visible dans votre section." };
+  const membership = await prisma.membership.findFirst({ where: { personId, isActive: true, endDate: null, sectionId: scopeId }, select: { id: true } });
+  if (!membership) return { error: "Vous ne pouvez proposer un grade que pour un membre actif de votre section." };
   const [grade, activeGrade, pending] = await Promise.all([
-    prisma.grade.findFirst({ where: { id: gradeId, isActive: true, category: "MILITANT" }, select: { id: true, name: true, order: true } }),
+    prisma.grade.findFirst({ where: { id: gradeId, isActive: true }, select: { id: true, name: true, order: true } }),
     prisma.gradeHistory.findFirst({ where: { personId, endedAt: null }, select: { grade: { select: { order: true } } } }),
     prisma.gradeProposal.findFirst({ where: { personId, status: "PENDING" }, select: { id: true } }),
   ]);
-  if (!grade) return { error: "Le grade proposé n’est pas un grade militant actif." };
+  if (!grade) return { error: "Ce grade n’est plus proposé. Actualisez la fiche." };
   if (activeGrade && grade.order <= activeGrade.grade.order) return { error: "La proposition doit viser une étape supérieure au grade actuel." };
   if (pending) return { error: "Une proposition de grade est déjà en attente pour cette personne." };
   const requestHeaders = await headers();
@@ -525,7 +377,7 @@ export async function proposePersonGrade(_previous: GradeProposalState, formData
   try {
     await prisma.$transaction(async (tx) => {
       const proposal = await tx.gradeProposal.create({ data: { personId, gradeId, proposedByAccountId: session.accountId } });
-      await tx.auditLog.create({ data: { accountId: session.accountId, action: "PROPOSE_MILITANT_GRADE", entityType: "GRADE_PROPOSAL", entityId: proposal.id, after: { personId, gradeId, gradeName: grade.name, teamId }, ipAddress } });
+      await tx.auditLog.create({ data: { accountId: session.accountId, action: "PROPOSE_MILITANT_GRADE", entityType: "GRADE_PROPOSAL", entityId: proposal.id, after: { personId, gradeId, gradeName: grade.name, sectionId: scopeId }, ipAddress } });
     }, { isolationLevel: "Serializable" });
     revalidatePath(`/admin/personnes/${personId}`);
     revalidatePath("/admin/propositions/grades");
@@ -535,7 +387,7 @@ export async function proposePersonGrade(_previous: GradeProposalState, formData
   }
 }
 
-const gradeProposalDecisionSchema = z.object({ proposalId: z.string().uuid(), parishId: z.string().uuid(), decision: z.enum(["APPROVE", "REJECT"]), note: z.string().trim().max(500).optional() });
+const gradeProposalDecisionSchema = z.object({ proposalId: z.string().uuid(), parishId: placeId(), decision: z.enum(["APPROVE", "REJECT"]), note: z.string().trim().max(500).optional() });
 
 export async function decideGradeProposal(_previous: GradeProposalState, formData: FormData): Promise<GradeProposalState> {
   const session = await getSession();
@@ -559,7 +411,7 @@ export async function decideGradeProposal(_previous: GradeProposalState, formDat
     },
   });
   const activeMembership = proposal?.person.memberships[0];
-  if (!proposal || proposal.status !== "PENDING" || proposal.grade.category !== "MILITANT" || !activeMembership || activeMembership.paroisseId !== data.parishId || !proposal.grade.isActive) return { error: "Cette proposition n’est plus valide dans votre paroisse." };
+  if (!proposal || proposal.status !== "PENDING" || !activeMembership || activeMembership.paroisseId !== data.parishId || !proposal.grade.isActive) return { error: "Cette proposition n’est plus valide dans votre paroisse." };
   const requestHeaders = await headers();
   const ipAddress = clientIp(requestHeaders);
   try {
@@ -585,5 +437,83 @@ export async function decideGradeProposal(_previous: GradeProposalState, formDat
   } catch (error) {
     if (error instanceof Error && error.message === "GRADE_NO_LONGER_PROGRESSIVE") return { error: "Le grade actuel a changé depuis la proposition. Aucune attribution n’a été faite." };
     return { error: "La décision n’a pas été enregistrée. Actualisez la liste puis réessayez." };
+  }
+}
+
+export type RegisterMemberState = {
+  status: "idle" | "error" | "success";
+  message?: string;
+  fieldErrors?: Record<string, string>;
+  created?: { personId: string; name: string; username: string; temporaryPassword: string; parishName: string };
+  /** personId null : la fiche existe hors du périmètre de l'utilisateur. */
+  duplicates?: { personId: string | null; name: string; place: string }[];
+};
+
+const registerMemberSchema = identitySchema.extend({
+  role: z.enum(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"]),
+  scopeId: placeId(),
+  parishId: placeId("Choisissez une paroisse."),
+  gradeId: optionalText(200),
+  guardianFirstName: optionalText(80),
+  guardianLastName: optionalText(80),
+  guardianPhone: registrationPhone,
+  guardianEmail: registrationEmail,
+  guardianRelationship: optionalText(40),
+}).superRefine((value, ctx) => {
+  if (!isUnder18(value.birthDate)) return;
+  const required = { guardianFirstName: "Indiquez le prénom du parent ou du tuteur.", guardianLastName: "Indiquez le nom du parent ou du tuteur.", guardianPhone: "Indiquez le téléphone du parent ou du tuteur.", guardianRelationship: "Choisissez le lien avec le jeune." } as const;
+  for (const [field, message] of Object.entries(required)) if (!value[field as keyof typeof required]) ctx.addIssue({ code: "custom", path: [field], message });
+});
+
+/** Inscrit un membre : fiche, compte militant, appartenance, branche et tuteur, ou rien du tout. */
+export async function registerMemberAction(_previous: RegisterMemberState, formData: FormData): Promise<RegisterMemberState> {
+  const session = await getSession();
+  if (!session) return { status: "error", message: "Votre session a expiré. Reconnectez-vous." };
+  const parsed = registerMemberSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", message: "Vérifiez les champs signalés.", fieldErrors: fieldErrorsOf(parsed.error) };
+  const data = parsed.data;
+  const context = await getAdminContext(session, data.role, data.scopeId);
+  if (!context?.canRegisterMember) return { status: "error", message: "Votre rôle ne permet pas d’inscrire un membre ici." };
+  if (!context.parishIds.includes(data.parishId)) return { status: "error", message: "Vérifiez les champs signalés.", fieldErrors: { parishId: "Choisissez une paroisse que vous gérez." } };
+  const [parish, grade] = await Promise.all([
+    // La plus ancienne section active est celle de la paroisse : elles sont créées ensemble.
+    prisma.paroisse.findUniqueOrThrow({ where: { id: data.parishId }, select: { name: true, sections: { where: { isActive: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: 1, select: { id: true } } } }),
+    data.gradeId ? prisma.grade.findFirst({ where: { id: data.gradeId, isActive: true }, select: { id: true } }) : null,
+  ]);
+  const section = parish.sections[0];
+  if (!section) return { status: "error", message: "Cette paroisse n’a pas de section active. Prévenez l’administrateur diocésain." };
+  if (data.gradeId && !grade) return { status: "error", message: "Vérifiez les champs signalés.", fieldErrors: { gradeId: "Choisissez une branche de la liste." } };
+
+  const { firstName, lastName, birthDate, sex } = data;
+  const guardian = isUnder18(birthDate)
+    ? { firstName: data.guardianFirstName ?? null, lastName: data.guardianLastName ?? null, phone: data.guardianPhone ?? null, email: data.guardianEmail ?? null, relationship: data.guardianRelationship ?? null }
+    : { firstName: null, lastName: null, phone: null, email: null, relationship: null };
+  // Montré une seule fois à l'écran, jamais écrit en base ni dans les journaux.
+  const temporaryPassword = randomBytes(18).toString("base64url");
+  const passwordHash = await hashPassword(temporaryPassword);
+  const ipAddress = clientIp(await headers());
+  try {
+    // Sérialisable : deux inscriptions simultanées de la même personne ne passent pas toutes les deux.
+    const result = await withSerializationRetry(() => prisma.$transaction(async (tx) => {
+      const same = await findSamePeople(tx, data);
+      if (same.length) return { same };
+      const person = await tx.person.create({ data: { firstName, lastName, birthDate, sex, phone: data.phone ?? null, email: data.email ?? null }, select: { id: true } });
+      const account = await enrollMember(tx, { personId: person.id, account: null, passwordHash, parishId: data.parishId, sectionId: section.id, teamId: null, guardian });
+      if (grade) await tx.gradeHistory.create({ data: { personId: person.id, gradeId: grade.id, obtainedAt: new Date(), awardedById: session.personId, justification: "Branche indiquée à l’inscription." } });
+      await tx.auditLog.create({ data: { accountId: session.accountId, action: "REGISTER_MEMBER", entityType: "PERSON", entityId: person.id, after: { username: account.username, parishId: data.parishId, sectionId: section.id, gradeId: grade?.id ?? null, guardian: Boolean(guardian.firstName) }, ipAddress } });
+      return { personId: person.id, username: account.username };
+    }, { isolationLevel: "Serializable" }));
+    if ("same" in result) {
+      const duplicates = await Promise.all(result.same!.map(async (person) => await getPersonRecord(context, person.id)
+        ? { personId: person.id, name: `${person.firstName} ${person.lastName}`, place: person.memberships[0]?.paroisse.name ?? "Sans paroisse" }
+        // Hors périmètre : on signale, sans dire où.
+        : { personId: null, name: `${firstName} ${lastName}`, place: "Ailleurs dans le diocèse" }));
+      return { status: "error", message: "Cette personne est déjà enregistrée. Rien n’a été créé.", duplicates };
+    }
+    revalidatePath("/admin/personnes");
+    return { status: "success", created: { personId: result.personId, name: `${firstName} ${lastName}`, username: result.username, temporaryPassword, parishName: parish.name } };
+  } catch (error) {
+    logger.error("member_registration_failed", { code: errorCode(error) });
+    return { status: "error", message: "L’inscription n’a pas abouti. Réessayez." };
   }
 }

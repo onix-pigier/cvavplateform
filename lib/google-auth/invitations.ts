@@ -4,9 +4,7 @@ import type { SessionPayload, SessionRole } from "@/lib/auth";
 import { getParishIdsForScope } from "@/lib/admin/territory";
 import { prisma } from "@/lib/prisma";
 import { hashSessionToken } from "@/lib/session-policy";
-import { GOOGLE_PROVIDER, INVITATION_TTL_MS, invitableRolesFor, normalizeEmail, outranksRole } from "@/lib/google-auth/policy";
-
-const INVITER_SCOPES: Record<string, string> = { SUPER_ADMIN: "DIOCESE", ADMIN_DOYENNE: "DOYENNE", ADMIN_PAROISSE: "PAROISSE" };
+import { GOOGLE_PROVIDER, INVITATION_TTL_MS, INVITER_SCOPES, invitableRolesFor, normalizeEmail, outranksRole } from "@/lib/google-auth/policy";
 
 /** Affectation qui autorise à inviter (la demandée si elle est valable, sinon la plus haute). */
 export function inviterAssignment(session: SessionPayload, requestedRole?: string, requestedScopeId?: string): SessionRole | null {
@@ -56,7 +54,7 @@ export async function listInvitableTargets(assignment: SessionRole, inviterAccou
   for (const item of assignments) {
     if (!outranksRole(assignment.roleCode, item.role.code)) { outOfReach.add(item.accountId); continue; }
     if (!roleCodes.includes(item.role.code) && item.scopeType === "SELF") continue;
-    const parishes = await getParishIdsForScope(item.scopeType, item.scopeId);
+    const parishes = assignment.roleCode === "SUPER_ADMIN" ? [] : await getParishIdsForScope(item.scopeType, item.scopeId);
     const contained = assignment.roleCode === "SUPER_ADMIN"
       || (parishes.length > 0 && parishes.every((id) => inviterParishes.has(id)));
     if (!contained) { outOfReach.add(item.accountId); continue; }

@@ -8,7 +8,7 @@ import { secondaryButtonClass, textLinkClass, toolButtonClass } from "@/componen
 import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 import type { AdminContext } from "@/lib/admin/context";
 import { adminHref, currentPlace } from "@/lib/admin/nav";
-import type { AdminNavCounts } from "@/lib/admin/nav-counts";
+import { requestStatusToDecide, type AdminNavCounts } from "@/lib/admin/nav-counts";
 import type { getDashboardAnalytics, getDashboardRecentAttendance, getDashboardUpcomingActivities } from "@/lib/admin/portal-data";
 
 type Props = {
@@ -23,24 +23,26 @@ type Props = {
 export function ScopedAdminDashboard({ context, counts, analytics, upcoming, recentAttendance }: Props) {
   const { assignment } = context;
   const isChef = assignment.roleCode === "CHEF";
+  const isDiocese = assignment.roleCode === "SUPER_ADMIN";
   const isParish = assignment.scopeType === "PAROISSE";
   const href = (path: string, params?: Record<string, string>) => adminHref(assignment, path, params);
 
   const decisions = [
-    { count: counts.preRegistrations, one: "pré-inscription", many: "pré-inscriptions", detail: isChef ? "Proposez une section et une équipe" : "Vérifiez l’identité et la paroisse", href: href("/admin/pre-inscriptions") },
-    { count: counts.requests, one: "demande à valider", many: "demandes à valider", detail: "Attestations et autorisations d’activité", href: href("/admin/demandes") },
+    { count: counts.preRegistrations, one: "pré-inscription", many: "pré-inscriptions", detail: isChef ? "Proposez leur entrée dans la section" : "Vérifiez l’identité et la paroisse", href: href("/admin/pre-inscriptions") },
+    { count: counts.requests, one: "demande à valider", many: "demandes à valider", detail: isDiocese ? "Attestations, cérémonies et autorisations d’activité" : "Autorisations d’activité", href: adminHref(assignment, "/admin/demandes", { status: requestStatusToDecide[assignment.roleCode] }) },
     { count: analytics?.pendingGradeProposals ?? 0, one: "proposition de grade", many: "propositions de grade", detail: "Envoyées par les responsables", href: href("/admin/propositions/grades") },
     { count: counts.forgottenPasswords, one: "mot de passe oublié", many: "mots de passe oubliés", detail: "Vérifiez la personne, puis donnez un nouveau mot de passe", href: href("/admin/access-requests") },
   ].filter((item) => item.count > 0);
 
   const actions: { href: Route; label: string; icon: AdminIconName }[] = [
-    ...(context.canCreatePerson ? [{ href: href("/admin/personnes/nouvelle"), label: "Ajouter un membre", icon: "user" as const }] : []),
-    ...(context.canCreateActivity ? [{ href: href("/admin/activites/nouvelle"), label: "Planifier une activité", icon: "calendar" as const }] : []),
-    ...(context.canManageOrganisation ? [{ href: href("/admin/organisation", { ajout: "paroisse" }), label: "Ajouter une paroisse", icon: "church" as const }] : []),
+    ...(context.canRegisterMember ? [{ href: href("/admin/personnes/nouvelle"), label: "Inscrire un membre", icon: "user" as const }] : []),
+    ...(isDiocese && context.assignableRoles.length ? [{ href: href("/admin/acces/nouveau"), label: "Créer un compte", icon: "key" as const }] : []),
+    ...(isDiocese && context.canReadRequests ? [{ href: href("/admin/demandes"), label: "Demandes à valider", icon: "stamp" as const }] : []),
+    ...(!isDiocese && context.canCreateActivity ? [{ href: href("/admin/activites/nouvelle"), label: "Planifier une activité", icon: "calendar" as const }] : []),
   ];
 
   const figures = [
-    ...(analytics && context.canReadPeople ? [{ value: analytics.activeMembers, label: isChef ? "membres dans mon équipe" : "membres actifs", href: href("/admin/personnes", { membership: "ACTIVE" }) }] : []),
+    ...(analytics && context.canReadPeople ? [{ value: analytics.activeMembers, label: isChef ? "membres dans ma section" : "membres actifs", href: href("/admin/personnes", { membership: "ACTIVE" }) }] : []),
     ...(analytics && context.canReadOrganisation ? [isParish
       ? { value: analytics.teams, label: analytics.teams > 1 ? "équipes dans la paroisse" : "équipe dans la paroisse", href: href("/admin/organisation") }
       : { value: analytics.activeParishes, label: "paroisses", href: href("/admin/organisation") }] : []),

@@ -36,18 +36,20 @@ export function adminNavigation(context: AdminContext, counts: AdminNavCounts): 
 
   const home: AdminNavGroup = { title: null, items: [item("/admin/dashboard", "Accueil", "home")] };
   const preRegistrations = item("/admin/pre-inscriptions", "Pré-inscriptions", "inbox", counts.preRegistrations);
+  const requests = item("/admin/demandes", "Attestations et cérémonies", "stamp", counts.requests);
   if (roleCode === "CHEF") {
-    return [home, { title: "Mon équipe", items: [
+    return [home, { title: "Ma section", items: [
       ...(context.canReadActivities ? [activities] : []),
       ...(context.canReadPeople ? [item("/admin/personnes", "Mes membres", "people")] : []),
       ...(context.canReviewPreRegistrations ? [preRegistrations] : []),
+      ...(context.canReadRequests ? [requests] : []),
     ] }];
   }
   return [
     home,
     { title: "Au quotidien", items: [
       ...(context.canReviewPreRegistrations ? [preRegistrations] : []),
-      ...(context.canReadRequests ? [item("/admin/demandes", "Demandes à valider", "stamp", counts.requests)] : []),
+      ...(context.canReadRequests ? [requests] : []),
       ...(context.canReadActivities ? [activities] : []),
     ] },
     { title: "Le mouvement", items: [
@@ -55,7 +57,7 @@ export function adminNavigation(context: AdminContext, counts: AdminNavCounts): 
       ...(context.canReadOrganisation ? [item("/admin/organisation", scopeType === "DIOCESE" || scopeType === "DOYENNE" ? "Doyennés et paroisses" : "Ma paroisse", "church")] : []),
     ] },
     { title: "Suivi et accès", items: [
-      ...(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"].includes(roleCode) ? [item("/admin/acces", "Accès des responsables", "key")] : []),
+      ...(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"].includes(roleCode) ? [item("/admin/acces", "Comptes et accès", "key")] : []),
       ...(["SUPER_ADMIN", "ADMIN_PAROISSE"].includes(roleCode) ? [item("/admin/access-requests", "Mots de passe oubliés", "lock", counts.forgottenPasswords)] : []),
       ...(context.canReadPeople || context.canReadActivities ? [item("/admin/statistiques", "Statistiques", "chart")] : []),
       ...(context.canReadAudit ? [item("/admin/audit", "Journal des actions", "journal")] : []),
