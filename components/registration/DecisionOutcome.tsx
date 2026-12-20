@@ -15,7 +15,7 @@ export function describeOutcome(outcome: Outcome): { badge: string; tone: BadgeT
   if (outcome.arbitrationResolution === "REJECTED") return { badge: "Refusée", tone: "danger", title: `Demande ${outcome.reference} refusée.`, isRefusal: true };
   if (outcome.proposalSubmitted) return { badge: "Proposition transmise", tone: "info", title: `Proposition transmise · ${outcome.reference}`, isRefusal: false, detail: "La paroisse validera ou refusera. Aucun compte n’a encore été créé." };
   if (outcome.proposalRejected) return { badge: "Proposition refusée", tone: "neutral", title: `Proposition refusée · la demande ${outcome.reference} reste à traiter.`, isRefusal: true, detail: "Actualisez la page pour reprendre la demande." };
-  if (outcome.username) return { badge: "Transfert validé", tone: "positive", title: `Transfert validé · compte conservé : ${outcome.username}`, isRefusal: false };
+  if (outcome.username) return { badge: "Changement validé", tone: "positive", title: `Changement validé · compte conservé : ${outcome.username}`, isRefusal: false };
   return { badge: "Refusée", tone: "danger", title: `Demande ${outcome.reference} refusée.`, isRefusal: true };
 }
 

@@ -1,23 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useMemo, useState, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { submitPreRegistration, type PreRegistrationState } from "@/app/(public)/pre-inscription/actions";
+import { isUnder18 } from "@/lib/members/age";
+import { deaneryLabel } from "@/components/admin/format";
+import { keepValues } from "@/components/admin/submit";
+import { guardianRelationships } from "@/components/registration/guardian";
 import { ArrowIcon, CheckIcon, SpinnerIcon } from "@/components/portal/PortalIcons";
 import { buttonDotClass, checkboxClass, errorTextClass, fieldClass, labelClass, primaryButtonClass } from "@/components/portal/form-styles";
 
-type ParishOption = { id: string; name: string; doyenne: { name: string }; ville: { name: string } };
+type Deanery = { id: string; name: string; paroisses: { id: string; name: string; ville: { name: string } }[] };
 const initialState: PreRegistrationState = {};
-
-function isMinor(value: string) {
-  if (!value) return false;
-  const birth = new Date(`${value}T00:00:00`);
-  if (Number.isNaN(birth.getTime())) return false;
-  const now = new Date();
-  let age = now.getFullYear() - birth.getFullYear();
-  if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) age--;
-  return age < 18;
-}
 
 /** Libellés des champs dans le récapitulatif des erreurs (les messages viennent du serveur). */
 const fieldLabels: Record<string, string> = {
@@ -33,7 +27,7 @@ const fieldLabels: Record<string, string> = {
   guardianPhone: "Téléphone du représentant",
   guardianRelationship: "Lien avec le jeune",
   guardianEmail: "E-mail du représentant",
-  originParishId: "Paroisse d’origine",
+  originParishId: "Paroisse de provenance",
   originMemberNumber: "Matricule actuel",
   requestedParishId: "Paroisse souhaitée",
   consent: "Confirmation",
@@ -49,20 +43,35 @@ function Field({ id, label, error, className = "", children }: { id: string; lab
   );
 }
 
+/** Doyenné d'abord, puis ses paroisses. Sans doyenné choisi (ou sans JavaScript), toutes les paroisses restent rangées par doyenné. */
+function ParishChoice({ name, label, deaneryLabelText, deaneries, initial = "", error, aria }: { name: string; label: string; deaneryLabelText: string; deaneries: Deanery[]; initial?: string; error?: string; aria: object }) {
+  const [deaneryId, setDeaneryId] = useState("");
+  const shown = deaneryId ? deaneries.filter((deanery) => deanery.id === deaneryId) : deaneries;
+  const preselected = shown.some((deanery) => deanery.paroisses.some((parish) => parish.id === initial)) ? initial : "";
+  return (
+    <div className="grid gap-5 sm:grid-cols-2">
+      <div data-doyenne><Field id={`${name}-doyenne`} label={deaneryLabelText}><select id={`${name}-doyenne`} value={deaneryId} onChange={(event) => setDeaneryId(event.target.value)} className={fieldClass()}><option value="">Tous les doyennés</option>{deaneries.map((deanery) => <option key={deanery.id} value={deanery.id}>{deaneryLabel(deanery.name)}</option>)}</select></Field></div>
+      <Field id={name} label={`${label} *`} error={error}><select key={deaneryId} id={name} name={name} required defaultValue={preselected} className={fieldClass(Boolean(error))} {...aria}><option value="" disabled>Choisir une paroisse</option>{shown.map((deanery) => <optgroup key={deanery.id} label={deaneryLabel(deanery.name)}>{deanery.paroisses.map((parish) => <option key={parish.id} value={parish.id}>{parish.name} · {parish.ville.name}</option>)}</optgroup>)}</select></Field>
+    </div>
+  );
+}
+
 function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="border-b-2 border-marine-900 pb-3 text-[22px] font-extrabold leading-tight text-marine-950">{children}</h2>;
 }
 
-export function PreRegistrationForm({ parishes }: { parishes: ParishOption[] }) {
+export function PreRegistrationForm({ deaneries }: { deaneries: Deanery[] }) {
   const [state, action, pending] = useActionState(submitPreRegistration, initialState);
-  const [kind, setKind] = useState("NEW_MEMBER");
+  const [kind, setKind] = useState(state.values?.kind ?? "NEW_MEMBER");
+  const transfer = kind === "TRANSFER";
   const [birthDate, setBirthDate] = useState("");
-  const minor = useMemo(() => isMinor(birthDate), [birthDate]);
+  const minor = isUnder18(new Date(birthDate));
   const today = new Date().toISOString().slice(0, 10);
-  // Saisies renvoyées par le serveur : React 19 réinitialise le formulaire après l'action.
+  // Saisies renvoyées par le serveur : elles ne servent que sans JavaScript, keepValues garde les autres.
   const values = state.values ?? {};
   const field = (name: string) => state.errors?.[name];
   const describe = (name: string) => ({ "aria-invalid": Boolean(field(name)), "aria-describedby": field(name) ? `${name}-error` : undefined });
+  const labels: Record<string, string> = transfer ? { ...fieldLabels, requestedParishId: "Paroisse de destination" } : fieldLabels;
   const errorEntries = Object.entries(state.errors ?? {}).map(([name, message]) => ({ name, message }));
 
   if (state.reference !== undefined) return (
@@ -94,11 +103,11 @@ export function PreRegistrationForm({ parishes }: { parishes: ParishOption[] }) 
   );
 
   return (
-    <form action={action} aria-busy={pending} className="flex flex-col gap-10 rounded-[32px_32px_8px_32px] bg-white p-5 shadow-pose sm:p-8">
+    <form action={action} onSubmit={keepValues(action)} aria-busy={pending} className="flex flex-col gap-10 rounded-[32px_32px_8px_32px] bg-white p-5 shadow-pose sm:p-8">
       <p className="text-[15px] text-marine-700">Les champs marqués d’un astérisque (*) sont obligatoires.</p>
 
       <fieldset className="space-y-3" aria-describedby={field("kind") ? "kind-error" : undefined}>
-        <legend className="mb-3 text-[22px] font-extrabold leading-tight text-marine-950">Quel est votre parcours ?</legend>
+        <legend className="mb-3 text-[22px] font-extrabold leading-tight text-marine-950">Quel est votre parcours&nbsp;?</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {kindOption("NEW_MEMBER", "Nouvelle adhésion", "La personne ne possède pas de rattachement CV-AV antérieur.")}
           {kindOption("TRANSFER", "Changement de paroisse", "La personne est déjà membre d’une autre paroisse.")}
@@ -112,7 +121,7 @@ export function PreRegistrationForm({ parishes }: { parishes: ParishOption[] }) 
           <Field id="firstName" label="Prénom(s) *" error={field("firstName")}><input id="firstName" name="firstName" defaultValue={values.firstName} required autoComplete="given-name" maxLength={80} className={fieldClass(Boolean(field("firstName")))} {...describe("firstName")} /></Field>
           <Field id="lastName" label="Nom *" error={field("lastName")}><input id="lastName" name="lastName" defaultValue={values.lastName} required autoComplete="family-name" maxLength={80} className={fieldClass(Boolean(field("lastName")))} {...describe("lastName")} /></Field>
           <Field id="birthDate" label="Date de naissance *" error={field("birthDate")}><input id="birthDate" name="birthDate" type="date" required max={today} value={birthDate} onChange={(event) => setBirthDate(event.target.value)} className={fieldClass(Boolean(field("birthDate")))} {...describe("birthDate")} /></Field>
-          <Field id="sex" label="Sexe *" error={field("sex")}><select key={`sex-${values.sex ?? ""}`} id="sex" name="sex" required defaultValue={values.sex ?? ""} className={fieldClass(Boolean(field("sex")))} {...describe("sex")}><option value="" disabled>Choisir</option><option value="F">Féminin</option><option value="M">Masculin</option></select></Field>
+          <Field id="sex" label="Sexe *" error={field("sex")}><select id="sex" name="sex" required defaultValue={values.sex ?? ""} className={fieldClass(Boolean(field("sex")))} {...describe("sex")}><option value="" disabled>Choisir</option><option value="F">Féminin</option><option value="M">Masculin</option></select></Field>
           <Field id="phone" label="Téléphone de contact *" error={field("phone")}><input id="phone" name="phone" type="tel" defaultValue={values.phone} required autoComplete="tel" maxLength={24} placeholder="+225 07 00 00 00 00" className={fieldClass(Boolean(field("phone")))} {...describe("phone")} /></Field>
           <Field id="email" label="E-mail (facultatif)" error={field("email")}><input id="email" name="email" type="email" defaultValue={values.email} autoComplete="email" maxLength={160} className={fieldClass(Boolean(field("email")))} {...describe("email")} /></Field>
         </div>
@@ -128,7 +137,7 @@ export function PreRegistrationForm({ parishes }: { parishes: ParishOption[] }) 
             <Field id="guardianFirstName" label="Prénom(s) *" error={field("guardianFirstName")}><input id="guardianFirstName" name="guardianFirstName" defaultValue={values.guardianFirstName} required maxLength={80} className={fieldClass(Boolean(field("guardianFirstName")))} {...describe("guardianFirstName")} /></Field>
             <Field id="guardianLastName" label="Nom *" error={field("guardianLastName")}><input id="guardianLastName" name="guardianLastName" defaultValue={values.guardianLastName} required maxLength={80} className={fieldClass(Boolean(field("guardianLastName")))} {...describe("guardianLastName")} /></Field>
             <Field id="guardianPhone" label="Téléphone *" error={field("guardianPhone")}><input id="guardianPhone" name="guardianPhone" type="tel" defaultValue={values.guardianPhone} required maxLength={24} className={fieldClass(Boolean(field("guardianPhone")))} {...describe("guardianPhone")} /></Field>
-            <Field id="guardianRelationship" label="Lien avec le jeune *" error={field("guardianRelationship")}><select key={`relationship-${values.guardianRelationship ?? ""}`} id="guardianRelationship" name="guardianRelationship" required defaultValue={values.guardianRelationship ?? ""} className={fieldClass(Boolean(field("guardianRelationship")))} {...describe("guardianRelationship")}><option value="" disabled>Choisir</option><option>Père</option><option>Mère</option><option>Tuteur légal</option><option>Autre représentant légal</option></select></Field>
+            <Field id="guardianRelationship" label="Lien avec le jeune *" error={field("guardianRelationship")}><select id="guardianRelationship" name="guardianRelationship" required defaultValue={values.guardianRelationship ?? ""} className={fieldClass(Boolean(field("guardianRelationship")))} {...describe("guardianRelationship")}><option value="" disabled>Choisir</option>{guardianRelationships.map((label) => <option key={label}>{label}</option>)}</select></Field>
             <Field id="guardianEmail" label="E-mail du représentant (facultatif)" error={field("guardianEmail")} className="sm:col-span-2"><input id="guardianEmail" name="guardianEmail" type="email" defaultValue={values.guardianEmail} maxLength={160} className={fieldClass(Boolean(field("guardianEmail")))} {...describe("guardianEmail")} /></Field>
           </div>
         </section>
@@ -136,15 +145,12 @@ export function PreRegistrationForm({ parishes }: { parishes: ParishOption[] }) 
 
       <section className="space-y-5">
         <SectionTitle>Rattachement CV-AV</SectionTitle>
-        {kind === "TRANSFER" && (
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field id="originParishId" label="Paroisse d’origine *" error={field("originParishId")}><select key={`origin-${values.originParishId ?? ""}`} id="originParishId" name="originParishId" required defaultValue={values.originParishId ?? ""} className={fieldClass(Boolean(field("originParishId")))} {...describe("originParishId")}><option value="" disabled>Choisir</option>{parishes.map((p) => <option value={p.id} key={p.id}>{p.name} · {p.ville.name}</option>)}</select></Field>
-            <Field id="originMemberNumber" label="Matricule actuel *" error={field("originMemberNumber")}><input id="originMemberNumber" name="originMemberNumber" defaultValue={values.originMemberNumber} required maxLength={40} placeholder="Ex. CVAV-2026-000123" className={fieldClass(Boolean(field("originMemberNumber")))} {...describe("originMemberNumber")} /></Field>
-          </div>
-        )}
-        <Field id="requestedParishId" label="Paroisse souhaitée *" error={field("requestedParishId")}>
-          <select key={`requested-${values.requestedParishId ?? ""}`} id="requestedParishId" name="requestedParishId" required defaultValue={values.requestedParishId ?? ""} className={fieldClass(Boolean(field("requestedParishId")))} {...describe("requestedParishId")}><option value="" disabled>Choisir une paroisse</option>{parishes.map((p) => <option value={p.id} key={p.id}>{p.name} · {p.ville.name} · {p.doyenne.name}</option>)}</select>
-        </Field>
+        <noscript><style>{"[data-doyenne]{display:none}"}</style></noscript>
+        {transfer && <>
+          <ParishChoice name="originParishId" deaneryLabelText="Doyenné de provenance" label={labels.originParishId!} deaneries={deaneries} initial={values.originParishId} error={field("originParishId")} aria={describe("originParishId")} />
+          <Field id="originMemberNumber" label="Matricule actuel *" error={field("originMemberNumber")}><input id="originMemberNumber" name="originMemberNumber" defaultValue={values.originMemberNumber} required maxLength={40} placeholder="Ex. CVAV-2026-000123" className={fieldClass(Boolean(field("originMemberNumber")))} {...describe("originMemberNumber")} /></Field>
+        </>}
+        <ParishChoice name="requestedParishId" deaneryLabelText={transfer ? "Doyenné de destination" : "Doyenné"} label={labels.requestedParishId!} deaneries={deaneries} initial={values.requestedParishId} error={field("requestedParishId")} aria={describe("requestedParishId")} />
       </section>
 
       <div className="hidden" aria-hidden="true"><label htmlFor="website">Site web</label><input id="website" name="website" tabIndex={-1} autoComplete="off" /></div>
@@ -164,7 +170,7 @@ export function PreRegistrationForm({ parishes }: { parishes: ParishOption[] }) 
             <ul className="mt-2 grid gap-1 text-[15px]">
               {errorEntries.map(({ name, message }) => (
                 <li key={name}>
-                  {fieldLabels[name] ? <a href={`#${name}`} className="inline-flex min-h-11 items-center font-semibold text-marine-900 underline decoration-laterite-700 decoration-2 underline-offset-4">{fieldLabels[name]} : {message}</a> : message}
+                  {labels[name] ? <a href={`#${name}`} className="inline-flex min-h-11 items-center font-semibold text-marine-900 underline decoration-laterite-700 decoration-2 underline-offset-4">{labels[name]} : {message}</a> : message}
                 </li>
               ))}
             </ul>

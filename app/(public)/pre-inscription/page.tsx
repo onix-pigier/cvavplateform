@@ -20,9 +20,9 @@ const steps = [
 ] as const;
 
 export default async function PreRegistrationPage() {
-  const parishes = await prisma.paroisse.findMany({
-    where: { isActive: true }, orderBy: [{ doyenne: { name: "asc" } }, { name: "asc" }],
-    select: { id: true, name: true, doyenne: { select: { name: true } }, ville: { select: { name: true } } },
+  const deaneries = await prisma.doyenne.findMany({
+    where: { paroisses: { some: { isActive: true } } }, orderBy: { name: "asc" },
+    select: { id: true, name: true, paroisses: { where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true, ville: { select: { name: true } } } } },
   });
   return (
     <div className="portail flex min-h-screen flex-col overflow-x-clip">
@@ -49,12 +49,12 @@ export default async function PreRegistrationPage() {
           </header>
 
           <div className="lg:col-span-7 lg:col-start-6">
-            {parishes.length === 0 ? (
+            {deaneries.length === 0 ? (
               <div className="rounded-[24px_24px_24px_8px] bg-sable-100 p-6 text-[17px] leading-relaxed text-marine-800">
                 <p>Aucune paroisse n’est disponible pour le moment. Contactez le secrétariat diocésain.</p>
                 <Link href="/#contact" className="mt-4 inline-flex min-h-11 items-center font-semibold text-marine-900 underline decoration-foulard-500 decoration-2 underline-offset-[6px]">Nous écrire</Link>
               </div>
-            ) : <PreRegistrationForm parishes={parishes} />}
+            ) : <PreRegistrationForm deaneries={deaneries} />}
           </div>
         </div>
       </main>

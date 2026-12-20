@@ -13,7 +13,7 @@ import { dangerButtonClass, errorTextClass, fieldClass, labelClass, secondaryBut
 type Request = {
   id: string; referenceCode: string; kind: string; status: string; firstName: string; lastName: string; birthDate: string; sex: string;
   phone: string; email: string | null; guardianFirstName: string | null; guardianLastName: string | null; guardianPhone: string | null;
-  guardianRelationship: string | null; originParish: string | null; originMemberNumber: string | null; requestedParishId: string;
+  guardianRelationship: string | null; originParish: string | null; originDeanery: string | null; originMemberNumber: string | null; requestedParishId: string;
   requestedParish: string; doyenne: string; possibleDuplicate: boolean; createdAt: string;
   matchedPersonId: string | null;
   arbitrationCandidates: { id: string; label: string; matchReason: string; parish: string; memberNumber: string; maskedPhone: string }[];
@@ -63,7 +63,7 @@ function DecisionForm({ request, sections, isSuperAdmin, isParishAdmin, isChef, 
   const proposedSection = available.find((section) => section.id === request.proposalSectionId);
   const chosenSection = available.find((section) => section.id === sectionId);
   const ids = { section: `section-${request.id}`, team: `team-${request.id}`, note: `note-${request.id}`, sectionError: `section-error-${request.id}`, noteError: `note-error-${request.id}` };
-  const approveLabel = chefCanPropose ? "Proposer cette section" : isPendingProposal ? "Valider la proposition" : request.kind === "TRANSFER" ? "Valider le transfert" : "Approuver et créer";
+  const approveLabel = chefCanPropose ? "Proposer cette section" : isPendingProposal ? "Valider la proposition" : request.kind === "TRANSFER" ? "Valider le changement" : "Approuver et créer";
   const noteLabel = chefCanPropose ? "Motif de décision (facultatif)" : isArbitration ? "Motif de décision (obligatoire)" : "Motif de décision (obligatoire pour refuser)";
 
   function validate(intent: Intent) {
@@ -97,7 +97,7 @@ function DecisionForm({ request, sections, isSuperAdmin, isParishAdmin, isChef, 
     APPROVE: isPendingProposal
       ? { title: "Valider la proposition ?", confirm: "Confirmer la validation", body: <p>{fullName} rejoindra la section proposée{proposedSection ? ` (${proposedSection.name})` : ""}.</p> }
       : request.kind === "TRANSFER"
-        ? { title: "Valider le transfert ?", confirm: "Confirmer le transfert", body: <p>{fullName} rejoindra {request.requestedParish}{chosenSection ? `, section ${chosenSection.name}` : ""}. Son compte est conservé.</p> }
+        ? { title: "Valider le changement ?", confirm: "Confirmer le changement", body: <p>{fullName} rejoindra {request.requestedParish}{chosenSection ? `, section ${chosenSection.name}` : ""}. Son compte est conservé.</p> }
         : { title: "Approuver et créer le compte ?", confirm: "Confirmer l’approbation", body: <><p>Un compte militant sera créé pour {fullName}{chosenSection ? `, section ${chosenSection.name}` : ""}.</p><p>Le mot de passe temporaire ne s’affichera qu’une seule fois : préparez-vous à le transmettre.</p></> },
     REJECT: isPendingProposal
       ? { title: "Refuser la proposition ?", confirm: "Confirmer le refus", tone: "danger", body: <><p>La demande de {fullName} reviendra dans la file à traiter.</p><p className="break-words">Motif : « {note.trim()} »</p></> }
@@ -192,16 +192,16 @@ function RequestCard({ request, sections, isSuperAdmin, isParishAdmin, isChef, o
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
       <div className="min-w-0">
         <h2 className="break-words text-[21px] font-extrabold leading-tight tracking-[-0.02em] text-marine-950">{request.firstName} {request.lastName}</h2>
-        <p className="mt-1 text-[15px] leading-6">{request.kind === "TRANSFER" ? "Transfert" : "Nouvelle adhésion"}, reçue le {formatDateTime(new Date(request.createdAt))}. Dossier {request.referenceCode}</p>
+        <p className="mt-1 text-[15px] leading-6">{request.kind === "TRANSFER" ? "Changement de paroisse" : "Nouvelle adhésion"}, reçue le {formatDateTime(new Date(request.createdAt))}. Dossier {request.referenceCode}</p>
       </div>
       <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
     </div>
     {request.possibleDuplicate && !outcome && <Notice><strong>Doublon possible.</strong> Une personne semblable existe déjà. L’administration diocésaine décide avant toute création de compte.</Notice>}
     <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-      <Fact label="Paroisse demandée">{request.requestedParish}<span className="block font-normal">{request.doyenne}</span></Fact>
+      {request.kind === "TRANSFER" && <Fact label="Paroisse de provenance">{request.originParish ?? "Paroisse inconnue"}{request.originDeanery && <span className="block font-normal">{request.originDeanery}</span>}<span className="block font-normal">Matricule : {request.originMemberNumber ?? "non indiqué"}</span></Fact>}
+      <Fact label={request.kind === "TRANSFER" ? "Paroisse de destination" : "Paroisse demandée"}>{request.requestedParish}<span className="block font-normal">{request.doyenne}</span></Fact>
       <Fact label="Naissance et sexe">{formatDate(new Date(request.birthDate))}, {request.sex === "F" ? "féminin" : "masculin"}</Fact>
       <Fact label="Contact">{request.phone}{request.email && <span className="block break-all font-normal">{request.email}</span>}</Fact>
-      {request.kind === "TRANSFER" && <Fact label="Vient de">{request.originParish ?? "Paroisse inconnue"}<span className="block font-normal">Matricule : {request.originMemberNumber ?? "non indiqué"}</span></Fact>}
       {request.guardianFirstName && <Fact label="Représentant légal">{request.guardianFirstName} {request.guardianLastName} ({request.guardianRelationship})<span className="block font-normal">{request.guardianPhone}</span></Fact>}
     </dl>
     {state.success

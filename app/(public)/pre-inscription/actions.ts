@@ -7,12 +7,13 @@ import { prisma } from "@/lib/prisma";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { errorCode, logger } from "@/lib/logger";
 import { normalizePhoneDigits } from "@/lib/members/pre-registration-matching";
+import { isUnder18 } from "@/lib/members/age";
 import { preRegistrationRecipients } from "@/lib/members/pre-registration-review";
 import { clientIp } from "@/lib/client-ip";
 
 /** Saisies renvoyées après un refus, pour que le formulaire les réaffiche. Ni date de naissance, ni champ piège. */
 const echoedFields = [
-  "firstName", "lastName", "sex", "phone", "email", "requestedParishId", "originParishId", "originMemberNumber",
+  "kind", "firstName", "lastName", "sex", "phone", "email", "requestedParishId", "originParishId", "originMemberNumber",
   "guardianFirstName", "guardianLastName", "guardianPhone", "guardianEmail", "guardianRelationship",
 ] as const;
 export type PreRegistrationValues = Partial<Record<(typeof echoedFields)[number], string>> & { consent?: boolean };
@@ -30,7 +31,7 @@ const parishIdSchema = (text: string) => z.string(message(text)).trim().refine(
   text,
 );
 const schema = z.object({
-  kind: z.enum(["NEW_MEMBER", "TRANSFER"], message("Choisissez le parcours : nouvelle adhésion ou mutation.")),
+  kind: z.enum(["NEW_MEMBER", "TRANSFER"], message("Choisissez le parcours : nouvelle adhésion ou changement de paroisse.")),
   firstName: z.string(message("Indiquez le prénom, en 2 caractères au moins.")).trim().min(2).max(80),
   lastName: z.string(message("Indiquez le nom, en 2 caractères au moins.")).trim().min(2).max(80),
   birthDate: z.string(message("Saisissez une date de naissance valide.")).regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -38,7 +39,7 @@ const schema = z.object({
   phone: z.string(message(phoneMessage)).trim().min(8).max(24).regex(/^[+0-9 ()-]+$/),
   email: z.preprocess(blankToUndefined, z.string(message(emailMessage)).email().max(160).optional()),
   requestedParishId: parishIdSchema("Choisissez la paroisse souhaitée."),
-  originParishId: z.preprocess(blankToUndefined, parishIdSchema("Choisissez la paroisse d’origine.").optional()),
+  originParishId: z.preprocess(blankToUndefined, parishIdSchema("Choisissez la paroisse de provenance.").optional()),
   originMemberNumber: z.preprocess(blankToUndefined, z.string(message("Indiquez le matricule actuel, en 4 caractères au moins.")).trim().min(4).max(40).optional()),
   guardianFirstName: z.preprocess(blankToUndefined, z.string(message("Indiquez le prénom du parent ou du tuteur.")).trim().min(2).max(80).optional()),
   guardianLastName: z.preprocess(blankToUndefined, z.string(message("Indiquez le nom du parent ou du tuteur.")).trim().min(2).max(80).optional()),
@@ -55,13 +56,6 @@ function echoValues(formData: FormData): PreRegistrationValues {
     if (typeof value === "string" && value) values[name] = value.slice(0, 160);
   }
   return values;
-}
-
-function isUnder18(birthDate: Date, now = new Date()) {
-  let age = now.getFullYear() - birthDate.getFullYear();
-  const month = now.getMonth() - birthDate.getMonth();
-  if (month < 0 || (month === 0 && now.getDate() < birthDate.getDate())) age -= 1;
-  return age < 18;
 }
 
 export async function submitPreRegistration(_previous: PreRegistrationState, formData: FormData): Promise<PreRegistrationState> {
@@ -90,13 +84,16 @@ async function processPreRegistration(formData: FormData): Promise<PreRegistrati
   const birthDate = new Date(`${data.birthDate}T00:00:00.000Z`);
   if (Number.isNaN(birthDate.getTime()) || birthDate > new Date()) return { errors: { birthDate: "Saisissez une date de naissance valide." } };
   if (data.kind === "TRANSFER" && (!data.originParishId || !data.originMemberNumber)) {
-    return { errors: { originParishId: "Pour une mutation, indiquez la paroisse d’origine et le matricule actuel." } };
+    return { errors: {
+      ...(data.originParishId ? {} : { originParishId: "Choisissez la paroisse de provenance." }),
+      ...(data.originMemberNumber ? {} : { originMemberNumber: "Indiquez le matricule actuel." }),
+    } };
   }
   if (data.kind === "TRANSFER" && data.originParishId === data.requestedParishId) {
-    return { errors: { originParishId: "La paroisse d’origine et la paroisse demandée doivent être différentes." } };
+    return { errors: { requestedParishId: "Choisissez une paroisse différente de la paroisse de provenance." } };
   }
   if (data.kind === "NEW_MEMBER" && (data.originParishId || data.originMemberNumber)) {
-    return { errors: { kind: "Choisissez le parcours mutation si le demandeur est déjà membre." } };
+    return { errors: { kind: "Choisissez « Changement de paroisse » si la personne est déjà membre." } };
   }
   if (isUnder18(birthDate) && !(data.guardianFirstName && data.guardianLastName && data.guardianPhone && data.guardianRelationship)) {
     return { errors: { guardianFirstName: "Pour un mineur, les coordonnées du parent ou tuteur sont obligatoires." } };
@@ -119,7 +116,7 @@ async function processPreRegistration(formData: FormData): Promise<PreRegistrati
     let matchedPersonId: string | null = null;
     if (data.kind === "TRANSFER") {
       const originMemberNumber = data.originMemberNumber;
-      if (!originMemberNumber) return { errors: { originMemberNumber: "Indiquez le matricule actuel pour vérifier la mutation." } };
+      if (!originMemberNumber) return { errors: { originMemberNumber: "Indiquez le matricule actuel." } };
       const normalizedMemberNumber = originMemberNumber.toLocaleUpperCase("fr-FR");
       const account = await prisma.account.findUnique({ where: { username: normalizedMemberNumber }, include: { person: { include: { memberships: { where: { isActive: true } } } } } });
       const activeMembership = account?.person.memberships[0];
@@ -167,11 +164,11 @@ async function processPreRegistration(formData: FormData): Promise<PreRegistrati
         where: { endDate: null, role: { code: { in: ["ADMIN_PAROISSE", "CHEF", "ADMIN_DOYENNE", "SUPER_ADMIN"] } }, account: { status: "ACTIVE", person: { status: "ACTIVE" } } },
         select: { accountId: true, role: { select: { code: true } }, scopeType: true, scopeId: true },
       });
-      const teamIds = approvers.filter((role) => role.role.code === "CHEF" && role.scopeType === "EQUIPE" && role.scopeId).map((role) => role.scopeId as string);
-      const matchingTeams = teamIds.length ? await tx.team.findMany({ where: { id: { in: teamIds }, section: { paroisseId: destination.id } }, select: { id: true } }) : [];
+      const sectionIds = approvers.filter((role) => role.role.code === "CHEF" && role.scopeType === "SECTION" && role.scopeId).map((role) => role.scopeId as string);
+      const matchingSections = sectionIds.length ? await tx.section.findMany({ where: { id: { in: sectionIds }, paroisseId: destination.id }, select: { id: true } }) : [];
       const recipients = preRegistrationRecipients(
         approvers.map((role) => ({ accountId: role.accountId, roleCode: role.role.code, scopeType: role.scopeType, scopeId: role.scopeId })),
-        destination, new Set(matchingTeams.map((team) => team.id)), status === "ARBITRATION",
+        destination, new Set(matchingSections.map((section) => section.id)), status === "ARBITRATION",
       );
       if (recipients.size) await tx.notification.createMany({ data: [...recipients].map((accountId) => ({
         accountId, type: status === "ARBITRATION" ? "PRE_REGISTRATION_ARBITRATION" : "PRE_REGISTRATION_PENDING",

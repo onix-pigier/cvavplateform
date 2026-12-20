@@ -19,10 +19,10 @@ export default async function PreRegistrationPage({ searchParams }: { searchPara
   const deaneryIds = administeredDeaneryIds(session.roles);
   const deaneryParishes = deaneryIds.length ? await prisma.paroisse.findMany({ where: { doyenneId: { in: deaneryIds } }, select: { id: true } }) : [];
   const adminParishIds = [...new Set([...administeredParishIds(session.roles), ...deaneryParishes.map((parish) => parish.id)])];
-  const isChef = session.roles.some((role) => role.roleCode === "CHEF" && role.scopeType === "EQUIPE" && role.scopeId);
-  const chefTeamIds = session.roles.filter((role) => role.roleCode === "CHEF" && role.scopeType === "EQUIPE" && role.scopeId).map((role) => role.scopeId as string);
-  const chefTeams = chefTeamIds.length ? await prisma.team.findMany({ where: { id: { in: chefTeamIds }, isActive: true }, select: { section: { select: { paroisseId: true } } } }) : [];
-  const parishIds = [...new Set([...adminParishIds, ...chefTeams.map((team) => team.section.paroisseId)])];
+  const chefSectionIds = session.roles.filter((role) => role.roleCode === "CHEF" && role.scopeType === "SECTION" && role.scopeId).map((role) => role.scopeId as string);
+  const isChef = chefSectionIds.length > 0;
+  const chefSections = isChef ? await prisma.section.findMany({ where: { id: { in: chefSectionIds }, isActive: true }, select: { paroisseId: true } }) : [];
+  const parishIds = [...new Set([...adminParishIds, ...chefSections.map((section) => section.paroisseId)])];
   if (!isSuperAdmin && !parishIds.length) redirect("/espace");
   const { role, scopeId } = await searchParams;
   const context = await getAdminContext(session, role, scopeId);
@@ -35,7 +35,7 @@ export default async function PreRegistrationPage({ searchParams }: { searchPara
     },
     include: {
       requestedParish: { select: { id: true, name: true, doyenne: { select: { name: true } } } },
-      originParish: { select: { name: true } },
+      originParish: { select: { name: true, doyenne: { select: { name: true } } } },
     },
     orderBy: [{ status: "asc" }, { createdAt: "asc" }],
   });
@@ -76,7 +76,7 @@ export default async function PreRegistrationPage({ searchParams }: { searchPara
   const sectionOptions = sections.map((section) => ({ id: section.id, parishId: section.paroisseId, name: section.name, teams: section.teams }));
 
   return <ScopedAdminShell context={context}>
-      <PageHeader title="Pré-inscriptions" intro={isSuperAdmin || adminParishIds.length ? "Vérifiez l’identité de la personne, choisissez sa section, puis approuvez ou refusez." : "Proposez une section et une équipe : la paroisse prend ensuite la décision."} action={<p className="text-[17px] font-bold tabular-nums text-marine-950">{requests.length} dossier{requests.length === 1 ? "" : "s"} à examiner</p>} />
+      <PageHeader title="Pré-inscriptions" intro={isSuperAdmin || adminParishIds.length ? "Vérifiez l’identité de la personne, choisissez sa section, puis approuvez ou refusez." : "Proposez l’entrée de la personne dans la section : la paroisse prend ensuite la décision."} action={<p className="text-[17px] font-bold tabular-nums text-marine-950">{requests.length} dossier{requests.length === 1 ? "" : "s"} à examiner</p>} />
       <PreRegistrationQueue requests={requests.map((request) => ({
         id: request.id, referenceCode: request.referenceCode, kind: request.kind, status: request.status,
         matchedPersonId: request.matchedPersonId,
@@ -85,7 +85,7 @@ export default async function PreRegistrationPage({ searchParams }: { searchPara
         firstName: request.firstName, lastName: request.lastName, birthDate: request.birthDate.toISOString().slice(0, 10), sex: request.sex,
         phone: request.phone, email: request.email, guardianFirstName: request.guardianFirstName, guardianLastName: request.guardianLastName,
         guardianPhone: request.guardianPhone, guardianRelationship: request.guardianRelationship,
-        originParish: request.originParish?.name ?? null, originMemberNumber: request.originMemberNumber,
+        originParish: request.originParish?.name ?? null, originDeanery: request.originParish ? deaneryLabel(request.originParish.doyenne.name) : null, originMemberNumber: request.originMemberNumber,
         requestedParishId: request.requestedParishId, requestedParish: request.requestedParish.name,
         doyenne: deaneryLabel(request.requestedParish.doyenne.name), possibleDuplicate: request.possibleDuplicate,
         createdAt: request.createdAt.toISOString(),

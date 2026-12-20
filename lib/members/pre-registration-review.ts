@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NOTE_MAX_LENGTH } from "./decision-note";
+import { placeId } from "@/modules/organisation/schema";
 
 // Règles pures de la file des pré-inscriptions (sans accès base), partagées par
 // la page, l'action serveur et les tests unitaires.
@@ -27,16 +28,16 @@ export function canDecideForParish(roles: RoleScope[], parish: { id: string; doy
   return administeredParishIds(roles).includes(parish.id) || administeredDeaneryIds(roles).includes(parish.doyenneId);
 }
 
-const optionalUuid = (value: unknown) => value == null || value === "" ? undefined : value;
+const blankToUndefined = (value: unknown) => value == null || value === "" ? undefined : value;
 
 // Le motif obligatoire dépend du statut de la demande : il est vérifié après
 // son chargement, avec decisionNoteError (lib/members/decision-note.ts).
 export const decisionSchema = z.object({
   requestId: z.string().uuid(),
   decision: z.enum(["APPROVE", "REJECT", "PROPOSE", "LINK_EXISTING", "CREATE_NEW"]),
-  matchedPersonId: z.preprocess(optionalUuid, z.string().uuid().optional()),
-  sectionId: z.preprocess(optionalUuid, z.string().uuid().optional()),
-  teamId: z.preprocess(optionalUuid, z.string().uuid().optional()),
+  matchedPersonId: z.preprocess(blankToUndefined, z.string().uuid().optional()),
+  sectionId: z.preprocess(blankToUndefined, placeId().optional()),
+  teamId: z.preprocess(blankToUndefined, placeId().optional()),
   note: z.preprocess((value) => value ?? undefined, z.string().trim().max(NOTE_MAX_LENGTH, `Le motif ne peut pas dépasser ${NOTE_MAX_LENGTH} caractères.`).optional()),
 });
 
@@ -51,20 +52,20 @@ export type ApproverRole = { accountId: string; roleCode: string; scopeType: str
 /**
  * Destinataires « nouvelle demande à traiter » d'une pré-inscription.
  * Arbitrage : seuls les SUPER_ADMIN diocésains, qui sont les seuls à pouvoir le
- * traiter. Sinon : admin de la paroisse, chefs d'une équipe de la paroisse et
+ * traiter. Sinon : admin de la paroisse, responsables d'une section de la paroisse et
  * admins du doyenné de la paroisse ; à défaut, le diocèse. Un compte n'apparaît qu'une fois.
  */
 export function preRegistrationRecipients(
   approvers: ApproverRole[],
   parish: { id: string; doyenneId: string },
-  parishTeamIds: ReadonlySet<string>,
+  parishSectionIds: ReadonlySet<string>,
   arbitration: boolean,
 ) {
   const diocesan = new Set(approvers.filter((role) => role.roleCode === "SUPER_ADMIN" && role.scopeType === "DIOCESE").map((role) => role.accountId));
   if (arbitration) return diocesan;
   const local = new Set(approvers.filter((role) =>
     (role.roleCode === "ADMIN_PAROISSE" && role.scopeType === "PAROISSE" && role.scopeId === parish.id)
-    || (role.roleCode === "CHEF" && role.scopeType === "EQUIPE" && role.scopeId !== null && parishTeamIds.has(role.scopeId))
+    || (role.roleCode === "CHEF" && role.scopeType === "SECTION" && role.scopeId !== null && parishSectionIds.has(role.scopeId))
     || (role.roleCode === "ADMIN_DOYENNE" && role.scopeType === "DOYENNE" && role.scopeId === parish.doyenneId),
   ).map((role) => role.accountId));
   return local.size ? local : diocesan;
