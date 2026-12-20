@@ -77,17 +77,19 @@ accessTest("les accès croisés entre rôles et périmètres sont refusés", asy
     assert.equal(presenceResponse.status, 403, await presenceResponse.text());
     assert.equal(await prisma!.presence.count({ where: { activityId: activity.data.id } }), 0, "aucune présence hors scope ne doit être écrite");
 
+    // Les demandes déjà en cours gardent le circuit enregistré à leur création,
+    // y compris celles qui passent par la paroisse et le doyenné.
+    const ongoingRequest = async (typeName: string, requiredValidationLevel: "PAROISSE" | "DOYENNE" | "DIOCESE") => {
+      const { id: requestTypeId } = await prisma!.requestType.findUniqueOrThrow({ where: { name: typeName } });
+      return prisma!.certificateRequest.create({
+        data: { requestTypeId, requesterId: targetMember.account.personId, createdById: chef.account.personId, requiredValidationLevel, status: "PENDING", validationSteps: { create: { level: "PAROISSE", status: "PENDING" } } },
+        select: { id: true },
+      });
+    };
+
     // Une demande diocésaine suit les trois étapes prévues. Le rôle du niveau
     // supérieur ne peut ni court-circuiter ni remplacer l'autorité de l'étape.
-    const requestType = await prisma!.requestType.findUniqueOrThrow({ where: { name: "Demande exceptionnelle" } });
-    const createResponse = await api("/api/requests", chef.cookie, {
-      method: "POST",
-      body: JSON.stringify({ requestTypeId: requestType.id, requesterId: targetMember.account.personId }),
-    });
-    assert.equal(createResponse.status, 201, await createResponse.clone().text());
-    const created = await createResponse.json() as { data: { id: string; status: string; requiredValidationLevel: string } };
-    assert.equal(created.data.requiredValidationLevel, "DIOCESE");
-    assert.equal(created.data.status, "PENDING");
+    const created = { data: await ongoingRequest("Demande exceptionnelle", "DIOCESE") };
 
     const deaneryAtParishStage = await api(`/api/requests/${created.data.id}/approve`, adminDeanery.cookie, { method: "POST" });
     assert.equal(deaneryAtParishStage.status, 403, "l'étape paroissiale appartient à ADMIN_PAROISSE");
@@ -116,13 +118,7 @@ accessTest("les accès croisés entre rôles et périmètres sont refusés", asy
 
     // Un compte d'une autre paroisse du même doyenné ne peut ni approuver ni
     // rejeter une demande paroissiale, malgré l'identité du rôle.
-    const parishOnlyType = await prisma!.requestType.findUniqueOrThrow({ where: { name: "Attestation de grade" } });
-    const parishRequestResponse = await api("/api/requests", chef.cookie, {
-      method: "POST",
-      body: JSON.stringify({ requestTypeId: parishOnlyType.id, requesterId: targetMember.account.personId }),
-    });
-    assert.equal(parishRequestResponse.status, 201, await parishRequestResponse.clone().text());
-    const parishRequest = await parishRequestResponse.json() as { data: { id: string } };
+    const parishRequest = { data: await ongoingRequest("Attestation de grade", "PAROISSE") };
     const otherParish = await sessionCookie("test-admin-autre-paroisse");
     const otherParishApprove = await api(`/api/requests/${parishRequest.data.id}/approve`, otherParish.cookie, { method: "POST" });
     assert.equal(otherParishApprove.status, 403);
@@ -133,13 +129,7 @@ accessTest("les accès croisés entre rôles et périmètres sont refusés", asy
 
     // Au niveau doyenné, même rôle mais autre doyenné : approbation et rejet
     // doivent échouer sans révéler les données ni modifier l'état.
-    const deaneryRequestType = await prisma!.requestType.findUniqueOrThrow({ where: { name: "Demande de nomination" } });
-    const deaneryRequestResponse = await api("/api/requests", chef.cookie, {
-      method: "POST",
-      body: JSON.stringify({ requestTypeId: deaneryRequestType.id, requesterId: targetMember.account.personId }),
-    });
-    assert.equal(deaneryRequestResponse.status, 201, await deaneryRequestResponse.clone().text());
-    const deaneryRequest = await deaneryRequestResponse.json() as { data: { id: string } };
+    const deaneryRequest = { data: await ongoingRequest("Demande de nomination", "DOYENNE") };
     const parishStage = await api(`/api/requests/${deaneryRequest.data.id}/approve`, adminParish.cookie, { method: "POST" });
     assert.equal(parishStage.status, 200, await parishStage.clone().text());
     const otherDeanery = await sessionCookie("test-admin-autre-doyenne");
@@ -151,12 +141,7 @@ accessTest("les accès croisés entre rôles et périmètres sont refusés", asy
     assert.equal(deaneryReject.status, 200, await deaneryReject.clone().text());
 
     // Les demandes et attestations ne sont consultables que par leurs acteurs.
-    const certificateRequestResponse = await api("/api/requests", chef.cookie, {
-      method: "POST",
-      body: JSON.stringify({ requestTypeId: parishOnlyType.id, requesterId: targetMember.account.personId }),
-    });
-    assert.equal(certificateRequestResponse.status, 201, await certificateRequestResponse.clone().text());
-    const certificateRequest = await certificateRequestResponse.json() as { data: { id: string } };
+    const certificateRequest = { data: await ongoingRequest("Attestation de grade", "PAROISSE") };
     const certificateBeforeValidation = await api(`/api/requests/${certificateRequest.data.id}/certificate`, targetMember.cookie);
     assert.equal(certificateBeforeValidation.status, 404, "aucune attestation ne doit exister ou être téléchargeable avant validation finale");
     const wrongRoleApproval = await api(`/api/requests/${certificateRequest.data.id}/approve`, militant.cookie, { method: "POST" });
@@ -174,13 +159,7 @@ accessTest("les accès croisés entre rôles et périmètres sont refusés", asy
 
     // La dérogation diocésaine exige un motif, 72 h révolues et l'absence
     // d'un validateur actif au niveau et dans le périmètre de l'étape.
-    const overrideType = await prisma!.requestType.findUniqueOrThrow({ where: { name: "Demande exceptionnelle" } });
-    const overrideCreate = await api("/api/requests", chef.cookie, {
-      method: "POST",
-      body: JSON.stringify({ requestTypeId: overrideType.id, requesterId: targetMember.account.personId }),
-    });
-    assert.equal(overrideCreate.status, 201, await overrideCreate.clone().text());
-    const overrideRequest = await overrideCreate.json() as { data: { id: string } };
+    const overrideRequest = { data: await ongoingRequest("Demande exceptionnelle", "DIOCESE") };
     const overridePath = `/api/requests/${overrideRequest.data.id}/override`;
     const missingReason = await api(overridePath, superAdmin.cookie, { method: "POST", body: JSON.stringify({ reason: " " }) });
     assert.equal(missingReason.status, 422, "le motif est obligatoire");
@@ -201,12 +180,7 @@ accessTest("les accès croisés entre rôles et périmètres sont refusés", asy
     let recentWithoutValidatorId: string | null = null;
     try {
       await prisma!.userRole.update({ where: { id: parishAdminRole.id }, data: { endDate: now } });
-      const recentWithoutValidatorCreate = await api("/api/requests", chef.cookie, {
-        method: "POST",
-        body: JSON.stringify({ requestTypeId: parishOnlyType.id, requesterId: targetMember.account.personId }),
-      });
-      assert.equal(recentWithoutValidatorCreate.status, 201, await recentWithoutValidatorCreate.clone().text());
-      const recentWithoutValidator = await recentWithoutValidatorCreate.json() as { data: { id: string } };
+      const recentWithoutValidator = { data: await ongoingRequest("Attestation de grade", "PAROISSE") };
       recentWithoutValidatorId = recentWithoutValidator.data.id;
       const recentNoValidatorResult = await api(`/api/requests/${recentWithoutValidator.data.id}/override`, superAdmin.cookie, {
         method: "POST", body: JSON.stringify({ reason: "Intervention de test justifiée" }),

@@ -66,10 +66,19 @@ async function expectCleanPage(page: Page, viewports = [mobile, desktop]) {
 }
 
 const menus: Record<string, string[]> = {
-  "test-super-admin": ["Accueil", "Pré-inscriptions", "Demandes à valider", "Activités et appel", "Membres", "Doyennés et paroisses", "Accès des responsables", "Mots de passe oubliés", "Statistiques", "Journal des actions"],
-  "test-admin-doyenne": ["Accueil", "Pré-inscriptions", "Demandes à valider", "Activités et appel", "Membres", "Doyennés et paroisses", "Accès des responsables", "Statistiques"],
-  "test-admin-paroisse": ["Accueil", "Pré-inscriptions", "Demandes à valider", "Activités et appel", "Membres", "Ma paroisse", "Accès des responsables", "Mots de passe oubliés", "Statistiques"],
-  "test-chef-equipe": ["Accueil", "Activités et appel", "Mes membres", "Pré-inscriptions"],
+  "test-super-admin": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Activités et appel", "Membres", "Doyennés et paroisses", "Comptes et accès", "Mots de passe oubliés", "Statistiques", "Journal des actions"],
+  "test-admin-doyenne": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Activités et appel", "Membres", "Doyennés et paroisses", "Comptes et accès", "Statistiques"],
+  "test-admin-paroisse": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Activités et appel", "Membres", "Ma paroisse", "Comptes et accès", "Mots de passe oubliés", "Statistiques"],
+  "test-chef-equipe": ["Accueil", "Activités et appel", "Mes membres", "Pré-inscriptions", "Attestations et cérémonies"],
+};
+/** Pages de travail ouvertes depuis celles du menu. */
+const doyenneId = "doyenne-doyenne-mgr-alphonse-kirmann";
+const parishPage = "/admin/organisation/paroisses/paroisse-doyenne-mgr-alphonse-kirmann-cathedrale-christ-roi";
+const otherPages: Record<string, string[]> = {
+  "test-super-admin": ["/admin/personnes/nouvelle", "/admin/acces/nouveau", `/admin/organisation/doyennes/${doyenneId}`, parishPage, "/admin/organisation?ajout=paroisse"],
+  "test-admin-doyenne": ["/admin/personnes/nouvelle", "/admin/acces/nouveau", "/admin/demandes/nouvelle", `/admin/organisation/doyennes/${doyenneId}`, parishPage],
+  "test-admin-paroisse": ["/admin/personnes/nouvelle", "/admin/acces/nouveau", "/admin/demandes/nouvelle", parishPage],
+  "test-chef-equipe": ["/admin/demandes/nouvelle"],
 };
 
 for (const [username, labels] of Object.entries(menus)) {
@@ -80,9 +89,9 @@ for (const [username, labels] of Object.entries(menus)) {
       await expectAdminMenu(page, labels);
       const hrefs = await page.getByRole("navigation", { name: "Navigation d’administration" }).filter({ visible: true }).getByRole("link")
         .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
-      for (const href of hrefs) {
+      for (const href of [...hrefs, ...otherPages[username]!]) {
         await open(page, href);
-        expect(new URL(page.url()).pathname, "l’entrée du menu ouvre sa page").toBe(href.split("?")[0]);
+        expect(new URL(page.url()).pathname, "la page s’ouvre sans renvoi ailleurs").toBe(href.split("?")[0]);
         await expectCleanPage(page);
       }
     });
@@ -95,13 +104,13 @@ test("seul le diocèse voit les boutons d’ajout et de correction", async ({ br
   for (const username of ["test-admin-doyenne", "test-admin-paroisse"]) {
     await withPanel(browser, username, mobile, async (page) => {
       // Formulaires demandés par l'adresse : ils ne s'ouvrent pas non plus.
-      for (const query of ["", "?ajout=paroisse", "?ajout=doyenne", `?modifier=${parish.id}`]) {
-        await open(page, `/admin/organisation${query}`);
+      for (const path of ["", "?ajout=paroisse", "?ajout=doyenne", `?modifier=${parish.id}`, `/paroisses/${parish.id}`]) {
+        await open(page, `/admin/organisation${path}`);
         const content = page.getByRole("main");
-        await expect(content.getByRole("link", { name: /Page publique/ }).first()).toBeVisible();
+        await expect(content.getByRole("heading", { level: 2 }).first()).toBeVisible();
         for (const viewport of [mobile, desktop]) {
           await page.setViewportSize(viewport);
-          for (const role of ["link", "button"] as const) await expect(content.getByRole(role, { name: /ajouter|corriger|enregistrer/i }), `${username} ${query}`).toHaveCount(0);
+          for (const role of ["link", "button"] as const) await expect(content.getByRole(role, { name: /ajouter|corriger|enregistrer/i }), `${username} ${path}`).toHaveCount(0);
         }
       }
     });
@@ -187,6 +196,7 @@ for (const viewport of [mobile, desktop]) {
           await expect(form).toHaveCount(0);
           await page.getByLabel("Filtrer la liste").fill(mark);
           await page.getByRole("button", { name: "Filtrer" }).click();
+          await page.getByRole("link", { name: parishName, exact: true }).click();
           await page.getByRole("link", { name: `Corriger ${parishName}` }).click();
           const edition = page.getByRole("region", { name: `Corriger la paroisse ${parishName}` });
           await edition.getByLabel("Doyenné", { exact: true }).selectOption(target.id);

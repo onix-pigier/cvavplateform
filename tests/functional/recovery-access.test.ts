@@ -48,7 +48,7 @@ recoveryTest("une session de secours ne donne accès qu'aux activités et à l'a
     const list = await api(`/admin/activites?role=CHEF_TERRAIN&scopeId=${chefRole.scopeId}`, recovery.cookie);
     assert.equal(list.status, 200);
 
-    // Activité de l'équipe : lecture des présences permise, création d'activité refusée (pas de droit ACTIVITE CREATE).
+    // Activité de la section : lecture des présences permise, création d'activité refusée (pas de droit ACTIVITE CREATE).
     const activityType = await prisma!.activityType.findUniqueOrThrow({ where: { name: "Réunion" } });
     const day = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
     const body = {
@@ -58,7 +58,7 @@ recoveryTest("une session de secours ne donne accès qu'aux activités et à l'a
       startDate: new Date(day.setUTCHours(9, 0, 0, 0)).toISOString(),
       endDate: new Date(day.setUTCHours(11, 0, 0, 0)).toISOString(),
       location: "Équipe de test",
-      scopeType: "EQUIPE",
+      scopeType: "SECTION",
       scopeId: chefRole.scopeId,
     };
     const created = await api("/api/activities", admin.cookie, { method: "POST", body: JSON.stringify(body) });

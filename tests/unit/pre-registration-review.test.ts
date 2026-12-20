@@ -28,24 +28,28 @@ test("le schéma nettoie le motif et plafonne sa longueur avec un message clair"
   if (!tooLong.success) assert.equal(decisionErrorMessage(tooLong.error), "Le motif ne peut pas dépasser 500 caractères.");
 });
 
+test("la section du référentiel, dont l'identifiant n'est pas un uuid, est acceptée", () => {
+  assert.equal(decisionSchema.safeParse({ ...base, decision: "APPROVE", note: "", sectionId: "section-paroisse-doyenne-louis-ble-saint-pierre" }).success, true);
+});
+
 const approvers = [
   { accountId: "admin-paroisse", roleCode: "ADMIN_PAROISSE", scopeType: "PAROISSE", scopeId: "paroisse-a" },
   { accountId: "cumul", roleCode: "ADMIN_PAROISSE", scopeType: "PAROISSE", scopeId: "paroisse-a" },
   { accountId: "cumul", roleCode: "ADMIN_DOYENNE", scopeType: "DOYENNE", scopeId: "doyenne-1" },
   { accountId: "admin-doyenne", roleCode: "ADMIN_DOYENNE", scopeType: "DOYENNE", scopeId: "doyenne-1" },
   { accountId: "autre-doyenne", roleCode: "ADMIN_DOYENNE", scopeType: "DOYENNE", scopeId: "doyenne-2" },
-  { accountId: "chef", roleCode: "CHEF", scopeType: "EQUIPE", scopeId: "team-1" },
-  { accountId: "chef-ailleurs", roleCode: "CHEF", scopeType: "EQUIPE", scopeId: "team-9" },
+  { accountId: "chef", roleCode: "CHEF", scopeType: "SECTION", scopeId: "section-1" },
+  { accountId: "chef-ailleurs", roleCode: "CHEF", scopeType: "SECTION", scopeId: "section-9" },
   { accountId: "diocese", roleCode: "SUPER_ADMIN", scopeType: "DIOCESE", scopeId: "diocese-1" },
 ];
 
 test("notification d'une demande ordinaire : paroisse, chefs et doyenné de la paroisse, sans doublon", () => {
-  const recipients = preRegistrationRecipients(approvers, parish, new Set(["team-1"]), false);
+  const recipients = preRegistrationRecipients(approvers, parish, new Set(["section-1"]), false);
   assert.deepEqual([...recipients].sort(), ["admin-doyenne", "admin-paroisse", "chef", "cumul"]);
 });
 
 test("notification d'un arbitrage : uniquement les SUPER_ADMIN diocésains", () => {
-  assert.deepEqual([...preRegistrationRecipients(approvers, parish, new Set(["team-1"]), true)], ["diocese"]);
+  assert.deepEqual([...preRegistrationRecipients(approvers, parish, new Set(["section-1"]), true)], ["diocese"]);
 });
 
 test("sans responsable local, la demande ordinaire remonte au diocèse", () => {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkGoogleClaims, emailDomain, invitableRolesFor, isGoogleDomainAllowed, isPasswordLoginBlocked, normalizeEmail, outranksRole } from "../../lib/google-auth/policy";
+import { assignableRolesFor, checkGoogleClaims, emailDomain, invitableRolesFor, isGoogleDomainAllowed, isPasswordLoginBlocked, normalizeEmail, outranksRole } from "../../lib/google-auth/policy";
 
 const expected = { clientId: "client-cvav", nonce: "nonce-123", nowSeconds: 1_800_000_000 };
 const valid = { iss: "https://accounts.google.com", aud: "client-cvav", exp: 1_800_000_600, sub: "1092", email: "Chef.Equipe@Gmail.com", email_verified: true, nonce: "nonce-123" };
@@ -23,12 +23,19 @@ test("chaque claim invalide est refusé avec sa raison", () => {
 });
 
 test("matrice d'invitation : jamais un niveau égal ou supérieur", () => {
-  assert.deepEqual([...invitableRolesFor("SUPER_ADMIN")], ["ADMIN_DOYENNE", "AUMONIER_DIOCESE", "AUMONIER_DOYENNE"]);
+  assert.deepEqual([...invitableRolesFor("SUPER_ADMIN")], ["ADMIN_DOYENNE", "ADMIN_PAROISSE", "CHEF", "AUMONIER_DIOCESE", "AUMONIER_DOYENNE", "AUMONIER_PAROISSE"]);
   assert.deepEqual([...invitableRolesFor("ADMIN_DOYENNE")], ["ADMIN_PAROISSE", "AUMONIER_PAROISSE"]);
   assert.deepEqual([...invitableRolesFor("ADMIN_PAROISSE")], ["CHEF"]);
   assert.deepEqual([...invitableRolesFor("CHEF")], []);
   assert.deepEqual([...invitableRolesFor("MILITANT")], []);
   for (const inviter of ["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"]) assert.ok(!invitableRolesFor(inviter).includes(inviter));
+});
+
+test("une affectation sans lieu ou au mauvais niveau ne nomme personne", () => {
+  assert.deepEqual(assignableRolesFor({ roleCode: "ADMIN_PAROISSE", scopeType: "PAROISSE", scopeId: "paroisse-1" }), ["CHEF"]);
+  assert.deepEqual(assignableRolesFor({ roleCode: "SUPER_ADMIN", scopeType: "PAROISSE", scopeId: "paroisse-1" }), []);
+  assert.deepEqual(assignableRolesFor({ roleCode: "ADMIN_DOYENNE", scopeType: "DOYENNE", scopeId: null }), []);
+  assert.deepEqual(assignableRolesFor({ roleCode: "CHEF", scopeType: "SECTION", scopeId: "section-1" }), []);
 });
 
 test("l'invitant doit être au-dessus de chaque rôle du compte", () => {

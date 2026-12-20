@@ -37,7 +37,7 @@ authorityTest("un admin paroissial ne peut pas inviter un compte qui cumule un r
     const cumuls = [
       { label: "rôle supérieur", roleId: deaneryRole.roleId, scopeType: deaneryRole.scopeType, scopeId: deaneryRole.scopeId, startDate: new Date() },
       { label: "rôle supérieur à venir", roleId: deaneryRole.roleId, scopeType: deaneryRole.scopeType, scopeId: deaneryRole.scopeId, startDate: new Date(Date.now() + 86_400_000) },
-      { label: "responsabilité dans une autre paroisse", roleId: chefRole.id, scopeType: "EQUIPE" as const, scopeId: "test-foreign-team-cvav", startDate: new Date() },
+      { label: "responsabilité dans une autre paroisse", roleId: chefRole.id, scopeType: "SECTION" as const, scopeId: "test-foreign-section-cvav", startDate: new Date() },
     ];
     for (const { label, ...data } of cumuls) {
       await db.userRole.create({ data: { id: EXTRA_ROLE_ID, accountId: chef.id, ...data } });
