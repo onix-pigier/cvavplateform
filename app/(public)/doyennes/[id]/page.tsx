@@ -77,7 +77,7 @@ export default async function DoyenneDetailPage({ params }: { params: Promise<{ 
                 </dl>
               )}
               <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-10">
-                <Link href="/pre-inscription" className={lightButtonClass}>
+                <Link href={`/pre-inscription?doyenne=${encodeURIComponent(doyenne.id)}`} className={lightButtonClass}>
                   Demander une adhésion
                   <span className={buttonDotClass}><ArrowIcon /></span>
                 </Link>

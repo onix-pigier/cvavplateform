@@ -196,7 +196,9 @@ function RequestCard({ request, sections, isSuperAdmin, isParishAdmin, isChef, o
       </div>
       <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
     </div>
-    {request.possibleDuplicate && !outcome && <Notice><strong>Doublon possible.</strong> Une personne semblable existe déjà. L’administration diocésaine décide avant toute création de compte.</Notice>}
+    {request.possibleDuplicate && !outcome && (request.kind === "TRANSFER"
+      ? <Notice><strong>À vérifier par le diocèse.</strong> Le matricule manque ou ne correspond pas à la paroisse de provenance. L’administration diocésaine retrouve la personne avant de valider.</Notice>
+      : <Notice><strong>Doublon possible.</strong> Une personne semblable existe déjà. L’administration diocésaine décide avant toute création de compte.</Notice>)}
     <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
       {request.kind === "TRANSFER" && <Fact label="Paroisse de provenance">{request.originParish ?? "Paroisse inconnue"}{request.originDeanery && <span className="block font-normal">{request.originDeanery}</span>}<span className="block font-normal">Matricule : {request.originMemberNumber ?? "non indiqué"}</span></Fact>}
       <Fact label={request.kind === "TRANSFER" ? "Paroisse de destination" : "Paroisse demandée"}>{request.requestedParish}<span className="block font-normal">{request.doyenne}</span></Fact>

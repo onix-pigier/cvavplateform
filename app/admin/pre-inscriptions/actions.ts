@@ -10,9 +10,12 @@ import { isPossibleDuplicateCandidate } from "@/lib/members/pre-registration-mat
 import { canDecideForParish, decisionErrorMessage, decisionSchema, isDiocesanArbiter, type RoleScope } from "@/lib/members/pre-registration-review";
 import { decisionNoteError } from "@/lib/members/decision-note";
 import { enrollMember } from "@/lib/members/enrollment";
+import { holdsDutiesInParish, notifyParishLeft } from "@/lib/members/parish-change";
 import { clientIp } from "@/lib/client-ip";
 
 export type ReviewState = { error?: string; success?: { username: string; temporaryPassword?: string; reference: string; proposalSubmitted?: boolean; proposalRejected?: boolean; arbitrationResolution?: "LINK_EXISTING" | "FALSE_POSITIVE" | "REJECTED" } };
+
+const dutiesMessage = "Cette personne a encore des fonctions dans sa paroisse de provenance. Retirez-les d’abord dans « Comptes et accès », puis validez le changement.";
 
 async function canReview(roles: RoleScope[], parish: { id: string; doyenneId: string }) {
   const arbitration = isDiocesanArbiter(roles);
@@ -92,8 +95,12 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
           if (person.memberships[0]?.paroisseId === request.requestedParishId) throw new Error("ALREADY_ACTIVE_IN_DESTINATION");
           if (person.account && person.account.status !== "ACTIVE") throw new Error("ARBITRATION_ACCOUNT_INACTIVE");
 
-          if (person.memberships[0]) {
-            await tx.membership.update({ where: { id: person.memberships[0].id }, data: { isActive: false, endDate: new Date() } });
+          const left = person.memberships[0];
+          if (left) {
+            const origin = await tx.paroisse.findUniqueOrThrow({ where: { id: left.paroisseId }, select: { id: true, doyenneId: true } });
+            if (await holdsDutiesInParish(tx, person.id, origin, request.requestedParish)) throw new Error("PARISH_DUTIES_ACTIVE");
+            await tx.membership.update({ where: { id: left.id }, data: { isActive: false, endDate: new Date() } });
+            await notifyParishLeft(tx, origin, `${person.firstName} ${person.lastName} a rejoint la paroisse ${request.requestedParish.name} (dossier ${request.referenceCode}).`);
           }
           await tx.person.update({ where: { id: person.id }, data: { phone: request.phone, ...(request.email ? { email: request.email } : {}) } });
           personId = person.id;
@@ -149,6 +156,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
         ALREADY_ACTIVE_IN_DESTINATION: "Cette personne possède déjà une appartenance active dans la paroisse demandée.",
         ARBITRATION_ACCOUNT_INACTIVE: "Le compte de cette personne n’est pas actif. L’arbitrage ne peut pas créer un second compte.",
         MEMBER_NUMBER_SEQUENCE_UNAVAILABLE: "La séquence des matricules est indisponible.",
+        PARISH_DUTIES_ACTIVE: dutiesMessage,
         MILITANT_ROLE_NOT_CONFIGURED: "Le rôle militant n’est pas configuré. Contactez l’administrateur diocésain.",
       };
       logger.error("pre_registration_arbitration_failed", { requestId: request.id, code });
@@ -242,11 +250,13 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
 
       let personId: string;
       let existingAccount: { id: string; username: string } | null;
+      let closedMembershipId: string | null = null;
 
       if (request.kind === "TRANSFER") {
         const memberNumber = request.originMemberNumber?.toLocaleUpperCase("fr-FR");
-        if (!memberNumber || !request.originParishId) throw new Error("TRANSFER_DATA_INCOMPLETE");
-        let account = await tx.account.findUnique({ where: { username: memberNumber }, include: { person: { include: { memberships: { where: { isActive: true } } } } } });
+        // Sans matricule, seul le diocèse peut retrouver la personne (arbitrage).
+        if (!request.originParishId || (!memberNumber && !permission.arbitration)) throw new Error("TRANSFER_DATA_INCOMPLETE");
+        let account = memberNumber ? await tx.account.findUnique({ where: { username: memberNumber }, include: { person: { include: { memberships: { where: { isActive: true } } } } } }) : null;
         if (!account && permission.arbitration) {
           const matches = await tx.person.findMany({ where: { firstName: { equals: request.firstName, mode: "insensitive" }, lastName: { equals: request.lastName, mode: "insensitive" }, birthDate: request.birthDate }, include: { account: true, memberships: { where: { isActive: true } } }, take: 2 });
           const match = matches.length === 1 ? matches[0] : null;
@@ -263,7 +273,11 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
           where: { id: account.personId },
           data: { phone: request.phone, ...(request.email ? { email: request.email } : {}) },
         });
+        const origin = await tx.paroisse.findUniqueOrThrow({ where: { id: request.originParishId }, select: { id: true, doyenneId: true } });
+        if (await holdsDutiesInParish(tx, account.personId, origin, request.requestedParish)) throw new Error("PARISH_DUTIES_ACTIVE");
         await tx.membership.update({ where: { id: activeOriginMembership.id }, data: { isActive: false, endDate: new Date() } });
+        await notifyParishLeft(tx, origin, `${account.person.firstName} ${account.person.lastName} a rejoint la paroisse ${request.requestedParish.name} (dossier ${request.referenceCode}).`);
+        closedMembershipId = activeOriginMembership.id;
         personId = account.personId;
         existingAccount = account;
       } else {
@@ -284,7 +298,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
       });
 
       await tx.preRegistration.update({ where: { id: request.id }, data: { status: "ACCOUNT_CREATED", createdAccountId: accountId, reviewedById: session.accountId, reviewedAt: new Date(), decisionNote: parsed.data.note || null, ...(request.status === "PENDING_PROPOSAL" ? { proposalReviewedById: session.accountId, proposalReviewedAt: new Date() } : {}) } });
-      await tx.auditLog.create({ data: { accountId: session.accountId, action: request.status === "PENDING_PROPOSAL" ? "APPROVE_PRE_REGISTRATION_MEMBERSHIP_PROPOSAL" : request.kind === "TRANSFER" ? "TRANSFER_APPROVE" : "APPROVE_AND_CREATE_ACCOUNT", entityType: "PRE_REGISTRATION", entityId: request.id, before: { status: request.status }, after: { status: "ACCOUNT_CREATED", createdAccountId: accountId, username, sectionId: section.id, teamId: teamId ?? null }, ipAddress: ip } });
+      await tx.auditLog.create({ data: { accountId: session.accountId, action: request.status === "PENDING_PROPOSAL" ? "APPROVE_PRE_REGISTRATION_MEMBERSHIP_PROPOSAL" : request.kind === "TRANSFER" ? "TRANSFER_APPROVE" : "APPROVE_AND_CREATE_ACCOUNT", entityType: "PRE_REGISTRATION", entityId: request.id, before: { status: request.status }, after: { status: "ACCOUNT_CREATED", createdAccountId: accountId, username, sectionId: section.id, teamId: teamId ?? null, ...(closedMembershipId ? { originParishId: request.originParishId, closedMembershipId } : {}) }, ipAddress: ip } });
       await tx.notification.createMany({ data: [{ accountId: session.accountId, type: "PRE_REGISTRATION_APPROVED", message: `La demande ${request.referenceCode} a été approuvée.`, targetLink: "/admin/pre-inscriptions" }] });
       return { accountId, username, createdNewAccount };
     });
@@ -302,6 +316,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
       TRANSFER_ORIGIN_MISMATCH: "Le compte n’a pas un rattachement actif unique dans la paroisse d’origine déclarée.",
       POSSIBLE_DUPLICATE_NEEDS_MANUAL_REVIEW: "Une personne ou un compte correspondant existe déjà. Aucun doublon n’a été créé; vérifiez le dossier manuellement.",
       MILITANT_ROLE_NOT_CONFIGURED: "Le rôle militant n’est pas configuré. Contactez l’administrateur diocésain.",
+      PARISH_DUTIES_ACTIVE: dutiesMessage,
     };
     return { error: messages[code] ?? "La décision n’a pas pu être enregistrée. Actualisez la page puis réessayez." };
   }

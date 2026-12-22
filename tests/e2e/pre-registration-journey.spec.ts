@@ -23,12 +23,12 @@ type Harness = ReturnType<typeof e2eHarness>;
 type Identity = { firstName: string; lastName: string; birthDate: string; sex: string; phone: string };
 
 // Données créées, supprimées en fin de fichier.
-const created = { requestIds: [] as string[], references: [] as string[] };
+const created = { requestIds: [] as string[], references: [] as string[], accountIds: [] as string[] };
 
 test.beforeAll(async () => db.connect());
 test.afterAll(async () => {
   const { rows: requests } = await db.query(`SELECT "createdAccountId" FROM pre_registrations WHERE id = ANY($1)`, [created.requestIds]);
-  const accountIds = requests.map((row) => row.createdAccountId).filter(Boolean);
+  const accountIds = [...new Set([...requests.map((row) => row.createdAccountId).filter(Boolean), ...created.accountIds])];
   const { rows: accounts } = await db.query(`SELECT "personId" FROM accounts WHERE id = ANY($1)`, [accountIds]);
   const personIds = accounts.map((row) => row.personId);
   await db.query(`DELETE FROM audit_logs WHERE "accountId" = ANY($1) OR "entityId" = ANY($2) OR "entityId" = ANY($1)`, [accountIds, created.requestIds]);
@@ -354,7 +354,7 @@ test("changement de paroisse : doyenné puis paroisse, et le parcours choisi ré
     await page.getByLabel("Téléphone de contact *").fill(identity.phone);
     await page.getByLabel("Doyenné de provenance").selectOption(origin.doyenneId);
     await page.getByLabel("Paroisse de provenance *").selectOption(parishId);
-    await page.getByLabel("Matricule actuel *").fill("cvav-2026-999999");
+    await page.getByLabel("Matricule actuel (si vous le connaissez)").fill("cvav-2026-999999");
     // Choisir un doyenné ne laisse que ses paroisses ; en changer vide le choix.
     const requested = page.getByLabel("Paroisse de destination *");
     await page.getByLabel("Doyenné de destination").selectOption(destination.doyenneId);
@@ -377,13 +377,12 @@ test("changement de paroisse : doyenné puis paroisse, et le parcours choisi ré
       await expect(requested).toHaveValue(destination.id);
     };
     await expectKept();
-    await expect(page.getByLabel("Matricule actuel *")).toHaveValue("cvav-2026-999999");
+    await expect(page.getByLabel("Matricule actuel (si vous le connaissez)")).toHaveValue("cvav-2026-999999");
     await page.getByLabel("Prénom(s) *").fill(identity.firstName);
 
-    // Matricule oublié (validation du navigateur retirée) : l'erreur va sous son champ, et là seulement.
-    const memberNumber = page.getByLabel("Matricule actuel *");
-    await memberNumber.evaluate((node) => node.removeAttribute("required"));
-    await memberNumber.fill("");
+    // Matricule trop court : l'erreur va sous son champ, et là seulement.
+    const memberNumber = page.getByLabel("Matricule actuel (si vous le connaissez)");
+    await memberNumber.fill("abc");
     await send.click();
     await expect(memberNumber).toHaveAttribute("aria-invalid", "true");
     await expect(page.getByLabel("Paroisse de provenance *")).toHaveAttribute("aria-invalid", "false");
@@ -421,8 +420,91 @@ test("le lien d’une paroisse présélectionne cette paroisse et son doyenné",
     await page.getByRole("link", { name: /adhésion|rejoindre|pré-inscription/i }).first().click();
     await expect(page.getByLabel("Paroisse souhaitée *")).toHaveValue(parishId);
     await expect(page.getByLabel("Doyenné", { exact: true })).not.toHaveValue("");
+
+    const { rows: [deanery] } = await db.query(`SELECT "doyenneId" FROM paroisses WHERE id = $1`, [parishId]);
+    await page.goto(`${baseUrl}/doyennes/${deanery.doyenneId}`);
+    await page.getByRole("link", { name: "Demander une adhésion" }).first().click();
+    await expect(page.getByLabel("Doyenné", { exact: true })).toHaveValue(deanery.doyenneId);
+    await expect(page.getByLabel("Paroisse souhaitée *")).toHaveValue("");
   } finally {
     await harness.close();
+  }
+});
+
+test("changement de paroisse sans matricule : refusé tant qu’une fonction reste, puis validé par le diocèse et la paroisse quittée prévenue", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const harness = e2eHarness(browser, baseUrl);
+  try {
+    // Membre existant de la paroisse de provenance, responsable de sa section (préparé en base).
+    const identity = newIdentity();
+    const { rows: [member] } = await db.query(`
+      WITH p AS (INSERT INTO persons (id, "firstName", "lastName", "birthDate", sex, phone, "updatedAt") VALUES (gen_random_uuid()::text, $1, $2, $3::date, 'F', $4, now()) RETURNING id),
+           a AS (INSERT INTO accounts (id, "personId", username, "passwordHash", status) SELECT gen_random_uuid()::text, p.id, $5, 'inutilisable', 'ACTIVE' FROM p RETURNING id, "personId"),
+           s AS (SELECT id FROM sections WHERE "paroisseId" = $6 AND name = $7),
+           m AS (INSERT INTO memberships (id, "personId", "paroisseId", "sectionId", "pastoralYear") SELECT gen_random_uuid()::text, a."personId", $6, s.id, '2026-2027' FROM a, s RETURNING id),
+           r AS (INSERT INTO user_roles (id, "accountId", "roleId", "scopeType", "scopeId") SELECT gen_random_uuid()::text, a.id, (SELECT id FROM roles WHERE code = 'CHEF'), 'SECTION', s.id FROM a, s RETURNING id)
+      SELECT a.id AS "accountId", m.id AS "membershipId", r.id AS "roleId" FROM a, m, r`,
+      [identity.firstName, identity.lastName, identity.birthDate, identity.phone, `QA-TR-${identity.firstName.slice(2)}`, parishId, sectionName]);
+    created.accountIds.push(member.accountId);
+    const { rows: [destination] } = await db.query(`
+      SELECT p.id, p.name, p."doyenneId" FROM paroisses p WHERE p."isActive" AND p.id LIKE 'paroisse-%' AND p."doyenneId" <> (SELECT "doyenneId" FROM paroisses WHERE id = $1)
+        AND EXISTS (SELECT 1 FROM sections s WHERE s."paroisseId" = p.id AND s."isActive") ORDER BY p.id LIMIT 1`, [parishId]);
+    const { rows: [origin] } = await db.query(`SELECT "doyenneId" FROM paroisses WHERE id = $1`, [parishId]);
+
+    const page = await harness.open();
+    await page.goto(`${baseUrl}/pre-inscription`);
+    await page.getByRole("radio", { name: /Changement de paroisse/ }).check();
+    await page.getByLabel("Prénom(s) *").fill(identity.firstName);
+    await page.getByLabel("Nom *").fill(identity.lastName);
+    await page.getByLabel("Date de naissance *").fill(identity.birthDate);
+    await page.getByLabel("Sexe *").selectOption(identity.sex);
+    await page.getByLabel("Téléphone de contact *").fill(identity.phone);
+    await page.getByLabel("Doyenné de provenance").selectOption(origin.doyenneId);
+    await page.getByLabel("Paroisse de provenance *").selectOption(parishId);
+    await expect(page.getByLabel("Matricule actuel (si vous le connaissez)")).not.toHaveAttribute("required");
+    await page.getByLabel("Doyenné de destination").selectOption(destination.doyenneId);
+    await page.getByLabel("Paroisse de destination *").selectOption(destination.id);
+    await page.getByLabel(/Je confirme l’exactitude/).check();
+    await page.getByRole("button", { name: "Envoyer la demande" }).click();
+    const reference = (await page.getByRole("status").locator("strong.font-mono").innerText()).trim();
+    const { rows: [request] } = await db.query(`SELECT id, status, "originMemberNumber" FROM pre_registrations WHERE "referenceCode" = $1`, [reference]);
+    created.requestIds.push(request.id);
+    created.references.push(reference);
+    expect(request, "sans matricule, le dossier part en arbitrage diocésain").toMatchObject({ status: "ARBITRATION", originMemberNumber: null });
+
+    const diocese = await harness.open();
+    await loginAs(diocese, "test-super-admin");
+    await openQueue(diocese);
+    const card = requestCard(diocese, reference);
+    await expect(card.getByText("Matricule : non indiqué")).toBeVisible();
+    const decide = async () => {
+      await card.getByLabel("Section réelle *").selectOption({ index: 1 });
+      await card.getByLabel(/Motif de décision/).fill("Identité vérifiée par le diocèse");
+      await card.getByRole("button", { name: "Valider le changement" }).click();
+      await diocese.getByRole("dialog").getByRole("button", { name: "Confirmer le changement" }).click();
+    };
+    await decide();
+    await expect(card.getByText(/encore des fonctions dans sa paroisse de provenance/)).toBeVisible();
+    await shot(diocese, "h-01-fonction-restante");
+    expect(await requestStatus(request.id), "rien n’est validé tant qu’une fonction reste").toMatchObject({ status: "ARBITRATION", createdAccountId: null });
+
+    // Le rôle est retiré (dans « Comptes et accès ») : la validation passe.
+    await db.query(`UPDATE user_roles SET "endDate" = now() WHERE id = $1`, [member.roleId]);
+    await openQueue(diocese);
+    await decide();
+    await expect.poll(async () => (await requestStatus(request.id)).status).toBe("ACCOUNT_CREATED");
+    const { rows: [old] } = await db.query(`SELECT "isActive", "endDate" FROM memberships WHERE id = $1`, [member.membershipId]);
+    expect(old.isActive, "l’adhésion de provenance est close").toBe(false);
+    expect(old.endDate, "avec sa date de fin").not.toBeNull();
+    const { rows: [now] } = await db.query(`SELECT count(*)::int AS n FROM memberships m JOIN accounts a ON a."personId" = m."personId" WHERE a.id = $1 AND m."isActive" AND m."paroisseId" = $2`, [member.accountId, destination.id]);
+    expect(now.n, "nouvelle adhésion dans la paroisse de destination").toBe(1);
+    const { rows: notices } = await db.query(`SELECT message, "targetLink" FROM notifications WHERE type = 'PRE_REGISTRATION_TRANSFER_OUT' AND message LIKE $1`, [`%${reference}%`]);
+    expect(notices.length, "la paroisse quittée est prévenue").toBeGreaterThan(0);
+    expect(notices[0]).toMatchObject({ message: expect.stringContaining(destination.name), targetLink: null });
+    const { rows: [audit] } = await db.query(`SELECT after FROM audit_logs WHERE "entityId" = $1 AND action = 'TRANSFER_APPROVE'`, [request.id]);
+    expect(audit.after, "le journal garde la provenance et l’adhésion close").toMatchObject({ originParishId: parishId, closedMembershipId: member.membershipId });
+  } finally {
+    await closeHarness(harness);
   }
 });
 
