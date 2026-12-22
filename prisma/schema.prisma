@@ -1127,6 +1127,8 @@ model CertificateRequest {
   level3ValidatorId       String?
   level3Validator         Person?                  @relation("RequestLevel3Validator", fields: [level3ValidatorId], references: [id])
   escalated               Boolean                  @default(false)
+  /// Précisions de l'auteur (cérémonie : date souhaitée, lieu, personnes concernées).
+  details                 String?
   decisionNote            String?
   createdAt               DateTime                 @default(now())
   closedAt                DateTime?

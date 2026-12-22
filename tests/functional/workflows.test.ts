@@ -128,7 +128,7 @@ workflowTest("pré-inscription → décision → compte, activité → présence
       document.querySelector('form').requestSubmit(document.querySelector('form button[type="submit"]'));
       return true;
     })()`);
-    await browser.waitForText("PRIORITÉS DU PÉRIMÈTRE");
+    await browser.waitForText("À traiter");
     // Stabilise le sujet de la requête admin : le JWT est signé à partir du
     // compte de test déterministe et contient explicitement ses rôles actifs.
     await browser.setCookie(baseUrl!, SESSION_COOKIE, admin.cookie.slice(`${SESSION_COOKIE}=`.length));
@@ -208,8 +208,8 @@ workflowTest("pré-inscription → décision → compte, activité → présence
         startDate: "2026-11-14T09:00:00.000Z",
         endDate: "2026-11-14T11:00:00.000Z",
         location: "Section de test",
-        scopeType: "EQUIPE",
-        scopeId: "316404bc-87b0-42db-b64d-7fe4e4e9c5f4",
+        scopeType: "SECTION",
+        scopeId: "3b2ecf6d-4928-4c38-b687-0a164ee8b02c",
       }),
     });
     assert.equal(activityResponse.status, 201, await activityResponse.clone().text());
@@ -505,7 +505,7 @@ workflowTest("pré-inscription → décision → compte, activité → présence
     // L'organisateur voit le motif, modifie l'activité et crée une demande
     // distincte ; l'historique du refus reste intact et le verrou persiste.
     await browser.setCookie(baseUrl!, SESSION_COOKIE, chef.cookie.slice(`${SESSION_COOKIE}=`.length));
-    await browser.navigate(`${baseUrl}/admin/activites/${ceremony.data.id}?role=CHEF&scopeId=316404bc-87b0-42db-b64d-7fe4e4e9c5f4`);
+    await browser.navigate(`${baseUrl}/admin/activites/${ceremony.data.id}?role=CHEF&scopeId=3b2ecf6d-4928-4c38-b687-0a164ee8b02c`);
     await browser.waitForText("Autorisation refusée");
     await browser.waitForText("Autorisation non accordée pour le test.");
     await browser.waitForHydration();
@@ -625,14 +625,16 @@ workflowTest("pré-inscription → décision → compte, activité → présence
     const requestType = await prisma.requestType.findUniqueOrThrow({ where: { name: "Attestation de grade" } });
     const requestResponse = await api("/api/requests", chef.cookie, {
       method: "POST",
-      body: JSON.stringify({ requestTypeId: requestType.id, requesterId: militant.account.personId }),
+      body: JSON.stringify({ role: "CHEF", scopeId: "3b2ecf6d-4928-4c38-b687-0a164ee8b02c", requestTypeId: requestType.id, requesterId: militant.account.personId }),
     });
     assert.equal(requestResponse.status, 201, await requestResponse.clone().text());
     const requestJson = await requestResponse.json() as { data: { id: string; requiredValidationLevel: string; status: string } };
     const requestId = requestJson.data.id;
-    assert.equal(requestJson.data.requiredValidationLevel, "PAROISSE");
+    assert.equal(requestJson.data.requiredValidationLevel, "DIOCESE");
 
-    const approvalResponse = await api(`/api/requests/${requestId}/approve`, admin.cookie, { method: "POST" });
+    const parishDecision = await api(`/api/requests/${requestId}/approve`, admin.cookie, { method: "POST" });
+    assert.equal(parishDecision.status, 403, "hors activité, seul le diocèse décide");
+    const approvalResponse = await api(`/api/requests/${requestId}/approve`, superAdmin.cookie, { method: "POST" });
     assert.equal(approvalResponse.status, 200, await approvalResponse.clone().text());
     const storedRequest = await prisma.certificateRequest.findUniqueOrThrow({ where: { id: requestId }, include: { certificate: true, validationSteps: true } });
     assert.equal(storedRequest.status, "APPROVED");

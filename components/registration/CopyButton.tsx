@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { secondaryButtonClass } from "@/components/portal/form-styles";
 
 /**
  * Copie une valeur dans le presse-papiers. Le retour (« Copié » ou l'échec)
@@ -26,8 +27,8 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   }
 
   return <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
-    <button type="button" onClick={copy} className="min-h-11 rounded-full border border-outline px-5 text-sm font-semibold text-primary hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{label}</button>
-    <span aria-live="polite" className={`text-sm font-medium ${feedback === "failed" ? "text-error" : "text-on-surface"}`}>
+    <button type="button" onClick={copy} className={secondaryButtonClass}>{label}</button>
+    <span aria-live="polite" className={`text-[15px] font-semibold ${feedback === "failed" ? "text-laterite-700" : "text-marine-950"}`}>
       {feedback === "copied" ? "Copié" : feedback === "failed" ? "Copie impossible : sélectionnez la valeur pour la copier." : ""}
     </span>
   </span>;

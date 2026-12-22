@@ -58,10 +58,10 @@ export function recoverySessionExpiry(now: number, accessExpiresAt: Date): Date 
   return new Date(Math.min(now + RECOVERY_SESSION_MS, accessExpiresAt.getTime()));
 }
 
-/** Rôles d'une session de secours : chaque affectation CHEF devient CHEF_TERRAIN sur la même équipe ; le reste est retiré. */
+/** Rôles d'une session de secours : chaque affectation CHEF devient CHEF_TERRAIN sur la même section ; le reste est retiré. */
 export function recoveryRoles<T extends { roleCode: string; scopeType: string; scopeId: string | null }>(roles: T[]): T[] {
   return roles
-    .filter((role) => role.roleCode === "CHEF" && role.scopeType === "EQUIPE" && role.scopeId)
+    .filter((role) => role.roleCode === "CHEF" && role.scopeType === "SECTION" && role.scopeId)
     .map((role) => ({ ...role, roleCode: RECOVERY_ROLE }));
 }
 

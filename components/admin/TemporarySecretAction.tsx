@@ -2,32 +2,24 @@
 
 import { useActionState } from "react";
 import { regenerateTemporarySecret, type TemporarySecretState } from "@/app/admin/access-requests/actions";
+import { Notice } from "@/components/admin/AdminUi";
+import { CopyButton } from "@/components/registration/CopyButton";
+import { checkboxClass, toolButtonClass } from "@/components/portal/form-styles";
 
 const initialState: TemporarySecretState = {};
 
 export function TemporarySecretAction({ requestId }: { requestId: string }) {
   const [state, action, pending] = useActionState(regenerateTemporarySecret, initialState);
-  return (
-    <div className="min-w-56">
-      {state.temporarySecret ? (
-        <div role="status" className="rounded-xl border border-secondary/30 bg-secondary-container/40 p-3">
-          <p className="text-xs font-semibold text-primary">Secret temporaire — affiché une seule fois</p>
-          <code className="mt-2 block select-all font-mono text-lg font-bold tracking-wider text-primary">{state.temporarySecret}</code>
-          <p className="mt-1 text-xs leading-5 text-on-surface-variant">Transmettez-le directement à la personne. Elle devra le remplacer à la prochaine connexion.</p>
-        </div>
-      ) : (
-        <form action={action}>
-          <input type="hidden" name="id" value={requestId} />
-          <label className="mb-2 flex max-w-xs items-start gap-2 text-xs leading-5 text-on-surface-variant">
-            <input type="checkbox" name="identityVerified" required className="mt-1 accent-primary" />
-            <span>Je confirme avoir vérifié l’identité du demandeur.</span>
-          </label>
-          <button disabled={pending} className="min-h-10 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60">
-            {pending ? "Génération…" : "Régénérer le secret temporaire"}
-          </button>
-          {state.error && <p role="alert" className="mt-2 max-w-xs text-xs leading-5 text-error">{state.error}</p>}
-        </form>
-      )}
-    </div>
-  );
+  if (state.temporarySecret) return <div role="status" className="rounded-2xl bg-ciel-100 p-4 text-[15px] leading-6">
+    <p className="font-semibold text-marine-950">Nouveau mot de passe temporaire, affiché une seule fois :</p>
+    <code className="my-3 block select-all rounded-xl bg-white px-3 py-2 font-mono text-[19px] font-semibold text-marine-950">{state.temporarySecret}</code>
+    <CopyButton text={state.temporarySecret} label="Copier le mot de passe" />
+    <p className="mt-2">Donnez-le directement à la personne. Elle le changera à sa prochaine connexion.</p>
+  </div>;
+  return <form action={action}>
+    <input type="hidden" name="id" value={requestId} />
+    <label className="flex min-h-11 items-center gap-3 text-[15px] leading-6"><input type="checkbox" name="identityVerified" required className={checkboxClass} /><span>J’ai vérifié l’identité de la personne.</span></label>
+    <button disabled={pending} className={`mt-2 ${toolButtonClass}`}>{pending ? "Création…" : "Donner un nouveau mot de passe"}</button>
+    {state.error && <Notice tone="error" className="mt-3">{state.error}</Notice>}
+  </form>;
 }

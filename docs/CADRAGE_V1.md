@@ -2,7 +2,7 @@
 
 Référence unique pour le périmètre, les décisions et l'ordre de travail. En cas de conflit avec un autre document du dépôt, ce cadrage l'emporte : signaler le conflit, ne pas le trancher seul.
 
-Mis à jour le 19 décembre 2026. Document de travail complet (avec justifications) : artefact « CVAV Platform — Cadrage MVP, refonte frontend et sécurité ».
+Mis à jour le 20 décembre 2026. Document de travail complet (avec justifications) : artefact « CVAV Platform — Cadrage MVP, refonte frontend et sécurité ».
 
 ## 1. Objectif
 
@@ -17,14 +17,14 @@ Ouvrir un **pilote** sur 1 doyenné et 2 à 3 paroisses, avec 4 parcours complet
 | P2 Pré-inscription → doublons → décision → compte militant → première connexion | V1, **priorité métier n° 1** |
 | P3 Activité → roster → appel mobile → clôture → audit | V1, **priorité métier n° 1** |
 | Espace militant, tableaux de bord par rôle | V1, première coupe si le planning glisse |
-| Demandes d'attestation (validation à deux niveaux, PDF, numéro + QR, vérification, révocation) | **V1.1** |
-| Demandes de cérémonie (sessions, candidats, avis spirituel) | **V1.1** |
+| Demandes d'attestation (décision du diocèse, PDF, numéro + QR, vérification) | V1, avancé le 20 décembre ; la révocation reste en V1.1 |
+| Demandes de cérémonie (demande et décision du diocèse) | V1, avancé le 20 décembre ; sessions, candidats et avis spirituel restent en V1.1 |
 | Récupération d'accès autonome des militants, notifications e-mail | V1.1 |
 | Cotisations et paiements, médias (upload), documents, exports | V1.2 |
 | Propositions de grade, statistiques par doyenné, ouverture aux 9 doyennés | V1.3 |
 | NFC, fiche sanitaire, pèlerinage, SMS | Extensions, sous conditions |
 
-Règle : aucun travail V1.1 avant que les critères de sortie V1 soient tous cochés. Les modèles V1.1 restent en base ; leurs routes et écrans sont désactivés en V1 (« bientôt disponible »).
+Règle, sauf les demandes ci-dessus : aucun travail V1.1 avant que les critères de sortie V1 soient tous cochés. Les modèles V1.1 restent en base ; leurs routes et écrans sont désactivés en V1 (« bientôt disponible »).
 
 ## 3. Décisions validées
 
@@ -38,6 +38,13 @@ Règle : aucun travail V1.1 avant que les critères de sortie V1 soient tous coc
 | 18 déc. | Hébergement géré par Césario, hors du flux de travail des agents ; le code reste portable (variables d'environnement) |
 | 18 déc. | Typographie : **Manrope** (interface), **Source Serif 4** (titres institutionnels), au lot 2 |
 | 18 déc. | Portail public : direction « chaleureuse, photo d'abord » décrite dans `DESIGN.md` (hero « L'album », bento des doyennés) |
+| 20 déc. | Refonte du panel d'administration avancée avant la fin du lot 1, à la charte du portail, avec recherche et gestion des doyennés et paroisses : voir `PANEL_ADMIN.md` |
+| 20 déc. | Vocabulaire affiché : « responsable », jamais « chef » ni « responsable d'équipe » ; les codes techniques ne changent pas |
+| 20 déc. | Une paroisse enregistrée dans le logiciel a toujours sa section CV-AV : elles sont créées ensemble |
+| 20 déc. | Le **responsable** dirige le CV-AV de toute sa section, pas une équipe : le rôle `CHEF` passe au niveau `SECTION` |
+| 20 déc. | L'administrateur diocésain crée tous les comptes, aumôniers compris, et inscrit un membre dans la paroisse de son choix. Le compte d'un autre administrateur diocésain reste hors du logiciel |
+| 20 déc. | Attestations et cérémonies avancées en V1 : la section, la paroisse ou le doyenné demande, l'administrateur diocésain décide seul |
+| 20 déc. | Effectifs par doyenné, par paroisse et par branche (Benjamin, Cadet, Aîné, Meneur), avec le total |
 | 18 déc. | Stabiliser l'existant avant toute nouvelle fonctionnalité ; aucun reset ni réécriture d'architecture |
 
 ## 4. Accès et sécurité (lot 1)
@@ -47,21 +54,21 @@ Règle : aucun travail V1.1 avant que les critères de sortie V1 soient tous coc
 - **Liaison sur invitation** : `AccountInvitation` (jeton 32 octets haché, 72 h, usage unique) → connexion Google → `AuthIdentity(provider, subject, accountId)`. Correspondance ensuite sur `sub`, jamais sur l'e-mail. `sub` inconnu → refus générique, aucune création de compte.
 - **Restriction de domaine** : `DioceseSettings.allowedGoogleDomains`, vide par défaut, applicable par rôle ; modification audité et sous re-authentification.
 - **Sessions** : table `Session` à identifiant opaque (seul le haché est stocké), cookie `__Host-cvav_session`, expiration glissante (12 h encadrement, 7 j militants), révocation au changement de rôle, suspension ou fin de mandat ; « Mes appareils » et « Déconnecter partout ».
-- **Accès de secours des chefs** : code nominatif haché, délivré par l'admin de paroisse du chef (re-authentification < 15 min, motif obligatoire), valable 30 j au plus, sessions de 4 h ; rôle réduit `CHEF_TERRAIN` (activités de son équipe, appel, clôture ; rien d'autre) ; audit de chaque délivrance, connexion et action ; révoqué à la première liaison Google.
-- **Qui nomme qui** : SUPER_ADMIN → ADMIN_DOYENNE, AUMONIER_DIOCESE, AUMONIER_DOYENNE ; ADMIN_DOYENNE → ADMIN_PAROISSE, AUMONIER_PAROISSE (son doyenné) ; ADMIN_PAROISSE → CHEF (sa paroisse). Jamais soi-même, jamais un niveau égal ou supérieur.
+- **Accès de secours des chefs** : code nominatif haché, délivré par l'admin de paroisse du chef (re-authentification < 15 min, motif obligatoire), valable 30 j au plus, sessions de 4 h ; rôle réduit `CHEF_TERRAIN` (activités de sa section, appel, clôture ; rien d'autre) ; audit de chaque délivrance, connexion et action ; révoqué à la première liaison Google.
+- **Qui nomme qui** : SUPER_ADMIN → tous les rôles sauf le sien (décision du 20 décembre) ; ADMIN_DOYENNE → ADMIN_PAROISSE, AUMONIER_PAROISSE (son doyenné) ; ADMIN_PAROISSE → CHEF (sa paroisse). Jamais soi-même, jamais un niveau égal ou supérieur.
 - **Transversal** : `proxy.ts` (redirection optimiste seulement) ; couche `server-only` `requireSession()` + `authorize()` dans chaque server action et route ; CSP à nonce ; limitation de débit partagée avant tout multi-instance ; Turnstile sur pré-inscription et contact ; audit obligatoire des événements d'accès.
 
-## 5. Lots et état au 19 décembre 2026
+## 5. Lots et état au 20 décembre 2026
 
 | Lot | Contenu | État |
 | --- | --- | --- |
-| 0. Stabilisation | Commits propres, sauvegarde, `main` compilable, cadrage dans le dépôt, CI | En cours : CI et vérification de la base manquantes |
-| 1. Accès et sécurité | Section 4 | Commencé : limitation des tentatives, IP client derrière proxy, redirection par rôle, `/ecrans` réservé aux admins |
-| 2. Design system | Tailwind v4 + tokens OKLCH, Manrope + Source Serif 4, `components/ui`, connexion, coquille admin, sortie de Stitch | Portail public refait ; le reste à faire |
+| 0. Stabilisation | Commits propres, sauvegarde, `main` compilable, cadrage dans le dépôt, CI | Terminé ; la CI vérifie aussi le build de production |
+| 1. Accès et sécurité | Section 4 | En cours : sessions en base, connexion Google sur invitation et accès de secours en place. Restent la nomination et le retrait d'un rôle à l'écran, la re-authentification avant d'inviter, l'écran des réglages Google, la CSP et Turnstile |
+| 2. Design system | Tailwind v4 + tokens OKLCH, Manrope + Source Serif 4, `components/ui`, connexion, coquille admin, sortie de Stitch | Portail public, connexion et panel d'administration refaits ; restent l'espace militant, les polices et la sortie de Stitch |
 | 3. Parcours métier | P2 et P3 complets, espace militant, tableaux de bord | P2 et P3 en place avec e2e ; idempotence et brouillon hors ligne de l'appel à faire |
 | 4. Recette et pilote | Comptes du pilote, pages légales relues, formation des chefs, sauvegarde restaurée | Non commencé |
 
-Ordre : lot 0 terminé → lot 1 complet → lot 2 → lot 3 → lot 4. Pas de nouvel écran avant la fin du lot 1.
+Ordre : lot 0 terminé → lot 1 complet → lot 2 → lot 3 → lot 4. Pas de nouvel écran avant la fin du lot 1, sauf la refonte du panel d'administration (décision du 20 décembre).
 
 ## 6. Critères de sortie V1
 

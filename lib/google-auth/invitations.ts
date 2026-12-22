@@ -4,9 +4,7 @@ import type { SessionPayload, SessionRole } from "@/lib/auth";
 import { getParishIdsForScope } from "@/lib/admin/territory";
 import { prisma } from "@/lib/prisma";
 import { hashSessionToken } from "@/lib/session-policy";
-import { GOOGLE_PROVIDER, INVITATION_TTL_MS, invitableRolesFor, normalizeEmail } from "@/lib/google-auth/policy";
-
-const INVITER_SCOPES: Record<string, string> = { SUPER_ADMIN: "DIOCESE", ADMIN_DOYENNE: "DOYENNE", ADMIN_PAROISSE: "PAROISSE" };
+import { GOOGLE_PROVIDER, INVITATION_TTL_MS, INVITER_SCOPES, invitableRolesFor, normalizeEmail, outranksRole } from "@/lib/google-auth/policy";
 
 /** Affectation qui autorise à inviter (la demandée si elle est valable, sinon la plus haute). */
 export function inviterAssignment(session: SessionPayload, requestedRole?: string, requestedScopeId?: string): SessionRole | null {
@@ -28,33 +26,44 @@ export interface InvitableTarget {
   pendingInvitation: { email: string; expiresAt: Date } | null;
 }
 
-/** Comptes que cette affectation peut inviter : rôle inférieur (matrice) et périmètre inclus dans le sien. */
+/**
+ * Comptes que cette affectation peut inviter : un rôle invitable en vigueur, et
+ * TOUS les rôles du compte (même à venir) inférieurs et dans le périmètre.
+ */
 export async function listInvitableTargets(assignment: SessionRole, inviterAccountId: string): Promise<InvitableTarget[]> {
   const roleCodes = invitableRolesFor(assignment.roleCode);
   if (roleCodes.length === 0) return [];
   const now = new Date();
   const inviterParishes = new Set(await getParishIdsForScope(assignment.scopeType, assignment.scopeId));
+  const notEnded = { OR: [{ endDate: null }, { endDate: { gte: now } }] };
   const assignments = await prisma.userRole.findMany({
     where: {
-      role: { code: { in: [...roleCodes] } },
+      ...notEnded,
       accountId: { not: inviterAccountId },
-      startDate: { lte: now },
-      OR: [{ endDate: null }, { endDate: { gte: now } }],
-      account: { status: "ACTIVE", person: { status: "ACTIVE" } },
+      account: {
+        status: "ACTIVE",
+        person: { status: "ACTIVE" },
+        userRoles: { some: { ...notEnded, startDate: { lte: now }, role: { code: { in: [...roleCodes] } } } },
+      },
     },
-    select: { accountId: true, scopeType: true, scopeId: true, role: { select: { code: true } } },
+    select: { accountId: true, scopeType: true, scopeId: true, startDate: true, role: { select: { code: true } } },
   });
 
   const byAccount = new Map<string, InvitableTarget["roles"]>();
+  const outOfReach = new Set<string>();
   for (const item of assignments) {
-    const parishes = await getParishIdsForScope(item.scopeType, item.scopeId);
+    if (!outranksRole(assignment.roleCode, item.role.code)) { outOfReach.add(item.accountId); continue; }
+    if (!roleCodes.includes(item.role.code) && item.scopeType === "SELF") continue;
+    const parishes = assignment.roleCode === "SUPER_ADMIN" ? [] : await getParishIdsForScope(item.scopeType, item.scopeId);
     const contained = assignment.roleCode === "SUPER_ADMIN"
       || (parishes.length > 0 && parishes.every((id) => inviterParishes.has(id)));
-    if (!contained) continue;
+    if (!contained) { outOfReach.add(item.accountId); continue; }
+    if (!roleCodes.includes(item.role.code) || item.startDate > now) continue;
     const roles = byAccount.get(item.accountId) ?? [];
     roles.push({ roleCode: item.role.code, scopeType: item.scopeType, scopeId: item.scopeId });
     byAccount.set(item.accountId, roles);
   }
+  for (const accountId of outOfReach) byAccount.delete(accountId);
   if (byAccount.size === 0) return [];
 
   const accounts = await prisma.account.findMany({
@@ -85,7 +94,7 @@ export async function createInvitation(session: SessionPayload, assignment: Sess
   const email = normalizeEmail(rawEmail);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { ok: false, error: "Saisissez une adresse e-mail Google valide." };
   const target = (await listInvitableTargets(assignment, session.accountId)).find((item) => item.accountId === targetAccountId);
-  if (!target) return { ok: false, error: "Ce compte n'est pas dans votre périmètre d'invitation." };
+  if (!target) return { ok: false, error: "Vous ne pouvez pas inviter ce compte." };
   if (target.googleEmail) return { ok: false, error: "Ce compte est déjà lié à Google." };
   const siteUrl = process.env.SITE_URL;
   if (!siteUrl) return { ok: false, error: "SITE_URL n'est pas configurée sur le serveur." };
@@ -118,6 +127,21 @@ export async function revokeInvitation(session: SessionPayload, assignment: Sess
     await prisma.auditLog.create({ data: { accountId: session.accountId, action: "INVITATION_REVOKED", entityType: "ACCOUNT", entityId: targetAccountId } });
   }
   return result.count > 0;
+}
+
+/** L'auteur de l'invitation a-t-il encore autorité sur ce compte ? Les rôles ont pu changer depuis l'envoi. */
+export async function inviterStillHasAuthority(inviterAccountId: string, targetAccountId: string): Promise<boolean> {
+  const now = new Date();
+  const inviterRoles = await prisma.userRole.findMany({
+    where: { accountId: inviterAccountId, startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }], account: { status: "ACTIVE", person: { status: "ACTIVE" } } },
+    select: { scopeType: true, scopeId: true, role: { select: { code: true } } },
+  });
+  for (const item of inviterRoles) {
+    if (INVITER_SCOPES[item.role.code] !== item.scopeType || !item.scopeId) continue;
+    const targets = await listInvitableTargets({ roleCode: item.role.code, scopeType: item.scopeType, scopeId: item.scopeId }, inviterAccountId);
+    if (targets.some((target) => target.accountId === targetAccountId)) return true;
+  }
+  return false;
 }
 
 /** Invitation valide pour la page d'accueil du lien, ou null. */

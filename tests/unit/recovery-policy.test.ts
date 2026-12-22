@@ -36,14 +36,14 @@ test("la validité est bornée à 30 jours et la session à 4 h sans dépasser l
   assert.equal(recoverySessionExpiry(now, new Date(now + 3_600_000)).getTime(), now + 3_600_000);
 });
 
-test("une session de secours ne garde que les équipes du chef, en rôle réduit", () => {
+test("une session de secours ne garde que les sections du responsable, en rôle réduit", () => {
   const roles = [
-    { roleCode: "CHEF", scopeType: "EQUIPE", scopeId: "equipe-1" },
+    { roleCode: "CHEF", scopeType: "SECTION", scopeId: "section-1" },
     { roleCode: "ADMIN_PAROISSE", scopeType: "PAROISSE", scopeId: "paroisse-1" },
     { roleCode: "MILITANT", scopeType: "SELF", scopeId: "personne-1" },
-    { roleCode: "CHEF", scopeType: "EQUIPE", scopeId: null },
+    { roleCode: "CHEF", scopeType: "SECTION", scopeId: null },
   ];
-  assert.deepEqual(recoveryRoles(roles), [{ roleCode: "CHEF_TERRAIN", scopeType: "EQUIPE", scopeId: "equipe-1" }]);
+  assert.deepEqual(recoveryRoles(roles), [{ roleCode: "CHEF_TERRAIN", scopeType: "SECTION", scopeId: "section-1" }]);
 });
 
 test("seuls les écrans et API d'activité sont ouverts en secours, sans création", () => {

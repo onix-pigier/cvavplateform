@@ -57,7 +57,7 @@ const periodTo = new Date(activityDay);
 periodTo.setDate(periodTo.getDate() + 14);
 const justification = "Empêchement familial, prévenu la veille";
 
-test("un chef planifie, inscrit, gèle, pointe et clôture une activité depuis un mobile 360 px", async ({ page }) => {
+test("un responsable planifie, inscrit, arrête la liste, pointe et clôture une activité depuis un mobile 360 px", async ({ page }) => {
   test.setTimeout(240_000);
   const { rows: [target] } = await db.query(`SELECT p."firstName", p."lastName" FROM accounts a JOIN persons p ON p.id = a."personId" WHERE a.username = $1`, ["test-target-militant"]);
   if (!target) throw new Error("Fixture test-target-militant absente.");
@@ -75,7 +75,7 @@ test("un chef planifie, inscrit, gèle, pointe et clôture une activité depuis 
   const dashboardUrl = new URL(page.url());
   const roleQuery = `role=${dashboardUrl.searchParams.get("role")}&scopeId=${dashboardUrl.searchParams.get("scopeId")}`;
   await page.goto(`${baseUrl}/admin/activites?${roleQuery}`);
-  await expect(page.getByRole("heading", { name: "Activités et présences" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Activités et appel" })).toBeVisible();
   await expectNoHorizontalOverflow(page, "registre");
   await expectNoRawEnum(page, "registre");
   await expect(page.getByRole("table")).toBeHidden();
@@ -97,30 +97,30 @@ test("un chef planifie, inscrit, gèle, pointe et clôture une activité depuis 
   activityId = new URL(page.url()).pathname.split("/").pop()!;
   await expect(page.getByRole("heading", { name })).toBeVisible();
 
-  // 4. Roster nominatif : inscription puis confirmation
-  await expect(page.getByRole("heading", { name: "Inscriptions nominatives" })).toBeVisible();
+  // 4. Liste des participants : inscription puis confirmation
+  await expect(page.getByRole("heading", { name: "Inscrire des participants" })).toBeVisible();
   await expectNoHorizontalOverflow(page, "roster ouvert");
   await expect(page.getByText("Ouvert aux inscriptions")).toBeVisible();
   await expectNoRawEnum(page, "roster ouvert");
   await shot(page, "03-roster-ouvert");
-  await page.getByRole("searchbox").fill(target.lastName);
+  await page.getByRole("searchbox", { name: "Chercher un membre" }).fill(target.lastName);
   const candidate = page.getByRole("listitem").filter({ hasText: fullName }).first();
-  await candidate.getByRole("button", { name: /Inscrire/ }).click();
-  const enrolled = page.getByRole("listitem").filter({ hasText: fullName }).filter({ has: page.getByRole("button", { name: /Confirmer/ }) });
+  await candidate.getByRole("button", { name: `Inscrire ${fullName}` }).click();
+  const enrolled = page.getByRole("listitem").filter({ hasText: fullName }).filter({ has: page.getByRole("button", { name: `Confirmer ${fullName}` }) });
   await expect(enrolled).toBeVisible();
   await expect(enrolled).toContainText("Inscrit");
   await expectNoRawEnum(page, "roster inscrit");
-  await enrolled.getByRole("button", { name: /Confirmer/ }).click();
-  const confirmed = page.getByRole("listitem").filter({ hasText: fullName }).filter({ has: page.getByRole("button", { name: /Retirer/ }) });
+  await enrolled.getByRole("button", { name: `Confirmer ${fullName}` }).click();
+  const confirmed = page.getByRole("listitem").filter({ hasText: fullName }).filter({ has: page.getByRole("button", { name: `Retirer ${fullName}` }) });
   await expect(confirmed).toContainText("Confirmé");
   await expectNoRawEnum(page, "roster confirmé");
   await expectNoHorizontalOverflow(page, "roster confirmé");
   await shot(page, "04-roster-inscrit");
 
-  // 5. Gel via la boîte de dialogue : Annuler puis Échap ne gèlent pas.
-  await page.getByLabel(/Déclaration obligatoire|Complétude/).selectOption("COMPLETE");
-  const freezeButton = page.getByRole("button", { name: "Geler le roster" });
-  const freezeDialog = page.getByRole("dialog", { name: "Geler le roster ?" });
+  // 5. Arrêt de la liste via la boîte de dialogue : Annuler puis Échap n’arrêtent rien.
+  await page.getByLabel("La liste est-elle complète ?").selectOption("COMPLETE");
+  const freezeButton = page.getByRole("button", { name: "Arrêter la liste" });
+  const freezeDialog = page.getByRole("dialog", { name: "Arrêter la liste ?" });
   await freezeButton.click();
   await expect(freezeDialog).toBeVisible();
   await expectNoHorizontalOverflow(page, "dialogue de gel");
@@ -135,10 +135,10 @@ test("un chef planifie, inscrit, gèle, pointe et clôture une activité depuis 
   await expect(freezeButton).toBeFocused();
   expect(await rosterStatus()).toBe("OPEN");
   await freezeButton.click();
-  await freezeDialog.getByRole("button", { name: "Confirmer le gel" }).click();
+  await freezeDialog.getByRole("button", { name: "Arrêter et faire l’appel" }).click();
 
-  // 6. Feuille d'émargement : Excusé avec justification, puis Présent en un clic.
-  await expect(page.getByRole("heading", { name: "Feuille d’émargement" })).toBeVisible();
+  // 6. Feuille d’appel : Excusé avec justification, puis Présent en un clic.
+  await expect(page.getByRole("heading", { name: "Feuille d’appel" })).toBeVisible();
   expect(await rosterStatus()).toBe("FROZEN");
   await expectNoHorizontalOverflow(page, "feuille");
   await expectNoRawEnum(page, "feuille");
@@ -169,7 +169,7 @@ test("un chef planifie, inscrit, gèle, pointe et clôture une activité depuis 
 
   // 7. Clôture via la boîte de dialogue
   await page.getByRole("button", { name: "Clôturer la feuille" }).click();
-  const closeDialog = page.getByRole("dialog", { name: "Clôturer la feuille d’émargement ?" });
+  const closeDialog = page.getByRole("dialog", { name: "Clôturer la feuille d’appel ?" });
   await expect(closeDialog).toBeVisible();
   await shot(page, "09-dialogue-cloture");
   await closeDialog.getByRole("button", { name: "Confirmer la clôture" }).click();
@@ -200,7 +200,7 @@ test("un chef planifie, inscrit, gèle, pointe et clôture une activité depuis 
   await expectNoRawEnum(page, "registre desktop");
   await shot(page, "01-registre", "desktop");
   await page.getByRole("row").filter({ hasText: name }).getByRole("link", { name }).click();
-  await expect(page.getByRole("heading", { name: "Feuille d’émargement" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Feuille d’appel" })).toBeVisible();
   await expect(page.getByText(/Feuille clôturée\./)).toHaveCount(1);
   await expectNoHorizontalOverflow(page, "feuille desktop");
   await expectNoRawEnum(page, "feuille desktop");

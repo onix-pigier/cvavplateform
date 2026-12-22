@@ -16,7 +16,7 @@ export function jsonError(code: string, message: string, status = 400, request?:
   return NextResponse.json({ error: { code, message, requestId: id } }, { status, headers: { "x-request-id": id, "Cache-Control": "no-store" } });
 }
 
-export const FORBIDDEN = () => jsonError("FORBIDDEN_SCOPE", "Action non autorisée sur ce périmètre.", 403);
+export const FORBIDDEN = () => jsonError("FORBIDDEN_SCOPE", "Vous n’êtes pas autorisé à faire cette action ici.", 403);
 export const UNAUTHENTICATED = () => jsonError("UNAUTHENTICATED", "Connexion requise.", 401);
 
 export function parsePagination(searchParams: URLSearchParams, defaults = { page: 1, pageSize: 20 }) {

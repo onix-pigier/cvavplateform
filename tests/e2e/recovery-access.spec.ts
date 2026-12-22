@@ -1,4 +1,5 @@
 import { expect as baseExpect, test } from "@playwright/test";
+import { expectAdminMenu } from "../support/admin-panel";
 import { e2eHarness, login } from "../support/e2e-harness";
 
 // Accès de secours : l'admin paroissial délivre un code au chef, le chef ne
@@ -17,9 +18,9 @@ test("accès de secours d'un chef : délivrance, appel seulement, révocation", 
     await login(admin, baseUrl, "test-admin-paroisse", password);
     await admin.waitForURL((url) => url.pathname !== "/login");
     await admin.goto(`${baseUrl}/admin/acces`);
-    const section = admin.getByRole("region", { name: "Accès de secours des responsables de section" });
+    const section = admin.getByRole("region", { name: "Accès de secours des responsables" });
     const chefRow = section.getByRole("listitem").filter({ hasText: "test-chef-equipe" });
-    await chefRow.getByLabel("Motif (obligatoire)").fill("Test automatisé : chef sans smartphone pour l’appel");
+    await chefRow.getByLabel("Motif (obligatoire)").fill("Test automatisé : responsable sans smartphone pour l’appel");
     await chefRow.getByLabel("Durée (jours)").fill("2");
     await chefRow.getByRole("button", { name: /Délivrer un code|Remplacer le code/ }).click();
     const code = (await chefRow.locator("code").textContent())?.trim() ?? "";
@@ -32,7 +33,10 @@ test("accès de secours d'un chef : délivrance, appel seulement, révocation", 
     await chef.getByRole("button", { name: "Ouvrir l’accès de secours" }).click();
     await chef.waitForURL((url) => url.pathname === "/admin/activites");
     await expect(chef.getByRole("link", { name: "Activités et appel" }).first()).toBeAttached();
-    await expect(chef.getByRole("link", { name: "Registre des personnes" })).toHaveCount(0);
+    await chef.waitForLoadState("networkidle");
+    await expectAdminMenu(chef, ["Activités et appel"]);
+    for (const name of ["Membres", "Mes membres"]) await expect(chef.getByRole("link", { name, exact: true })).toHaveCount(0);
+    await expect(chef.getByRole("searchbox", { name: "Rechercher dans le panel" })).toHaveCount(0);
     for (const path of ["/admin/personnes", "/admin/dashboard", "/espace"]) {
       await chef.goto(`${baseUrl}${path}`);
       expect(new URL(chef.url()).pathname, path).toBe("/admin/activites");
@@ -40,8 +44,8 @@ test("accès de secours d'un chef : délivrance, appel seulement, révocation", 
 
     // Révocation par l'admin : la session de secours tombe, le code est refusé.
     await admin.reload();
-    await admin.getByRole("region", { name: "Accès de secours des responsables de section" }).getByRole("listitem").filter({ hasText: "test-chef-equipe" }).getByRole("button", { name: "Révoquer le code" }).click();
-    await expect(admin.getByRole("region", { name: "Accès de secours des responsables de section" }).getByRole("listitem").filter({ hasText: "test-chef-equipe" }).getByRole("button", { name: "Révoquer le code" })).toHaveCount(0);
+    await admin.getByRole("region", { name: "Accès de secours des responsables" }).getByRole("listitem").filter({ hasText: "test-chef-equipe" }).getByRole("button", { name: "Révoquer le code" }).click();
+    await expect(admin.getByRole("region", { name: "Accès de secours des responsables" }).getByRole("listitem").filter({ hasText: "test-chef-equipe" }).getByRole("button", { name: "Révoquer le code" })).toHaveCount(0);
     await chef.goto(`${baseUrl}/admin/activites`);
     await chef.waitForURL((url) => url.pathname === "/login");
 

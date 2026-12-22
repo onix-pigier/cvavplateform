@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
+import { stripDeaneryPrefix } from "@/lib/portal/directory";
 
 export async function getParishIdsForScope(scopeType: string, scopeId: string | null) {
   if (!scopeId) return [];
@@ -25,7 +26,7 @@ export async function getParishIdsForScope(scopeType: string, scopeId: string | 
 
 export function scopeLabel(scopeType: string) {
   const labels: Record<string, string> = { DIOCESE: "Diocèse", DOYENNE: "Doyenné", PAROISSE: "Paroisse", SECTION: "Section", EQUIPE: "Équipe", SELF: "Personnel" };
-  return labels[scopeType] ?? "Périmètre";
+  return labels[scopeType] ?? "Lieu";
 }
 
 export async function getScopeBreadcrumb(scopeType: string, scopeId: string | null) {
@@ -51,4 +52,20 @@ export async function getScopeBreadcrumb(scopeType: string, scopeId: string | nu
     return team ? [team.section.paroisse.doyenne.diocese.name, team.section.paroisse.doyenne.name, team.section.paroisse.name, team.section.name, team.name] : [];
   }
   return [];
+}
+
+/** Nom du lieu à afficher : « Diocèse de Daloa », « Doyenné Louis Blé », « Paroisse Saint-Bernard ». */
+export async function getScopeName(scopeType: string, scopeId: string | null) {
+  const name = (await getScopeBreadcrumb(scopeType, scopeId)).at(-1);
+  if (!name) return scopeLabel(scopeType);
+  if (scopeType === "DOYENNE") return `Doyenné ${stripDeaneryPrefix(name)}`;
+  return scopeType === "PAROISSE" && !name.startsWith("Paroisse ") ? `Paroisse ${name}` : name;
+}
+
+/** Doyennés visibles dans un périmètre. Le diocèse voit aussi ceux qui n'ont pas encore de paroisse. */
+export function scopedDeaneryWhere(scope: { assignment: { scopeType: string; scopeId: string | null }; parishIds: string[] }) {
+  const { scopeType, scopeId } = scope.assignment;
+  return scopeType === "DIOCESE" && scopeId
+    ? { isActive: true, dioceseId: scopeId }
+    : { isActive: true, paroisses: { some: { id: { in: scope.parishIds } } } };
 }

@@ -1,21 +1,27 @@
 import { authorize } from "@/lib/rbac/authorize";
 import { getSession } from "@/lib/auth";
+import { adminRoleLabels, getAdminContext } from "@/lib/admin/context";
+import { membershipScopeWhere } from "@/lib/admin/portal-data";
+import { fieldErrorsOf } from "@/lib/members/identity";
+import { prisma } from "@/lib/prisma";
 import { createHash, randomBytes } from "node:crypto";
 import QRCode from "qrcode";
 import { createCertificatePdf } from "@/lib/pdf/simple";
-import { createCertificateRequestSchema, overrideCertificateRequestSchema, rejectCertificateRequestSchema, type CreateCertificateRequestInput } from "./schema";
+import { CEREMONY_REQUEST_CODE, createCertificateRequestSchema, overrideCertificateRequestSchema, rejectCertificateRequestSchema } from "./schema";
 import * as repository from "./repository";
-import { isOverrideDelayMet, nextValidationLevel, statusAfterApproval, validationPath, type ValidationLevel } from "./workflow";
+import { isOverrideDelayMet, nextValidationLevel, statusAfterApproval, type ValidationLevel } from "./workflow";
 
 // Module requests : CertificateRequest, Certificate — WF-13, WF-27 (circuit anti-auto-validation D-062)
 // Chaque fonction exportée ici doit commencer par authorize() avant toute
 // opération, puis valider l entrée (schéma Zod), puis déléguer à repository.ts.
 export const _authorizeRef = authorize;
 
-export class RequestValidationError extends Error {}
+export class RequestValidationError extends Error {
+  constructor(message: string, readonly fieldErrors?: Record<string, string>) { super(message); }
+}
 export class RequestForbiddenError extends Error {}
 
-function targetForValidation(level: ValidationLevel, membership: NonNullable<Awaited<ReturnType<typeof repository.findRequesterMembership>>>) {
+function targetForValidation(level: ValidationLevel, membership: { paroisseId: string; paroisse: { doyenneId: string; doyenne: { dioceseId: string } } }) {
   if (level === "PAROISSE") return { type: "PAROISSE" as const, id: membership.paroisseId };
   if (level === "DOYENNE") return { type: "DOYENNE" as const, id: membership.paroisse.doyenneId };
   return { type: "DIOCESE" as const, id: membership.paroisse.doyenne.dioceseId };
@@ -28,38 +34,38 @@ function expectedStatusForLevel(level: ValidationLevel) {
 function ensureValidatorRole(session: NonNullable<Awaited<ReturnType<typeof getSession>>>, level: ValidationLevel) {
   const expectedRole = level === "PAROISSE" ? "ADMIN_PAROISSE" : level === "DOYENNE" ? "ADMIN_DOYENNE" : "SUPER_ADMIN";
   if (!session.roles.some((role) => role.roleCode === expectedRole)) {
-    throw new RequestForbiddenError(`Cette étape doit être traitée par le rôle ${expectedRole}.`);
+    throw new RequestForbiddenError(`Étape réservée : ${adminRoleLabels[expectedRole]}.`);
   }
 }
 
-function scopeForRequest(session: Awaited<ReturnType<typeof getSession>>, membership: NonNullable<Awaited<ReturnType<typeof repository.findRequesterMembership>>>) {
-  if (!session) return null;
-  const role = session.roles.find((item) => ["CHEF", "ADMIN_PAROISSE", "ADMIN_DOYENNE", "SUPER_ADMIN"].includes(item.roleCode));
-  if (!role) return null;
-  if (role.roleCode === "CHEF") return membership.team?.id ? { type: "EQUIPE", id: membership.team.id } : null;
-  if (role.roleCode === "ADMIN_PAROISSE") return { type: "PAROISSE", id: membership.paroisse.id };
-  if (role.roleCode === "ADMIN_DOYENNE") return { type: "DOYENNE", id: membership.paroisse.doyenneId };
-  return { type: "DIOCESE", id: membership.paroisse.doyenne.dioceseId };
+/** Celui qui décide n'est ni le bénéficiaire ni l'auteur de la demande. */
+function refuseOwnRequest(session: { personId: string }, request: { requesterId: string; createdById: string }) {
+  if (request.requesterId === session.personId || request.createdById === session.personId) {
+    throw new RequestForbiddenError("Vous ne pouvez pas décider d’une demande que vous avez faite ou qui vous concerne.");
+  }
 }
 
+/** Demande hors activité, faite avec le rôle actif pour un membre de son périmètre ; le diocèse décide. */
 export async function createCertificateRequest(raw: unknown) {
   const session = await getSession();
   if (!session) throw new RequestForbiddenError("Connexion requise.");
   const parsed = createCertificateRequestSchema.safeParse(raw);
-  if (!parsed.success) throw new RequestValidationError(parsed.error.message);
-  const requestType = await repository.findRequestType(parsed.data.requestTypeId);
-  if (!requestType) throw new RequestValidationError("Type de demande introuvable.");
-  try { validationPath(requestType.requiredValidationLevel); }
-  catch { throw new RequestValidationError("Le type de demande doit définir un niveau requis : paroisse, doyenné ou diocèse."); }
-  const membership = await repository.findRequesterMembership(parsed.data.requesterId);
-  if (!membership) throw new RequestValidationError("Le demandeur n'a pas de rattachement actif.");
-  const scope = scopeForRequest(session, membership);
-  if (!scope) throw new RequestForbiddenError("Seul un chef ou un administrateur autorisé peut créer cette demande.");
-  const check = await authorize({ resourceCode: "DEMANDE", actionCode: "CREATE", targetScopeType: scope.type, targetScopeId: scope.id });
-  if (!check.allowed) throw new RequestForbiddenError(check.reason);
-  const existing = await repository.findExistingPendingRequest(parsed.data.requesterId, parsed.data.requestTypeId);
-  if (existing) return existing;
-  return repository.createRequest({ ...parsed.data, createdById: session.personId, createdByAccountId: session.accountId, requiredValidationLevel: requestType.requiredValidationLevel as ValidationLevel });
+  if (!parsed.success) throw new RequestValidationError("Vérifiez les champs signalés.", fieldErrorsOf(parsed.error));
+  const { role, scopeId, ...input } = parsed.data;
+  const context = await getAdminContext(session, role, scopeId);
+  if (!context?.canCreateRequest) throw new RequestForbiddenError("Votre rôle ne permet pas de faire cette demande.");
+  const [requestType, beneficiary] = await Promise.all([
+    repository.findIndividualRequestType(input.requestTypeId),
+    prisma.person.findFirst({ where: { id: input.requesterId, status: "ACTIVE", memberships: { some: membershipScopeWhere(context) } }, select: { id: true } }),
+  ]);
+  if (!requestType) throw new RequestValidationError("Vérifiez les champs signalés.", { requestTypeId: "Choisissez un type de demande de la liste." });
+  if (!beneficiary) throw new RequestForbiddenError("Cette personne ne fait pas partie des membres que vous gérez.");
+  if (requestType.code === CEREMONY_REQUEST_CODE && !input.details) {
+    throw new RequestValidationError("Vérifiez les champs signalés.", { details: "Précisez la date souhaitée, le lieu et les personnes concernées." });
+  }
+  const request = await repository.createRequest({ ...input, createdById: session.personId, createdByAccountId: session.accountId });
+  if (!request) throw new RequestValidationError("Une demande de ce type attend déjà une réponse pour cette personne.");
+  return request;
 }
 
 export async function listMyRequests(page: number, pageSize: number) {
@@ -74,7 +80,7 @@ export async function approveCertificateRequest(id: string) {
   if (!session) throw new RequestForbiddenError("Connexion requise.");
   const request = await repository.findRequestForApproval(id);
   if (!request) throw new RequestValidationError("Demande introuvable.");
-  if (request.requesterId === session.personId) throw new RequestForbiddenError("Un demandeur ne peut pas valider sa propre demande.");
+  refuseOwnRequest(session, request);
   const membership = request.requester.memberships[0];
   if (!membership) throw new RequestValidationError("Rattachement du demandeur introuvable.");
   let level: ValidationLevel;
@@ -109,12 +115,12 @@ export async function overrideCertificateRequest(id: string, raw: unknown) {
   const parsed = overrideCertificateRequestSchema.safeParse(raw);
   if (!parsed.success) throw new RequestValidationError(parsed.error.message);
   if (!session.roles.some((role) => role.roleCode === "SUPER_ADMIN" && role.scopeType === "DIOCESE")) {
-    throw new RequestForbiddenError("Seul le SUPER_ADMIN diocésain peut utiliser cette dérogation.");
+    throw new RequestForbiddenError("Seul l’administrateur diocésain peut utiliser cette dérogation.");
   }
 
   const request = await repository.findRequestForApproval(id);
   if (!request) throw new RequestValidationError("Demande introuvable.");
-  if (request.requesterId === session.personId) throw new RequestForbiddenError("Un demandeur ne peut pas valider sa propre demande.");
+  refuseOwnRequest(session, request);
   const membership = request.requester.memberships[0];
   if (!membership) throw new RequestValidationError("Rattachement du demandeur introuvable.");
   let level: ValidationLevel;
@@ -129,7 +135,7 @@ export async function overrideCertificateRequest(id: string, raw: unknown) {
   if (!currentStep) throw new RequestValidationError("L'étape courante n'est plus en attente.");
   const pendingForMs = Date.now() - currentStep.createdAt.getTime();
   if (!isOverrideDelayMet(currentStep.createdAt)) throw new RequestValidationError("La dérogation n'est possible qu'après 72 heures d'attente de l'étape courante.");
-  if (await repository.hasActiveValidator(level, target)) throw new RequestForbiddenError("Un validateur actif existe pour cette étape et ce périmètre.");
+  if (await repository.hasActiveValidator(level, target)) throw new RequestForbiddenError("Une personne peut déjà valider cette étape.");
 
   const nextStatus = statusAfterApproval(level, request.requiredValidationLevel);
   const certificate = nextStatus === "APPROVED" && request.requestType.generatesCertificate
@@ -157,7 +163,7 @@ export async function overrideCertificateRequest(id: string, raw: unknown) {
   } catch (error) {
     if (error instanceof Error && error.message === "OVERRIDE_DELAY_NOT_MET") throw new RequestValidationError("La dérogation n'est possible qu'après 72 heures d'attente de l'étape courante.");
     if (error instanceof Error && ["ACTIVITY_AUTHORIZATION_NOT_APPROVED", "ACTIVITY_AUTHORIZATION_NOT_REQUIRED", "ACTIVITY_AUTHORIZATION_NOT_APPLICABLE", "ACTIVITY_AUTHORIZATION_CHANGED"].includes(error.message)) throw new RequestValidationError("L’autorisation de l’activité a changé ou ne correspond plus à cette demande. Actualisez le dossier.");
-    if (error instanceof Error && error.message === "OVERRIDE_VALIDATOR_AVAILABLE") throw new RequestForbiddenError("Un validateur actif existe pour cette étape et ce périmètre.");
+    if (error instanceof Error && error.message === "OVERRIDE_VALIDATOR_AVAILABLE") throw new RequestForbiddenError("Une personne peut déjà valider cette étape.");
     if (error instanceof Error && ["REQUEST_ALREADY_DECIDED", "REQUEST_STEP_NOT_PENDING"].includes(error.message)) throw new RequestValidationError("La demande vient d’être traitée par une autre personne. Actualisez la liste.");
     throw error;
   }
@@ -179,7 +185,7 @@ export async function rejectCertificateRequest(id: string, raw: unknown) {
   if (!parsed.success) throw new RequestValidationError(parsed.error.message);
   const request = await repository.findRequestForApproval(id);
   if (!request) throw new RequestValidationError("Demande introuvable.");
-  if (request.requesterId === session.personId) throw new RequestForbiddenError("Un demandeur ne peut pas rejeter sa propre demande.");
+  refuseOwnRequest(session, request);
   const membership = request.requester.memberships[0];
   if (!membership) throw new RequestValidationError("Rattachement du demandeur introuvable.");
   let level: ValidationLevel;

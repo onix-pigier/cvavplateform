@@ -32,7 +32,7 @@ const branches = [
   { name: "Benjamin", text: "Un premier parcours au sein du mouvement.", tone: "bg-ciel-300", height: "sm:min-h-40" },
   { name: "Cadet", text: "Un chemin qui prend de l’ampleur avec le groupe.", tone: "bg-ciel-200", height: "sm:min-h-48" },
   { name: "Aîné", text: "Une place active dans la vie et le service.", tone: "bg-caramel-300", height: "sm:min-h-56" },
-  { name: "Meneur", text: "Un parcours distinct des fonctions de chef.", tone: "bg-foulard-500", height: "sm:min-h-64" },
+  { name: "Meneur", text: "Un parcours distinct des fonctions de responsable.", tone: "bg-foulard-500", height: "sm:min-h-64" },
 ];
 
 export default async function LandingPage() {
@@ -49,7 +49,7 @@ export default async function LandingPage() {
           <div className="mx-auto w-full max-w-[1440px] px-4 py-16 sm:px-8 lg:px-12 lg:py-24">
             <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
               <h2 className="text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] lg:col-span-6">Du premier pas au rôle de meneur.</h2>
-              <p className="max-w-xl text-[17px] leading-relaxed text-ciel-200 lg:col-span-5 lg:col-start-8">Chaque jeune avance de branche en branche. Le grade est un repère de parcours : il ne se confond pas avec les fonctions de chef et ne donne pas, à lui seul, d’accès d’administration.</p>
+              <p className="max-w-xl text-[17px] leading-relaxed text-ciel-200 lg:col-span-5 lg:col-start-8">Chaque jeune avance de branche en branche. Le grade est un repère de parcours : il ne se confond pas avec les fonctions de responsable et ne donne pas, à lui seul, d’accès d’administration.</p>
             </div>
             <ol className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:items-end sm:gap-2" aria-label="Branches du mouvement">
               {branches.map((branch, index) => (

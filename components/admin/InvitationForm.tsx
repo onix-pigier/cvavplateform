@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { inviteAction, type InvitationState } from "@/app/admin/acces/actions";
 import { CopyButton } from "@/components/registration/CopyButton";
+import { keepValues } from "@/components/admin/submit";
+import { errorTextClass, fieldClass, labelClass, toolButtonClass } from "@/components/portal/form-styles";
 
 const initialState: InvitationState = {};
 
@@ -10,22 +12,22 @@ const initialState: InvitationState = {};
 export function InvitationForm({ accountId, name, role, scopeId }: { accountId: string; name: string; role: string; scopeId: string }) {
   const [state, action, pending] = useActionState(inviteAction, initialState);
   const errorId = `invitation-erreur-${accountId}`;
-  if (state.url) {
-    return <div role="status" className="grid gap-2 rounded-xl bg-surface-container-low p-3 text-sm">
-      <p className="font-medium text-primary">Lien d’invitation pour {name}, valable 72 h et à usage unique :</p>
-      <code className="block break-all rounded-lg bg-surface px-3 py-2 text-xs">{state.url}</code>
-      <div className="flex flex-wrap items-center gap-2"><CopyButton text={state.url} label="Copier le lien" /><span className="text-xs text-on-surface-variant">Transmettez-le directement à la personne. Il ne sera plus affiché.</span></div>
-    </div>;
-  }
-  return <form action={action} className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-start">
+  const error = state.accountId === accountId ? state.error : undefined;
+  if (state.url) return <div role="status" className="rounded-2xl bg-ciel-100 p-4 text-[15px] leading-6">
+    <p className="font-semibold text-marine-950">Lien d’invitation de {name}, valable 72 heures et une seule fois :</p>
+    <code className="my-3 block select-all break-all rounded-xl bg-white px-3 py-2 text-[14px]">{state.url}</code>
+    <CopyButton text={state.url} label="Copier le lien" />
+    <p className="mt-2">Envoyez-le directement à la personne. Il ne sera plus affiché.</p>
+  </div>;
+  return <form action={action} onSubmit={keepValues(action)}>
     <input type="hidden" name="accountId" value={accountId} />
     <input type="hidden" name="role" value={role} />
     <input type="hidden" name="scopeId" value={scopeId} />
-    <label className="grid gap-1 text-sm">
-      <span className="font-medium text-on-surface">Adresse Google de {name}</span>
-      <input name="email" type="email" required autoComplete="off" inputMode="email" placeholder="prenom.nom@gmail.com" aria-describedby={state.error && state.accountId === accountId ? errorId : undefined} className="min-h-11 rounded-xl border border-outline-variant bg-surface px-3 text-base outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm" />
-    </label>
-    <button type="submit" disabled={pending} className="min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-on-primary disabled:opacity-60 sm:mt-6">{pending ? "Création…" : "Créer l’invitation"}</button>
-    {state.error && state.accountId === accountId && <p id={errorId} className="text-sm text-error sm:col-span-2">{state.error}</p>}
+    <label htmlFor={`invitation-${accountId}`} className={labelClass}>Adresse Google de {name}</label>
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+      <input id={`invitation-${accountId}`} name="email" type="email" required autoComplete="off" inputMode="email" placeholder="prenom.nom@gmail.com" aria-invalid={Boolean(error) || undefined} aria-describedby={error ? errorId : undefined} className={`${fieldClass(Boolean(error))} sm:max-w-sm`} />
+      <button type="submit" disabled={pending} className={`${toolButtonClass} min-h-12 shrink-0`}>{pending ? "Création…" : "Créer l’invitation"}</button>
+    </div>
+    {error && <p id={errorId} role="alert" className={errorTextClass}>{error}</p>}
   </form>;
 }

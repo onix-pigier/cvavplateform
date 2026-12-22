@@ -135,17 +135,11 @@ sont eux-mêmes modifiés dans l’arbre.
 1. Démarrer PostgreSQL et vérifier `DATABASE_URL` sans publier sa valeur.
 2. Exécuter `npx prisma migrate status`; lire les migrations en attente
    avant de les appliquer. Ne pas réinitialiser la base.
-3. Une fois les migrations à jour, exécuter `npm run prisma:seed` et
-   contrôler les nombres de doyennés/paroisses, notamment Jean-Paul Benoît.
-4. Le seed utilise Bazra et Bozi comme villes; elles ont été ajoutées à sa
-   liste car une ville manquante interrompait l’exécution avant la fin.
-   Leurs rattachements régionaux sont signalés dans le seed comme restant à
-   recouper.
-5. Le seed met à jour les enregistrements identifiés par ID. Pour les
-   paroisses renommées, des IDs historiques sont gardés afin d’éviter une
-   duplication; vérifier que ces changements de libellé sont bien des
-   renommages voulus avant d’appliquer les données à une base contenant déjà
-   d’anciennes entrées.
+3. Ne pas lancer le seed sur une base qui contient des données (`CADRAGE_V1.md`,
+   section 7) : il sert à remplir une base vierge.
+4. Le seed crée les doyennés et paroisses manquants, sans modifier ceux qui
+   existent. Une correction passe par l’écran « Doyennés et paroisses » ou par
+   une migration.
 
 ### P0/P1 — Trois parcours complets
 
@@ -211,13 +205,11 @@ exécutées dans cette vérification sans environnement DB/base URL.
 pg_isready -h localhost -p 5432
 npx prisma migrate status
 npx prisma validate
-npm run prisma:seed
 npm run typecheck
 npm test
 ```
 
-Ne lancer le seed qu’après avoir confirmé la base ciblée et vérifié les
-migrations en attente. Ne jamais coller ici le contenu du fichier `.env`.
+Le seed est réservé à une base vierge. Ne jamais coller ici le contenu du fichier `.env`.
 
 ## Décision pour le prochain échange
 

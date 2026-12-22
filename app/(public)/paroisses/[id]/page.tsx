@@ -67,7 +67,7 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
               </p>
               {!confirmed && <p className="mt-2 max-w-md text-[15px] leading-relaxed text-marine-700">Le rattachement est affiché à titre documentaire : il doit être confirmé avant d’être présenté comme actuel.</p>}
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link href="/pre-inscription" className={primaryButtonClass}>
+                <Link href={`/pre-inscription?paroisse=${encodeURIComponent(paroisse.id)}`} className={primaryButtonClass}>
                   Rejoindre une équipe
                   <span className={buttonDotClass}><ArrowIcon /></span>
                 </Link>
@@ -124,7 +124,7 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
                               )}
                               <span className="min-w-0">
                                 <strong className="block truncate text-[16px] font-bold text-marine-950">{person.firstName} {person.lastName}</strong>
-                                <span className="text-[14px] text-marine-700">{role === "LEADER" ? "Chef d’équipe" : "Assistant"}</span>
+                                <span className="text-[14px] text-marine-700">{role === "LEADER" ? "Responsable" : "Assistant"}</span>
                               </span>
                             </li>
                           );
@@ -186,7 +186,7 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
               <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-marine-800">La pré-inscription n’active aucun compte : un responsable de la paroisse vérifie d’abord la demande.</p>
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 lg:col-span-5 lg:justify-end">
-              <Link href="/pre-inscription" className={primaryButtonClass}>
+              <Link href={`/pre-inscription?paroisse=${encodeURIComponent(paroisse.id)}`} className={primaryButtonClass}>
                 Demander une adhésion
                 <span className={buttonDotClass}><ArrowIcon /></span>
               </Link>

@@ -1,14 +1,25 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { updateAccessRequest } from "./actions";
 import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 import { getAdminContext } from "@/lib/admin/context";
-import { scopeLabel } from "@/lib/admin/territory";
 import { TemporarySecretAction } from "@/components/admin/TemporarySecretAction";
+import { EmptyState, PageHeader, Panel, rowClass, rowListClass } from "@/components/admin/AdminUi";
+import { formatDateTime } from "@/components/admin/format";
+import { secondaryButtonClass } from "@/components/portal/form-styles";
+import { StatusBadge, type BadgeTone } from "@/components/dashboard/StatusBadge";
 
-const labels: Record<string, string> = { NEW: "Nouvelle", IN_REVIEW: "En vérification", TICKET_CREATED: "Ticket créé", CLOSED: "Clôturée" };
+const badges: Record<string, { label: string; tone: BadgeTone }> = {
+  NEW: { label: "Nouvelle", tone: "warning" },
+  IN_REVIEW: { label: "En vérification", tone: "info" },
+  TICKET_CREATED: { label: "Transmise à l’assistance", tone: "info" },
+  CLOSED: { label: "Terminée", tone: "neutral" },
+};
+
+function StatusButton({ id, status, children }: { id: string; status: string; children: string }) {
+  return <form action={updateAccessRequest}><input type="hidden" name="id" value={id} /><input type="hidden" name="status" value={status} /><button className={secondaryButtonClass}>{children}</button></form>;
+}
 
 export default async function AccessRequestsPage() {
   const session = await getSession();
@@ -33,30 +44,29 @@ export default async function AccessRequestsPage() {
     orderBy: { createdAt: "desc" },
     take: 100,
   });
+  const open = requests.filter((request) => request.status !== "CLOSED");
+  const closed = requests.filter((request) => request.status === "CLOSED");
+
   return (
-    <ScopedAdminShell roleCode={context.assignment.roleCode} roleLabel={context.roleLabel} scopeLabel={scopeLabel(context.assignment.scopeType)} userName={context.userName} scopeId={context.assignment.scopeId} canCreateMilitants={context.canCreateMilitants} canReviewPreRegistrations={context.canReviewPreRegistrations} canReadOrganisation={context.canReadOrganisation} canReadPeople={context.canReadPeople} canReadActivities={context.canReadActivities} canReadRequests={context.canReadRequests} canReadAudit={context.canReadAudit}>
-      <div className="mx-auto max-w-5xl">
-        <Link href="/admin/dashboard" className="text-sm font-semibold text-primary hover:underline">← Administration</Link>
-        <p className="mt-8 text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Comptes & sécurité</p>
-        <h1 className="mt-3 font-display-lg text-display-lg text-primary">Demandes d’accès</h1>
-        <p className="mt-3 max-w-2xl leading-7 text-on-surface-variant">Vérifiez l’identité du demandeur avant toute action. La régénération invalide les sessions existantes et produit un secret à usage unique, à transmettre directement à la personne.</p>
-        <div className="mt-8 space-y-4">
-          {requests.length === 0 ? <p className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 text-on-surface-variant">Aucune demande pour le moment.</p> : requests.map((request) => (
-            <article id={request.id} key={request.id} className="flex flex-col gap-5 rounded-feature border border-outline-variant bg-surface-container-lowest p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-secondary">{labels[request.status] ?? request.status}</p>
-                <h2 className="mt-2 text-lg font-semibold text-primary">{request.submittedIdentifier}</h2>
-                <time className="mt-1 block text-sm text-on-surface-variant" dateTime={request.createdAt.toISOString()}>{request.createdAt.toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Abidjan" })}</time>
+    <ScopedAdminShell context={context}>
+      <PageHeader title="Mots de passe oubliés" intro="Appelez la personne pour vérifier que la demande vient d’elle. Le nouveau mot de passe remplace l’ancien et ferme ses connexions en cours." />
+      <div className="grid gap-6">
+        <Panel flush id="demandes-ouvertes" title="À traiter">
+          {open.length ? <ul className={rowListClass}>{open.map((request) => {
+            const eligible = eligibleUsernames.has(request.submittedIdentifier);
+            const badge = badges[request.status] ?? { label: "À vérifier", tone: "neutral" as const };
+            return <li key={request.id} id={request.id} className={`${rowClass} grid gap-4`}>
+              <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words text-[17px] font-bold text-marine-950">{request.submittedIdentifier}</h3><p className="text-[15px] leading-6">Demande du <time dateTime={request.createdAt.toISOString()}>{formatDateTime(request.createdAt)}</time></p></div><StatusBadge tone={badge.tone}>{badge.label}</StatusBadge></div>
+              {eligible ? <TemporarySecretAction requestId={request.id} /> : <p className="text-[15px] leading-6">Aucun compte actif ne porte cet identifiant. Vérifiez-le avec la personne, puis terminez la demande.</p>}
+              <div className="flex flex-wrap gap-2">
+                {request.status === "NEW" && <StatusButton id={request.id} status="IN_REVIEW">Je m’en occupe</StatusButton>}
+                {request.status !== "TICKET_CREATED" && <StatusButton id={request.id} status="TICKET_CREATED">Transmise à l’assistance</StatusButton>}
+                <StatusButton id={request.id} status="CLOSED">Terminer sans changer</StatusButton>
               </div>
-              <div className="flex flex-wrap items-start gap-2">
-                {request.status !== "CLOSED" && eligibleUsernames.has(request.submittedIdentifier) && <TemporarySecretAction requestId={request.id} />}
-                {request.status === "NEW" && <form action={updateAccessRequest}><input type="hidden" name="id" value={request.id} /><input type="hidden" name="status" value="IN_REVIEW" /><button className="min-h-10 rounded-full border border-outline px-4 text-sm font-semibold text-primary hover:bg-surface">Prendre en charge</button></form>}
-                {request.status !== "TICKET_CREATED" && request.status !== "CLOSED" && <form action={updateAccessRequest}><input type="hidden" name="id" value={request.id} /><input type="hidden" name="status" value="TICKET_CREATED" /><button className="min-h-10 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-container">Ticket créé</button></form>}
-                {request.status !== "CLOSED" && <form action={updateAccessRequest}><input type="hidden" name="id" value={request.id} /><input type="hidden" name="status" value="CLOSED" /><button className="min-h-10 rounded-full border border-outline px-4 text-sm font-semibold text-primary hover:bg-surface">Clôturer</button></form>}
-              </div>
-            </article>
-          ))}
-        </div>
+            </li>;
+          })}</ul> : <EmptyState title="Aucune demande en attente">Quand un membre oublie son mot de passe, sa demande arrive ici.</EmptyState>}
+        </Panel>
+        {closed.length > 0 && <Panel flush id="demandes-terminees" title="Terminées" shape="b"><ul className={rowListClass}>{closed.map((request) => <li key={request.id} id={request.id} className={`${rowClass} flex flex-wrap justify-between gap-2 text-[15px]`}><strong className="break-words text-marine-950">{request.submittedIdentifier}</strong><time dateTime={request.createdAt.toISOString()}>{formatDateTime(request.createdAt)}</time></li>)}</ul></Panel>}
       </div>
     </ScopedAdminShell>
   );

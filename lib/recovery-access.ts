@@ -77,7 +77,7 @@ export async function issueRecoveryAccess(session: SessionPayload, assignment: S
     return { ok: false, error: `Indiquez un motif de ${RECOVERY_REASON_MIN} à ${RECOVERY_REASON_MAX} caractères.` };
   }
   const target = (await listRecoveryTargets(assignment, session.accountId)).find((item) => item.accountId === input.accountId);
-  if (!target) return { ok: false, error: "Ce responsable de section ne relève pas de votre paroisse." };
+  if (!target) return { ok: false, error: "Ce responsable ne relève pas de votre paroisse." };
   if (target.googleLinked) return { ok: false, error: "Cette personne se connecte avec Google : l’accès de secours n’est pas nécessaire." };
 
   const code = generateRecoveryCode();
@@ -160,9 +160,9 @@ export async function verifyRecoveryLogin(username: string, rawCode: string, ip:
     return { ok: false, error: "invalid" };
   }
 
-  // Le chef doit encore être chef d'une équipe, et sans liaison Google.
+  // Il doit encore être responsable d'une section, et sans liaison Google.
   const [chefRole, google] = await Promise.all([
-    prisma.userRole.findFirst({ where: { accountId: access.accountId, role: { code: "CHEF" }, scopeType: "EQUIPE", startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] }, select: { id: true } }),
+    prisma.userRole.findFirst({ where: { accountId: access.accountId, role: { code: "CHEF" }, scopeType: "SECTION", startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] }, select: { id: true } }),
     prisma.authIdentity.findFirst({ where: { accountId: access.accountId }, select: { id: true } }),
   ]);
   if (!chefRole || google) {

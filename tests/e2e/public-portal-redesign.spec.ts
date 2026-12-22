@@ -1,6 +1,7 @@
 import pg from "pg";
 import { expect as baseExpect, test, type Page } from "@playwright/test";
 import { assertTestDatabaseUrl } from "../../scripts/test-db-guard";
+import { lockDirectoryForReading } from "../support/admin-panel";
 import { e2eHarness } from "../support/e2e-harness";
 
 // Refonte du portail public : accueil « / » et annuaire « /paroisses ».
@@ -40,6 +41,7 @@ const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? "
 
 test.beforeAll(async () => {
   await db.connect();
+  await lockDirectoryForReading(db);
   const result = await db.query(`
     SELECT d.id AS "doyenneId", d.name AS doyenne, p.id AS "parishId", p.name AS parish, v.name AS ville
     FROM doyennes d

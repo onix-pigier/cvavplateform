@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { DALOA_DIOCESE_ID } from "@/modules/organisation/public";
 
+// Lu à la demande : sinon le plan reste figé au build, sans les lieux ajoutés depuis.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const configuredUrl = process.env.SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL;
   const baseUrl = configuredUrl ?? (process.env.NODE_ENV === "production" ? null : "http://localhost:3000");

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { Prisma, type ValidationLevel } from "@/lib/generated/prisma/client";
 import type { CertificatePdfSnapshot } from "@/lib/pdf/simple";
-import type { CreateCertificateRequestInput } from "./schema";
+import { individualRequestTypeWhere } from "./schema";
 import { isOverrideDelayMet } from "./workflow";
 import { withSerializationRetry } from "./serialization-retry";
 import { authorizationPolicy, type ActivityScopeType } from "@/modules/activities/authorization-policy";
@@ -11,35 +11,29 @@ import { authorizationPolicy, type ActivityScopeType } from "@/modules/activitie
 // ici (ça vit dans service.ts).
 export const _prismaRef = prisma;
 
-export function findRequestType(id: string) {
-  return prisma.requestType.findUnique({ where: { id } });
+/** Type de demande hors activité. */
+export function findIndividualRequestType(id: string) {
+  return prisma.requestType.findFirst({ where: { AND: [{ id }, individualRequestTypeWhere] } });
 }
 
-export function findRequesterMembership(personId: string) {
-  return prisma.membership.findFirst({
-    where: { personId, isActive: true, endDate: null },
-    include: { paroisse: { select: { id: true, doyenneId: true, doyenne: { select: { dioceseId: true } } } }, team: { select: { id: true } } },
-    orderBy: { startDate: "desc" },
-  });
-}
-
-export function findExistingPendingRequest(requesterId: string, requestTypeId: string) {
-  return prisma.certificateRequest.findFirst({
-    where: { requesterId, requestTypeId, status: { in: ["PENDING", "SECTION_APPROVED", "DOYENNE_APPROVED"] } },
-    include: { requestType: true, certificate: true, validationSteps: true },
-    orderBy: { createdAt: "desc" },
-  });
-}
-
-export function createRequest(input: CreateCertificateRequestInput & { createdById: string; createdByAccountId: string; requiredValidationLevel: ValidationLevel }) {
-  return prisma.$transaction(async (tx) => {
+/** Null si une demande du même type attend déjà pour cette personne. */
+export function createRequest(input: { requestTypeId: string; requesterId: string; details?: string; createdById: string; createdByAccountId: string }) {
+  return withSerializationRetry(() => prisma.$transaction(async (tx) => {
+    const pending = await tx.certificateRequest.findFirst({
+      where: { requesterId: input.requesterId, requestTypeId: input.requestTypeId, status: { in: ["PENDING", "SECTION_APPROVED", "DOYENNE_APPROVED"] } },
+      select: { id: true },
+    });
+    if (pending) return null;
     const request = await tx.certificateRequest.create({
       data: {
         requestTypeId: input.requestTypeId,
         requesterId: input.requesterId,
         createdById: input.createdById,
-        requiredValidationLevel: input.requiredValidationLevel,
-        validationSteps: { create: { level: "PAROISSE" } },
+        details: input.details || null,
+        // Naît à la dernière étape : le diocèse décide seul, sans changer le moteur qui sert aux autorisations d'activité.
+        status: "DOYENNE_APPROVED",
+        requiredValidationLevel: "DIOCESE",
+        validationSteps: { create: { level: "DIOCESE" } },
       },
       include: { requestType: true, requester: { select: { id: true, firstName: true, lastName: true } }, certificate: true, validationSteps: true },
     });
@@ -51,7 +45,7 @@ export function createRequest(input: CreateCertificateRequestInput & { createdBy
       after: { requesterId: request.requesterId, requestTypeId: request.requestTypeId, requiredValidationLevel: request.requiredValidationLevel },
     } });
     return request;
-  });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }));
 }
 
 export function listRequests(personId: string, skip: number, take: number) {

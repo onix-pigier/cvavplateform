@@ -163,14 +163,8 @@ async function main() {
       const paroisseId = p.id ?? `paroisse-${slug(doyenneName)}-${slug(p.name)}`;
       await prisma.paroisse.upsert({
         where: { id: paroisseId },
-        update: {
-          name: p.name,
-          doyenneId,
-          villeId,
-          confidence: p.confidence,
-          source: p.source,
-          sourceDate: p.sourceDate ? new Date(p.sourceDate) : null,
-        },
+        // Le diocèse corrige ses paroisses à l'écran : relancer le seed ne doit pas annuler ses choix.
+        update: {},
         create: {
           id: paroisseId,
           name: p.name,
@@ -179,6 +173,8 @@ async function main() {
           confidence: p.confidence,
           source: p.source,
           sourceDate: p.sourceDate ? new Date(p.sourceDate) : null,
+          // Une paroisse enregistrée a toujours sa section CV-AV.
+          sections: { create: { id: `section-${paroisseId}`, name: "Section CV-AV" } },
         },
       });
     }
@@ -195,14 +191,14 @@ async function main() {
     ["SUPER_ADMIN", "DIOCESE"],
     ["ADMIN_DOYENNE", "DOYENNE"],
     ["ADMIN_PAROISSE", "PAROISSE"],
-    ["CHEF", "EQUIPE"],
+    ["CHEF", "SECTION"],
     ["MILITANT", "SELF"],
     ["AUMONIER_DIOCESE", "DIOCESE"],
     ["AUMONIER_DOYENNE", "DOYENNE"],
     ["AUMONIER_PAROISSE", "PAROISSE"],
     ["PARRAIN_MARRAINE", "SECTION"],
     // Rôle réduit des sessions de secours des chefs, jamais attribué à un compte.
-    ["CHEF_TERRAIN", "EQUIPE"],
+    ["CHEF_TERRAIN", "SECTION"],
   ] as const;
   for (const [code, scopeType] of roles) {
     await prisma.role.upsert({ where: { code }, update: {}, create: { code, scopeType } });
@@ -211,7 +207,7 @@ async function main() {
   const fonctions = [
     ["TRESORIER", "Trésorier", true],
     ["SECRETAIRE", "Secrétaire", true],
-    ["CHEF_SECTION", "Chef de Section", true],
+    ["CHEF_SECTION", "Responsable", true],
     ["AUMONIER", "Aumônier", true],
     ["SOEUR_CONSEILLERE", "Sœur conseillère", false], // D-079 : pas de droit de vote
     ["REFERENT_SECURITE", "Référent Sécurité", false], // D-072 : fonction consultative bornée à une activité
@@ -269,23 +265,19 @@ async function main() {
     });
   }
 
-  const requestTypes: { name: string; level: "PAROISSE" | "DOYENNE" | "DIOCESE"; generatesCertificate: boolean }[] = [
-    { name: "Attestation de grade", level: "PAROISSE", generatesCertificate: true },
-    { name: "Attestation de réussite", level: "PAROISSE", generatesCertificate: true },
-    { name: "Attestation de fonction", level: "DOYENNE", generatesCertificate: true },
-    { name: "Demande de cérémonie", level: "PAROISSE", generatesCertificate: false },
-    { name: "Demande de nomination", level: "DOYENNE", generatesCertificate: false },
-    { name: "Demande exceptionnelle", level: "DIOCESE", generatesCertificate: false },
-    { name: "Autorisation d’activité paroissiale", level: "PAROISSE", generatesCertificate: false },
-    { name: "Autorisation d’activité de doyenné", level: "DOYENNE", generatesCertificate: false },
-    { name: "Autorisation d’activité diocésaine", level: "DIOCESE", generatesCertificate: false },
+  // Hors activité, l'administrateur diocésain décide seul (décision du 20 décembre).
+  const requestTypes: { name: string; generatesCertificate: boolean; code?: string }[] = [
+    { name: "Attestation de fin de formation", generatesCertificate: true },
+    { name: "Attestation de grade", generatesCertificate: true },
+    { name: "Attestation de réussite", generatesCertificate: true },
+    { name: "Attestation de fonction", generatesCertificate: true },
+    { name: "Demande de cérémonie", generatesCertificate: false, code: "CEREMONY" },
+    { name: "Demande de nomination", generatesCertificate: false },
+    { name: "Demande exceptionnelle", generatesCertificate: false },
   ];
-  for (const rt of requestTypes) {
-    await prisma.requestType.upsert({
-      where: { name: rt.name },
-      update: { requiredValidationLevel: rt.level, generatesCertificate: rt.generatesCertificate },
-      create: { name: rt.name, requiredValidationLevel: rt.level, generatesCertificate: rt.generatesCertificate },
-    });
+  for (const { name, ...type } of requestTypes) {
+    const data = { ...type, requiredValidationLevel: "DIOCESE" as const };
+    await prisma.requestType.upsert({ where: { name }, update: data, create: { name, ...data } });
   }
 
   const activityAuthorizationTypes = [
@@ -330,17 +322,21 @@ async function main() {
     { role: "ADMIN_PAROISSE", resource: "PERSONNE", action: "READ", maxScopeType: "PAROISSE" },
     { role: "ADMIN_PAROISSE", resource: "PERSONNE", action: "CREATE", maxScopeType: "PAROISSE" },
     { role: "ADMIN_PAROISSE", resource: "PERSONNE", action: "UPDATE", maxScopeType: "PAROISSE" },
-    { role: "CHEF", resource: "PERSONNE", action: "READ", maxScopeType: "EQUIPE" },
+    { role: "CHEF", resource: "PERSONNE", action: "READ", maxScopeType: "SECTION" },
+    { role: "SUPER_ADMIN", resource: "APPARTENANCE", action: "CREATE", maxScopeType: "DIOCESE" },
+    { role: "ADMIN_DOYENNE", resource: "APPARTENANCE", action: "CREATE", maxScopeType: "DOYENNE" },
     { role: "ADMIN_PAROISSE", resource: "APPARTENANCE", action: "CREATE", maxScopeType: "PAROISSE" },
+    { role: "SUPER_ADMIN", resource: "UTILISATEUR", action: "CREATE", maxScopeType: "DIOCESE", condition: { targetRoleCode: "MILITANT" } },
+    { role: "ADMIN_DOYENNE", resource: "UTILISATEUR", action: "CREATE", maxScopeType: "DOYENNE", condition: { targetRoleCode: "MILITANT" } },
     { role: "SUPER_ADMIN", resource: "MANDAT", action: "CREATE", maxScopeType: "DIOCESE" },
     { role: "SUPER_ADMIN", resource: "MANDAT", action: "REVOKE", maxScopeType: "DIOCESE" },
     { role: "ADMIN_DOYENNE", resource: "MANDAT", action: "CREATE", maxScopeType: "DOYENNE" },
     { role: "ADMIN_DOYENNE", resource: "MANDAT", action: "REVOKE", maxScopeType: "DOYENNE" },
     { role: "ADMIN_PAROISSE", resource: "MANDAT", action: "CREATE", maxScopeType: "PAROISSE" },
     { role: "ADMIN_PAROISSE", resource: "MANDAT", action: "REVOKE", maxScopeType: "PAROISSE" },
-    { role: "ADMIN_PAROISSE", resource: "RESPONSABILITE_EQUIPE", action: "CREATE", maxScopeType: "PAROISSE" },
-    { role: "ADMIN_PAROISSE", resource: "RESPONSABILITE_EQUIPE", action: "REVOKE", maxScopeType: "PAROISSE" },
     { role: "SUPER_ADMIN", resource: "ORGANISATION", action: "READ", maxScopeType: "DIOCESE" },
+    { role: "SUPER_ADMIN", resource: "ORGANISATION", action: "CREATE", maxScopeType: "DIOCESE" },
+    { role: "SUPER_ADMIN", resource: "ORGANISATION", action: "UPDATE", maxScopeType: "DIOCESE" },
     { role: "SUPER_ADMIN", resource: "UTILISATEUR", action: "READ", maxScopeType: "DIOCESE" },
     { role: "SUPER_ADMIN", resource: "AUDIT", action: "READ", maxScopeType: "DIOCESE" },
     { role: "SUPER_ADMIN", resource: "ACTIVITE", action: "CREATE", maxScopeType: "DIOCESE" },
@@ -349,8 +345,8 @@ async function main() {
     { role: "ADMIN_DOYENNE", resource: "ACTIVITE", action: "READ", maxScopeType: "DOYENNE" },
     { role: "ADMIN_PAROISSE", resource: "ACTIVITE", action: "CREATE", maxScopeType: "PAROISSE" },
     { role: "ADMIN_PAROISSE", resource: "ACTIVITE", action: "READ", maxScopeType: "PAROISSE" },
-    { role: "CHEF", resource: "ACTIVITE", action: "CREATE", maxScopeType: "EQUIPE" },
-    { role: "CHEF", resource: "ACTIVITE", action: "READ", maxScopeType: "EQUIPE" },
+    { role: "CHEF", resource: "ACTIVITE", action: "CREATE", maxScopeType: "SECTION" },
+    { role: "CHEF", resource: "ACTIVITE", action: "READ", maxScopeType: "SECTION" },
     { role: "ADMIN_DOYENNE", resource: "ORGANISATION", action: "READ", maxScopeType: "DOYENNE" },
     { role: "ADMIN_DOYENNE", resource: "UTILISATEUR", action: "READ", maxScopeType: "DOYENNE" },
     { role: "ADMIN_PAROISSE", resource: "ORGANISATION", action: "READ", maxScopeType: "PAROISSE" },
@@ -366,14 +362,16 @@ async function main() {
     { role: "SUPER_ADMIN", resource: "DEMANDE", action: "READ", maxScopeType: "DIOCESE" },
     { role: "SUPER_ADMIN", resource: "DEMANDE", action: "VALIDATE", maxScopeType: "DIOCESE" },
     { role: "SUPER_ADMIN", resource: "DEMANDE", action: "REJECT", maxScopeType: "DIOCESE" },
-    { role: "CHEF", resource: "DEMANDE", action: "CREATE", maxScopeType: "EQUIPE" },
+    { role: "CHEF", resource: "DEMANDE", action: "CREATE", maxScopeType: "SECTION" },
+    { role: "CHEF", resource: "DEMANDE", action: "READ", maxScopeType: "SECTION" },
+    { role: "ADMIN_PAROISSE", resource: "DEMANDE", action: "CREATE", maxScopeType: "PAROISSE" },
+    { role: "ADMIN_DOYENNE", resource: "DEMANDE", action: "CREATE", maxScopeType: "DOYENNE" },
     { role: "MILITANT", resource: "DEMANDE", action: "READ", maxScopeType: "SELF" },
     { role: "MILITANT", resource: "ATTESTATION", action: "READ", maxScopeType: "SELF" },
-    { role: "CHEF", resource: "PRESENCE", action: "CREATE", maxScopeType: "EQUIPE" },
-    { role: "CHEF_TERRAIN", resource: "ACTIVITE", action: "READ", maxScopeType: "EQUIPE" },
-    { role: "CHEF_TERRAIN", resource: "PRESENCE", action: "CREATE", maxScopeType: "EQUIPE" },
-    { role: "CHEF", resource: "UTILISATEUR", action: "READ", maxScopeType: "EQUIPE" },
-    { role: "CHEF", resource: "DEMANDE", action: "CREATE", maxScopeType: "EQUIPE" },
+    { role: "CHEF", resource: "PRESENCE", action: "CREATE", maxScopeType: "SECTION" },
+    { role: "CHEF_TERRAIN", resource: "ACTIVITE", action: "READ", maxScopeType: "SECTION" },
+    { role: "CHEF_TERRAIN", resource: "PRESENCE", action: "CREATE", maxScopeType: "SECTION" },
+    { role: "CHEF", resource: "UTILISATEUR", action: "READ", maxScopeType: "SECTION" },
     { role: "MILITANT", resource: "UTILISATEUR", action: "READ", maxScopeType: "SELF" },
     // Chaque compte modifie ses propres accès ; pas une session de secours (CHEF_TERRAIN).
     ...roles.filter(([role]) => role !== "CHEF_TERRAIN").map(([role]) => ({ role, resource: "UTILISATEUR", action: "UPDATE", maxScopeType: "SELF" as const, condition: { selfOnly: true } })),

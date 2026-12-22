@@ -1,38 +1,157 @@
 import Link from "next/link";
+import type { Route } from "next";
+import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getAdminContext } from "@/lib/admin/context";
-import { scopeLabel } from "@/lib/admin/territory";
+import { getAdminContext, type AdminContext } from "@/lib/admin/context";
+import { getDeaneryHeadcounts, getParishDetail } from "@/lib/admin/headcounts";
+import { adminHref } from "@/lib/admin/nav";
+import { scopedDeaneryWhere } from "@/lib/admin/territory";
+import { matchesDirectoryQuery, plural, stripDeaneryPrefix } from "@/lib/portal/directory";
+import { confidenceLabels } from "@/components/portal/ConfidenceBadge";
+import { fieldClass, labelClass, secondaryButtonClass, textLinkClass, toolButtonClass } from "@/components/portal/form-styles";
+import { ArrowIcon } from "@/components/portal/PortalIcons";
+import { AdminIcon } from "@/components/admin/AdminIcons";
+import { EmptyState, Fact, Notice, PageHeader, Panel, rowClass, rowListClass, ScopeInputs } from "@/components/admin/AdminUi";
+import { deaneryLabel } from "@/components/admin/format";
+import { countedMembersHref, HeadcountFigures } from "@/components/admin/Headcount";
+import { DeaneryForm, ParishForm } from "@/components/admin/OrganisationForms";
 import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminOrganisationPage({ searchParams }: { searchParams: Promise<{ role?: string; scopeId?: string }> }) {
+type Query = { role?: string; scopeId?: string; q?: string; ouvert?: string; ajout?: string; modifier?: string };
+const parishSelect = { id: true, name: true, address: true, villeId: true, doyenneId: true, ville: { select: { name: true } } } as const;
+
+export default async function AdminOrganisationPage({ searchParams }: { searchParams: Promise<Query> }) {
   const session = await getSession();
-  if (!session) return <main className="p-8"><p>Votre session n’est pas active.</p><Link href="/login">Se connecter</Link></main>;
+  if (!session) redirect("/login");
   const query = await searchParams;
   const context = await getAdminContext(session, query.role, query.scopeId);
-  if (!context) return <main className="mx-auto max-w-xl p-8"><h1 className="font-headline-lg text-headline-lg text-primary">Accès non disponible</h1><p className="mt-3 text-on-surface-variant">Aucun périmètre territorial n’est rattaché à un de vos rôles actifs.</p><Link href="/espace" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-on-primary">Choisir un espace</Link></main>;
-  if (!context.canReadOrganisation) return <main className="mx-auto max-w-xl p-8"><h1 className="font-headline-lg text-headline-lg text-primary">Accès non autorisé</h1><p className="mt-3 text-on-surface-variant">Votre fonction ne permet pas de consulter le référentiel territorial dans ce périmètre.</p><Link href="/espace" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-on-primary">Retour à mon espace</Link></main>;
+  if (!context) redirect("/espace");
+  if (!context.canReadOrganisation) return (
+    <ScopedAdminShell context={context}>
+      <PageHeader title="Doyennés et paroisses" />
+      <Notice>Votre rôle ne donne pas accès à cette liste. Les paroisses sont aussi présentées sur le <Link href="/paroisses" className={textLinkClass}>portail public</Link>.</Notice>
+    </ScopedAdminShell>
+  );
+  return ["DIOCESE", "DOYENNE"].includes(context.assignment.scopeType)
+    ? <Territory context={context} query={query} />
+    : <MyParish context={context} />;
+}
 
-  const doyennes = context.parishIds.length ? await prisma.doyenne.findMany({
-    where: { isActive: true, paroisses: { some: { id: { in: context.parishIds } } } }, orderBy: { name: "asc" },
-    include: { paroisses: { where: { id: { in: context.parishIds }, isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true, ville: { select: { name: true } }, confidence: true, source: true, sourceDate: true } } },
-  }) : [];
-  const allParishes = doyennes.flatMap((doyenne) => doyenne.paroisses);
-  const confidenceLabels: Record<string, string> = { CONFIRMED_CURRENT: "Confirmé", OFFICIAL_HISTORICAL: "Source historique", HISTORICAL_TO_VERIFY: "À recouper", TO_DOCUMENT: "À documenter" };
+async function Territory({ context, query }: { context: AdminContext; query: Query }) {
+  const { assignment, canManageOrganisation } = context;
+  const [deaneries, headcounts] = await Promise.all([
+    prisma.doyenne.findMany({
+      where: scopedDeaneryWhere(context), orderBy: { name: "asc" },
+      select: { id: true, name: true, paroisses: { where: { id: { in: context.parishIds }, isActive: true }, orderBy: { name: "asc" }, select: parishSelect } },
+    }),
+    getDeaneryHeadcounts(context),
+  ]);
+  const headcountById = new Map(headcounts.deaneries.map((deanery) => [deanery.id, deanery.headcount]));
+  const parishCount = deaneries.reduce((sum, deanery) => sum + deanery.paroisses.length, 0);
+  const search = query.q?.trim() ?? "";
+  // Avec une recherche, les paroisses trouvées s'ouvrent directement depuis la liste.
+  const shown = deaneries
+    .map((deanery) => ({ ...deanery, found: search ? deanery.paroisses.filter((parish) => matchesDirectoryQuery(search, { parish: parish.name, ville: parish.ville.name, doyenne: "" })) : [] }))
+    .filter((deanery) => !search || deanery.found.length || matchesDirectoryQuery(search, { parish: "", ville: "", doyenne: deanery.name }));
+  const href = (params: Record<string, string> = {}): Route => adminHref(assignment, "/admin/organisation", { q: search, ...params });
+  const closeHref = deaneries.some((deanery) => deanery.id === query.ouvert) ? adminHref(assignment, `/admin/organisation/doyennes/${query.ouvert}`) : href();
 
-  return <ScopedAdminShell roleCode={context.assignment.roleCode} roleLabel={context.roleLabel} scopeLabel={scopeLabel(context.assignment.scopeType)} userName={context.userName} scopeId={context.assignment.scopeId} canCreateMilitants={context.canCreateMilitants} canReviewPreRegistrations={context.canReviewPreRegistrations} canReadOrganisation={context.canReadOrganisation} canReadPeople={context.canReadPeople} canReadActivities={context.canReadActivities} canReadRequests={context.canReadRequests} canReadAudit={context.canReadAudit}>
-    <div className="mx-auto max-w-[1500px]">
-      <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Référentiel diocésain · {scopeLabel(context.assignment.scopeType)}</p><h1 className="mt-2 font-display-lg text-display-lg text-primary">Organisation territoriale</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-on-surface-variant">Le diocèse et les unités que votre rôle vous permet de consulter, avec le niveau de fiabilité connu pour chaque rattachement.</p></div><Link href={`/admin/dashboard?role=${encodeURIComponent(context.assignment.roleCode)}&scopeId=${encodeURIComponent(context.assignment.scopeId ?? "")}`} className="inline-flex min-h-11 items-center rounded-full border border-outline-variant bg-surface-container-lowest px-5 text-sm font-semibold text-primary hover:bg-surface-container-high">Retour au tableau de bord</Link></div>
-      <section aria-label="Résumé territorial" className="mt-7 grid gap-3 sm:grid-cols-3"><article className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5"><p className="text-xs font-semibold uppercase tracking-[0.12em] text-secondary">Doyennés visibles</p><p className="mt-4 font-display-lg text-display-lg tabular-nums text-primary">{doyennes.length}</p></article><article className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5"><p className="text-xs font-semibold uppercase tracking-[0.12em] text-secondary">Paroisses actives</p><p className="mt-4 font-display-lg text-display-lg tabular-nums text-primary">{allParishes.length}</p></article><article className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5"><p className="text-xs font-semibold uppercase tracking-[0.12em] text-secondary">À documenter ou recouper</p><p className="mt-4 font-display-lg text-display-lg tabular-nums text-primary">{allParishes.filter((parish) => parish.confidence === "TO_DOCUMENT" || parish.confidence === "HISTORICAL_TO_VERIFY").length}</p></article></section>
+  return (
+    <ScopedAdminShell context={context}>
+      <PageHeader
+        title="Doyennés et paroisses"
+        intro={`${plural(deaneries.length, "doyenné")}, ${plural(parishCount, "paroisse")}. Ouvrez un doyenné pour voir ses paroisses.`}
+        action={canManageOrganisation && <><Link href={href({ ajout: "paroisse" })} className={toolButtonClass}><AdminIcon name="plus" />Ajouter une paroisse</Link><Link href={href({ ajout: "doyenne" })} className={secondaryButtonClass}><AdminIcon name="plus" />Ajouter un doyenné</Link></>}
+      />
 
-      <div className="mt-8 space-y-5">{doyennes.map((doyenne) => <section key={doyenne.id} id={`doyenne-${doyenne.id}`} className="scroll-mt-24 overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant bg-surface-container-low px-5 py-4"><div><p className="text-xs font-semibold uppercase tracking-[0.13em] text-secondary">{doyenne.aliasLabel || "Doyenné"}</p><h2 className="mt-1 font-title-lg text-title-lg text-primary">{doyenne.name}</h2></div><span className="rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-xs tabular-nums">{doyenne.paroisses.length} paroisses visibles</span></header>
-        {doyenne.paroisses.length ? <ul className="divide-y divide-outline-variant/70">{doyenne.paroisses.map((parish) => <li key={parish.id} id={`parish-${parish.id}`} className="scroll-mt-24 grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_auto] md:items-center"><div><h3 className="font-semibold text-primary">{parish.name}</h3><p className="mt-1 text-sm text-on-surface-variant">{parish.ville.name}</p></div><div><span className="text-xs text-secondary">Fiabilité du rattachement</span><p className="mt-1 text-sm">{confidenceLabels[parish.confidence] ?? "Non renseignée"}</p>{parish.source && <p className="mt-1 text-xs text-on-surface-variant">Source : {parish.source}{parish.sourceDate ? ` · ${parish.sourceDate.toLocaleDateString("fr-FR")}` : ""}</p>}</div><Link href={`/paroisses/${parish.id}`} className="inline-flex min-h-10 items-center justify-center rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">Fiche publique</Link></li>)}</ul> : <p className="p-5 text-sm text-on-surface-variant">Aucune paroisse active rattachée à ce périmètre.</p>}
-      </section>)}
-      {!doyennes.length && <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-7"><h2 className="font-title-lg text-title-lg text-primary">Aucune donnée dans ce périmètre</h2><p className="mt-2 text-sm leading-6 text-on-surface-variant">Vérifiez le rattachement de votre rôle ou contactez l’administrateur supérieur. Aucun territoire fictif n’est affiché.</p></section>}</div>
-      <p className="mt-6 rounded-xl border border-outline-variant bg-surface-container-low p-4 text-xs leading-5 text-on-surface-variant">Cette vue est en consultation : la modification de la structure diocésaine sera activée lorsqu’un parcours de proposition et de validation sera disponible.</p>
-    </div>
-  </ScopedAdminShell>;
+      {canManageOrganisation && <OrganisationEditor query={query} deaneries={deaneries} closeHref={closeHref} />}
+
+      {deaneries.length > 1 && <Panel className="mb-6" shape="d" id="effectif" title="Effectif">
+        <HeadcountFigures headcount={headcounts.total} placeName="ensemble des doyennés" href={context.canReadPeople ? (branch) => countedMembersHref(assignment, {}, branch) : undefined} />
+      </Panel>}
+
+      <form action="/admin/organisation" className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+        <ScopeInputs assignment={assignment} />
+        <div className="min-w-0 flex-1 sm:max-w-md"><label htmlFor="filtre-lieux" className={labelClass}>Filtrer la liste</label><input id="filtre-lieux" name="q" defaultValue={search} maxLength={80} autoComplete="off" placeholder="Paroisse, ville ou doyenné" className={fieldClass()} /></div>
+        <div className="flex gap-2"><button className={`${toolButtonClass} min-h-12`}>Filtrer</button>{search && <Link href={adminHref(assignment, "/admin/organisation")} className={`${secondaryButtonClass} min-h-12`}>Tout afficher</Link>}</div>
+      </form>
+
+      <Panel flush id="doyennes" title={plural(shown.length, "doyenné")}>
+        {shown.length ? <ul className={rowListClass}>{shown.map((deanery) => {
+          const headcount = headcountById.get(deanery.id);
+          const label = deaneryLabel(deanery.name);
+          return <li key={deanery.id}>
+            <Link href={adminHref(assignment, `/admin/organisation/doyennes/${deanery.id}`)} className="flex min-h-16 items-center gap-4 px-5 pb-2 pt-4 transition-colors hover:bg-sable-100 focus-visible:-outline-offset-4 sm:px-7">
+              <div className="min-w-0 flex-1"><h3 className="text-[19px] font-extrabold leading-tight tracking-[-0.02em] text-marine-950">{label}</h3><p className="text-[15px] leading-6">{plural(deanery.paroisses.length, "paroisse")}</p></div>
+              {headcount && <span className="shrink-0 text-right"><strong className="block text-[24px] font-extrabold leading-none tabular-nums text-marine-950">{headcount.total.toLocaleString("fr-FR")}</strong><span className="text-[14px]">{headcount.total > 1 ? "membres" : "membre"}</span></span>}
+              <ArrowIcon className="h-5 w-5 shrink-0" />
+            </Link>
+            {headcount && headcount.total > 0 && <div className="px-5 pb-3 sm:px-7"><HeadcountFigures hideTotal headcount={headcount} placeName={label} href={context.canReadPeople ? (branch) => countedMembersHref(assignment, { deaneryId: deanery.id }, branch) : undefined} /></div>}
+            {deanery.found.length > 0 && <ul aria-label={`Paroisses trouvées, ${label}`} className="border-t border-marine-900/10 bg-sable-100/60 px-5 py-2 sm:px-7">{deanery.found.map((parish) => <li key={parish.id} className="flex flex-wrap items-center gap-x-5">
+              <Link href={adminHref(assignment, `/admin/organisation/paroisses/${parish.id}`)} className={`inline-flex min-h-11 items-center text-[15px] ${textLinkClass}`}>{parish.name}</Link><span className="text-[15px]">{parish.ville.name}</span>
+            </li>)}</ul>}
+          </li>;
+        })}</ul> : <EmptyState title={search ? "Aucun lieu ne correspond au filtre" : "Aucun doyenné enregistré"}>{search ? "Essayez avec un seul mot, ou affichez toute la liste." : canManageOrganisation ? "Commencez par ajouter un doyenné, puis ses paroisses." : "Contactez l’administration diocésaine."}</EmptyState>}
+      </Panel>
+    </ScopedAdminShell>
+  );
+}
+
+/** Formulaire ouvert par l'adresse (`ajout`, `modifier`, doyenné d'origine dans `ouvert`) : une place fixe, donc le message de réussite reste visible. */
+async function OrganisationEditor({ query, deaneries, closeHref }: { query: Query; deaneries: { id: string; name: string; paroisses: { id: string; name: string; doyenneId: string; villeId: string; address: string | null }[] }[]; closeHref: Route }) {
+  const deanery = deaneries.find((item) => item.id === query.modifier);
+  const parish = deaneries.flatMap((item) => item.paroisses).find((item) => item.id === query.modifier);
+  if (query.ajout === "doyenne" || deanery) return (
+    <Panel className="mb-6" shape="b" id="edition" title={deanery ? "Corriger le nom du doyenné" : "Ajouter un doyenné"}>
+      <DeaneryForm key={deanery?.id ?? "nouveau"} deanery={deanery && { id: deanery.id, name: stripDeaneryPrefix(deanery.name) }} closeHref={closeHref} />
+    </Panel>
+  );
+  if (query.ajout !== "paroisse" && !parish) return null;
+  const towns = await prisma.ville.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
+  return (
+    <Panel className="mb-6" shape="b" id="edition" title={parish ? `Corriger la paroisse ${parish.name}` : "Ajouter une paroisse"}>
+      <ParishForm key={parish?.id ?? `nouvelle-${query.ouvert ?? ""}`} parish={parish} doyenneId={deaneries.some((item) => item.id === query.ouvert) ? query.ouvert : undefined} deaneries={deaneries.map((item) => ({ id: item.id, name: deaneryLabel(item.name) }))} towns={towns} closeHref={closeHref} />
+    </Panel>
+  );
+}
+
+async function MyParish({ context }: { context: AdminContext }) {
+  const parish = await prisma.paroisse.findFirst({
+    where: { id: { in: context.parishIds }, isActive: true },
+    select: { ...parishSelect, confidence: true, doyenne: { select: { name: true } }, sections: { where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true, teams: { where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } } } } },
+  });
+  const detail = parish && await getParishDetail(context, parish.id);
+  return (
+    <ScopedAdminShell context={context}>
+      <PageHeader title="Ma paroisse" />
+      {!parish ? <Panel flush><EmptyState title="Votre paroisse n’est pas disponible">Elle n’est plus active dans l’annuaire. Contactez l’administration diocésaine.</EmptyState></Panel> : (
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+          <Panel id="paroisse" title={parish.name}>
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <Fact label="Doyenné">{deaneryLabel(parish.doyenne.name)}</Fact>
+              <Fact label="Ville ou village">{parish.ville.name}</Fact>
+              <Fact label="Adresse">{parish.address ?? "Non renseignée"}</Fact>
+              <Fact label="Annuaire public">{confidenceLabels[parish.confidence]}</Fact>
+            </dl>
+            <p className="mt-5 text-[15px] leading-6">Pour corriger ces informations, contactez l’administration diocésaine.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {context.canReadPeople && <Link href={adminHref(context.assignment, "/admin/personnes")} className={toolButtonClass}>Voir les membres</Link>}
+              <Link href={`/paroisses/${parish.id}`} className={secondaryButtonClass}>Page publique</Link>
+            </div>
+          </Panel>
+          <div className="grid min-w-0 gap-6">
+          {detail && <Panel shape="d" id="effectif" title="Effectif" action={<Link href={adminHref(context.assignment, `/admin/organisation/paroisses/${parish.id}`)} className={`inline-flex min-h-11 items-center text-[15px] ${textLinkClass}`}>Les membres par branche</Link>}>
+            <HeadcountFigures headcount={detail.headcount} placeName={parish.name} href={context.canReadPeople ? (branch) => countedMembersHref(context.assignment, { parishId: parish.id }, branch) : undefined} />
+          </Panel>}
+          <Panel flush shape="c" id="sections" title="Section et équipes">
+            {parish.sections.length ? <ul className={rowListClass}>{parish.sections.map((section) => <li key={section.id} className={rowClass}><h3 className="text-[17px] font-bold text-marine-950">{section.name}</h3><p className="mt-0.5 text-[15px] leading-6">{section.teams.map((team) => team.name).join(", ") || "Aucune équipe enregistrée"}</p></li>)}</ul> : <EmptyState title="Contactez l’administration diocésaine">Votre section CV-AV n’apparaît pas encore ici.</EmptyState>}
+          </Panel>
+          </div>
+        </div>
+      )}
+    </ScopedAdminShell>
+  );
 }

@@ -3,8 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { resubmitActivityAuthorizationAction } from "@/app/admin/activites/actions";
+import { Notice, Panel } from "@/components/admin/AdminUi";
+import { formatDateTime, requestStatusBadges } from "@/components/admin/format";
+import { StatusBadge } from "@/components/dashboard/StatusBadge";
+import { fieldClass, labelClass, toolButtonClass } from "@/components/portal/form-styles";
 
-type PreviousRequest = { id: string; status: string; decisionNote: string | null; createdAt: Date; requestType: { name: string } };
+type PreviousRequest = { id: string; status: keyof typeof requestStatusBadges; decisionNote: string | null; createdAt: Date; requestType: { name: string } };
 
 function localDateTime(value: Date) {
   const date = new Date(value);
@@ -38,24 +42,27 @@ export function ActivityAuthorizationResubmission({ activity, requests }: {
     });
   }
 
-  return <section className="mt-6 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5">
-    <h2 className="font-title-lg text-title-lg text-primary">Historique des demandes d’autorisation</h2>
-    {requests.length ? <ol className="mt-4 grid gap-3">{requests.map((request) => <li key={request.id} className="rounded-xl bg-surface-container-low p-4 text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold text-primary">{request.requestType.name}</span><span className="rounded-full border border-outline-variant px-3 py-1">{request.status === "REJECTED" ? "Refusée" : request.status === "APPROVED" ? "Approuvée" : request.status === "PENDING" ? "En attente · paroisse" : request.status === "SECTION_APPROVED" ? "En attente · doyenné" : request.status === "DOYENNE_APPROVED" ? "En attente · diocèse" : request.status}</span></div>
-      <p className="mt-1 text-xs text-on-surface-variant">Soumise le {new Date(request.createdAt).toLocaleString("fr-FR")}</p>
-      {request.status === "REJECTED" && request.decisionNote && <p className="mt-3 rounded-lg border-l-2 border-error bg-error-container/30 p-3 text-on-error-container"><span className="font-semibold">Motif du refus : </span>{request.decisionNote}</p>}
-    </li>)}</ol> : <p className="mt-3 text-sm text-on-surface-variant">Aucune demande n’est encore enregistrée.</p>}
+  return <Panel id="autorisation" title="Demandes d’autorisation" shape="c">
+    {requests.length ? <ol className="divide-y divide-marine-900/10">{requests.map((request) => {
+      const badge = request.status === "REJECTED" ? { label: "Autorisation refusée", tone: "danger" as const } : requestStatusBadges[request.status];
+      return <li key={request.id} className="py-3 first:pt-0">
+        <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[15px]"><span className="font-bold text-marine-950">{request.requestType.name}</span>, envoyée le {formatDateTime(new Date(request.createdAt))}</p><StatusBadge tone={badge.tone}>{badge.label}</StatusBadge></div>
+        {request.status === "REJECTED" && request.decisionNote && <p className="mt-1 text-[15px] leading-6"><span className="font-semibold text-marine-950">Motif du refus : </span>{request.decisionNote}</p>}
+      </li>;
+    })}</ol> : <p className="text-[15px]">Aucune demande n’a encore été envoyée.</p>}
 
-    {latest?.status === "REJECTED" && <>
-      <div className="mt-5 rounded-xl border border-error/30 bg-error-container/30 p-4 text-sm text-on-error-container"><p className="font-semibold">Autorisation refusée</p><p className="mt-1">Modifiez les éléments concernés puis soumettez une nouvelle demande. Le refus précédent restera dans l’historique.</p></div>
-      <form onSubmit={submit} className="mt-5 grid gap-4 sm:grid-cols-2">
-        <label className="sm:col-span-2 grid gap-1.5 text-sm font-medium text-primary">Nom de l’activité<input name="name" required minLength={2} maxLength={160} defaultValue={activity.name} className="min-h-11 rounded-xl border border-outline-variant bg-surface px-3 font-normal text-on-surface" /></label>
-        <label className="grid gap-1.5 text-sm font-medium text-primary">Début<input name="startDate" required type="datetime-local" defaultValue={localDateTime(activity.startDate)} className="min-h-11 rounded-xl border border-outline-variant bg-surface px-3 font-normal text-on-surface" /></label>
-        <label className="grid gap-1.5 text-sm font-medium text-primary">Fin<input name="endDate" required type="datetime-local" defaultValue={localDateTime(activity.endDate)} className="min-h-11 rounded-xl border border-outline-variant bg-surface px-3 font-normal text-on-surface" /></label>
-        <label className="sm:col-span-2 grid gap-1.5 text-sm font-medium text-primary">Lieu<input name="location" maxLength={240} defaultValue={activity.location ?? ""} className="min-h-11 rounded-xl border border-outline-variant bg-surface px-3 font-normal text-on-surface" /></label>
-        {message && <p role={message.startsWith("La nouvelle demande") ? "status" : "alert"} className="sm:col-span-2 text-sm">{message}</p>}
-        <button disabled={pending} className="sm:col-span-2 min-h-11 rounded-full bg-primary px-5 font-semibold text-on-primary disabled:opacity-60">{pending ? "Envoi…" : "Modifier et soumettre une nouvelle demande"}</button>
-      </form>
-    </>}
-  </section>;
+    {latest?.status === "REJECTED" && <form onSubmit={submit} className="mt-4 border-t border-marine-900/10 pt-5">
+      <h3 className="text-[17px] font-bold text-marine-950">Corriger et demander à nouveau</h3>
+      <p className="mt-1 text-[15px] leading-6">Le refus précédent reste dans l’historique.</p>
+      <div className="mt-4 grid gap-5 sm:grid-cols-2">
+        <div className="min-w-0 sm:col-span-2"><label htmlFor="revision-nom" className={labelClass}>Nom de l’activité</label><input id="revision-nom" name="name" required minLength={2} maxLength={160} defaultValue={activity.name} className={fieldClass()} /></div>
+        <div className="min-w-0"><label htmlFor="revision-debut" className={labelClass}>Début</label><input id="revision-debut" name="startDate" required type="datetime-local" defaultValue={localDateTime(activity.startDate)} className={fieldClass()} /></div>
+        <div className="min-w-0"><label htmlFor="revision-fin" className={labelClass}>Fin</label><input id="revision-fin" name="endDate" required type="datetime-local" defaultValue={localDateTime(activity.endDate)} className={fieldClass()} /></div>
+        <div className="min-w-0 sm:col-span-2"><label htmlFor="revision-lieu" className={labelClass}>Lieu</label><input id="revision-lieu" name="location" maxLength={240} defaultValue={activity.location ?? ""} className={fieldClass()} /></div>
+      </div>
+      {message && !message.startsWith("La nouvelle demande") && <Notice tone="error" className="mt-4">{message}</Notice>}
+      <button disabled={pending} className={`mt-5 ${toolButtonClass}`}>{pending ? "Envoi…" : "Envoyer la nouvelle demande"}</button>
+    </form>}
+    {message.startsWith("La nouvelle demande") && <Notice tone="success" className="mt-4">{message}</Notice>}
+  </Panel>;
 }

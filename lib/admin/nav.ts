@@ -1,0 +1,66 @@
+import type { Route } from "next";
+import type { AdminContext } from "@/lib/admin/context";
+import type { AdminNavCounts } from "@/lib/admin/nav-counts";
+import type { AdminIconName } from "@/components/admin/AdminIcons";
+
+export type AdminNavItem = { href: Route; path: string; label: string; icon: AdminIconName; count?: number };
+export type AdminNavGroup = { title: string | null; items: AdminNavItem[] };
+type Assignment = { roleCode: string; scopeId: string | null };
+
+/** Lien interne du panel : garde le rôle et le lieu en cours, que chaque page relit dans l'adresse. */
+export function adminHref({ roleCode, scopeId }: Assignment, path: string, params: Record<string, string | number | undefined> = {}): Route {
+  const search = new URLSearchParams({ role: roleCode, scopeId: scopeId ?? "" });
+  for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== "") search.set(key, String(value));
+  const [pathname, hash] = path.split("#");
+  return `${pathname}?${search}${hash ? `#${hash}` : ""}` as Route;
+}
+
+/** Page d'arrivée d'un rôle : l'accès de secours n'ouvre que les activités. */
+export function adminHome(assignment: Assignment): Route {
+  return adminHref(assignment, assignment.roleCode === "CHEF_TERRAIN" ? "/admin/activites" : "/admin/dashboard");
+}
+
+/** Nom du lieu géré : « Diocèse de Daloa », « Doyenné … », « Paroisse … ». */
+export function currentPlace(context: AdminContext): string {
+  const { roleCode, scopeId } = context.assignment;
+  return context.assignments.find((item) => item.roleCode === roleCode && item.scopeId === scopeId)?.scopeName ?? "Diocèse de Daloa";
+}
+
+/** Menu selon docs/PANEL_ADMIN.md, section 2. Les droits viennent de getAdminContext. */
+export function adminNavigation(context: AdminContext, counts: AdminNavCounts): AdminNavGroup[] {
+  const { assignment } = context;
+  const { roleCode, scopeType } = assignment;
+  const item = (path: string, label: string, icon: AdminIconName, count?: number): AdminNavItem => ({ href: adminHref(assignment, path), path, label, icon, count });
+  const activities = item("/admin/activites", "Activités et appel", "calendar");
+  if (roleCode === "CHEF_TERRAIN") return [{ title: null, items: [activities] }];
+
+  const home: AdminNavGroup = { title: null, items: [item("/admin/dashboard", "Accueil", "home")] };
+  const preRegistrations = item("/admin/pre-inscriptions", "Pré-inscriptions", "inbox", counts.preRegistrations);
+  const requests = item("/admin/demandes", "Attestations et cérémonies", "stamp", counts.requests);
+  if (roleCode === "CHEF") {
+    return [home, { title: "Ma section", items: [
+      ...(context.canReadActivities ? [activities] : []),
+      ...(context.canReadPeople ? [item("/admin/personnes", "Mes membres", "people")] : []),
+      ...(context.canReviewPreRegistrations ? [preRegistrations] : []),
+      ...(context.canReadRequests ? [requests] : []),
+    ] }];
+  }
+  return [
+    home,
+    { title: "Au quotidien", items: [
+      ...(context.canReviewPreRegistrations ? [preRegistrations] : []),
+      ...(context.canReadRequests ? [requests] : []),
+      ...(context.canReadActivities ? [activities] : []),
+    ] },
+    { title: "Le mouvement", items: [
+      ...(context.canReadPeople ? [item("/admin/personnes", "Membres", "people")] : []),
+      ...(context.canReadOrganisation ? [item("/admin/organisation", scopeType === "DIOCESE" || scopeType === "DOYENNE" ? "Doyennés et paroisses" : "Ma paroisse", "church")] : []),
+    ] },
+    { title: "Suivi et accès", items: [
+      ...(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"].includes(roleCode) ? [item("/admin/acces", "Comptes et accès", "key")] : []),
+      ...(["SUPER_ADMIN", "ADMIN_PAROISSE"].includes(roleCode) ? [item("/admin/access-requests", "Mots de passe oubliés", "lock", counts.forgottenPasswords)] : []),
+      ...(context.canReadPeople || context.canReadActivities ? [item("/admin/statistiques", "Statistiques", "chart")] : []),
+      ...(context.canReadAudit ? [item("/admin/audit", "Journal des actions", "journal")] : []),
+    ] },
+  ].filter((group) => group.items.length);
+}

@@ -1,12 +1,19 @@
 import Link from "next/link";
+import type { Route } from "next";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getAdminContext, adminRoleLabels } from "@/lib/admin/context";
-import { scopeLabel } from "@/lib/admin/territory";
+import { adminHref } from "@/lib/admin/nav";
+import { listStaff } from "@/lib/admin/staff";
+import { AdminIcon } from "@/components/admin/AdminIcons";
+import { EmptyState, PageHeader, Panel, rowClass, rowListClass, ScopeInputs } from "@/components/admin/AdminUi";
+import { formatDateTime } from "@/components/admin/format";
+import { dangerButtonClass, fieldClass, labelClass, secondaryButtonClass, textLinkClass, toolButtonClass } from "@/components/portal/form-styles";
 import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
+import { StatusBadge } from "@/components/dashboard/StatusBadge";
+import { RemoveStaffRole } from "@/components/admin/RemoveStaffRole";
 import { InvitationForm } from "@/components/admin/InvitationForm";
 import { inviterAssignment, listInvitableTargets } from "@/lib/google-auth/invitations";
-import { invitableRolesFor } from "@/lib/google-auth/policy";
 import { RecoveryAccessForm } from "@/components/admin/RecoveryAccessForm";
 import { listRecoveryTargets } from "@/lib/recovery-access";
 import { RECOVERY_MAX_DAYS } from "@/lib/recovery-policy";
@@ -14,9 +21,13 @@ import { revokeInvitationAction, revokeRecoveryAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Abidjan" });
+const roleName = (code: string) => adminRoleLabels[code] ?? "Autre rôle";
 
-export default async function AccessPage({ searchParams }: { searchParams: Promise<{ role?: string; scopeId?: string }> }) {
+function PersonLine({ name, username, detail, href }: { name: string; username: string; detail?: string; href?: Route }) {
+  return <div className="min-w-0"><h3 className="text-[17px] font-bold leading-snug text-marine-950">{href ? <Link href={href} className={textLinkClass}>{name}</Link> : name}</h3>{detail && <p className="text-[15px] leading-6">{detail}</p>}<p className="text-[15px] leading-6">Identifiant {username}</p></div>;
+}
+
+export default async function AccessPage({ searchParams }: { searchParams: Promise<{ role?: string; scopeId?: string; q?: string }> }) {
   const session = await getSession();
   if (!session) redirect("/login");
   const query = await searchParams;
@@ -24,62 +35,68 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
   if (!assignment) redirect("/admin/dashboard");
   const context = await getAdminContext(session, assignment.roleCode, assignment.scopeId ?? undefined);
   if (!context) redirect("/admin/dashboard");
-  const targets = await listInvitableTargets(assignment, session.accountId);
-  const invitable = invitableRolesFor(assignment.roleCode).map((code) => adminRoleLabels[code] ?? code);
-  const recoveryTargets = assignment.roleCode === "ADMIN_PAROISSE" ? (await listRecoveryTargets(assignment, session.accountId)).filter((target) => !target.googleLinked) : [];
+  const search = query.q?.trim() ?? "";
+  const [staff, targets] = await Promise.all([listStaff(context, search), listInvitableTargets(assignment, session.accountId)]);
+  const isParishAdmin = assignment.roleCode === "ADMIN_PAROISSE";
+  const recoveryTargets = isParishAdmin ? (await listRecoveryTargets(assignment, session.accountId)).filter((target) => !target.googleLinked) : [];
 
   return (
-    <ScopedAdminShell roleCode={context.assignment.roleCode} roleLabel={context.roleLabel} scopeLabel={scopeLabel(context.assignment.scopeType)} userName={context.userName} scopeId={context.assignment.scopeId} canCreateMilitants={context.canCreateMilitants} canReviewPreRegistrations={context.canReviewPreRegistrations} canReadOrganisation={context.canReadOrganisation} canReadPeople={context.canReadPeople} canReadActivities={context.canReadActivities} canReadRequests={context.canReadRequests} canReadAudit={context.canReadAudit}>
-      <div className="mx-auto max-w-5xl">
-        <Link href="/admin/dashboard" className="text-sm font-semibold text-primary hover:underline">← Administration</Link>
-        <h1 className="mt-6 font-headline-lg text-headline-lg text-primary">Accès des responsables</h1>
-        <p className="mt-3 max-w-2xl leading-7 text-on-surface-variant">Invitez un responsable de votre périmètre à lier son compte Google. Vous pouvez inviter : {invitable.join(", ")}. L’adresse Google utilisée devra être exactement celle de l’invitation.</p>
+    <ScopedAdminShell context={context}>
+      <PageHeader title="Comptes et accès" intro="Les personnes qui gèrent un lieu ou une section, et leur façon de se connecter." action={context.assignableRoles.length > 0 && <Link href={adminHref(assignment, "/admin/acces/nouveau")} className={toolButtonClass}><AdminIcon name="plus" />Créer un compte</Link>} />
+      <div className="grid gap-6">
+        <Panel flush id="encadrement" title="Encadrement" shape="d">
+          <form action="/admin/acces" className="flex flex-col gap-3 px-5 pb-5 sm:flex-row sm:items-end sm:px-7">
+            <ScopeInputs assignment={assignment} />
+            <div className="min-w-0 flex-1 sm:max-w-md"><label htmlFor="filtre-encadrement" className={labelClass}>Chercher une personne</label><input id="filtre-encadrement" name="q" defaultValue={search} maxLength={80} autoComplete="off" className={fieldClass()} /></div>
+            <div className="flex gap-2"><button className={`${toolButtonClass} min-h-12`}>Chercher</button>{search && <Link href={adminHref(assignment, "/admin/acces")} className={`${secondaryButtonClass} min-h-12`}>Tout afficher</Link>}</div>
+          </form>
+          {staff.length ? <ul className={`${rowListClass} !border-t`}>{staff.map((row) => <li key={row.userRoleId} className={`${rowClass} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
+            <PersonLine name={row.name} username={row.username} detail={`${roleName(row.roleCode)}, ${row.place}`} href={context.canReadPeople ? adminHref(assignment, `/admin/personnes/${row.personId}`) : undefined} />
+            {row.canRemove && <div className="shrink-0"><RemoveStaffRole assignment={assignment} userRoleId={row.userRoleId} name={row.name} role={roleName(row.roleCode)} /></div>}
+          </li>)}</ul> : <div className="border-t border-marine-900/10"><EmptyState title={search ? "Personne ne correspond" : "Aucun compte d’encadrement"}>{search ? "Vérifiez l’orthographe, ou affichez toute la liste." : "Créez un premier compte pour une personne qui gère un lieu ou une section."}</EmptyState></div>}
+        </Panel>
 
-        {targets.length === 0
-          ? <p className="mt-8 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 text-on-surface-variant">Aucun responsable à inviter dans votre périmètre. Les rôles s’attribuent d’abord depuis la fiche de la personne.</p>
-          : <ul className="mt-8 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest">
-            {targets.map((target) => <li key={target.accountId} className="grid gap-3 p-4 sm:px-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-semibold text-primary">{target.name} <span className="text-xs font-normal text-on-surface-variant">· {target.username}</span></p>
-                <p className="text-xs text-on-surface-variant">{target.roles.map((role) => adminRoleLabels[role.roleCode] ?? role.roleCode).join(" · ")}</p>
+        <Panel flush id="invitations" title="Connexion avec Google" intro="La personne doit utiliser exactement l’adresse que vous indiquez ici.">
+          {targets.length === 0
+            ? <EmptyState title="Personne à inviter">Une personne apparaît ici quand elle a un compte et un rôle de responsable.</EmptyState>
+            : <ul className={rowListClass}>{targets.map((target) => <li key={target.accountId} className={`${rowClass} grid gap-4`}>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <PersonLine name={target.name} username={target.username} detail={[...new Set(target.roles.map((role) => roleName(role.roleCode)))].join(", ")} />
+                <StatusBadge tone={target.googleEmail ? "positive" : target.pendingInvitation ? "info" : "neutral"}>{target.googleEmail ? "Google lié" : target.pendingInvitation ? "Invitation envoyée" : "À inviter"}</StatusBadge>
               </div>
               {target.googleEmail
-                ? <p className="text-sm text-on-surface-variant">Google lié : {target.googleEmail}</p>
+                ? <p className="break-all text-[15px]">Se connecte avec {target.googleEmail}</p>
                 : <>
-                  {target.pendingInvitation && <div className="flex flex-wrap items-center gap-3 text-sm text-on-surface-variant">
-                    <span>Invitation en attente pour {target.pendingInvitation.email}, jusqu’au {dateFormat.format(target.pendingInvitation.expiresAt)}.</span>
+                  {target.pendingInvitation && <div className="flex flex-wrap items-center gap-3 text-[15px] leading-6">
+                    <span className="min-w-0 break-words">Invitation pour {target.pendingInvitation.email}, valable jusqu’au {formatDateTime(target.pendingInvitation.expiresAt)}.</span>
                     <form action={revokeInvitationAction}>
                       <input type="hidden" name="accountId" value={target.accountId} />
                       <input type="hidden" name="role" value={assignment.roleCode} />
                       <input type="hidden" name="scopeId" value={assignment.scopeId ?? ""} />
-                      <button type="submit" className="min-h-10 rounded-full border border-outline px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">Annuler l’invitation</button>
+                      <button type="submit" className={secondaryButtonClass}>Annuler l’invitation</button>
                     </form>
                   </div>}
                   <InvitationForm accountId={target.accountId} name={target.name} role={assignment.roleCode} scopeId={assignment.scopeId ?? ""} />
                 </>}
-            </li>)}
-          </ul>}
+            </li>)}</ul>}
+        </Panel>
 
-        {assignment.roleCode === "ADMIN_PAROISSE" && <section aria-labelledby="acces-secours" className="mt-12">
-          <h2 id="acces-secours" className="font-title-lg text-title-lg text-primary">Accès de secours des responsables de section</h2>
-          <p className="mt-2 max-w-2xl leading-7 text-on-surface-variant">Pour un responsable de section de votre paroisse qui n’a pas de compte Google. Le code permet seulement l’appel des activités de son équipe, par sessions de 4 heures, pendant {RECOVERY_MAX_DAYS} jours au plus. Délivrance, connexions et pointages sont journalisés ; le code est révoqué dès que la personne lie un compte Google. Une connexion de moins de 15 minutes est demandée pour délivrer un code.</p>
+        {isParishAdmin && <Panel flush id="acces-secours" title="Accès de secours des responsables" shape="b" intro={`Pour un responsable sans compte Google. Le code ne permet que de faire l’appel de sa section, pendant ${RECOVERY_MAX_DAYS} jours au plus. Il s’arrête dès que la personne lie un compte Google. Si votre connexion date de plus de 15 minutes, elle vous sera redemandée.`}>
           {recoveryTargets.length === 0
-            ? <p className="mt-6 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 text-on-surface-variant">Aucun responsable de section sans compte Google dans votre paroisse.</p>
-            : <ul className="mt-6 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest">
-              {recoveryTargets.map((target) => <li key={target.accountId} className="grid gap-3 p-4 sm:px-5">
-                <p className="font-semibold text-primary">{target.name} <span className="text-xs font-normal text-on-surface-variant">· {target.username}</span></p>
-                {target.activeAccess && <div className="flex flex-wrap items-center gap-3 text-sm text-on-surface-variant">
-                  <span>Code actif jusqu’au {dateFormat.format(target.activeAccess.expiresAt)} · {target.activeAccess.lastUsedAt ? `dernière connexion le ${dateFormat.format(target.activeAccess.lastUsedAt)}` : "jamais utilisé"} · motif : {target.activeAccess.reason}</span>
-                  <form action={revokeRecoveryAction}>
-                    <input type="hidden" name="accountId" value={target.accountId} />
-                    <input type="hidden" name="scopeId" value={assignment.scopeId ?? ""} />
-                    <button type="submit" className="min-h-10 rounded-full border border-error px-4 text-sm font-semibold text-error hover:bg-error-container/60">Révoquer le code</button>
-                  </form>
-                </div>}
-                <RecoveryAccessForm accountId={target.accountId} name={target.name} scopeId={assignment.scopeId ?? ""} replaces={Boolean(target.activeAccess)} />
-              </li>)}
-            </ul>}
-        </section>}
+            ? <EmptyState title="Aucun responsable sans compte Google">Il n’y a pas de code à délivrer dans votre paroisse.</EmptyState>
+            : <ul className={rowListClass}>{recoveryTargets.map((target) => <li key={target.accountId} className={`${rowClass} grid gap-4`}>
+              <PersonLine name={target.name} username={target.username} />
+              {target.activeAccess && <div className="flex flex-wrap items-center gap-3 text-[15px] leading-6">
+                <span>Code valable jusqu’au {formatDateTime(target.activeAccess.expiresAt)}, {target.activeAccess.lastUsedAt ? `utilisé le ${formatDateTime(target.activeAccess.lastUsedAt)}` : "jamais utilisé"}. Motif : {target.activeAccess.reason}</span>
+                <form action={revokeRecoveryAction}>
+                  <input type="hidden" name="accountId" value={target.accountId} />
+                  <input type="hidden" name="scopeId" value={assignment.scopeId ?? ""} />
+                  <button type="submit" className={dangerButtonClass}>Révoquer le code</button>
+                </form>
+              </div>}
+              <RecoveryAccessForm accountId={target.accountId} name={target.name} scopeId={assignment.scopeId ?? ""} replaces={Boolean(target.activeAccess)} />
+            </li>)}</ul>}
+        </Panel>}
       </div>
     </ScopedAdminShell>
   );

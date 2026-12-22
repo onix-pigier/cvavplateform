@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { placeId } from "@/modules/organisation/schema";
 
 const scopeTypeSchema = z.enum(["DIOCESE", "DOYENNE", "PAROISSE", "SECTION", "EQUIPE"]);
 
@@ -10,7 +11,7 @@ export const createActivitySchema = z.object({
   endDate: z.coerce.date(),
   location: z.string().trim().max(240).optional().nullable(),
   scopeType: scopeTypeSchema,
-  scopeId: z.string().min(1).max(120),
+  scopeId: placeId(),
 }).superRefine((value, ctx) => {
   if (value.endDate < value.startDate) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["endDate"], message: "La fin doit être postérieure au début." });
@@ -54,7 +55,7 @@ export const freezeRosterSchema = z.object({
   reason: z.string().trim().min(5).max(500).optional(),
 }).superRefine((value, ctx) => {
   if (value.completeness === "PARTIAL" && !value.reason) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["reason"], message: "Un motif est obligatoire pour un roster partiel." });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["reason"], message: "Un motif est obligatoire pour une liste partielle." });
   }
 });
 

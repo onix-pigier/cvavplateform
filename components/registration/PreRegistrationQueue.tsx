@@ -6,11 +6,14 @@ import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { StatusBadge, type BadgeTone } from "@/components/dashboard/StatusBadge";
 import { DecisionOutcome, describeOutcome } from "@/components/registration/DecisionOutcome";
 import { NOTE_MAX_LENGTH, decisionNoteError } from "@/lib/members/decision-note";
+import { EmptyState, Fact, Notice, Panel } from "@/components/admin/AdminUi";
+import { formatDate, formatDateTime } from "@/components/admin/format";
+import { dangerButtonClass, errorTextClass, fieldClass, labelClass, secondaryButtonClass, toolButtonClass } from "@/components/portal/form-styles";
 
 type Request = {
   id: string; referenceCode: string; kind: string; status: string; firstName: string; lastName: string; birthDate: string; sex: string;
   phone: string; email: string | null; guardianFirstName: string | null; guardianLastName: string | null; guardianPhone: string | null;
-  guardianRelationship: string | null; originParish: string | null; originMemberNumber: string | null; requestedParishId: string;
+  guardianRelationship: string | null; originParish: string | null; originDeanery: string | null; originMemberNumber: string | null; requestedParishId: string;
   requestedParish: string; doyenne: string; possibleDuplicate: boolean; createdAt: string;
   matchedPersonId: string | null;
   arbitrationCandidates: { id: string; label: string; matchReason: string; parish: string; memberNumber: string; maskedPhone: string }[];
@@ -25,15 +28,12 @@ const statusBadges: Record<string, { label: string; tone: BadgeTone }> = {
   PENDING: { label: "À vérifier", tone: "neutral" },
   IN_REVIEW: { label: "En traitement", tone: "info" },
   PENDING_PROPOSAL: { label: "Proposition à valider", tone: "info" },
-  ARBITRATION: { label: "Arbitrage diocésain", tone: "warning" },
+  ARBITRATION: { label: "Doublon possible", tone: "warning" },
 };
-
-const fieldClass = "mt-1 min-h-11 w-full rounded-xl border bg-surface-container-lowest px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary";
-const fieldBorder = (invalid: boolean) => invalid ? "border-error" : "border-outline-variant";
 
 /** Erreur sous un champ, formulée comme telle (« Erreur : … ») pour ne pas reposer sur la couleur. */
 function FieldError({ id, message }: { id: string; message: string }) {
-  return <p id={id} className="mt-1 text-xs font-medium text-error">Erreur : {message.charAt(0).toLocaleLowerCase("fr")}{message.slice(1)}</p>;
+  return <p id={id} className={errorTextClass}>Erreur : {message.charAt(0).toLocaleLowerCase("fr")}{message.slice(1)}</p>;
 }
 
 function DecisionForm({ request, sections, isSuperAdmin, isParishAdmin, isChef, error, pending, onSubmit }: {
@@ -56,14 +56,14 @@ function DecisionForm({ request, sections, isSuperAdmin, isParishAdmin, isChef, 
   const isNewMemberArbitration = isArbitration && request.kind === "NEW_MEMBER" && isSuperAdmin;
   const chefCanPropose = isChef && !isParishAdmin && !isSuperAdmin && !isPendingProposal;
   const canDecide = isPendingProposal ? isParishAdmin || isSuperAdmin : request.status !== "ARBITRATION" || isSuperAdmin;
-  if (isPendingProposal && !isParishAdmin && !isSuperAdmin) return <p className="mt-6 rounded-xl bg-secondary-container/50 p-3 text-sm">Proposition transmise à l’administration paroissiale ; aucune appartenance ni aucun compte n’a encore été créé.</p>;
-  if (!canDecide) return <p className="mt-6 rounded-xl bg-secondary-container/50 p-3 text-sm">Dossier en arbitrage : seul un administrateur diocésain peut décider.</p>;
+  if (isPendingProposal && !isParishAdmin && !isSuperAdmin) return <Notice>Proposition envoyée. La paroisse doit encore décider.</Notice>;
+  if (!canDecide) return <Notice>Doublon possible : seule l’administration diocésaine peut décider.</Notice>;
 
   const fullName = `${request.firstName} ${request.lastName}`;
   const proposedSection = available.find((section) => section.id === request.proposalSectionId);
   const chosenSection = available.find((section) => section.id === sectionId);
   const ids = { section: `section-${request.id}`, team: `team-${request.id}`, note: `note-${request.id}`, sectionError: `section-error-${request.id}`, noteError: `note-error-${request.id}` };
-  const approveLabel = chefCanPropose ? "Proposer le rattachement" : isPendingProposal ? "Valider la proposition" : request.kind === "TRANSFER" ? "Valider la mutation" : "Approuver et créer";
+  const approveLabel = chefCanPropose ? "Proposer cette section" : isPendingProposal ? "Valider la proposition" : request.kind === "TRANSFER" ? "Valider le changement" : "Approuver et créer";
   const noteLabel = chefCanPropose ? "Motif de décision (facultatif)" : isArbitration ? "Motif de décision (obligatoire)" : "Motif de décision (obligatoire pour refuser)";
 
   function validate(intent: Intent) {
@@ -95,75 +95,71 @@ function DecisionForm({ request, sections, isSuperAdmin, isParishAdmin, isChef, 
 
   const dialogCopy: Record<ConfirmedIntent, { title: string; confirm: string; body: ReactNode; tone?: "danger" }> = {
     APPROVE: isPendingProposal
-      ? { title: "Valider la proposition ?", confirm: "Confirmer la validation", body: <p>Le rattachement proposé pour {fullName} sera appliqué{proposedSection ? ` (${proposedSection.name})` : ""}.</p> }
+      ? { title: "Valider la proposition ?", confirm: "Confirmer la validation", body: <p>{fullName} rejoindra la section proposée{proposedSection ? ` (${proposedSection.name})` : ""}.</p> }
       : request.kind === "TRANSFER"
-        ? { title: "Valider la mutation ?", confirm: "Confirmer la mutation", body: <p>{fullName} sera rattaché·e à {request.requestedParish}{chosenSection ? `, section ${chosenSection.name}` : ""}. Son compte est conservé.</p> }
+        ? { title: "Valider le changement ?", confirm: "Confirmer le changement", body: <p>{fullName} rejoindra {request.requestedParish}{chosenSection ? `, section ${chosenSection.name}` : ""}. Son compte est conservé.</p> }
         : { title: "Approuver et créer le compte ?", confirm: "Confirmer l’approbation", body: <><p>Un compte militant sera créé pour {fullName}{chosenSection ? `, section ${chosenSection.name}` : ""}.</p><p>Le mot de passe temporaire ne s’affichera qu’une seule fois : préparez-vous à le transmettre.</p></> },
     REJECT: isPendingProposal
       ? { title: "Refuser la proposition ?", confirm: "Confirmer le refus", tone: "danger", body: <><p>La demande de {fullName} reviendra dans la file à traiter.</p><p className="break-words">Motif : « {note.trim()} »</p></> }
       : { title: "Refuser cette demande ?", confirm: "Confirmer le refus", tone: "danger", body: <><p>La demande de {fullName} sera refusée définitivement. Aucun compte ne sera créé.</p><p className="break-words">Motif : « {note.trim()} »</p></> },
-    LINK_EXISTING: { title: "Rattacher à la personne existante ?", confirm: "Confirmer le rattachement", body: <p>Le dossier de {fullName} sera rattaché à l’identité sélectionnée ; son compte est conservé.</p> },
-    CREATE_NEW: { title: "Confirmer un faux positif ?", confirm: "Confirmer le faux positif", body: <p>Une nouvelle personne et un nouveau compte seront créés pour {fullName}.</p> },
+    LINK_EXISTING: { title: "C’est la même personne ?", confirm: "Confirmer", body: <p>Le dossier de {fullName} sera joint à la fiche choisie. Son compte est conservé.</p> },
+    CREATE_NEW: { title: "Ce n’est pas un doublon ?", confirm: "Créer la personne", body: <p>Une nouvelle fiche et un nouveau compte seront créés pour {fullName}.</p> },
   };
   const busyLabel = (intent: Intent, label: string) => pending && lastIntent === intent ? "Traitement…" : label;
 
-  return <div className="mt-6 border-t border-outline-variant pt-5">
+  return <div className="border-t border-marine-900/10 pt-5">
     {/* Pas d'envoi natif : chaque bouton valide ce que sa décision exige, puis confirme. */}
-    <form ref={formRef} onSubmit={(event) => event.preventDefault()} className="grid gap-4">
+    <form ref={formRef} onSubmit={(event) => event.preventDefault()}>
       <input type="hidden" name="requestId" value={request.id} />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid items-start gap-5 md:grid-cols-2">
         {isPendingProposal ? <>
           <input type="hidden" name="sectionId" value={request.proposalSectionId ?? ""} />
           <input type="hidden" name="teamId" value={request.proposalTeamId ?? ""} />
-          <div className="rounded-xl bg-surface-container-low p-3 text-sm lg:col-span-2">
-            <p className="text-xs font-semibold text-on-surface-variant">Section proposée</p>
-            <p className="mt-1 font-medium">{proposedSection?.name ?? "Section inconnue"}{request.proposalTeamId ? ` · ${proposedSection?.teams.find((team) => team.id === request.proposalTeamId)?.name ?? "Équipe inconnue"}` : ""}</p>
-            {request.proposalNote && <p className="mt-1 break-words text-xs text-on-surface-variant">Note : {request.proposalNote}</p>}
-          </div>
+          <dl><Fact label="Section proposée">{proposedSection?.name ?? "Section inconnue"}{request.proposalTeamId ? `, ${proposedSection?.teams.find((team) => team.id === request.proposalTeamId)?.name ?? "équipe inconnue"}` : ""}{request.proposalNote && <span className="block font-normal">Note : {request.proposalNote}</span>}</Fact></dl>
         </> : <>
-          <div>
-            <label htmlFor={ids.section} className="text-xs font-semibold">Section réelle *</label>
+          <div className="min-w-0">
+            <label htmlFor={ids.section} className={labelClass}>Section réelle *</label>
             <select ref={sectionRef} id={ids.section} name="sectionId" value={sectionId} required aria-invalid={errors.section ? true : undefined} aria-describedby={errors.section ? ids.sectionError : undefined}
               onChange={(event) => { setSectionId(event.target.value); if (event.target.value) setErrors((current) => ({ ...current, section: undefined })); }}
-              className={`${fieldClass} ${fieldBorder(Boolean(errors.section))}`}>
+              className={fieldClass(Boolean(errors.section))}>
               <option value="">Choisir une section</option>
               {available.map((section) => <option key={section.id} value={section.id}>{section.name}</option>)}
             </select>
-            {errors.section ? <FieldError id={ids.sectionError} message={errors.section} /> : !available.length && <p className="mt-1 text-xs text-error">Aucune section disponible dans cette paroisse.</p>}
+            {errors.section ? <FieldError id={ids.sectionError} message={errors.section} /> : !available.length && <p className={errorTextClass}>Contactez l’administration diocésaine.</p>}
           </div>
-          <div>
-            <label htmlFor={ids.team} className="text-xs font-semibold">Équipe (facultatif)</label>
-            <select id={ids.team} name="teamId" defaultValue="" className={`${fieldClass} ${fieldBorder(false)}`}>
-              <option value="">Aucune / à préciser</option>
+          <div className="min-w-0">
+            <label htmlFor={ids.team} className={labelClass}>Équipe (facultatif)</label>
+            <select id={ids.team} name="teamId" defaultValue="" className={fieldClass()}>
+              <option value="">Aucune ou à préciser</option>
               {chosenSection?.teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
             </select>
           </div>
         </>}
-        <div>
-          <label htmlFor={ids.note} className="text-xs font-semibold">{noteLabel}</label>
+        {isNewMemberArbitration && <div className="min-w-0 md:col-span-2">
+          <label htmlFor={`matched-person-${request.id}`} className={labelClass}>Fiche déjà enregistrée qui ressemble</label>
+          <select id={`matched-person-${request.id}`} name="matchedPersonId" value={matchedPersonId} onChange={(event) => setMatchedPersonId(event.target.value)} aria-describedby={`matched-aide-${request.id}`} className={fieldClass()}>
+            <option value="">Aucune, c’est une autre personne</option>
+            {request.arbitrationCandidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.label} ({candidate.matchReason}), {candidate.parish}, {candidate.memberNumber}, {candidate.maskedPhone}</option>)}
+          </select>
+          <p id={`matched-aide-${request.id}`} className="mt-2 text-[14px] leading-snug">Un même téléphone ne suffit pas : des frères et sœurs le partagent souvent. Vérifiez l’identité.</p>
+        </div>}
+        <div className="min-w-0 md:col-span-2">
+          <label htmlFor={ids.note} className={labelClass}>{noteLabel}</label>
           <input ref={noteRef} id={ids.note} name="note" maxLength={NOTE_MAX_LENGTH} value={note} required={isArbitration}
             aria-invalid={errors.note ? true : undefined} aria-describedby={errors.note ? ids.noteError : undefined}
             onChange={(event) => { setNote(event.target.value); if (errors.note && errors.intent && !decisionNoteError(event.target.value, errors.intent, isArbitration)) setErrors((current) => ({ ...current, note: undefined })); }}
-            className={`${fieldClass} ${fieldBorder(Boolean(errors.note))}`}
-            placeholder={chefCanPropose ? "Observation pour l’administration" : isArbitration ? "Expliquez la décision d’arbitrage" : "Ex. identité non confirmée"} />
+            className={fieldClass(Boolean(errors.note))}
+            placeholder={chefCanPropose ? "Remarque pour la paroisse" : isArbitration ? "Expliquez votre décision" : "Ex. identité non confirmée"} />
           {errors.note && <FieldError id={ids.noteError} message={errors.note} />}
         </div>
       </div>
-      {isNewMemberArbitration && <div>
-        <label htmlFor={`matched-person-${request.id}`} className="text-xs font-semibold">Personne potentiellement correspondante</label>
-        <select id={`matched-person-${request.id}`} name="matchedPersonId" value={matchedPersonId} onChange={(event) => setMatchedPersonId(event.target.value)} className={`${fieldClass} ${fieldBorder(false)}`}>
-          <option value="">Aucune / faux positif</option>
-          {request.arbitrationCandidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.label} · {candidate.matchReason} · {candidate.parish} · {candidate.memberNumber} · {candidate.maskedPhone}</option>)}
-        </select>
-        <p className="mt-1 text-xs text-on-surface-variant">Un téléphone partagé est un simple signal, pas une preuve. Vérifiez l’identité avant de rattacher.</p>
-      </div>}
-      {error && <p role="alert" className="rounded-xl border border-error/30 bg-error-container/50 p-3 text-sm text-on-error-container">{error}</p>}
-      <div className="flex flex-col gap-2 sm:flex-row-reverse sm:flex-wrap sm:justify-start">
+      {error && <Notice tone="error" className="mt-5">{error}</Notice>}
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {isNewMemberArbitration ? <>
-          <button type="button" onClick={() => requestDecision("LINK_EXISTING")} disabled={pending || !available.length || !matchedPersonId} className="min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-on-primary disabled:cursor-not-allowed disabled:opacity-50">{busyLabel("LINK_EXISTING", "Rattacher à la personne")}</button>
-          <button type="button" onClick={() => requestDecision("CREATE_NEW")} disabled={pending || !available.length} className="min-h-11 rounded-full border border-outline-variant px-5 text-sm font-semibold text-primary disabled:opacity-50">{busyLabel("CREATE_NEW", "Confirmer un faux positif")}</button>
-        </> : <button type="button" onClick={() => requestDecision(chefCanPropose ? "PROPOSE" : "APPROVE")} disabled={pending || (!isPendingProposal && !available.length)} className="min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-on-primary disabled:cursor-wait disabled:opacity-60">{busyLabel(chefCanPropose ? "PROPOSE" : "APPROVE", approveLabel)}</button>}
-        {!chefCanPropose && <button type="button" onClick={() => requestDecision("REJECT")} disabled={pending} className="min-h-11 rounded-full border border-outline-variant px-5 text-sm font-semibold text-error disabled:opacity-60">{busyLabel("REJECT", isPendingProposal ? "Refuser la proposition" : "Refuser la demande")}</button>}
+          <button type="button" onClick={() => requestDecision("LINK_EXISTING")} disabled={pending || !available.length || !matchedPersonId} className={toolButtonClass}>{busyLabel("LINK_EXISTING", "C’est la même personne")}</button>
+          <button type="button" onClick={() => requestDecision("CREATE_NEW")} disabled={pending || !available.length} className={secondaryButtonClass}>{busyLabel("CREATE_NEW", "Ce n’est pas un doublon")}</button>
+        </> : <button type="button" onClick={() => requestDecision(chefCanPropose ? "PROPOSE" : "APPROVE")} disabled={pending || (!isPendingProposal && !available.length)} className={toolButtonClass}>{busyLabel(chefCanPropose ? "PROPOSE" : "APPROVE", approveLabel)}</button>}
+        {!chefCanPropose && <button type="button" onClick={() => requestDecision("REJECT")} disabled={pending} className={dangerButtonClass}>{busyLabel("REJECT", isPendingProposal ? "Refuser la proposition" : "Refuser la demande")}</button>}
       </div>
     </form>
     {confirming && <ConfirmDialog open title={dialogCopy[confirming].title} confirmLabel={dialogCopy[confirming].confirm} tone={dialogCopy[confirming].tone ?? "primary"}
@@ -192,24 +188,22 @@ function RequestCard({ request, sections, isSuperAdmin, isParishAdmin, isChef, o
     startTransition(() => action(data));
   }
 
-  return <article className="rounded-feature border border-outline-variant bg-surface-container-lowest p-5 sm:p-7">
+  return <article className="forme-a grid gap-5 bg-white/70 p-5 shadow-pose sm:p-7">
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
       <div className="min-w-0">
-        <p className="font-mono text-xs text-on-surface-variant">{request.referenceCode}</p>
-        <h2 className="mt-1 break-words font-title-lg text-title-lg text-primary">{request.firstName} {request.lastName}</h2>
+        <h2 className="break-words text-[21px] font-extrabold leading-tight tracking-[-0.02em] text-marine-950">{request.firstName} {request.lastName}</h2>
+        <p className="mt-1 text-[15px] leading-6">{request.kind === "TRANSFER" ? "Changement de paroisse" : "Nouvelle adhésion"}, reçue le {formatDateTime(new Date(request.createdAt))}. Dossier {request.referenceCode}</p>
       </div>
       <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
     </div>
-    {request.possibleDuplicate && !outcome && <p className="mt-4 rounded-xl border border-error/25 bg-error-container/40 p-3 text-sm leading-6 text-on-error-container"><span className="font-semibold">Doublon possible.</span> Aucun nouveau compte ne sera créé sans contrôle ; la décision finale appartient à l’administration diocésaine.</p>}
-    <dl className="mt-5 grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
-      <div><dt className="text-xs text-on-surface-variant">Paroisse demandée</dt><dd className="mt-1 font-medium">{request.requestedParish}</dd><dd className="text-xs text-on-surface-variant">{request.doyenne}</dd></div>
-      <div><dt className="text-xs text-on-surface-variant">Parcours</dt><dd className="mt-1 font-medium">{request.kind === "TRANSFER" ? "Mutation" : "Nouvelle adhésion"}</dd></div>
-      <div><dt className="text-xs text-on-surface-variant">Naissance · sexe</dt><dd className="mt-1">{request.birthDate} · {request.sex === "F" ? "Féminin" : "Masculin"}</dd></div>
-      <div><dt className="text-xs text-on-surface-variant">Contact</dt><dd className="mt-1 break-words">{request.phone}{request.email ? ` · ${request.email}` : ""}</dd></div>
-      {request.kind === "TRANSFER" && <div><dt className="text-xs text-on-surface-variant">Origine et matricule</dt><dd className="mt-1">{request.originParish ?? "Origine inconnue"} · {request.originMemberNumber ?? "Matricule absent"}</dd></div>}
-      {request.guardianFirstName && <div><dt className="text-xs text-on-surface-variant">Représentant légal</dt><dd className="mt-1 break-words">{request.guardianFirstName} {request.guardianLastName} · {request.guardianRelationship} · {request.guardianPhone}</dd></div>}
+    {request.possibleDuplicate && !outcome && <Notice><strong>Doublon possible.</strong> Une personne semblable existe déjà. L’administration diocésaine décide avant toute création de compte.</Notice>}
+    <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+      {request.kind === "TRANSFER" && <Fact label="Paroisse de provenance">{request.originParish ?? "Paroisse inconnue"}{request.originDeanery && <span className="block font-normal">{request.originDeanery}</span>}<span className="block font-normal">Matricule : {request.originMemberNumber ?? "non indiqué"}</span></Fact>}
+      <Fact label={request.kind === "TRANSFER" ? "Paroisse de destination" : "Paroisse demandée"}>{request.requestedParish}<span className="block font-normal">{request.doyenne}</span></Fact>
+      <Fact label="Naissance et sexe">{formatDate(new Date(request.birthDate))}, {request.sex === "F" ? "féminin" : "masculin"}</Fact>
+      <Fact label="Contact">{request.phone}{request.email && <span className="block break-all font-normal">{request.email}</span>}</Fact>
+      {request.guardianFirstName && <Fact label="Représentant légal">{request.guardianFirstName} {request.guardianLastName} ({request.guardianRelationship})<span className="block font-normal">{request.guardianPhone}</span></Fact>}
     </dl>
-    <p className="mt-4 text-xs text-on-surface-variant">Reçu le {new Date(request.createdAt).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}</p>
     {state.success
       ? <DecisionOutcome personName={`${request.firstName} ${request.lastName}`} outcome={state.success} note={submittedNote} />
       : <DecisionForm request={request} sections={sections} isSuperAdmin={isSuperAdmin} isParishAdmin={isParishAdmin} isChef={isChef} error={state.error} pending={pending} onSubmit={handleSubmit} />}
@@ -236,8 +230,8 @@ export function PreRegistrationQueue({ requests, sections, isSuperAdmin, adminPa
     return next;
   });
 
-  if (!shown.length) return <section className="mt-8 rounded-feature border border-outline-variant bg-surface-container-lowest p-8"><h2 className="font-title-md text-title-md text-primary">Aucune demande en attente</h2><p className="mt-2 text-sm text-on-surface-variant">Les nouveaux dossiers apparaîtront ici après leur transmission.</p></section>;
-  return <section className="mt-8 space-y-4" aria-label="Demandes à examiner">
+  if (!shown.length) return <Panel flush><EmptyState title="Aucune demande en attente">Les pré-inscriptions envoyées depuis le portail public arrivent ici.</EmptyState></Panel>;
+  return <section className="grid gap-6" aria-label="Demandes à examiner">
     {shown.map((request) => <RequestCard key={request.id} request={request} sections={sections} isSuperAdmin={isSuperAdmin} isParishAdmin={isSuperAdmin || adminParishIds.includes(request.requestedParishId)} isChef={isChef} onSubmitted={markSubmitted} onFailed={unmarkSubmitted} />)}
   </section>;
 }

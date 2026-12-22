@@ -336,6 +336,125 @@ test("l’admin du doyenné refuse une demande de son doyenné, avec un motif ob
   }
 });
 
+test("changement de paroisse : doyenné puis paroisse, et le parcours choisi résiste à une erreur", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const harness = e2eHarness(browser, baseUrl);
+  try {
+    const { rows: [destination] } = await db.query(`SELECT p.id, p.name, p."doyenneId", d.name AS deanery, (SELECT count(*)::int FROM paroisses o WHERE o."doyenneId" = d.id AND o."isActive") AS siblings
+      FROM paroisses p JOIN doyennes d ON d.id = p."doyenneId" WHERE p."isActive" AND p.id LIKE 'paroisse-%' AND d.id <> (SELECT "doyenneId" FROM paroisses WHERE id = $1) ORDER BY p.id LIMIT 1`, [parishId]);
+    const { rows: [origin] } = await db.query(`SELECT "doyenneId" FROM paroisses WHERE id = $1`, [parishId]);
+    const identity = newIdentity();
+    const page = await harness.open();
+    await page.goto(`${baseUrl}/pre-inscription`);
+    await page.getByRole("radio", { name: /Changement de paroisse/ }).check();
+    await page.getByLabel("Prénom(s) *").fill("A");
+    await page.getByLabel("Nom *").fill(identity.lastName);
+    await page.getByLabel("Date de naissance *").fill(identity.birthDate);
+    await page.getByLabel("Sexe *").selectOption(identity.sex);
+    await page.getByLabel("Téléphone de contact *").fill(identity.phone);
+    await page.getByLabel("Doyenné de provenance").selectOption(origin.doyenneId);
+    await page.getByLabel("Paroisse de provenance *").selectOption(parishId);
+    await page.getByLabel("Matricule actuel *").fill("cvav-2026-999999");
+    // Choisir un doyenné ne laisse que ses paroisses ; en changer vide le choix.
+    const requested = page.getByLabel("Paroisse de destination *");
+    await page.getByLabel("Doyenné de destination").selectOption(destination.doyenneId);
+    await expect(requested.locator("option:not([disabled])")).toHaveCount(destination.siblings);
+    await requested.selectOption(destination.id);
+    await page.getByLabel("Doyenné de destination").selectOption(origin.doyenneId);
+    await expect(requested).toHaveValue("");
+    await page.getByLabel("Doyenné de destination").selectOption(destination.doyenneId);
+    await requested.selectOption(destination.id);
+    await page.getByLabel(/Je confirme l’exactitude/).check();
+
+    const send = page.getByRole("button", { name: "Envoyer la demande" });
+    const summary = page.getByRole("alert").filter({ hasText: "La demande n’a pas été envoyée" });
+    await send.click();
+    await expect(summary.getByRole("link", { name: /^Prénom/ })).toBeVisible();
+    const expectKept = async () => {
+      await expect(page.getByRole("radio", { name: /Changement de paroisse/ })).toBeChecked();
+      await expect(page.getByLabel("Paroisse de provenance *")).toHaveValue(parishId);
+      await expect(page.getByLabel("Doyenné de destination")).toHaveValue(destination.doyenneId);
+      await expect(requested).toHaveValue(destination.id);
+    };
+    await expectKept();
+    await expect(page.getByLabel("Matricule actuel *")).toHaveValue("cvav-2026-999999");
+    await page.getByLabel("Prénom(s) *").fill(identity.firstName);
+
+    // Matricule oublié (validation du navigateur retirée) : l'erreur va sous son champ, et là seulement.
+    const memberNumber = page.getByLabel("Matricule actuel *");
+    await memberNumber.evaluate((node) => node.removeAttribute("required"));
+    await memberNumber.fill("");
+    await send.click();
+    await expect(memberNumber).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByLabel("Paroisse de provenance *")).toHaveAttribute("aria-invalid", "false");
+    await expectKept();
+    await shot(page, "g-01-changement-erreur");
+    await memberNumber.fill("cvav-2026-999999");
+    await send.click();
+    const confirmation = page.getByRole("status").filter({ hasText: "Merci. Votre demande est enregistrée." });
+    await expect(confirmation).toBeVisible();
+    const reference = (await confirmation.locator("strong.font-mono").innerText()).trim();
+    const { rows: [request] } = await db.query(`SELECT id, kind, "originParishId", "originMemberNumber", "requestedParishId" FROM pre_registrations WHERE "referenceCode" = $1`, [reference]);
+    created.requestIds.push(request.id);
+    created.references.push(reference);
+    expect(request).toMatchObject({ kind: "TRANSFER", originParishId: parishId, originMemberNumber: "CVAV-2026-999999", requestedParishId: destination.id });
+
+    // La file du diocèse montre les deux paroisses, chacune avec son doyenné.
+    const diocese = await harness.open();
+    await loginAs(diocese, "test-super-admin");
+    await openQueue(diocese);
+    const card = requestCard(diocese, reference);
+    for (const label of ["Paroisse de provenance", "Paroisse de destination"]) await expect(card.getByText(label, { exact: true })).toBeVisible();
+    await expect(card).toContainText(destination.name);
+    await expect(card.getByText(/^Doyenné /)).toHaveCount(2);
+    await shot(diocese, "g-02-file-changement");
+  } finally {
+    await closeHarness(harness);
+  }
+});
+
+test("le lien d’une paroisse présélectionne cette paroisse et son doyenné", async ({ browser }) => {
+  const harness = e2eHarness(browser, baseUrl);
+  try {
+    const page = await harness.open();
+    await page.goto(`${baseUrl}/paroisses/${parishId}`);
+    await page.getByRole("link", { name: /adhésion|rejoindre|pré-inscription/i }).first().click();
+    await expect(page.getByLabel("Paroisse souhaitée *")).toHaveValue(parishId);
+    await expect(page.getByLabel("Doyenné", { exact: true })).not.toHaveValue("");
+  } finally {
+    await harness.close();
+  }
+});
+
+test("revenir à « Nouvelle adhésion » n’envoie aucune provenance", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const harness = e2eHarness(browser, baseUrl);
+  try {
+    const identity = newIdentity();
+    const page = await harness.open();
+    await page.goto(`${baseUrl}/pre-inscription`);
+    await page.getByRole("radio", { name: /Changement de paroisse/ }).check();
+    await page.getByLabel("Paroisse de provenance *").selectOption(parishId);
+    await page.getByRole("radio", { name: /Nouvelle adhésion/ }).check();
+    await page.getByLabel("Prénom(s) *").fill(identity.firstName);
+    await page.getByLabel("Nom *").fill(identity.lastName);
+    await page.getByLabel("Date de naissance *").fill(identity.birthDate);
+    await page.getByLabel("Sexe *").selectOption(identity.sex);
+    await page.getByLabel("Téléphone de contact *").fill(identity.phone);
+    await page.getByLabel("Paroisse souhaitée *").selectOption(parishId);
+    await page.getByLabel(/Je confirme l’exactitude/).check();
+    await page.getByRole("button", { name: "Envoyer la demande" }).click();
+    await expect(page.getByText("Merci. Votre demande est enregistrée.")).toBeVisible();
+    const reference = (await page.getByRole("status").locator("strong.font-mono").innerText()).trim();
+    const { rows: [request] } = await db.query(`SELECT id, kind, "originParishId" FROM pre_registrations WHERE "referenceCode" = $1`, [reference]);
+    created.requestIds.push(request.id);
+    created.references.push(reference);
+    expect(request).toMatchObject({ kind: "NEW_MEMBER", originParishId: null });
+  } finally {
+    await closeHarness(harness);
+  }
+});
+
 test("un doublon part en arbitrage diocésain : seuls les SUPER_ADMIN sont notifiés et la décision exige un motif", async ({ browser }) => {
   test.setTimeout(240_000);
   const harness = e2eHarness(browser, baseUrl);
@@ -357,7 +476,7 @@ test("un doublon part en arbitrage diocésain : seuls les SUPER_ADMIN sont notif
     const card = requestCard(diocese, request.reference);
     await expect(card).toBeVisible();
     await card.getByLabel("Section réelle *").selectOption({ label: sectionName });
-    await card.getByRole("button", { name: "Confirmer un faux positif" }).click();
+    await card.getByRole("button", { name: "Ce n’est pas un doublon" }).click();
     await expect(card.getByText("Erreur : indiquez le motif de la décision d’arbitrage (au moins 5 caractères).")).toBeVisible();
     await expect(card.getByLabel(/Motif de décision/)).toBeFocused();
     await expect(diocese.getByRole("dialog")).toHaveCount(0);

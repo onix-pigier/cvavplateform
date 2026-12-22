@@ -1,30 +1,29 @@
 import Image from "next/image";
 
-/** Keep the admin frame present while a route's server data is loading. */
+/** Garde le cadre du panel en place pendant la lecture des données. */
 export function AdminWorkspaceLoading({ label }: { label: string }) {
-  return <div className="min-h-screen bg-surface text-on-surface">
-    <header className="fixed inset-x-0 top-0 z-30 h-16 border-b border-outline-variant/40 bg-primary text-on-primary">
-      <div className="mx-auto flex h-full items-center gap-3 px-4 sm:px-6 lg:px-8">
-        <Image src="/assets/public/logo.png" alt="" width={40} height={40} className="h-10 w-10 rounded-lg bg-white object-contain p-1" />
-        <span><span className="block text-sm font-semibold">CV-AV · Diocèse de Daloa</span><span className="hidden text-xs text-primary-fixed sm:block">Espace d’administration</span></span>
+  const bar = "rounded-full bg-marine-900/10";
+  return (
+    <div className="portail min-h-screen">
+      <header className="border-b border-marine-900/10">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-white p-0.5 shadow-pose"><Image src="/assets/public/logo.png" alt="" width={80} height={80} className="h-full w-full object-contain" /></span>
+          <span className="flex-1 text-[17px] font-bold text-marine-950 lg:w-[12.25rem] lg:flex-none">CV-AV Daloa</span>
+          <div aria-hidden="true" className={`order-last h-12 w-full lg:order-none lg:max-w-xl lg:flex-1 ${bar}`} />
+        </div>
+      </header>
+      <div className="mx-auto max-w-[1440px] lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8 lg:px-6">
+        <div aria-hidden="true" className="my-5 hidden h-[30rem] rounded-[28px_28px_28px_8px] bg-marine-900 lg:block" />
+        <main aria-label={`Chargement ${label}`} aria-busy="true" className="min-w-0 px-4 pb-16 pt-6 sm:px-6 lg:px-0 lg:pt-8">
+          <div className="motion-safe:animate-pulse">
+            <div className={`h-10 max-w-xs ${bar}`} />
+            <div className={`mt-4 h-4 max-w-lg ${bar}`} />
+            <div className="forme-a mt-8 grid gap-6 bg-white/70 p-6 shadow-pose sm:p-7">
+              {Array.from({ length: 6 }, (_, index) => <div key={index}><div className={`h-4 max-w-[16rem] ${bar}`} /><div className={`mt-2 h-3 max-w-md ${bar}`} /></div>)}
+            </div>
+          </div>
+        </main>
       </div>
-    </header>
-
-    <aside aria-hidden="true" className="fixed bottom-0 left-0 top-16 z-20 hidden w-64 flex-col border-r border-outline-variant/60 bg-surface-container-lowest px-4 py-6 xl:w-72 lg:flex">
-      <div className="mb-5 rounded-2xl bg-secondary-container p-4"><div className="h-3 w-32 animate-pulse rounded bg-primary/10" /><div className="mt-3 h-3 w-44 animate-pulse rounded bg-primary/10" /><div className="mt-2 h-3 w-36 animate-pulse rounded bg-primary/10" /></div>
-      <div className="min-h-0 flex-1 space-y-5 overflow-hidden py-1 px-3">
-        {Array.from({ length: 3 }, (_, group) => <div key={group} className="space-y-2"><div className="h-2 w-20 animate-pulse rounded bg-surface-container-high" />{Array.from({ length: group === 0 ? 1 : 2 }, (_, item) => <div key={item} className="h-11 animate-pulse rounded-xl bg-surface-container-low" />)}</div>)}
-      </div>
-      <div className="mt-4 shrink-0 border-t border-outline-variant pt-4"><div className="h-3 w-28 animate-pulse rounded bg-surface-container-high" /><div className="mt-2 h-3 w-36 animate-pulse rounded bg-surface-container-high" /></div>
-    </aside>
-
-    <div className="fixed inset-x-0 top-16 z-20 border-b border-outline-variant bg-surface-container-lowest px-4 py-2 lg:hidden" aria-hidden="true"><div className="h-11 animate-pulse rounded-xl bg-surface-container-low" /></div>
-    <main aria-label={`Chargement : ${label}`} aria-busy="true" className="min-w-0 px-4 pb-12 pt-32 sm:px-6 lg:ml-64 lg:px-8 lg:pt-24 xl:ml-72">
-      <div className="mx-auto max-w-[1500px] animate-pulse motion-reduce:animate-none">
-        <div className="h-3 w-40 rounded bg-surface-container-high" /><div className="mt-3 h-10 max-w-md rounded-xl bg-surface-container-high" /><div className="mt-3 h-4 max-w-2xl rounded bg-surface-container-high" />
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }, (_, index) => <div key={index} className="h-36 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5"><div className="h-3 w-28 rounded bg-surface-container-high" /><div className="mt-7 h-8 w-20 rounded bg-surface-container-high" /><div className="mt-3 h-3 w-40 rounded bg-surface-container-high" /></div>)}</div>
-        <div className="mt-8 h-64 rounded-2xl border border-outline-variant bg-surface-container-lowest" />
-      </div>
-    </main>
-  </div>;
+    </div>
+  );
 }

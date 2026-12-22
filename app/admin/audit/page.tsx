@@ -1,8 +1,13 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getAdminContext } from "@/lib/admin/context";
-import { scopeLabel } from "@/lib/admin/territory";
-import { getAuditRegistry } from "@/lib/admin/portal-data";
+import { adminHref } from "@/lib/admin/nav";
+import { AUDIT_CHECKS, getAuditRegistry } from "@/lib/admin/portal-data";
+import { EmptyState, Notice, PageHeader, Pagination, Panel, rowListClass, ScopeInputs } from "@/components/admin/AdminUi";
+import { auditActionGroups, auditActionLabel, auditEntityLabel, isAuditAction } from "@/components/admin/audit-labels";
+import { formatDateTime } from "@/components/admin/format";
+import { fieldClass, labelClass, textLinkClass, toolButtonClass } from "@/components/portal/form-styles";
 import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 
 export const dynamic = "force-dynamic";
@@ -22,10 +27,37 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
   const to = parseDate(query.to, true);
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   const result = await getAuditRegistry(context, { query: query.q, from, to, page });
-  return <ScopedAdminShell roleCode={context.assignment.roleCode} roleLabel={context.roleLabel} scopeLabel={scopeLabel(context.assignment.scopeType)} userName={context.userName} scopeId={context.assignment.scopeId} canCreateMilitants={context.canCreateMilitants} canReviewPreRegistrations={context.canReviewPreRegistrations} canReadOrganisation={context.canReadOrganisation} canReadPeople={context.canReadPeople} canReadActivities={context.canReadActivities} canReadRequests={context.canReadRequests} canReadAudit={context.canReadAudit}>
-    <div className="mx-auto max-w-[1400px]"><header className="border-b border-outline-variant pb-5"><p className="text-xs font-semibold uppercase tracking-[0.15em] text-secondary">Sécurité · accès réservé au diocèse</p><h1 className="mt-2 font-display-lg text-display-lg text-primary">Journal d’audit</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-on-surface-variant">Historique paginé des actions tracées. Les valeurs avant/après et les données privées ne sont pas exposées dans cette liste.</p></header>
-      {!result ? <p className="mt-6 rounded-2xl border border-error/30 bg-error-container/40 p-5 text-sm text-on-error-container">Cette page est réservée à l’administration diocésaine autorisée.</p> : <><form method="get" className="mt-5 grid gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 sm:grid-cols-2 xl:grid-cols-[minmax(15rem,1fr)_12rem_12rem_auto]"><input type="hidden" name="role" value={context.assignment.roleCode} /><input type="hidden" name="scopeId" value={context.assignment.scopeId ?? ""} /><label className="grid gap-1.5 text-xs font-semibold text-on-surface-variant">Action, type ou identifiant<input name="q" defaultValue={query.q} maxLength={80} className="min-h-11 rounded-xl border border-outline bg-surface px-3 text-sm font-normal focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" /></label><label className="grid gap-1.5 text-xs font-semibold text-on-surface-variant">Du<input type="date" name="from" defaultValue={query.from} className="min-h-11 rounded-xl border border-outline bg-surface px-3 text-sm font-normal focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" /></label><label className="grid gap-1.5 text-xs font-semibold text-on-surface-variant">Au<input type="date" name="to" defaultValue={query.to} className="min-h-11 rounded-xl border border-outline bg-surface px-3 text-sm font-normal focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" /></label><button className="min-h-11 self-end rounded-full bg-primary px-5 text-sm font-semibold text-on-primary">Filtrer</button></form>
-        <section className="mt-5 overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest"><div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant"><tr><th className="px-5 py-3">Date et heure</th><th className="px-5 py-3">Acteur</th><th className="px-5 py-3">Action</th><th className="px-5 py-3">Type d’objet</th><th className="px-5 py-3">Référence</th></tr></thead><tbody className="divide-y divide-outline-variant">{result.items.map((entry) => <tr key={entry.id}><td className="whitespace-nowrap px-5 py-4">{entry.timestamp.toLocaleString("fr-FR")}</td><td className="px-5 py-4">{entry.account?.person ? `${entry.account.person.firstName} ${entry.account.person.lastName}` : "Système ou compte inconnu"}</td><td className="px-5 py-4 font-medium">{entry.action}</td><td className="px-5 py-4">{entry.entityType}</td><td className="max-w-48 truncate px-5 py-4 font-mono text-xs">{entry.entityId}</td></tr>)}</tbody></table></div>{result.items.length === 0 && <p className="p-8 text-sm text-on-surface-variant">Aucun événement ne correspond aux filtres.</p>}<footer className="flex justify-between gap-3 border-t border-outline-variant p-4 text-sm text-on-surface-variant"><span>{result.total.toLocaleString("fr-FR")} événements · page {result.page}/{Math.max(1, result.pageCount)}</span>{result.page < result.pageCount && <a className="rounded-full border border-outline px-4 py-2 font-medium text-primary" href={`?role=${encodeURIComponent(context.assignment.roleCode)}&scopeId=${encodeURIComponent(context.assignment.scopeId ?? "")}&q=${encodeURIComponent(query.q ?? "")}&from=${query.from ?? ""}&to=${query.to ?? ""}&page=${page + 1}`}>Suivant</a>}</footer></section></>}
-    </div>
-  </ScopedAdminShell>;
+  const { assignment } = context;
+  const filtered = Boolean(query.q || from || to);
+
+  return (
+    <ScopedAdminShell context={context}>
+      <PageHeader title="Journal des actions" intro="Qui a fait quoi, et quand." />
+      {!result ? <Notice>Le journal est réservé à l’administration diocésaine.</Notice> : <>
+        <form className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_12rem_12rem_auto] xl:items-end">
+          <ScopeInputs assignment={assignment} />
+          <div className="min-w-0 sm:col-span-2 xl:col-span-1"><label htmlFor="journal-action" className={labelClass}>Action</label><select id="journal-action" key={query.q} name="q" defaultValue={query.q ?? ""} className={fieldClass()}>
+            <option value="">Toutes les actions</option>
+            {query.q && query.q !== AUDIT_CHECKS && !isAuditAction(query.q) && <option value={query.q}>Un seul dossier</option>}
+            {auditActionGroups.map((group) => <optgroup key={group.label} label={group.label}>{group.options.map((option) => <option key={option.value} value={option.value}>{option.text}</option>)}</optgroup>)}
+            <option value={AUDIT_CHECKS}>Droits vérifiés par le logiciel</option>
+          </select></div>
+          <div className="min-w-0"><label htmlFor="journal-du" className={labelClass}>Du</label><input id="journal-du" type="date" name="from" defaultValue={query.from} className={fieldClass()} /></div>
+          <div className="min-w-0"><label htmlFor="journal-au" className={labelClass}>Au</label><input id="journal-au" type="date" name="to" defaultValue={query.to} className={fieldClass()} /></div>
+          <div className="flex flex-wrap items-center gap-4"><button className={`${toolButtonClass} min-h-12`}>Filtrer</button>{filtered && <Link href={adminHref(assignment, "/admin/audit")} className={textLinkClass}>Tout afficher</Link>}</div>
+        </form>
+        <Panel flush id="journal" title={`${result.total.toLocaleString("fr-FR")} ${result.total > 1 ? "actions" : "action"}`}>
+          {result.items.length ? <ul className={rowListClass}>{result.items.map((entry) => (
+            <li key={entry.id} className="grid gap-x-5 gap-y-1 px-5 py-4 text-[15px] leading-6 sm:px-7 lg:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1.6fr)_12rem] lg:items-center">
+              <time dateTime={entry.timestamp.toISOString()} className="tabular-nums">{formatDateTime(entry.timestamp)}</time>
+              <span className="min-w-0 break-words">{entry.account?.person ? `${entry.account.person.firstName} ${entry.account.person.lastName}` : "Compte inconnu ou plateforme"}</span>
+              <strong className="min-w-0 break-words text-marine-950">{auditActionLabel(entry.action, query.q === AUDIT_CHECKS)}</strong>
+              <Link href={adminHref(assignment, "/admin/audit", { q: entry.entityId })} className={textLinkClass} title="Voir toutes les actions sur ce dossier">{auditEntityLabel(entry.entityType)}<span className="sr-only">, voir toutes les actions sur ce dossier</span></Link>
+            </li>
+          ))}</ul> : <EmptyState title="Aucune action trouvée">Changez l’action ou les dates.</EmptyState>}
+          <Pagination page={result.page} pageCount={result.pageCount} href={(target) => adminHref(assignment, "/admin/audit", { q: query.q, from: query.from, to: query.to, page: target })} />
+        </Panel>
+      </>}
+    </ScopedAdminShell>
+  );
 }
