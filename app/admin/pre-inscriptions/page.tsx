@@ -40,7 +40,7 @@ export default async function PreRegistrationPage({ searchParams }: { searchPara
     orderBy: [{ status: "asc" }, { createdAt: "asc" }],
   });
   const arbitrationCandidates = new Map(await Promise.all(requests
-    .filter((request) => isSuperAdmin && request.status === "ARBITRATION" && request.kind === "NEW_MEMBER")
+    .filter((request) => isSuperAdmin && request.status === "ARBITRATION")
     .map(async (request) => {
       const candidates = await prisma.person.findMany({
         where: { id: { in: (await prisma.$queryRaw<{ id: string }[]>`

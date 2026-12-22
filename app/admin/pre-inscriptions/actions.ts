@@ -102,7 +102,6 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
             await tx.membership.update({ where: { id: left.id }, data: { isActive: false, endDate: new Date() } });
             await notifyParishLeft(tx, origin, `${person.firstName} ${person.lastName} a rejoint la paroisse ${request.requestedParish.name} (dossier ${request.referenceCode}).`);
           }
-          await tx.person.update({ where: { id: person.id }, data: { phone: request.phone, ...(request.email ? { email: request.email } : {}) } });
           personId = person.id;
           auditMatchId = person.id;
           existingAccount = person.account;
@@ -256,23 +255,17 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
         const memberNumber = request.originMemberNumber?.toLocaleUpperCase("fr-FR");
         // Sans matricule, seul le diocèse peut retrouver la personne (arbitrage).
         if (!request.originParishId || (!memberNumber && !permission.arbitration)) throw new Error("TRANSFER_DATA_INCOMPLETE");
-        let account = memberNumber ? await tx.account.findUnique({ where: { username: memberNumber }, include: { person: { include: { memberships: { where: { isActive: true } } } } } }) : null;
-        if (!account && permission.arbitration) {
-          const matches = await tx.person.findMany({ where: { firstName: { equals: request.firstName, mode: "insensitive" }, lastName: { equals: request.lastName, mode: "insensitive" }, birthDate: request.birthDate }, include: { account: true, memberships: { where: { isActive: true } } }, take: 2 });
-          const match = matches.length === 1 ? matches[0] : null;
-          const matchMembership = match?.memberships[0];
-          if (match?.account && match.memberships.length === 1 && matchMembership?.paroisseId === request.originParishId) {
-            account = await tx.account.findUnique({ where: { id: match.account.id }, include: { person: { include: { memberships: { where: { isActive: true } } } } } });
-          }
-        }
+        const withMemberships = { person: { include: { memberships: { where: { isActive: true } } } } } as const;
+        // En arbitrage, le diocèse désigne la fiche : jamais de recherche automatique par l'identité déclarée.
+        if (request.status === "ARBITRATION" && !parsed.data.matchedPersonId) throw new Error("TRANSFER_PERSON_NOT_CHOSEN");
+        const account = request.status === "ARBITRATION"
+          ? await tx.account.findUnique({ where: { personId: parsed.data.matchedPersonId! }, include: withMemberships })
+          : memberNumber ? await tx.account.findUnique({ where: { username: memberNumber }, include: withMemberships }) : null;
         if (!account || account.status !== "ACTIVE" || account.person.status !== "ACTIVE") throw new Error("TRANSFER_ACCOUNT_NOT_FOUND");
         if (account.person.firstName.trim().toLocaleLowerCase("fr-FR") !== request.firstName.trim().toLocaleLowerCase("fr-FR") || account.person.lastName.trim().toLocaleLowerCase("fr-FR") !== request.lastName.trim().toLocaleLowerCase("fr-FR") || account.person.birthDate.toISOString().slice(0, 10) !== request.birthDate.toISOString().slice(0, 10)) throw new Error("TRANSFER_IDENTITY_MISMATCH");
         const activeOriginMembership = account.person.memberships[0];
         if (account.person.memberships.length !== 1 || !activeOriginMembership || activeOriginMembership.paroisseId !== request.originParishId) throw new Error("TRANSFER_ORIGIN_MISMATCH");
-        await tx.person.update({
-          where: { id: account.personId },
-          data: { phone: request.phone, ...(request.email ? { email: request.email } : {}) },
-        });
+        // Les coordonnées de la fiche ne changent pas : celles de la demande restent sur le dossier, à confirmer par la paroisse.
         const origin = await tx.paroisse.findUniqueOrThrow({ where: { id: request.originParishId }, select: { id: true, doyenneId: true } });
         if (await holdsDutiesInParish(tx, account.personId, origin, request.requestedParish)) throw new Error("PARISH_DUTIES_ACTIVE");
         await tx.membership.update({ where: { id: activeOriginMembership.id }, data: { isActive: false, endDate: new Date() } });
@@ -310,6 +303,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
     logger.error("pre_registration_decision_failed", { requestId: request.id, code });
     const messages: Record<string, string> = {
       REQUEST_ALREADY_CLAIMED: "La demande vient d’être traitée par un autre responsable. Actualisez la liste.",
+      TRANSFER_PERSON_NOT_CHOSEN: "Choisissez la fiche de la personne qui change de paroisse.",
       TRANSFER_DATA_INCOMPLETE: "Les informations du changement de paroisse sont incomplètes. Soumettez le dossier à l’arbitrage.",
       TRANSFER_ACCOUNT_NOT_FOUND: "Le matricule ne correspond à aucun compte actif. Vérifiez-le ou soumettez le dossier à l’arbitrage.",
       TRANSFER_IDENTITY_MISMATCH: "Le matricule et l’identité fournie ne correspondent pas. Aucun compte n’a été déplacé; un arbitrage est nécessaire.",

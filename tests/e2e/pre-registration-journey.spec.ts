@@ -458,7 +458,7 @@ test("changement de paroisse sans matricule : refusé tant qu’une fonction res
     await page.getByLabel("Nom *").fill(identity.lastName);
     await page.getByLabel("Date de naissance *").fill(identity.birthDate);
     await page.getByLabel("Sexe *").selectOption(identity.sex);
-    await page.getByLabel("Téléphone de contact *").fill(identity.phone);
+    await page.getByLabel("Téléphone de contact *").fill(newPhone());
     await page.getByLabel("Doyenné de provenance").selectOption(origin.doyenneId);
     await page.getByLabel("Paroisse de provenance *").selectOption(parishId);
     await expect(page.getByLabel("Matricule actuel (si vous le connaissez)")).not.toHaveAttribute("required");
@@ -477,7 +477,10 @@ test("changement de paroisse sans matricule : refusé tant qu’une fonction res
     await openQueue(diocese);
     const card = requestCard(diocese, reference);
     await expect(card.getByText("Matricule : non indiqué")).toBeVisible();
+    const chooser = card.getByLabel("Fiche de la personne qui change de paroisse *");
+    await expect(card.getByRole("button", { name: "Valider le changement" }), "aucune validation sans fiche désignée").toBeDisabled();
     const decide = async () => {
+      await chooser.selectOption({ index: 1 });
       await card.getByLabel("Section réelle *").selectOption({ index: 1 });
       await card.getByLabel(/Motif de décision/).fill("Identité vérifiée par le diocèse");
       await card.getByRole("button", { name: "Valider le changement" }).click();
@@ -495,6 +498,8 @@ test("changement de paroisse sans matricule : refusé tant qu’une fonction res
     await expect.poll(async () => (await requestStatus(request.id)).status).toBe("ACCOUNT_CREATED");
     const { rows: [old] } = await db.query(`SELECT "isActive", "endDate" FROM memberships WHERE id = $1`, [member.membershipId]);
     expect(old.isActive, "l’adhésion de provenance est close").toBe(false);
+    const { rows: [contact] } = await db.query(`SELECT p.phone FROM persons p JOIN accounts a ON a."personId" = p.id WHERE a.id = $1`, [member.accountId]);
+    expect(contact.phone, "les coordonnées de la fiche ne sont pas remplacées par celles de la demande").toBe(identity.phone);
     expect(old.endDate, "avec sa date de fin").not.toBeNull();
     const { rows: [now] } = await db.query(`SELECT count(*)::int AS n FROM memberships m JOIN accounts a ON a."personId" = m."personId" WHERE a.id = $1 AND m."isActive" AND m."paroisseId" = $2`, [member.accountId, destination.id]);
     expect(now.n, "nouvelle adhésion dans la paroisse de destination").toBe(1);

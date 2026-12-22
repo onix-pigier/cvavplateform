@@ -140,7 +140,8 @@ Menu : « Demandes à valider » devient « Attestations et cérémonies ».
 
 - On choisit le doyenné, puis la paroisse, pour la provenance et pour la destination. Le lien d'une page paroisse (`?paroisse=`) ou doyenné (`?doyenne=`) les présélectionne.
 - La paroisse de **destination** décide (son admin, l'admin de son doyenné ou le diocèse) ; le responsable de section propose seulement.
-- Le **matricule est facultatif** : sans matricule, ou s'il ne correspond pas, le dossier part en arbitrage et le diocèse retrouve la personne par nom, date de naissance et paroisse de provenance.
+- Le **matricule est facultatif** : sans matricule, ou s'il ne correspond pas, le dossier part en arbitrage. Le diocèse **désigne lui-même la fiche** à déplacer (jamais de recherche automatique) et joint la personne au numéro de sa fiche avant de valider ; le serveur vérifie encore nom, date de naissance et adhésion dans la paroisse de provenance.
+- Les **coordonnées d'une fiche existante ne sont jamais remplacées** par celles d'une demande (changement de paroisse ou rattachement en arbitrage) : elles restent sur le dossier, à confirmer par la paroisse.
 - La paroisse de **provenance** n'a ni décision ni accès au dossier. Elle est **prévenue à la validation** (notification dans le panel, sans lien ; e-mails en V1.1) : son admin, les responsables de ses sections et l'admin de son doyenné, le diocèse à défaut. Rien n'est envoyé en cas de refus. Même avis quand l'arbitrage rattache une personne déjà membre ailleurs.
 - La validation est **refusée tant que la personne garde un rôle ou un mandat** dans la paroisse quittée (paroisse, sections, équipes, et doyenné s'il change). On les retire d'abord dans « Comptes et accès », qui ferme aussi les sessions.
 - L'ancienne adhésion est close (`isActive: false`, `endDate`), jamais supprimée ; le journal garde `originParishId` et `closedMembershipId`.
