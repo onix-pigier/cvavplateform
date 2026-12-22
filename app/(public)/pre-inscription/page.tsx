@@ -19,7 +19,8 @@ const steps = [
   ["Le compte personnel est créé après approbation.", "Avant cette approbation, aucun accès à l’espace membre n’existe."],
 ] as const;
 
-export default async function PreRegistrationPage() {
+export default async function PreRegistrationPage({ searchParams }: { searchParams: Promise<{ paroisse?: string | string[] }> }) {
+  const { paroisse } = await searchParams;
   const deaneries = await prisma.doyenne.findMany({
     where: { paroisses: { some: { isActive: true } } }, orderBy: { name: "asc" },
     select: { id: true, name: true, paroisses: { where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true, ville: { select: { name: true } } } } },
@@ -54,7 +55,7 @@ export default async function PreRegistrationPage() {
                 <p>Aucune paroisse n’est disponible pour le moment. Contactez le secrétariat diocésain.</p>
                 <Link href="/#contact" className="mt-4 inline-flex min-h-11 items-center font-semibold text-marine-900 underline decoration-foulard-500 decoration-2 underline-offset-[6px]">Nous écrire</Link>
               </div>
-            ) : <PreRegistrationForm deaneries={deaneries} />}
+            ) : <PreRegistrationForm deaneries={deaneries} parishId={typeof paroisse === "string" ? paroisse : undefined} />}
           </div>
         </div>
       </main>

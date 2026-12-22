@@ -413,6 +413,19 @@ test("changement de paroisse : doyenné puis paroisse, et le parcours choisi ré
   }
 });
 
+test("le lien d’une paroisse présélectionne cette paroisse et son doyenné", async ({ browser }) => {
+  const harness = e2eHarness(browser, baseUrl);
+  try {
+    const page = await harness.open();
+    await page.goto(`${baseUrl}/paroisses/${parishId}`);
+    await page.getByRole("link", { name: /adhésion|rejoindre|pré-inscription/i }).first().click();
+    await expect(page.getByLabel("Paroisse souhaitée *")).toHaveValue(parishId);
+    await expect(page.getByLabel("Doyenné", { exact: true })).not.toHaveValue("");
+  } finally {
+    await harness.close();
+  }
+});
+
 test("revenir à « Nouvelle adhésion » n’envoie aucune provenance", async ({ browser }) => {
   test.setTimeout(120_000);
   const harness = e2eHarness(browser, baseUrl);

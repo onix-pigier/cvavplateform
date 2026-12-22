@@ -45,7 +45,7 @@ function Field({ id, label, error, className = "", children }: { id: string; lab
 
 /** Doyenné d'abord, puis ses paroisses. Sans doyenné choisi (ou sans JavaScript), toutes les paroisses restent rangées par doyenné. */
 function ParishChoice({ name, label, deaneryLabelText, deaneries, initial = "", error, aria }: { name: string; label: string; deaneryLabelText: string; deaneries: Deanery[]; initial?: string; error?: string; aria: object }) {
-  const [deaneryId, setDeaneryId] = useState("");
+  const [deaneryId, setDeaneryId] = useState(() => deaneries.find((deanery) => deanery.paroisses.some((parish) => parish.id === initial))?.id ?? "");
   const shown = deaneryId ? deaneries.filter((deanery) => deanery.id === deaneryId) : deaneries;
   const preselected = shown.some((deanery) => deanery.paroisses.some((parish) => parish.id === initial)) ? initial : "";
   return (
@@ -60,7 +60,7 @@ function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="border-b-2 border-marine-900 pb-3 text-[22px] font-extrabold leading-tight text-marine-950">{children}</h2>;
 }
 
-export function PreRegistrationForm({ deaneries }: { deaneries: Deanery[] }) {
+export function PreRegistrationForm({ deaneries, parishId }: { deaneries: Deanery[]; parishId?: string }) {
   const [state, action, pending] = useActionState(submitPreRegistration, initialState);
   const [kind, setKind] = useState(state.values?.kind ?? "NEW_MEMBER");
   const transfer = kind === "TRANSFER";
@@ -150,7 +150,7 @@ export function PreRegistrationForm({ deaneries }: { deaneries: Deanery[] }) {
           <ParishChoice name="originParishId" deaneryLabelText="Doyenné de provenance" label={labels.originParishId!} deaneries={deaneries} initial={values.originParishId} error={field("originParishId")} aria={describe("originParishId")} />
           <Field id="originMemberNumber" label="Matricule actuel *" error={field("originMemberNumber")}><input id="originMemberNumber" name="originMemberNumber" defaultValue={values.originMemberNumber} required maxLength={40} placeholder="Ex. CVAV-2026-000123" className={fieldClass(Boolean(field("originMemberNumber")))} {...describe("originMemberNumber")} /></Field>
         </>}
-        <ParishChoice name="requestedParishId" deaneryLabelText={transfer ? "Doyenné de destination" : "Doyenné"} label={labels.requestedParishId!} deaneries={deaneries} initial={values.requestedParishId} error={field("requestedParishId")} aria={describe("requestedParishId")} />
+        <ParishChoice name="requestedParishId" deaneryLabelText={transfer ? "Doyenné de destination" : "Doyenné"} label={labels.requestedParishId!} deaneries={deaneries} initial={values.requestedParishId ?? parishId} error={field("requestedParishId")} aria={describe("requestedParishId")} />
       </section>
 
       <div className="hidden" aria-hidden="true"><label htmlFor="website">Site web</label><input id="website" name="website" tabIndex={-1} autoComplete="off" /></div>
