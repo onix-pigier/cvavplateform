@@ -10,7 +10,7 @@ import { isPossibleDuplicateCandidate } from "@/lib/members/pre-registration-mat
 import { canDecideForParish, decisionErrorMessage, decisionSchema, isDiocesanArbiter, type RoleScope } from "@/lib/members/pre-registration-review";
 import { decisionNoteError } from "@/lib/members/decision-note";
 import { enrollMember } from "@/lib/members/enrollment";
-import { holdsDutiesInParish, notifyParishLeft } from "@/lib/members/parish-change";
+import { holdsDutiesInParish, leaveParish, notifyParishLeft } from "@/lib/members/parish-change";
 import { clientIp } from "@/lib/client-ip";
 
 export type ReviewState = { error?: string; success?: { username: string; temporaryPassword?: string; reference: string; proposalSubmitted?: boolean; proposalRejected?: boolean; arbitrationResolution?: "LINK_EXISTING" | "FALSE_POSITIVE" | "REJECTED" } };
@@ -99,7 +99,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
           if (left) {
             const origin = await tx.paroisse.findUniqueOrThrow({ where: { id: left.paroisseId }, select: { id: true, doyenneId: true } });
             if (await holdsDutiesInParish(tx, person.id, origin, request.requestedParish)) throw new Error("PARISH_DUTIES_ACTIVE");
-            await tx.membership.update({ where: { id: left.id }, data: { isActive: false, endDate: new Date() } });
+            await leaveParish(tx, person.id, left.id, origin, request.requestedParish);
             await notifyParishLeft(tx, origin, `${person.firstName} ${person.lastName} a rejoint la paroisse ${request.requestedParish.name} (dossier ${request.referenceCode}).`);
           }
           personId = person.id;
@@ -268,7 +268,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
         // Les coordonnées de la fiche ne changent pas : celles de la demande restent sur le dossier, à confirmer par la paroisse.
         const origin = await tx.paroisse.findUniqueOrThrow({ where: { id: request.originParishId }, select: { id: true, doyenneId: true } });
         if (await holdsDutiesInParish(tx, account.personId, origin, request.requestedParish)) throw new Error("PARISH_DUTIES_ACTIVE");
-        await tx.membership.update({ where: { id: activeOriginMembership.id }, data: { isActive: false, endDate: new Date() } });
+        await leaveParish(tx, account.personId, activeOriginMembership.id, origin, request.requestedParish);
         await notifyParishLeft(tx, origin, `${account.person.firstName} ${account.person.lastName} a rejoint la paroisse ${request.requestedParish.name} (dossier ${request.referenceCode}).`);
         closedMembershipId = activeOriginMembership.id;
         personId = account.personId;
