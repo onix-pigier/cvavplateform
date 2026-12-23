@@ -18,6 +18,13 @@ export async function listMyNotifications(page: number, pageSize: number) {
   return { items, total };
 }
 
+/** Avis non lus du compte connecté, les plus récents d'abord. */
+export async function listMyUnreadNotifications(take = 10) {
+  const session = await getSession();
+  if (!session) throw new NotificationForbiddenError("Connexion requise.");
+  return repository.listUnreadForAccount(session.accountId, take);
+}
+
 export async function markMyNotificationRead(raw: unknown) {
   const session = await getSession();
   if (!session) throw new NotificationForbiddenError("Connexion requise.");

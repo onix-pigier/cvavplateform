@@ -9,6 +9,8 @@ import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 import type { AdminContext } from "@/lib/admin/context";
 import { adminHref, currentPlace } from "@/lib/admin/nav";
 import { requestStatusToDecide, type AdminNavCounts } from "@/lib/admin/nav-counts";
+import { markNotificationReadAction } from "@/app/admin/dashboard/actions";
+import type { listMyUnreadNotifications } from "@/modules/notifications/service";
 import type { getDashboardAnalytics, getDashboardRecentAttendance, getDashboardUpcomingActivities } from "@/lib/admin/portal-data";
 
 type Props = {
@@ -17,10 +19,11 @@ type Props = {
   analytics: Awaited<ReturnType<typeof getDashboardAnalytics>>;
   upcoming: Awaited<ReturnType<typeof getDashboardUpcomingActivities>>;
   recentAttendance: Awaited<ReturnType<typeof getDashboardRecentAttendance>>;
+  notices: Awaited<ReturnType<typeof listMyUnreadNotifications>>;
 };
 
 /** Accueil du panel : décisions, prochaines activités, actions courantes, chiffres (docs/PANEL_ADMIN.md, section 3). */
-export function ScopedAdminDashboard({ context, counts, analytics, upcoming, recentAttendance }: Props) {
+export function ScopedAdminDashboard({ context, counts, analytics, upcoming, recentAttendance, notices }: Props) {
   const { assignment } = context;
   const isChef = assignment.roleCode === "CHEF";
   const isDiocese = assignment.roleCode === "SUPER_ADMIN";
@@ -74,6 +77,25 @@ export function ScopedAdminDashboard({ context, counts, analytics, upcoming, rec
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-feuille-700 text-sable-50"><CheckIcon /></span>
               <div><h2 id="a-traiter" className="text-[17px] font-bold text-marine-950">Rien n’attend votre décision</h2><p className="text-[15px] leading-6">Les nouvelles demandes s’afficheront ici.</p></div>
             </section>
+          )}
+
+          {notices.length > 0 && (
+            <Panel flush title="Avis" id="avis">
+              <ul className={rowListClass}>
+                {notices.map((notice) => (
+                  <li key={notice.id} className={`${rowClass} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
+                    <div className="min-w-0">
+                      <p id={`avis-${notice.id}`} className="text-[17px] leading-snug text-marine-950">{notice.message}</p>
+                      <p className="mt-0.5 text-[15px] leading-6"><time dateTime={notice.createdAt.toISOString()}>{formatDate(notice.createdAt)}</time>{notice.targetLink?.startsWith("/admin") && <> · <Link href={href(notice.targetLink)} className={textLinkClass}>Ouvrir</Link></>}</p>
+                    </div>
+                    <form action={markNotificationReadAction} className="shrink-0 self-start sm:self-center">
+                      <input type="hidden" name="notificationId" value={notice.id} />
+                      <button type="submit" aria-describedby={`avis-${notice.id}`} className={secondaryButtonClass}>C’est noté</button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
           )}
 
           {context.canReadActivities && (

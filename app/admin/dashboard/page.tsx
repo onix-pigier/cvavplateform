@@ -5,6 +5,7 @@ import { getDashboardAnalytics, getDashboardRecentAttendance, getDashboardUpcomi
 import { adminHome } from "@/lib/admin/nav";
 import { ScopedAdminDashboard } from "@/components/dashboard/ScopedAdminDashboard";
 import { getNavCounts } from "@/components/dashboard/ScopedAdminShell";
+import { listMyUnreadNotifications } from "@/modules/notifications/service";
 
 export const dynamic = "force-dynamic";
 
@@ -16,11 +17,12 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   if (!context) redirect("/espace");
   if (context.assignment.roleCode === "CHEF_TERRAIN") redirect(adminHome(context.assignment));
 
-  const [counts, analytics, upcoming, recentAttendance] = await Promise.all([
+  const [counts, analytics, upcoming, recentAttendance, notices] = await Promise.all([
     getNavCounts(context),
     getDashboardAnalytics(context, parsePeriod(new URLSearchParams())),
     getDashboardUpcomingActivities(context),
     context.assignment.roleCode === "CHEF" ? getDashboardRecentAttendance(context) : null,
+    listMyUnreadNotifications(),
   ]);
-  return <ScopedAdminDashboard context={context} counts={counts} analytics={analytics} upcoming={upcoming} recentAttendance={recentAttendance} />;
+  return <ScopedAdminDashboard context={context} counts={counts} analytics={analytics} upcoming={upcoming} recentAttendance={recentAttendance} notices={notices} />;
 }
