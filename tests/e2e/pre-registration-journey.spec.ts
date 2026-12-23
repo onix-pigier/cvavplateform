@@ -287,7 +287,8 @@ test("une demande approuvée par la paroisse donne un compte militant utilisable
     await expect(again.getByText("Numéro de membre ou mot de passe incorrect.").first()).toBeVisible();
     expect(new URL(again.url()).pathname).toBe("/login");
     await shot(again, "d-03-ancien-secret-refuse");
-    await login(again, baseUrl, username, newSecret);
+    // Matricule tapé en minuscules : accepté quand même.
+    await login(again, baseUrl, username.toLowerCase(), newSecret);
     await again.waitForURL(/\/militant\/dashboard/);
   } finally {
     await closeHarness(harness);
