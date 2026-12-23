@@ -159,8 +159,8 @@ test("portail public : chaque page, ses liens et les boutons « Demander une adh
     for (const path of ["/", "/paroisses", `/doyennes/${place.deaneryId}`, `/paroisses/${cathedrale}`, "/pre-inscription", "/legal/cgu", "/legal/confidentialite", "/login", "/forgot-password", "/acces-secours"]) {
       await open(page, path);
       await expectCleanPage(page, both);
-      // L'annuaire ne montre plus d'indice de confiance (« 3 sur 5 confirmées », pastilles, légende).
-      if (/^\/(paroisses|doyennes)/.test(path)) expect.soft(await page.locator("body").innerText(), `aucune mention de confiance sur ${path}`).not.toMatch(/\d+\s+sur\s+\d+|confirmées?\b|indice de confiance/i);
+      // L'annuaire ne montre plus d'indice de confiance (« 3 sur 5 confirmées », pastilles, légende) ni de sources datées.
+      if (/^\/(paroisses|doyennes)/.test(path)) expect.soft(await page.locator("body").innerText(), `aucune mention de confiance sur ${path}`).not.toMatch(/\d+\s+sur\s+\d+|confirmées?\b|indice de confiance|Source\s*:|année pastorale \d{4}/i);
     }
     // Chaque lien interne de l'accueil (en-tête, pied de page, contenu) répond.
     await open(page, "/");

@@ -164,10 +164,7 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
                   <p className="mt-2 text-[17px] leading-relaxed text-marine-800">Les actualités apparaîtront ici lorsqu’elles seront renseignées et validées.</p>
                 </div>
               )}
-              <p className="mt-10 text-[14px] leading-relaxed text-marine-700">
-                Source : {paroisse.source ?? "à documenter"}{paroisse.sourceDate ? ` (${formatDate(paroisse.sourceDate)})` : ""}.
-                {paroisse.address && <> Adresse publiée : {paroisse.address}.</>}
-              </p>
+              {paroisse.address && <p className="mt-10 text-[14px] leading-relaxed text-marine-700">Adresse : {paroisse.address}.</p>}
             </div>
           </div>
         </section>
