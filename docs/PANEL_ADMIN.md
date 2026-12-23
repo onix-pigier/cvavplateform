@@ -136,15 +136,16 @@ Toute demande qui ne concerne pas une activité est décidée par l'administrate
 
 Menu : « Demandes à valider » devient « Attestations et cérémonies ».
 
-### 8.6 Changement de paroisse (décisions du 22 décembre)
+### 8.6 Changement de paroisse (décisions du 22 et du 23 décembre)
 
 - On choisit le doyenné, puis la paroisse, pour la provenance et pour la destination. Le lien d'une page paroisse (`?paroisse=`) ou doyenné (`?doyenne=`) les présélectionne.
 - La paroisse de **destination** décide (son admin, l'admin de son doyenné ou le diocèse) ; le responsable de section propose seulement.
 - Le **matricule est facultatif** : sans matricule, ou s'il ne correspond pas, le dossier part en arbitrage. Le diocèse **désigne lui-même la fiche** à déplacer (jamais de recherche automatique) et joint la personne au numéro de sa fiche avant de valider ; le serveur vérifie encore nom, date de naissance et adhésion dans la paroisse de provenance.
-- Les **coordonnées d'une fiche existante ne sont jamais remplacées** par celles d'une demande (changement de paroisse ou rattachement en arbitrage) : elles restent sur le dossier, à confirmer par la paroisse.
+- Les **coordonnées d'une fiche existante ne sont jamais remplacées** par celles d'une demande (changement de paroisse, rattachement en arbitrage, nouvelle adhésion sur une fiche déjà connue) : elles restent sur le dossier, à confirmer par la paroisse. Seuls les champs vides sont complétés. Le **représentant légal** déjà connu d'un mineur n'est pas remplacé non plus ; sa correction passe par la fiche dans le panel.
 - La paroisse de **provenance** n'a ni décision ni accès au dossier. Elle est **prévenue à la validation** (notification dans le panel, sans lien ; e-mails en V1.1) : son admin, les responsables de ses sections et l'admin de son doyenné, le diocèse à défaut. Rien n'est envoyé en cas de refus. Même avis quand l'arbitrage rattache une personne déjà membre ailleurs.
-- La validation est **refusée tant que la personne garde un rôle ou un mandat** dans la paroisse quittée (paroisse, sections, équipes, et doyenné s'il change). On les retire d'abord dans « Comptes et accès », qui ferme aussi les sessions.
+- La validation est **refusée tant que la personne garde un rôle ou un mandat** dans la paroisse quittée (paroisse, sections, équipes, activités non terminées, et doyenné s'il change). Le message nomme la paroisse quittée : son admin, celui de son doyenné ou le diocèse les retire dans « Comptes et accès », qui ferme aussi les sessions ; la destination valide ensuite.
 - L'ancienne adhésion est close (`isActive: false`, `endDate`), jamais supprimée ; le journal garde `originParishId` et `closedMembershipId`.
+- La personne est **retirée des activités à venir** de la paroisse quittée (`WITHDRAWN`). Les activités en cours ou terminées la gardent : l'appel et l'historique ne changent pas.
 
 ### 8.7 Contrat
 
