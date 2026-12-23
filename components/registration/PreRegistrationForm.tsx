@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { submitPreRegistration, type PreRegistrationState } from "@/app/(public)/pre-inscription/actions";
 import { isUnder18 } from "@/lib/members/age";
 import { deaneryLabel } from "@/components/admin/format";
@@ -43,15 +43,23 @@ function Field({ id, label, error, className = "", children }: { id: string; lab
   );
 }
 
-/** Doyenné d'abord, puis ses paroisses. Sans doyenné choisi (ou sans JavaScript), toutes les paroisses restent rangées par doyenné. */
+const noSubscribe = () => () => {};
+
+/** Doyenné d'abord, puis ses seules paroisses. Sans JavaScript, le filtre ne marche pas : toutes les paroisses, rangées par doyenné. */
 function ParishChoice({ name, label, deaneryLabelText, deaneries, initial = "", initialDeanery = "", error, aria }: { name: string; label: string; deaneryLabelText: string; deaneries: Deanery[]; initial?: string; initialDeanery?: string; error?: string; aria: object }) {
+  const filtering = useSyncExternalStore(noSubscribe, () => true, () => false);
   const [deaneryId, setDeaneryId] = useState(() => deaneries.find((deanery) => deanery.paroisses.some((parish) => parish.id === initial) || deanery.id === initialDeanery)?.id ?? "");
-  const shown = deaneryId ? deaneries.filter((deanery) => deanery.id === deaneryId) : deaneries;
-  const preselected = shown.some((deanery) => deanery.paroisses.some((parish) => parish.id === initial)) ? initial : "";
+  const deanery = deaneries.find((item) => item.id === deaneryId);
+  const preselected = deanery?.paroisses.some((parish) => parish.id === initial) ? initial : "";
+  const option = (parish: Deanery["paroisses"][number]) => <option key={parish.id} value={parish.id}>{parish.name} · {parish.ville.name}</option>;
   return (
     <div className="grid gap-5 sm:grid-cols-2">
-      <div data-doyenne><Field id={`${name}-doyenne`} label={deaneryLabelText}><select id={`${name}-doyenne`} value={deaneryId} onChange={(event) => setDeaneryId(event.target.value)} className={fieldClass()}><option value="">Tous les doyennés</option>{deaneries.map((deanery) => <option key={deanery.id} value={deanery.id}>{deaneryLabel(deanery.name)}</option>)}</select></Field></div>
-      <Field id={name} label={`${label} *`} error={error}><select key={deaneryId} id={name} name={name} required defaultValue={preselected} className={fieldClass(Boolean(error))} {...aria}><option value="" disabled>Choisir une paroisse</option>{shown.map((deanery) => <optgroup key={deanery.id} label={deaneryLabel(deanery.name)}>{deanery.paroisses.map((parish) => <option key={parish.id} value={parish.id}>{parish.name} · {parish.ville.name}</option>)}</optgroup>)}</select></Field>
+      <div data-doyenne><Field id={`${name}-doyenne`} label={`${deaneryLabelText} *`}><select id={`${name}-doyenne`} value={deaneryId} required={filtering} onChange={(event) => setDeaneryId(event.target.value)} className={fieldClass()}><option value="" disabled>Choisir un doyenné</option>{deaneries.map((item) => <option key={item.id} value={item.id}>{deaneryLabel(item.name)}</option>)}</select></Field></div>
+      <Field id={name} label={`${label} *`} error={error}>
+        {filtering
+          ? <select key={deaneryId} id={name} name={name} required disabled={!deanery} defaultValue={preselected} className={`${fieldClass(Boolean(error))} disabled:cursor-not-allowed disabled:opacity-60`} {...aria}><option value="" disabled>{deanery ? "Choisir une paroisse" : "Choisissez d’abord le doyenné"}</option>{deanery?.paroisses.map(option)}</select>
+          : <select id={name} name={name} required defaultValue={initial} className={fieldClass(Boolean(error))} {...aria}><option value="" disabled>Choisir une paroisse</option>{deaneries.map((item) => <optgroup key={item.id} label={deaneryLabel(item.name)}>{item.paroisses.map(option)}</optgroup>)}</select>}
+      </Field>
     </div>
   );
 }
@@ -63,6 +71,11 @@ function SectionTitle({ children }: { children: ReactNode }) {
 export function PreRegistrationForm({ deaneries, parishId, deaneryId }: { deaneries: Deanery[]; parishId?: string; deaneryId?: string }) {
   const [state, action, pending] = useActionState(submitPreRegistration, initialState);
   const [kind, setKind] = useState(state.values?.kind ?? "NEW_MEMBER");
+  // Un clic avant l'hydratation, ou une radio restaurée par le navigateur, coche le DOM sans passer par React.
+  useEffect(() => {
+    const checked = document.querySelector<HTMLInputElement>('input[name="kind"]:checked');
+    if (checked) setKind(checked.value);
+  }, []);
   const transfer = kind === "TRANSFER";
   const [birthDate, setBirthDate] = useState("");
   const minor = isUnder18(new Date(birthDate));
@@ -96,14 +109,15 @@ export function PreRegistrationForm({ deaneries, parishId, deaneryId }: { deaner
   );
 
   const kindOption = (value: "NEW_MEMBER" | "TRANSFER", title: string, text: string) => (
-    <label className={`flex min-h-16 cursor-pointer items-start gap-3 rounded-[20px_20px_20px_6px] border-2 p-4 transition-colors ${kind === value ? "border-marine-900 bg-ciel-100" : "border-marine-900/20 bg-white hover:border-marine-900/40"}`}>
+    // Le style suit la radio cochée elle-même : il ne peut pas contredire ce que montre le navigateur.
+    <label className="flex min-h-16 cursor-pointer items-start gap-3 rounded-[20px_20px_20px_6px] border-2 border-marine-900/20 bg-white p-4 transition-colors hover:border-marine-900/40 has-[:checked]:border-marine-900 has-[:checked]:bg-ciel-100">
       <input type="radio" id={value === "NEW_MEMBER" ? "kind" : undefined} name="kind" value={value} checked={kind === value} onChange={() => setKind(value)} className="mt-0.5 h-5 w-5 shrink-0 accent-marine-900" />
       <span><strong className="block text-[16px] font-bold text-marine-950">{title}</strong><span className="mt-1 block text-[14px] leading-snug text-marine-800">{text}</span></span>
     </label>
   );
 
   return (
-    <form action={action} onSubmit={keepValues(action)} aria-busy={pending} className="flex flex-col gap-10 rounded-[32px_32px_8px_32px] bg-white p-5 shadow-pose sm:p-8">
+    <form action={action} onSubmit={keepValues(action)} aria-busy={pending} autoComplete="off" className="flex flex-col gap-10 rounded-[32px_32px_8px_32px] bg-white p-5 shadow-pose sm:p-8">
       <p className="text-[15px] text-marine-700">Les champs marqués d’un astérisque (*) sont obligatoires.</p>
 
       <fieldset className="space-y-3" aria-describedby={field("kind") ? "kind-error" : undefined}>
