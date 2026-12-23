@@ -140,6 +140,9 @@ test.describe("pré-inscription", () => {
     await page.getByLabel("Date de naissance *").fill("2001-03-14");
     await page.getByLabel("Sexe *").selectOption("F");
     await page.getByLabel("Téléphone de contact *").fill(phone);
+    // Le doyenné d'abord : la paroisse reste désactivée tant qu'il n'est pas choisi.
+    const { rows: [parish] } = await db.query(`SELECT "doyenneId" FROM paroisses WHERE id = $1`, [cathedrale]);
+    await page.getByLabel("Doyenné *", { exact: true }).selectOption(parish.doyenneId);
     await page.getByLabel("Paroisse souhaitée *").selectOption(cathedrale);
     await page.getByLabel(/Je confirme l’exactitude/).check();
     return { firstName: `Qa${letters}`, phone };

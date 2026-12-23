@@ -87,6 +87,13 @@ async function notifiedUsernames(reference: string): Promise<string[]> {
   return rows.map((row) => row.username);
 }
 
+/** Le doyenné d'abord : la liste des paroisses reste désactivée tant qu'il n'est pas choisi. */
+async function chooseParish(page: Page, field: "requestedParishId" | "originParishId", id: string) {
+  const { rows: [parish] } = await db.query(`SELECT "doyenneId" FROM paroisses WHERE id = $1`, [id]);
+  await page.locator(`#${field}-doyenne`).selectOption(parish.doyenneId);
+  await page.locator(`#${field}`).selectOption(id);
+}
+
 async function submitPreRegistration(page: Page, step: string, identity = newIdentity()) {
   await page.goto(`${baseUrl}/pre-inscription`);
   await expect(page.getByRole("heading", { name: "Demander à rejoindre le mouvement" })).toBeVisible();
@@ -95,7 +102,7 @@ async function submitPreRegistration(page: Page, step: string, identity = newIde
   await page.getByLabel("Date de naissance *").fill(identity.birthDate);
   await page.getByLabel("Sexe *").selectOption(identity.sex);
   await page.getByLabel("Téléphone de contact *").fill(identity.phone);
-  await page.getByLabel("Paroisse souhaitée *").selectOption(parishId);
+  await chooseParish(page, "requestedParishId", parishId);
   await page.getByLabel(/Je confirme l’exactitude/).check();
   await shot(page, `${step}-01-formulaire`);
   await page.getByRole("button", { name: "Envoyer la demande" }).click();
@@ -419,12 +426,12 @@ test("le lien d’une paroisse présélectionne cette paroisse et son doyenné",
     await page.goto(`${baseUrl}/paroisses/${parishId}`);
     await page.getByRole("link", { name: /adhésion|rejoindre|pré-inscription/i }).first().click();
     await expect(page.getByLabel("Paroisse souhaitée *")).toHaveValue(parishId);
-    await expect(page.getByLabel("Doyenné", { exact: true })).not.toHaveValue("");
+    await expect(page.getByLabel("Doyenné *", { exact: true })).not.toHaveValue("");
 
     const { rows: [deanery] } = await db.query(`SELECT "doyenneId" FROM paroisses WHERE id = $1`, [parishId]);
     await page.goto(`${baseUrl}/doyennes/${deanery.doyenneId}`);
     await page.getByRole("link", { name: "Demander une adhésion" }).first().click();
-    await expect(page.getByLabel("Doyenné", { exact: true })).toHaveValue(deanery.doyenneId);
+    await expect(page.getByLabel("Doyenné *", { exact: true })).toHaveValue(deanery.doyenneId);
     await expect(page.getByLabel("Paroisse souhaitée *")).toHaveValue("");
   } finally {
     await harness.close();
@@ -521,14 +528,14 @@ test("revenir à « Nouvelle adhésion » n’envoie aucune provenance", async (
     const page = await harness.open();
     await page.goto(`${baseUrl}/pre-inscription`);
     await page.getByRole("radio", { name: /Changement de paroisse/ }).check();
-    await page.getByLabel("Paroisse de provenance *").selectOption(parishId);
+    await chooseParish(page, "originParishId", parishId);
     await page.getByRole("radio", { name: /Nouvelle adhésion/ }).check();
     await page.getByLabel("Prénom(s) *").fill(identity.firstName);
     await page.getByLabel("Nom *").fill(identity.lastName);
     await page.getByLabel("Date de naissance *").fill(identity.birthDate);
     await page.getByLabel("Sexe *").selectOption(identity.sex);
     await page.getByLabel("Téléphone de contact *").fill(identity.phone);
-    await page.getByLabel("Paroisse souhaitée *").selectOption(parishId);
+    await chooseParish(page, "requestedParishId", parishId);
     await page.getByLabel(/Je confirme l’exactitude/).check();
     await page.getByRole("button", { name: "Envoyer la demande" }).click();
     await expect(page.getByText("Merci. Votre demande est enregistrée.")).toBeVisible();

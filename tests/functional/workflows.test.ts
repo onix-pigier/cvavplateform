@@ -80,6 +80,13 @@ workflowTest("pré-inscription → décision → compte, activité → présence
     browser = await openChromePage(`${baseUrl}/pre-inscription`);
     await browser.waitForText("Demander à rejoindre le mouvement");
     await browser.waitForHydration();
+    // Le doyenné d'abord : la liste des paroisses reste désactivée tant qu'il n'est pas choisi.
+    await browser.evaluate(`(async () => {
+      const deanery = document.getElementById('requestedParishId-doyenne');
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(deanery, ${JSON.stringify(parish.doyenneId)});
+      deanery.dispatchEvent(new Event('change', { bubbles: true }));
+      for (let i = 0; i < 100 && document.querySelector('[name="requestedParishId"]').disabled; i++) await new Promise((resolve) => setTimeout(resolve, 50));
+    })()`);
     const submittedFields = await browser.evaluate<Record<string, string>>(`(() => {
       const set = (name, value) => {
         const input = document.querySelector('[name="' + name + '"]');
