@@ -2,6 +2,7 @@ import { deaneryLabel } from "@/components/admin/format";
 import Image from "next/image";
 import Link from "next/link";
 import type { Route } from "next";
+import { logout } from "@/app/(auth)/logout/actions";
 
 type Membership = {
   id: string;
@@ -68,7 +69,10 @@ export function ScopedMemberDashboard({ person, memberships, currentGrade, prese
           <Image src="/assets/public/logo.png" alt="" width={40} height={40} className="h-10 w-10 rounded-lg bg-white object-contain p-1" />
           <span className="min-w-0"><span className="block truncate text-sm font-semibold">CV-AV · Diocèse de Daloa</span><span className="block truncate text-xs text-primary-fixed">Espace personnel · {person.username}</span></span>
         </Link>
-        <Link href="/" className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-primary-fixed/40 px-4 text-sm font-medium hover:bg-primary-container">Portail public</Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link href="/" className="hidden min-h-11 items-center rounded-full border border-primary-fixed/40 px-4 text-sm font-medium hover:bg-primary-container sm:inline-flex">Portail public</Link>
+          <form action={logout}><button type="submit" className="inline-flex min-h-11 items-center rounded-full border border-primary-fixed/40 px-3 text-sm font-medium hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-on-primary sm:px-4">Se déconnecter</button></form>
+        </div>
       </div>
     </header>
 
@@ -87,7 +91,7 @@ export function ScopedMemberDashboard({ person, memberships, currentGrade, prese
       <main className="min-w-0 px-4 pb-12 pt-5 sm:px-8 sm:pt-8 lg:px-10">
         <details className="mb-6 rounded-xl border border-outline-variant bg-surface-container-lowest p-3 lg:hidden">
           <summary className="flex min-h-10 cursor-pointer items-center justify-between font-semibold text-primary">Navigation de mon espace <span aria-hidden="true">+</span></summary>
-          <div className="pt-2">{nav}</div>
+          <div className="pt-2">{nav}<Link href="/" className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-primary sm:hidden">Portail public</Link></div>
         </details>
 
         <div className="mx-auto max-w-6xl space-y-9">
