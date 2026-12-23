@@ -54,6 +54,8 @@ function DecisionForm({ request, sections, isSuperAdmin, isParishAdmin, isChef, 
   const isPendingProposal = request.status === "PENDING_PROPOSAL";
   const isArbitration = request.status === "ARBITRATION";
   const isNewMemberArbitration = isArbitration && request.kind === "NEW_MEMBER" && isSuperAdmin;
+  // Changement de paroisse en arbitrage : le diocèse désigne lui-même la fiche à déplacer.
+  const isTransferArbitration = isArbitration && request.kind === "TRANSFER" && isSuperAdmin;
   const chefCanPropose = isChef && !isParishAdmin && !isSuperAdmin && !isPendingProposal;
   const canDecide = isPendingProposal ? isParishAdmin || isSuperAdmin : request.status !== "ARBITRATION" || isSuperAdmin;
   if (isPendingProposal && !isParishAdmin && !isSuperAdmin) return <Notice>Proposition envoyée. La paroisse doit encore décider.</Notice>;
@@ -135,13 +137,13 @@ function DecisionForm({ request, sections, isSuperAdmin, isParishAdmin, isChef, 
             </select>
           </div>
         </>}
-        {isNewMemberArbitration && <div className="min-w-0 md:col-span-2">
-          <label htmlFor={`matched-person-${request.id}`} className={labelClass}>Fiche déjà enregistrée qui ressemble</label>
+        {(isNewMemberArbitration || isTransferArbitration) && <div className="min-w-0 md:col-span-2">
+          <label htmlFor={`matched-person-${request.id}`} className={labelClass}>{isTransferArbitration ? "Fiche de la personne qui change de paroisse *" : "Fiche déjà enregistrée qui ressemble"}</label>
           <select id={`matched-person-${request.id}`} name="matchedPersonId" value={matchedPersonId} onChange={(event) => setMatchedPersonId(event.target.value)} aria-describedby={`matched-aide-${request.id}`} className={fieldClass()}>
-            <option value="">Aucune, c’est une autre personne</option>
+            <option value="">{isTransferArbitration ? "Choisir la fiche" : "Aucune, c’est une autre personne"}</option>
             {request.arbitrationCandidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.label} ({candidate.matchReason}), {candidate.parish}, {candidate.memberNumber}, {candidate.maskedPhone}</option>)}
           </select>
-          <p id={`matched-aide-${request.id}`} className="mt-2 text-[14px] leading-snug">Un même téléphone ne suffit pas : des frères et sœurs le partagent souvent. Vérifiez l’identité.</p>
+          <p id={`matched-aide-${request.id}`} className="mt-2 text-[14px] leading-snug">{isTransferArbitration ? "Joignez la personne au numéro de sa fiche avant de valider : la demande peut venir de quelqu’un d’autre." : "Un même téléphone ne suffit pas : des frères et sœurs le partagent souvent. Vérifiez l’identité."}</p>
         </div>}
         <div className="min-w-0 md:col-span-2">
           <label htmlFor={ids.note} className={labelClass}>{noteLabel}</label>
@@ -158,7 +160,7 @@ function DecisionForm({ request, sections, isSuperAdmin, isParishAdmin, isChef, 
         {isNewMemberArbitration ? <>
           <button type="button" onClick={() => requestDecision("LINK_EXISTING")} disabled={pending || !available.length || !matchedPersonId} className={toolButtonClass}>{busyLabel("LINK_EXISTING", "C’est la même personne")}</button>
           <button type="button" onClick={() => requestDecision("CREATE_NEW")} disabled={pending || !available.length} className={secondaryButtonClass}>{busyLabel("CREATE_NEW", "Ce n’est pas un doublon")}</button>
-        </> : <button type="button" onClick={() => requestDecision(chefCanPropose ? "PROPOSE" : "APPROVE")} disabled={pending || (!isPendingProposal && !available.length)} className={toolButtonClass}>{busyLabel(chefCanPropose ? "PROPOSE" : "APPROVE", approveLabel)}</button>}
+        </> : <button type="button" onClick={() => requestDecision(chefCanPropose ? "PROPOSE" : "APPROVE")} disabled={pending || (!isPendingProposal && !available.length) || (isTransferArbitration && !matchedPersonId)} className={toolButtonClass}>{busyLabel(chefCanPropose ? "PROPOSE" : "APPROVE", approveLabel)}</button>}
         {!chefCanPropose && <button type="button" onClick={() => requestDecision("REJECT")} disabled={pending} className={dangerButtonClass}>{busyLabel("REJECT", isPendingProposal ? "Refuser la proposition" : "Refuser la demande")}</button>}
       </div>
     </form>
@@ -196,7 +198,9 @@ function RequestCard({ request, sections, isSuperAdmin, isParishAdmin, isChef, o
       </div>
       <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
     </div>
-    {request.possibleDuplicate && !outcome && <Notice><strong>Doublon possible.</strong> Une personne semblable existe déjà. L’administration diocésaine décide avant toute création de compte.</Notice>}
+    {request.possibleDuplicate && !outcome && (request.kind === "TRANSFER"
+      ? <Notice><strong>À vérifier par le diocèse.</strong> Le matricule manque ou ne correspond pas à la paroisse de provenance. L’administration diocésaine retrouve la personne avant de valider.</Notice>
+      : <Notice><strong>Doublon possible.</strong> Une personne semblable existe déjà. L’administration diocésaine décide avant toute création de compte.</Notice>)}
     <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
       {request.kind === "TRANSFER" && <Fact label="Paroisse de provenance">{request.originParish ?? "Paroisse inconnue"}{request.originDeanery && <span className="block font-normal">{request.originDeanery}</span>}<span className="block font-normal">Matricule : {request.originMemberNumber ?? "non indiqué"}</span></Fact>}
       <Fact label={request.kind === "TRANSFER" ? "Paroisse de destination" : "Paroisse demandée"}>{request.requestedParish}<span className="block font-normal">{request.doyenne}</span></Fact>

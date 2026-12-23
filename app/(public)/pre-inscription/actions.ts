@@ -8,7 +8,7 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { errorCode, logger } from "@/lib/logger";
 import { normalizePhoneDigits } from "@/lib/members/pre-registration-matching";
 import { isUnder18 } from "@/lib/members/age";
-import { preRegistrationRecipients } from "@/lib/members/pre-registration-review";
+import { parishRecipients } from "@/lib/members/parish-change";
 import { clientIp } from "@/lib/client-ip";
 
 /** Saisies renvoyées après un refus, pour que le formulaire les réaffiche. Ni date de naissance, ni champ piège. */
@@ -83,12 +83,7 @@ async function processPreRegistration(formData: FormData): Promise<PreRegistrati
   const data = parsed.data;
   const birthDate = new Date(`${data.birthDate}T00:00:00.000Z`);
   if (Number.isNaN(birthDate.getTime()) || birthDate > new Date()) return { errors: { birthDate: "Saisissez une date de naissance valide." } };
-  if (data.kind === "TRANSFER" && (!data.originParishId || !data.originMemberNumber)) {
-    return { errors: {
-      ...(data.originParishId ? {} : { originParishId: "Choisissez la paroisse de provenance." }),
-      ...(data.originMemberNumber ? {} : { originMemberNumber: "Indiquez le matricule actuel." }),
-    } };
-  }
+  if (data.kind === "TRANSFER" && !data.originParishId) return { errors: { originParishId: "Choisissez la paroisse de provenance." } };
   if (data.kind === "TRANSFER" && data.originParishId === data.requestedParishId) {
     return { errors: { requestedParishId: "Choisissez une paroisse différente de la paroisse de provenance." } };
   }
@@ -115,10 +110,8 @@ async function processPreRegistration(formData: FormData): Promise<PreRegistrati
     let possibleDuplicate = false;
     let matchedPersonId: string | null = null;
     if (data.kind === "TRANSFER") {
-      const originMemberNumber = data.originMemberNumber;
-      if (!originMemberNumber) return { errors: { originMemberNumber: "Indiquez le matricule actuel." } };
-      const normalizedMemberNumber = originMemberNumber.toLocaleUpperCase("fr-FR");
-      const account = await prisma.account.findUnique({ where: { username: normalizedMemberNumber }, include: { person: { include: { memberships: { where: { isActive: true } } } } } });
+      // Sans matricule (perdu), le diocèse retrouve la personne en arbitrage.
+      const account = data.originMemberNumber ? await prisma.account.findUnique({ where: { username: data.originMemberNumber.toLocaleUpperCase("fr-FR") }, include: { person: { include: { memberships: { where: { isActive: true } } } } } }) : null;
       const activeMembership = account?.person.memberships[0];
       possibleDuplicate = !account || account.person.memberships.length !== 1 || activeMembership?.paroisseId !== origin?.id;
       matchedPersonId = account?.personId ?? null;
@@ -160,16 +153,7 @@ async function processPreRegistration(formData: FormData): Promise<PreRegistrati
           requestedParishId: destination.id, consentedAt: new Date(),
         },
       });
-      const approvers = await tx.userRole.findMany({
-        where: { endDate: null, role: { code: { in: ["ADMIN_PAROISSE", "CHEF", "ADMIN_DOYENNE", "SUPER_ADMIN"] } }, account: { status: "ACTIVE", person: { status: "ACTIVE" } } },
-        select: { accountId: true, role: { select: { code: true } }, scopeType: true, scopeId: true },
-      });
-      const sectionIds = approvers.filter((role) => role.role.code === "CHEF" && role.scopeType === "SECTION" && role.scopeId).map((role) => role.scopeId as string);
-      const matchingSections = sectionIds.length ? await tx.section.findMany({ where: { id: { in: sectionIds }, paroisseId: destination.id }, select: { id: true } }) : [];
-      const recipients = preRegistrationRecipients(
-        approvers.map((role) => ({ accountId: role.accountId, roleCode: role.role.code, scopeType: role.scopeType, scopeId: role.scopeId })),
-        destination, new Set(matchingSections.map((section) => section.id)), status === "ARBITRATION",
-      );
+      const recipients = await parishRecipients(tx, destination, status === "ARBITRATION");
       if (recipients.size) await tx.notification.createMany({ data: [...recipients].map((accountId) => ({
         accountId, type: status === "ARBITRATION" ? "PRE_REGISTRATION_ARBITRATION" : "PRE_REGISTRATION_PENDING",
         message: status === "ARBITRATION" ? `Une pré-inscription nécessite un contrôle de doublon (${referenceCode}).` : `Une pré-inscription attend une vérification paroissiale (${referenceCode}).`,

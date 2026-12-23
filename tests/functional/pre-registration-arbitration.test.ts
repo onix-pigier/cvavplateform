@@ -76,7 +76,7 @@ enabledTest("arbitrages diocésains LINK_EXISTING, FALSE_POSITIVE et REJECTED vi
     assert.equal(linkedReg.arbitrationResolution, "LINK_EXISTING");
     assert.equal(linkedReg.matchedPersonId, linked.candidate.id);
     assert.equal(linkedReg.createdAccountId, linked.candidateAccount.id, "le compte existant doit être conservé");
-    assert.equal((await prisma.person.findUniqueOrThrow({ where: { id: linked.candidate.id } })).phone, linked.registration.phone, "le contact fourni est synchronisé");
+    assert.equal((await prisma.person.findUniqueOrThrow({ where: { id: linked.candidate.id } })).phone, linked.candidate.phone, "les coordonnées de la fiche ne sont pas remplacées par celles de la demande");
     assert.equal(await prisma.membership.count({ where: { personId: linked.candidate.id, isActive: true } }), 1);
     assert.equal((await prisma.membership.findFirstOrThrow({ where: { personId: linked.candidate.id, isActive: true } })).paroisseId, destination.id);
     assert.equal((await prisma.membership.findUniqueOrThrow({ where: { id: linked.oldMembership.id } })).isActive, false);
