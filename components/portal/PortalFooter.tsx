@@ -46,7 +46,6 @@ export function PortalFooter() {
       </div>
       <div className="mx-auto mt-12 flex w-full max-w-[1440px] flex-col gap-2 border-t border-ciel-200/20 pt-5 text-[13px] sm:flex-row sm:items-center sm:justify-between xl:px-4">
         <span>© {new Date().getFullYear()} CV-AV, Diocèse de Daloa</span>
-        <span>Les données historiques de l’annuaire sont signalées comme telles.</span>
       </div>
     </footer>
   );
