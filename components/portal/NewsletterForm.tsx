@@ -6,17 +6,23 @@ export function NewsletterForm() {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<"idle" | "pending" | "success" | "error">("idle");
+  const [serverMessage, setServerMessage] = useState<string | null>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus("pending");
+    setServerMessage(null);
     try {
       const response = await fetch("/api/public/newsletter", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email, consent, website: "" }),
       });
-      if (!response.ok) throw new Error("newsletter_failed");
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { error?: { message?: string } } | null;
+        setServerMessage(body?.error?.message ?? null);
+        throw new Error("newsletter_failed");
+      }
       setEmail("");
       setConsent(false);
       setStatus("success");
@@ -59,7 +65,7 @@ export function NewsletterForm() {
         <span>J’accepte de recevoir les nouvelles du mouvement.</span>
       </label>
       {status === "success" && <p role="status" className="text-xs text-tertiary-fixed">Inscription enregistrée.</p>}
-      {status === "error" && <p role="alert" className="text-xs text-red-200">Impossible de finaliser l’inscription pour le moment.</p>}
+      {status === "error" && <p role="alert" className="text-xs text-red-200">{serverMessage ?? "Impossible de finaliser l’inscription pour le moment."}</p>}
     </form>
   );
 }
