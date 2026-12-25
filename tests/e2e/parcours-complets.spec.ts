@@ -563,7 +563,8 @@ test("attestations et cérémonies : la paroisse demande, le diocèse valide une
     await expectCleanPage(parish, both);
     await parish.setViewportSize(mobile);
     const approvedId = (await ask(parish, ceremony.name, details))!;
-    const refusedId = (await ask(parish, other.name, "Pour son dossier de fin d’année"))!;
+    const refusedDetails = `Pour son dossier de fin d’année, ${letters()}`;
+    const refusedId = (await ask(parish, other.name, refusedDetails))!;
 
     const diocese = await tab("test-super-admin");
     await open(diocese, "/admin/demandes");
@@ -571,19 +572,22 @@ test("attestations et cérémonies : la paroisse demande, le diocèse valide une
     await diocese.setViewportSize(mobile);
     const approvedItem = diocese.getByRole("listitem").filter({ hasText: details });
     await approvedItem.getByRole("button", { name: "Valider la demande" }).click();
-    await expect(approvedItem.getByText(/^Demande validée/)).toBeVisible();
-    const refusedItem = diocese.getByRole("listitem").filter({ hasText: "Pour son dossier de fin d’année" });
+    // La demande quitte « à décider » : la confirmation doit rester après ce rechargement.
+    await expect(approvedItem).toHaveCount(0);
+    await expect(diocese.getByText(/^Demande validée/)).toBeVisible();
+    const refusedItem = diocese.getByRole("listitem").filter({ hasText: refusedDetails });
     await refusedItem.getByText("Refuser", { exact: true }).click();
     const motive = "Le grade n’est pas encore obtenu";
     await refusedItem.getByLabel("Motif du refus").fill(motive);
     await refusedItem.getByRole("button", { name: "Confirmer le refus" }).click();
+    await expect(refusedItem).toHaveCount(0);
     await expect(diocese.getByText("Demande refusée.")).toBeVisible();
     const status = async (id: string) => (await db.query(`SELECT status, "decisionNote" FROM certificate_requests WHERE id = $1`, [id])).rows[0];
     expect(["APPROVED", "ISSUED"]).toContain((await status(approvedId)).status);
     expect(await status(refusedId)).toMatchObject({ status: "REJECTED", decisionNote: motive });
 
     await open(parish, "/admin/demandes?status=TOUTES");
-    await expect(parish.getByRole("listitem").filter({ hasText: "Pour son dossier de fin d’année" })).toContainText(`Motif du refus : ${motive}`);
+    await expect(parish.getByRole("listitem").filter({ hasText: refusedDetails })).toContainText(`Motif du refus : ${motive}`);
   });
 });
 
