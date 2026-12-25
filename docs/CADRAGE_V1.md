@@ -69,7 +69,7 @@ Règle, sauf les demandes ci-dessus : aucun travail V1.1 avant que les critères
 | 1. Accès et sécurité | Section 4 | Presque terminé : sessions en base, connexion Google sur invitation, accès de secours, nomination et retrait d'un rôle, re-authentification avant d'inviter, réglages Google, CSP et Turnstile en place (clés d'essai). Restent les vraies clés Cloudflare du diocèse et l'essai avec de vrais comptes Google |
 | 2. Design system | Tailwind v4 + tokens OKLCH, Manrope + Source Serif 4, `components/ui`, connexion, coquille admin, sortie de Stitch | Portail public, connexion et panel d'administration refaits ; restent l'espace militant, les polices et la sortie de Stitch |
 | 3. Parcours métier | P2 et P3 complets, espace militant, tableaux de bord | P2 et P3 en place avec e2e ; idempotence et brouillon hors ligne de l'appel à faire |
-| 4. Recette et pilote | Comptes du pilote, pages légales relues, formation des chefs, sauvegarde restaurée | Non commencé |
+| 4. Recette et pilote | Comptes du pilote, pages légales relues, formation des chefs, sauvegarde restaurée | Commencé : sauvegarde quotidienne et restauration vérifiée |
 
 Ordre : lot 0 terminé → lot 1 complet → lot 2 → lot 3 → lot 4. Pas de nouvel écran avant la fin du lot 1, sauf la refonte du panel d'administration (décision du 20 décembre).
 
@@ -82,7 +82,7 @@ Ordre : lot 0 terminé → lot 1 complet → lot 2 → lot 3 → lot 4. Pas de n
 - [ ] Un accès de secours de chef ne permet que l'appel de sa section, expire seul et apparaît en entier dans l'audit
 - [ ] LCP < 2,5 s en 4G simulée sur l'accueil et la feuille d'appel ; JS initial < 170 kB sur l'espace responsable. Mesuré le 25 décembre (Lighthouse mobile, médiane de 5) : accueil 2,42 s, annuaire 2,13 s, doyenné 2,23 s ; reste la feuille d'appel
 - [ ] WCAG AA vérifié sur les écrans V1
-- [ ] Sauvegarde quotidienne et une restauration testée et documentée
+- [x] Sauvegarde quotidienne et une restauration testée et documentée (25 décembre, chaque jour sur le poste du pilote ; copie hors de la machine à ajouter)
 
 ## 7. Interdits permanents
 

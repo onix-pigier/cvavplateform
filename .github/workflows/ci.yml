@@ -78,6 +78,8 @@ jobs:
       - name: Migrations à jour
         run: npm run test:db:status
       - run: npm run test:db:integration
+      # initdb sert à l'essai de restauration (scripts/backup.ts) ; Ubuntu ne le met pas dans le PATH.
+      - run: dirname "$(ls /usr/lib/postgresql/*/bin/initdb | tail -1)" >> "$GITHUB_PATH"
       - run: npm run test:db:functional
       - name: Parcours Playwright (Chrome du runner)
         env:
