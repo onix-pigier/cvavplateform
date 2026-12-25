@@ -7,9 +7,8 @@ import { isRecoveryPathAllowed } from "@/lib/recovery-policy";
 //
 // Partout : redirection selon la présence des cookies opaques.
 // /admin et /ecrans : session et rôle vérifiés en base ici, pour répondre par
-// une vraie redirection HTTP. Les layouts de ces espaces sont rendus en flux
-// (app/loading.tsx) : une redirection depuis le layout arrive après un statut
-// 200, et les pages statiques de /ecrans seraient déjà envoyées.
+// une vraie redirection HTTP avant tout rendu. Un loading.tsx envoie déjà un
+// statut 200 : une redirection décidée dans la page deviendrait un rechargement visible.
 // Session de secours d'un chef : seules les activités (liste, fiche, appel)
 // sont ouvertes ; tout le reste renvoie vers la liste des activités.
 // Le périmètre reste vérifié par getSession() + authorize() dans chaque page,

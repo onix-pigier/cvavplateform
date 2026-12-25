@@ -22,21 +22,26 @@ test("search matches parish name, city or deanery", () => {
 });
 
 test("deanery with a patron portrait uses the portrait", () => {
-  const cover = getDeaneryCover("doyenne-doyenne-mgr-maurice-konan-kouassi", []);
+  const cover = getDeaneryCover({ id: "doyenne-doyenne-mgr-maurice-konan-kouassi", name: "Doyenné Mgr Maurice Konan Kouassi" }, []);
   assert.deepEqual(cover && { kind: cover.kind, alt: cover.alt, subject: cover.subject }, { kind: "portrait", alt: "Portrait de Mgr Maurice Konan Kouassi", subject: "Mgr Maurice Konan Kouassi" });
 });
 
 test("deanery without portrait prefers a confirmed parish photo, else null", () => {
-  const cover = getDeaneryCover("doyenne-doyenne-jean-paul-benoit", [
-    { id: "paroisse-inconnue", name: "Aaa", confidence: "CONFIRMED_CURRENT" },
-    { id: "paroisse-doyenne-mgr-alphonse-kirmann-saint-bernard", name: "Saint-Bernard", confidence: "OFFICIAL_HISTORICAL" },
-    { id: "paroisse-doyenne-jean-paul-benoit-saint-martin", name: "Saint-Martin", confidence: "CONFIRMED_CURRENT", villeName: "Daloa" },
+  const cover = getDeaneryCover({ id: "doyenne-doyenne-jean-paul-benoit", name: "Doyenné Jean-Paul Benoit" }, [
+    { id: "paroisse-inconnue", name: "Aaa", confidence: "CONFIRMED_CURRENT", cover: null },
+    { id: "paroisse-doyenne-mgr-alphonse-kirmann-saint-bernard", name: "Saint-Bernard", confidence: "OFFICIAL_HISTORICAL", cover: getParishCoverPhoto("paroisse-doyenne-mgr-alphonse-kirmann-saint-bernard") },
+    { id: "paroisse-doyenne-jean-paul-benoit-saint-martin", name: "Saint-Martin", confidence: "CONFIRMED_CURRENT", villeName: "Daloa", cover: getParishCoverPhoto("paroisse-doyenne-jean-paul-benoit-saint-martin") },
   ]);
   assert.equal(cover?.kind, "eglise");
   assert.equal(cover?.src, getParishCoverPhoto("paroisse-doyenne-jean-paul-benoit-saint-martin"));
   assert.equal(cover?.alt, "Église de la paroisse Saint-Martin (Daloa)");
   assert.equal(cover?.subject, "Saint-Martin");
-  assert.equal(getDeaneryCover("doyenne-sans-photo", [{ id: "paroisse-inconnue", name: "Aaa", confidence: "CONFIRMED_CURRENT" }]), null);
+  assert.equal(getDeaneryCover({ id: "doyenne-sans-photo", name: "Doyenné sans photo" }, [{ id: "paroisse-inconnue", name: "Aaa", confidence: "CONFIRMED_CURRENT", cover: null }]), null);
+});
+
+test("a photo sent from the panel comes before the patron portrait", () => {
+  const cover = getDeaneryCover({ id: "doyenne-doyenne-mgr-maurice-konan-kouassi", name: "Doyenné Mgr Maurice Konan Kouassi", cover: "/api/public/photos/x" }, []);
+  assert.deepEqual(cover, { src: "/api/public/photos/x", kind: "eglise", alt: "Photo du doyenné Mgr Maurice Konan Kouassi", subject: null });
 });
 
 test("every linked public photo exists on disk", () => {
@@ -61,10 +66,10 @@ test("directory summary counts places and confidence levels without people", () 
       id: "doyenne-doyenne-mgr-maurice-konan-kouassi",
       name: "Doyenné Mgr Maurice Konan Kouassi",
       paroisses: [
-        { id: "p1", name: "Saint-Augustin", confidence: "HISTORICAL_TO_VERIFY", ville: { name: "Bouaflé" } },
-        { id: "p2", name: "Divine Miséricorde", confidence: "HISTORICAL_TO_VERIFY", ville: { name: "Bouaflé" } },
-        { id: "p3", name: "Saint-Jean", confidence: "CONFIRMED_CURRENT", ville: { name: "Gonaté" } },
-        { id: "p4", name: "Saint-François d'Assise", confidence: "HISTORICAL_TO_VERIFY", ville: { name: "Bonon" } },
+        { id: "p1", name: "Saint-Augustin", confidence: "HISTORICAL_TO_VERIFY", ville: { name: "Bouaflé" }, cover: null },
+        { id: "p2", name: "Divine Miséricorde", confidence: "HISTORICAL_TO_VERIFY", ville: { name: "Bouaflé" }, cover: null },
+        { id: "p3", name: "Saint-Jean", confidence: "CONFIRMED_CURRENT", ville: { name: "Gonaté" }, cover: null },
+        { id: "p4", name: "Saint-François d'Assise", confidence: "HISTORICAL_TO_VERIFY", ville: { name: "Bonon" }, cover: null },
       ],
     },
     { id: "doyenne-vide", name: "Doyenné vide", paroisses: [] },

@@ -31,7 +31,8 @@ const FORBIDDEN_WORDS = /.*(\bchefs?\b|responsables? d[’']équipe|\bmutations?
  * et chaque champ visible a un libellé (le champ piège des robots, caché, est exclu).
  */
 export async function expectCleanPage(page: Page, viewports: { width: number; height: number }[]) {
-  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  // Le serveur de test compile une page à sa première visite.
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: 30_000 });
   const path = new URL(page.url()).pathname + new URL(page.url()).search.replace(/([?&])(role|scopeId)=[^&]*/g, "$1").replace(/[?&]+$/, "");
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);

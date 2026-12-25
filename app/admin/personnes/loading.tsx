@@ -1,5 +1,1 @@
-import { AdminWorkspaceLoading } from "@/components/dashboard/AdminWorkspaceLoading";
-
-export default function PeopleRegistryLoading() {
-  return <AdminWorkspaceLoading label="des membres" />;
-}
+export { AdminLoading as default } from "@/components/dashboard/AdminLoading";

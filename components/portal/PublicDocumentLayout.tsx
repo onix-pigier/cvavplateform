@@ -1,23 +1,43 @@
-import Image from "next/image";
-import Link from "next/link";
+import type { ReactNode } from "react";
+import { PortalFooter } from "./PortalFooter";
+import { PortalHeader } from "./PortalHeader";
 
-export function PublicDocumentLayout({ title, children }: { title: string; children: React.ReactNode }) {
+export type DocumentSection = { id: string; title: string; body: ReactNode };
+
+/** Page à lire (confidentialité, conditions) : l'essentiel d'abord, puis les articles avec leur sommaire. */
+export function PublicDocumentLayout({ title, intro, essentials, sections, updated }: { title: string; intro: string; essentials: { title: string; text: string }[]; sections: DocumentSection[]; updated: string }) {
   return (
-    <div className="min-h-screen bg-surface text-on-surface">
-      <header className="border-b border-outline-variant bg-surface-container-lowest">
-        <div className="mx-auto flex min-h-16 w-full max-w-4xl items-center justify-between gap-4 px-4 sm:px-8">
-          <Link href="/" className="flex items-center gap-3" aria-label="Retour au portail CV-AV"><Image src="/assets/public/logo.png" alt="" width={40} height={40} className="h-9 w-9 object-contain" /><span className="text-sm font-semibold text-primary">CV-AV · Diocèse de Daloa</span></Link>
-          <Link href="/" className="inline-flex min-h-11 items-center rounded-full border border-outline-variant px-4 text-sm font-semibold text-primary hover:bg-surface-container-low">Retour au portail</Link>
+    <div className="portail min-h-screen">
+      <PortalHeader />
+      <main>
+        <div className="mx-auto w-full max-w-[1440px] px-4 pt-10 sm:px-8 lg:px-12 lg:pt-16">
+          <h1 className="max-w-[18ch] text-balance text-[clamp(2.4rem,5vw,4.25rem)] font-extrabold leading-[1] tracking-[-0.035em] text-marine-950">{title}</h1>
+          <p className="mt-5 max-w-[36rem] text-[17px] leading-relaxed text-marine-800">{intro}</p>
+          <section aria-label="L’essentiel" className="forme-a mt-9 bg-marine-900 p-6 text-sable-50 shadow-pose sm:p-10">
+            <h2 className="text-[clamp(1.5rem,2.4vw,2rem)] font-extrabold leading-tight tracking-[-0.03em]">L’essentiel</h2>
+            <ul className="mt-6 grid gap-x-10 gap-y-7 sm:grid-cols-2 xl:grid-cols-4">{essentials.map((item) => (
+              <li key={item.title}><p className="text-[19px] font-extrabold leading-snug">{item.title}</p><p className="mt-2 text-[15px] leading-6 text-ciel-200">{item.text}</p></li>
+            ))}</ul>
+          </section>
         </div>
-      </header>
-      <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-8 sm:py-16">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Information institutionnelle</p>
-        <h1 className="mt-3 max-w-3xl font-display-lg text-display-lg text-primary sm:text-5xl">{title}</h1>
-        <div className="mt-8 rounded-feature border border-outline-variant bg-surface-container-lowest p-5 sm:p-9">{children}</div>
+
+        <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-4 pb-20 pt-12 sm:px-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-16 lg:px-12 lg:pt-16">
+          <nav aria-label="Sommaire" className="self-start lg:sticky lg:top-28">
+            <p className="text-[17px] font-bold text-marine-950">Sur cette page</p>
+            <ul className="mt-2">{sections.map((section) => <li key={section.id}><a href={`#${section.id}`} className="inline-flex min-h-11 items-center text-[15px] font-medium leading-snug text-marine-900 underline-offset-4 hover:underline">{section.title}</a></li>)}</ul>
+          </nav>
+          <div className="max-w-[42rem]">
+            {sections.map((section) => (
+              <section key={section.id} id={section.id} aria-labelledby={`${section.id}-titre`} className="scroll-mt-24 border-t border-marine-900/15 py-8 first:border-t-0 first:pt-0">
+                <h2 id={`${section.id}-titre`} className="text-balance text-[26px] font-extrabold leading-tight tracking-[-0.025em] text-marine-950">{section.title}</h2>
+                <div className="mt-3 grid gap-3 text-[17px] leading-relaxed text-marine-800 [&_a]:font-semibold [&_a]:text-marine-950 [&_a]:underline [&_a]:decoration-2 [&_a]:underline-offset-4 [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_ul]:grid [&_ul]:gap-1.5">{section.body}</div>
+              </section>
+            ))}
+            <p className="border-t border-marine-900/15 pt-6 text-[15px] text-marine-700">Mise à jour : {updated}.</p>
+          </div>
+        </div>
       </main>
-      <footer className="border-t border-outline-variant bg-surface-container-lowest">
-        <nav aria-label="Autres documents" className="mx-auto flex min-h-16 w-full max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-sm text-on-surface-variant sm:px-8"><Link href="/legal/confidentialite" className="min-h-11 inline-flex items-center hover:text-primary">Confidentialité</Link><Link href="/legal/cgu" className="min-h-11 inline-flex items-center hover:text-primary">Conditions d’utilisation</Link><Link href="/#contact" className="min-h-11 inline-flex items-center hover:text-primary">Contact</Link></nav>
-      </footer>
+      <PortalFooter />
     </div>
   );
 }

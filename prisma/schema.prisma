@@ -331,6 +331,57 @@ model Paroisse {
   @@map("paroisses")
 }
 
+/// Ce qu'un lieu (diocèse, doyenné, paroisse) publie sur le portail, écrit par
+/// ses administrateurs. Le nom et la ville restent dans le référentiel.
+model PublicPage {
+  scopeType    ScopeType
+  scopeId      String
+  presentation String?      @db.VarChar(1200)
+  meetings     String?      @db.VarChar(300)
+  phone        String?      @db.VarChar(24)
+  email        String?      @db.VarChar(160)
+  coverId      String?      @unique
+  cover        PublicImage? @relation("PublicPageCover", fields: [coverId], references: [id], onDelete: SetNull)
+  teamPhotoId  String?      @unique
+  teamPhoto    PublicImage? @relation("PublicPageTeam", fields: [teamPhotoId], references: [id], onDelete: SetNull)
+  updatedAt    DateTime     @updatedAt
+
+  @@id([scopeType, scopeId])
+  @@map("public_pages")
+}
+
+/// Responsable présenté au public, avec son accord. Sans lien avec les comptes
+/// ni les mandats : retirer la ligne suffit à ne plus rien publier.
+model PublicLeader {
+  id        String       @id @default(uuid())
+  scopeType ScopeType
+  scopeId   String
+  name      String       @db.VarChar(120)
+  role      String       @db.VarChar(80)
+  position  Int
+  photoId   String?      @unique
+  photo     PublicImage? @relation(fields: [photoId], references: [id], onDelete: SetNull)
+  /// Date à laquelle l'accord de la personne a été confirmé par l'administrateur.
+  consentAt DateTime
+  createdAt DateTime     @default(now())
+
+  @@index([scopeType, scopeId, position])
+  @@map("public_leaders")
+}
+
+/// Image publique (WebP réencodé). Jamais modifiée : une nouvelle photo a un nouvel identifiant.
+model PublicImage {
+  id        String   @id @default(uuid())
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  coverOf  PublicPage?   @relation("PublicPageCover")
+  teamOf   PublicPage?   @relation("PublicPageTeam")
+  leaderOf PublicLeader?
+
+  @@map("public_images")
+}
+
 model Section {
   id                String            @id @default(uuid())
   name              String
@@ -440,11 +491,27 @@ model Person {
   broadcastsAuthored             Broadcast[]
   tutorsAsMinor                  Tutor[]                     @relation("TutorOfMinor")
   healthProfile                  HealthProfile?
+  photo                          PersonPhoto?
   mediaAssets                    MediaAsset[]
   registryEntries                PersonRegistryEntry[]
   preRegistrationMatches         PreRegistration[]           @relation("PreRegistrationMatchedPerson")
 
   @@map("persons")
+}
+
+/// Photo d'une fiche, gardée en base pour être sauvegardée avec elle. Jamais publique :
+/// affichée à la personne et aux responsables qui voient déjà sa fiche.
+model PersonPhoto {
+  personId        String   @id
+  person          Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  /// WebP réencodés par le serveur, sans les données de l'appareil (lieu, date).
+  image           Bytes
+  thumbnail       Bytes
+  /// Accord écrit du parent ou du responsable légal, déclaré par la personne qui ajoute la photo d'un mineur.
+  guardianConsent Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+
+  @@map("person_photos")
 }
 
 /// Accès applicatif : identifiants, mot de passe, sessions. Distinct de
@@ -1346,20 +1413,20 @@ model HealthProfileConsent {
 // ============================================================================
 
 model DioceseSettings {
-  id                String  @id @default(uuid())
-  dioceseId         String  @unique
-  diocese           Diocese @relation(fields: [dioceseId], references: [id])
-  logoUrl           String?
-  colors            Json?
-  signatures        Json?
-  documentTemplates Json?
-  contactInfo       String?
+  id                         String   @id @default(uuid())
+  dioceseId                  String   @unique
+  diocese                    Diocese  @relation(fields: [dioceseId], references: [id])
+  logoUrl                    String?
+  colors                     Json?
+  signatures                 Json?
+  documentTemplates          Json?
+  contactInfo                String?
   /// Domaines Google acceptés (ex. diocesedaloa.org). Vide : tout compte Google vérifié.
-  allowedGoogleDomains String[] @default([])
+  allowedGoogleDomains       String[] @default([])
   /// Rôles auxquels la restriction de domaine s'applique (jamais CHEF : décision du 18 déc. 2026).
-  googleDomainRoles    String[] @default([])
+  googleDomainRoles          String[] @default([])
   /// Une fois tous les responsables liés à Google : refuse le mot de passe pour l'encadrement.
-  staffPasswordLoginDisabled Boolean @default(false)
+  staffPasswordLoginDisabled Boolean  @default(false)
 
   @@map("diocese_settings")
 }

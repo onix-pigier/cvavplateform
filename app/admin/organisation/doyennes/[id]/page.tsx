@@ -31,7 +31,10 @@ export default async function DeaneryPage({ params, searchParams }: { params: Pr
   return (
     <ScopedAdminShell context={context}>
       <PageHeader title={name} back={{ href: adminHref(assignment, "/admin/organisation"), label: "Doyennés et paroisses" }}
-        action={context.canManageOrganisation && <><Link href={edit({ ajout: "paroisse" })} className={toolButtonClass}><AdminIcon name="plus" />Ajouter une paroisse ici</Link><Link href={edit({ modifier: deanery.id })} className={secondaryButtonClass}>Corriger le nom</Link></>} />
+        action={<>
+          {context.canManageOrganisation && <><Link href={edit({ ajout: "paroisse" })} className={toolButtonClass}><AdminIcon name="plus" />Ajouter une paroisse ici</Link><Link href={edit({ modifier: deanery.id })} className={secondaryButtonClass}>Corriger le nom</Link></>}
+          {context.canEditPublicPage && <Link href={adminHref(assignment, "/admin/page-publique", { type: "DOYENNE", lieu: deanery.id })} className={secondaryButtonClass}>Modifier la page publique</Link>}
+        </>} />
       <div className="grid gap-6">
         <Panel shape="d" id="effectif" title="Effectif">
           <HeadcountFigures headcount={deanery.headcount} placeName={name} href={context.canReadPeople ? (branch) => countedMembersHref(assignment, { deaneryId: deanery.id }, branch) : undefined} />

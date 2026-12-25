@@ -1,5 +1,1 @@
-import { AdminWorkspaceLoading } from "@/components/dashboard/AdminWorkspaceLoading";
-
-export default function AdminLoading() {
-  return <AdminWorkspaceLoading label="de la page" />;
-}
+export { AdminLoading as default } from "@/components/dashboard/AdminLoading";

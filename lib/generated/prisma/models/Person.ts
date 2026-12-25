@@ -271,6 +271,7 @@ export type PersonWhereInput = {
   broadcastsAuthored?: Prisma.BroadcastListRelationFilter
   tutorsAsMinor?: Prisma.TutorListRelationFilter
   healthProfile?: Prisma.XOR<Prisma.HealthProfileNullableScalarRelationFilter, Prisma.HealthProfileWhereInput> | null
+  photo?: Prisma.XOR<Prisma.PersonPhotoNullableScalarRelationFilter, Prisma.PersonPhotoWhereInput> | null
   mediaAssets?: Prisma.MediaAssetListRelationFilter
   registryEntries?: Prisma.PersonRegistryEntryListRelationFilter
   preRegistrationMatches?: Prisma.PreRegistrationListRelationFilter
@@ -314,6 +315,7 @@ export type PersonOrderByWithRelationInput = {
   broadcastsAuthored?: Prisma.BroadcastOrderByRelationAggregateInput
   tutorsAsMinor?: Prisma.TutorOrderByRelationAggregateInput
   healthProfile?: Prisma.HealthProfileOrderByWithRelationInput
+  photo?: Prisma.PersonPhotoOrderByWithRelationInput
   mediaAssets?: Prisma.MediaAssetOrderByRelationAggregateInput
   registryEntries?: Prisma.PersonRegistryEntryOrderByRelationAggregateInput
   preRegistrationMatches?: Prisma.PreRegistrationOrderByRelationAggregateInput
@@ -360,6 +362,7 @@ export type PersonWhereUniqueInput = Prisma.AtLeast<{
   broadcastsAuthored?: Prisma.BroadcastListRelationFilter
   tutorsAsMinor?: Prisma.TutorListRelationFilter
   healthProfile?: Prisma.XOR<Prisma.HealthProfileNullableScalarRelationFilter, Prisma.HealthProfileWhereInput> | null
+  photo?: Prisma.XOR<Prisma.PersonPhotoNullableScalarRelationFilter, Prisma.PersonPhotoWhereInput> | null
   mediaAssets?: Prisma.MediaAssetListRelationFilter
   registryEntries?: Prisma.PersonRegistryEntryListRelationFilter
   preRegistrationMatches?: Prisma.PreRegistrationListRelationFilter
@@ -441,6 +444,7 @@ export type PersonCreateInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -484,6 +488,7 @@ export type PersonUncheckedCreateInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -527,6 +532,7 @@ export type PersonUpdateInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -570,6 +576,7 @@ export type PersonUncheckedUpdateInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -701,6 +708,20 @@ export type EnumSexFieldUpdateOperationsInput = {
 
 export type EnumPersonStatusFieldUpdateOperationsInput = {
   set?: $Enums.PersonStatus
+}
+
+export type PersonCreateNestedOneWithoutPhotoInput = {
+  create?: Prisma.XOR<Prisma.PersonCreateWithoutPhotoInput, Prisma.PersonUncheckedCreateWithoutPhotoInput>
+  connectOrCreate?: Prisma.PersonCreateOrConnectWithoutPhotoInput
+  connect?: Prisma.PersonWhereUniqueInput
+}
+
+export type PersonUpdateOneRequiredWithoutPhotoNestedInput = {
+  create?: Prisma.XOR<Prisma.PersonCreateWithoutPhotoInput, Prisma.PersonUncheckedCreateWithoutPhotoInput>
+  connectOrCreate?: Prisma.PersonCreateOrConnectWithoutPhotoInput
+  upsert?: Prisma.PersonUpsertWithoutPhotoInput
+  connect?: Prisma.PersonWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PersonUpdateToOneWithWhereWithoutPhotoInput, Prisma.PersonUpdateWithoutPhotoInput>, Prisma.PersonUncheckedUpdateWithoutPhotoInput>
 }
 
 export type PersonCreateNestedOneWithoutAccountInput = {
@@ -1122,6 +1143,7 @@ export type PersonCreateWithoutTeamLeadershipsInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -1164,6 +1186,7 @@ export type PersonUncheckedCreateWithoutTeamLeadershipsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -1222,6 +1245,7 @@ export type PersonUpdateWithoutTeamLeadershipsInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -1244,6 +1268,195 @@ export type PersonUncheckedUpdateWithoutTeamLeadershipsInput = {
   activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
   account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
+  mandatesHeld?: Prisma.MandateUncheckedUpdateManyWithoutPersonNestedInput
+  gradeHistory?: Prisma.GradeHistoryUncheckedUpdateManyWithoutPersonNestedInput
+  gradesAwarded?: Prisma.GradeHistoryUncheckedUpdateManyWithoutAwardedByNestedInput
+  gradeProposals?: Prisma.GradeProposalUncheckedUpdateManyWithoutPersonNestedInput
+  chefQualifications?: Prisma.ChefQualificationUncheckedUpdateManyWithoutPersonNestedInput
+  chefQualificationsAwarded?: Prisma.ChefQualificationUncheckedUpdateManyWithoutAwardedByNestedInput
+  contributions?: Prisma.ContributionUncheckedUpdateManyWithoutPersonNestedInput
+  presences?: Prisma.PresenceUncheckedUpdateManyWithoutPersonNestedInput
+  responsibleActivities?: Prisma.ActivityUncheckedUpdateManyWithoutResponsibleNestedInput
+  ceremonyCandidacies?: Prisma.CeremonyCandidateUncheckedUpdateManyWithoutPersonNestedInput
+  spiritualOpinionsGiven?: Prisma.SpiritualOpinionRecordUncheckedUpdateManyWithoutAuthorNestedInput
+  certificateRequestsMade?: Prisma.CertificateRequestUncheckedUpdateManyWithoutRequesterNestedInput
+  certificateRequestsCreated?: Prisma.CertificateRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  certificateRequestsValidatedL1?: Prisma.CertificateRequestUncheckedUpdateManyWithoutLevel1ValidatorNestedInput
+  certificateRequestsValidatedL2?: Prisma.CertificateRequestUncheckedUpdateManyWithoutLevel2ValidatorNestedInput
+  certificateRequestsValidatedL3?: Prisma.CertificateRequestUncheckedUpdateManyWithoutLevel3ValidatorNestedInput
+  certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutValidatedByNestedInput
+  broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
+  tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
+  healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
+  registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
+}
+
+export type PersonCreateWithoutPhotoInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  birthDate: Date | string
+  sex: $Enums.Sex
+  phone?: string | null
+  email?: string | null
+  addressLine?: string | null
+  addressCity?: string | null
+  addressPostalCode?: string | null
+  status?: $Enums.PersonStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantCreateNestedManyWithoutPersonInput
+  account?: Prisma.AccountCreateNestedOneWithoutPersonInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPersonInput
+  teamLeaderships?: Prisma.TeamLeadershipCreateNestedManyWithoutPersonInput
+  mandatesHeld?: Prisma.MandateCreateNestedManyWithoutPersonInput
+  gradeHistory?: Prisma.GradeHistoryCreateNestedManyWithoutPersonInput
+  gradesAwarded?: Prisma.GradeHistoryCreateNestedManyWithoutAwardedByInput
+  gradeProposals?: Prisma.GradeProposalCreateNestedManyWithoutPersonInput
+  chefQualifications?: Prisma.ChefQualificationCreateNestedManyWithoutPersonInput
+  chefQualificationsAwarded?: Prisma.ChefQualificationCreateNestedManyWithoutAwardedByInput
+  contributions?: Prisma.ContributionCreateNestedManyWithoutPersonInput
+  presences?: Prisma.PresenceCreateNestedManyWithoutPersonInput
+  responsibleActivities?: Prisma.ActivityCreateNestedManyWithoutResponsibleInput
+  ceremonyCandidacies?: Prisma.CeremonyCandidateCreateNestedManyWithoutPersonInput
+  spiritualOpinionsGiven?: Prisma.SpiritualOpinionRecordCreateNestedManyWithoutAuthorInput
+  certificateRequestsMade?: Prisma.CertificateRequestCreateNestedManyWithoutRequesterInput
+  certificateRequestsCreated?: Prisma.CertificateRequestCreateNestedManyWithoutCreatedByInput
+  certificateRequestsValidatedL1?: Prisma.CertificateRequestCreateNestedManyWithoutLevel1ValidatorInput
+  certificateRequestsValidatedL2?: Prisma.CertificateRequestCreateNestedManyWithoutLevel2ValidatorInput
+  certificateRequestsValidatedL3?: Prisma.CertificateRequestCreateNestedManyWithoutLevel3ValidatorInput
+  certificateValidationSteps?: Prisma.CertificateValidationStepCreateNestedManyWithoutValidatedByInput
+  broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
+  tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
+  healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
+  registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
+}
+
+export type PersonUncheckedCreateWithoutPhotoInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  birthDate: Date | string
+  sex: $Enums.Sex
+  phone?: string | null
+  email?: string | null
+  addressLine?: string | null
+  addressCity?: string | null
+  addressPostalCode?: string | null
+  status?: $Enums.PersonStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedCreateNestedManyWithoutPersonInput
+  account?: Prisma.AccountUncheckedCreateNestedOneWithoutPersonInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPersonInput
+  teamLeaderships?: Prisma.TeamLeadershipUncheckedCreateNestedManyWithoutPersonInput
+  mandatesHeld?: Prisma.MandateUncheckedCreateNestedManyWithoutPersonInput
+  gradeHistory?: Prisma.GradeHistoryUncheckedCreateNestedManyWithoutPersonInput
+  gradesAwarded?: Prisma.GradeHistoryUncheckedCreateNestedManyWithoutAwardedByInput
+  gradeProposals?: Prisma.GradeProposalUncheckedCreateNestedManyWithoutPersonInput
+  chefQualifications?: Prisma.ChefQualificationUncheckedCreateNestedManyWithoutPersonInput
+  chefQualificationsAwarded?: Prisma.ChefQualificationUncheckedCreateNestedManyWithoutAwardedByInput
+  contributions?: Prisma.ContributionUncheckedCreateNestedManyWithoutPersonInput
+  presences?: Prisma.PresenceUncheckedCreateNestedManyWithoutPersonInput
+  responsibleActivities?: Prisma.ActivityUncheckedCreateNestedManyWithoutResponsibleInput
+  ceremonyCandidacies?: Prisma.CeremonyCandidateUncheckedCreateNestedManyWithoutPersonInput
+  spiritualOpinionsGiven?: Prisma.SpiritualOpinionRecordUncheckedCreateNestedManyWithoutAuthorInput
+  certificateRequestsMade?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutRequesterInput
+  certificateRequestsCreated?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  certificateRequestsValidatedL1?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutLevel1ValidatorInput
+  certificateRequestsValidatedL2?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutLevel2ValidatorInput
+  certificateRequestsValidatedL3?: Prisma.CertificateRequestUncheckedCreateNestedManyWithoutLevel3ValidatorInput
+  certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutValidatedByInput
+  broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
+  tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
+  healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
+  registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
+  preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
+}
+
+export type PersonCreateOrConnectWithoutPhotoInput = {
+  where: Prisma.PersonWhereUniqueInput
+  create: Prisma.XOR<Prisma.PersonCreateWithoutPhotoInput, Prisma.PersonUncheckedCreateWithoutPhotoInput>
+}
+
+export type PersonUpsertWithoutPhotoInput = {
+  update: Prisma.XOR<Prisma.PersonUpdateWithoutPhotoInput, Prisma.PersonUncheckedUpdateWithoutPhotoInput>
+  create: Prisma.XOR<Prisma.PersonCreateWithoutPhotoInput, Prisma.PersonUncheckedCreateWithoutPhotoInput>
+  where?: Prisma.PersonWhereInput
+}
+
+export type PersonUpdateToOneWithWhereWithoutPhotoInput = {
+  where?: Prisma.PersonWhereInput
+  data: Prisma.XOR<Prisma.PersonUpdateWithoutPhotoInput, Prisma.PersonUncheckedUpdateWithoutPhotoInput>
+}
+
+export type PersonUpdateWithoutPhotoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sex?: Prisma.EnumSexFieldUpdateOperationsInput | $Enums.Sex
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUpdateManyWithoutPersonNestedInput
+  account?: Prisma.AccountUpdateOneWithoutPersonNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPersonNestedInput
+  teamLeaderships?: Prisma.TeamLeadershipUpdateManyWithoutPersonNestedInput
+  mandatesHeld?: Prisma.MandateUpdateManyWithoutPersonNestedInput
+  gradeHistory?: Prisma.GradeHistoryUpdateManyWithoutPersonNestedInput
+  gradesAwarded?: Prisma.GradeHistoryUpdateManyWithoutAwardedByNestedInput
+  gradeProposals?: Prisma.GradeProposalUpdateManyWithoutPersonNestedInput
+  chefQualifications?: Prisma.ChefQualificationUpdateManyWithoutPersonNestedInput
+  chefQualificationsAwarded?: Prisma.ChefQualificationUpdateManyWithoutAwardedByNestedInput
+  contributions?: Prisma.ContributionUpdateManyWithoutPersonNestedInput
+  presences?: Prisma.PresenceUpdateManyWithoutPersonNestedInput
+  responsibleActivities?: Prisma.ActivityUpdateManyWithoutResponsibleNestedInput
+  ceremonyCandidacies?: Prisma.CeremonyCandidateUpdateManyWithoutPersonNestedInput
+  spiritualOpinionsGiven?: Prisma.SpiritualOpinionRecordUpdateManyWithoutAuthorNestedInput
+  certificateRequestsMade?: Prisma.CertificateRequestUpdateManyWithoutRequesterNestedInput
+  certificateRequestsCreated?: Prisma.CertificateRequestUpdateManyWithoutCreatedByNestedInput
+  certificateRequestsValidatedL1?: Prisma.CertificateRequestUpdateManyWithoutLevel1ValidatorNestedInput
+  certificateRequestsValidatedL2?: Prisma.CertificateRequestUpdateManyWithoutLevel2ValidatorNestedInput
+  certificateRequestsValidatedL3?: Prisma.CertificateRequestUpdateManyWithoutLevel3ValidatorNestedInput
+  certificateValidationSteps?: Prisma.CertificateValidationStepUpdateManyWithoutValidatedByNestedInput
+  broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
+  tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
+  healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
+  registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
+  preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
+}
+
+export type PersonUncheckedUpdateWithoutPhotoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sex?: Prisma.EnumSexFieldUpdateOperationsInput | $Enums.Sex
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activityParticipants?: Prisma.ActivityParticipantUncheckedUpdateManyWithoutPersonNestedInput
+  account?: Prisma.AccountUncheckedUpdateOneWithoutPersonNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPersonNestedInput
+  teamLeaderships?: Prisma.TeamLeadershipUncheckedUpdateManyWithoutPersonNestedInput
   mandatesHeld?: Prisma.MandateUncheckedUpdateManyWithoutPersonNestedInput
   gradeHistory?: Prisma.GradeHistoryUncheckedUpdateManyWithoutPersonNestedInput
   gradesAwarded?: Prisma.GradeHistoryUncheckedUpdateManyWithoutAwardedByNestedInput
@@ -1306,6 +1519,7 @@ export type PersonCreateWithoutAccountInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -1348,6 +1562,7 @@ export type PersonUncheckedCreateWithoutAccountInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -1406,6 +1621,7 @@ export type PersonUpdateWithoutAccountInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -1448,6 +1664,7 @@ export type PersonUncheckedUpdateWithoutAccountInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -1491,6 +1708,7 @@ export type PersonCreateWithoutRegistryEntriesInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
@@ -1533,6 +1751,7 @@ export type PersonUncheckedCreateWithoutRegistryEntriesInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
@@ -1591,6 +1810,7 @@ export type PersonUpdateWithoutRegistryEntriesInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
@@ -1633,6 +1853,7 @@ export type PersonUncheckedUpdateWithoutRegistryEntriesInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
@@ -1674,6 +1895,7 @@ export type PersonCreateWithoutMandatesHeldInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -1716,6 +1938,7 @@ export type PersonUncheckedCreateWithoutMandatesHeldInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -1774,6 +1997,7 @@ export type PersonUpdateWithoutMandatesHeldInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -1816,6 +2040,7 @@ export type PersonUncheckedUpdateWithoutMandatesHeldInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -1858,6 +2083,7 @@ export type PersonCreateWithoutGradeHistoryInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -1900,6 +2126,7 @@ export type PersonUncheckedCreateWithoutGradeHistoryInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -1947,6 +2174,7 @@ export type PersonCreateWithoutGradesAwardedInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -1989,6 +2217,7 @@ export type PersonUncheckedCreateWithoutGradesAwardedInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -2047,6 +2276,7 @@ export type PersonUpdateWithoutGradeHistoryInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -2089,6 +2319,7 @@ export type PersonUncheckedUpdateWithoutGradeHistoryInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -2142,6 +2373,7 @@ export type PersonUpdateWithoutGradesAwardedInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -2184,6 +2416,7 @@ export type PersonUncheckedUpdateWithoutGradesAwardedInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -2226,6 +2459,7 @@ export type PersonCreateWithoutGradeProposalsInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -2268,6 +2502,7 @@ export type PersonUncheckedCreateWithoutGradeProposalsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -2326,6 +2561,7 @@ export type PersonUpdateWithoutGradeProposalsInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -2368,6 +2604,7 @@ export type PersonUncheckedUpdateWithoutGradeProposalsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -2410,6 +2647,7 @@ export type PersonCreateWithoutChefQualificationsInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -2452,6 +2690,7 @@ export type PersonUncheckedCreateWithoutChefQualificationsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -2499,6 +2738,7 @@ export type PersonCreateWithoutChefQualificationsAwardedInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -2541,6 +2781,7 @@ export type PersonUncheckedCreateWithoutChefQualificationsAwardedInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -2599,6 +2840,7 @@ export type PersonUpdateWithoutChefQualificationsInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -2641,6 +2883,7 @@ export type PersonUncheckedUpdateWithoutChefQualificationsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -2694,6 +2937,7 @@ export type PersonUpdateWithoutChefQualificationsAwardedInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -2736,6 +2980,7 @@ export type PersonUncheckedUpdateWithoutChefQualificationsAwardedInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -2778,6 +3023,7 @@ export type PersonCreateWithoutMembershipsInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -2820,6 +3066,7 @@ export type PersonUncheckedCreateWithoutMembershipsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -2878,6 +3125,7 @@ export type PersonUpdateWithoutMembershipsInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -2920,6 +3168,7 @@ export type PersonUncheckedUpdateWithoutMembershipsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -2963,6 +3212,7 @@ export type PersonCreateWithoutPreRegistrationMatchesInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
 }
@@ -3005,6 +3255,7 @@ export type PersonUncheckedCreateWithoutPreRegistrationMatchesInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
 }
@@ -3063,6 +3314,7 @@ export type PersonUpdateWithoutPreRegistrationMatchesInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
 }
@@ -3105,6 +3357,7 @@ export type PersonUncheckedUpdateWithoutPreRegistrationMatchesInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
 }
@@ -3146,6 +3399,7 @@ export type PersonCreateWithoutTutorsAsMinorInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepCreateNestedManyWithoutValidatedByInput
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -3188,6 +3442,7 @@ export type PersonUncheckedCreateWithoutTutorsAsMinorInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutValidatedByInput
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -3246,6 +3501,7 @@ export type PersonUpdateWithoutTutorsAsMinorInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepUpdateManyWithoutValidatedByNestedInput
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -3288,6 +3544,7 @@ export type PersonUncheckedUpdateWithoutTutorsAsMinorInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutValidatedByNestedInput
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -3330,6 +3587,7 @@ export type PersonCreateWithoutResponsibleActivitiesInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -3372,6 +3630,7 @@ export type PersonUncheckedCreateWithoutResponsibleActivitiesInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -3430,6 +3689,7 @@ export type PersonUpdateWithoutResponsibleActivitiesInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -3472,6 +3732,7 @@ export type PersonUncheckedUpdateWithoutResponsibleActivitiesInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -3514,6 +3775,7 @@ export type PersonCreateWithoutPresencesInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -3556,6 +3818,7 @@ export type PersonUncheckedCreateWithoutPresencesInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -3614,6 +3877,7 @@ export type PersonUpdateWithoutPresencesInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -3656,6 +3920,7 @@ export type PersonUncheckedUpdateWithoutPresencesInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -3698,6 +3963,7 @@ export type PersonCreateWithoutCeremonyCandidaciesInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -3740,6 +4006,7 @@ export type PersonUncheckedCreateWithoutCeremonyCandidaciesInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -3798,6 +4065,7 @@ export type PersonUpdateWithoutCeremonyCandidaciesInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -3840,6 +4108,7 @@ export type PersonUncheckedUpdateWithoutCeremonyCandidaciesInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -3882,6 +4151,7 @@ export type PersonCreateWithoutSpiritualOpinionsGivenInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -3924,6 +4194,7 @@ export type PersonUncheckedCreateWithoutSpiritualOpinionsGivenInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -3982,6 +4253,7 @@ export type PersonUpdateWithoutSpiritualOpinionsGivenInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -4024,6 +4296,7 @@ export type PersonUncheckedUpdateWithoutSpiritualOpinionsGivenInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -4066,6 +4339,7 @@ export type PersonCreateWithoutContributionsInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -4108,6 +4382,7 @@ export type PersonUncheckedCreateWithoutContributionsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -4166,6 +4441,7 @@ export type PersonUpdateWithoutContributionsInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -4208,6 +4484,7 @@ export type PersonUncheckedUpdateWithoutContributionsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -4250,6 +4527,7 @@ export type PersonCreateWithoutCertificateRequestsMadeInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -4292,6 +4570,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsMadeInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -4339,6 +4618,7 @@ export type PersonCreateWithoutCertificateRequestsCreatedInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -4381,6 +4661,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsCreatedInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -4428,6 +4709,7 @@ export type PersonCreateWithoutCertificateRequestsValidatedL1Input = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -4470,6 +4752,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsValidatedL1Input = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -4517,6 +4800,7 @@ export type PersonCreateWithoutCertificateRequestsValidatedL2Input = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -4559,6 +4843,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsValidatedL2Input = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -4606,6 +4891,7 @@ export type PersonCreateWithoutCertificateRequestsValidatedL3Input = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -4648,6 +4934,7 @@ export type PersonUncheckedCreateWithoutCertificateRequestsValidatedL3Input = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -4706,6 +4993,7 @@ export type PersonUpdateWithoutCertificateRequestsMadeInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -4748,6 +5036,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsMadeInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -4801,6 +5090,7 @@ export type PersonUpdateWithoutCertificateRequestsCreatedInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -4843,6 +5133,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsCreatedInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -4896,6 +5187,7 @@ export type PersonUpdateWithoutCertificateRequestsValidatedL1Input = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -4938,6 +5230,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsValidatedL1Input = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -4991,6 +5284,7 @@ export type PersonUpdateWithoutCertificateRequestsValidatedL2Input = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -5033,6 +5327,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsValidatedL2Input = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -5086,6 +5381,7 @@ export type PersonUpdateWithoutCertificateRequestsValidatedL3Input = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -5128,6 +5424,7 @@ export type PersonUncheckedUpdateWithoutCertificateRequestsValidatedL3Input = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -5170,6 +5467,7 @@ export type PersonCreateWithoutCertificateValidationStepsInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -5212,6 +5510,7 @@ export type PersonUncheckedCreateWithoutCertificateValidationStepsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -5270,6 +5569,7 @@ export type PersonUpdateWithoutCertificateValidationStepsInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -5312,6 +5612,7 @@ export type PersonUncheckedUpdateWithoutCertificateValidationStepsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -5355,6 +5656,7 @@ export type PersonCreateWithoutMediaAssetsInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
 }
@@ -5397,6 +5699,7 @@ export type PersonUncheckedCreateWithoutMediaAssetsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
 }
@@ -5455,6 +5758,7 @@ export type PersonUpdateWithoutMediaAssetsInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
 }
@@ -5497,6 +5801,7 @@ export type PersonUncheckedUpdateWithoutMediaAssetsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
 }
@@ -5538,6 +5843,7 @@ export type PersonCreateWithoutBroadcastsAuthoredInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepCreateNestedManyWithoutValidatedByInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -5580,6 +5886,7 @@ export type PersonUncheckedCreateWithoutBroadcastsAuthoredInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutValidatedByInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -5638,6 +5945,7 @@ export type PersonUpdateWithoutBroadcastsAuthoredInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepUpdateManyWithoutValidatedByNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -5680,6 +5988,7 @@ export type PersonUncheckedUpdateWithoutBroadcastsAuthoredInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutValidatedByNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -5722,6 +6031,7 @@ export type PersonCreateWithoutHealthProfileInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepCreateNestedManyWithoutValidatedByInput
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -5764,6 +6074,7 @@ export type PersonUncheckedCreateWithoutHealthProfileInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedCreateNestedManyWithoutValidatedByInput
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -5822,6 +6133,7 @@ export type PersonUpdateWithoutHealthProfileInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepUpdateManyWithoutValidatedByNestedInput
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -5864,6 +6176,7 @@ export type PersonUncheckedUpdateWithoutHealthProfileInput = {
   certificateValidationSteps?: Prisma.CertificateValidationStepUncheckedUpdateManyWithoutValidatedByNestedInput
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -5906,6 +6219,7 @@ export type PersonCreateWithoutActivityParticipantsInput = {
   broadcastsAuthored?: Prisma.BroadcastCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationCreateNestedManyWithoutMatchedPersonInput
@@ -5948,6 +6262,7 @@ export type PersonUncheckedCreateWithoutActivityParticipantsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedCreateNestedManyWithoutAuthorInput
   tutorsAsMinor?: Prisma.TutorUncheckedCreateNestedManyWithoutMinorPersonInput
   healthProfile?: Prisma.HealthProfileUncheckedCreateNestedOneWithoutPersonInput
+  photo?: Prisma.PersonPhotoUncheckedCreateNestedOneWithoutPersonInput
   mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutOwnerPersonInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedCreateNestedManyWithoutPersonInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedCreateNestedManyWithoutMatchedPersonInput
@@ -6006,6 +6321,7 @@ export type PersonUpdateWithoutActivityParticipantsInput = {
   broadcastsAuthored?: Prisma.BroadcastUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUpdateManyWithoutMatchedPersonNestedInput
@@ -6048,6 +6364,7 @@ export type PersonUncheckedUpdateWithoutActivityParticipantsInput = {
   broadcastsAuthored?: Prisma.BroadcastUncheckedUpdateManyWithoutAuthorNestedInput
   tutorsAsMinor?: Prisma.TutorUncheckedUpdateManyWithoutMinorPersonNestedInput
   healthProfile?: Prisma.HealthProfileUncheckedUpdateOneWithoutPersonNestedInput
+  photo?: Prisma.PersonPhotoUncheckedUpdateOneWithoutPersonNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutOwnerPersonNestedInput
   registryEntries?: Prisma.PersonRegistryEntryUncheckedUpdateManyWithoutPersonNestedInput
   preRegistrationMatches?: Prisma.PreRegistrationUncheckedUpdateManyWithoutMatchedPersonNestedInput
@@ -6338,6 +6655,7 @@ export type PersonSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   broadcastsAuthored?: boolean | Prisma.Person$broadcastsAuthoredArgs<ExtArgs>
   tutorsAsMinor?: boolean | Prisma.Person$tutorsAsMinorArgs<ExtArgs>
   healthProfile?: boolean | Prisma.Person$healthProfileArgs<ExtArgs>
+  photo?: boolean | Prisma.Person$photoArgs<ExtArgs>
   mediaAssets?: boolean | Prisma.Person$mediaAssetsArgs<ExtArgs>
   registryEntries?: boolean | Prisma.Person$registryEntriesArgs<ExtArgs>
   preRegistrationMatches?: boolean | Prisma.Person$preRegistrationMatchesArgs<ExtArgs>
@@ -6418,6 +6736,7 @@ export type PersonInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   broadcastsAuthored?: boolean | Prisma.Person$broadcastsAuthoredArgs<ExtArgs>
   tutorsAsMinor?: boolean | Prisma.Person$tutorsAsMinorArgs<ExtArgs>
   healthProfile?: boolean | Prisma.Person$healthProfileArgs<ExtArgs>
+  photo?: boolean | Prisma.Person$photoArgs<ExtArgs>
   mediaAssets?: boolean | Prisma.Person$mediaAssetsArgs<ExtArgs>
   registryEntries?: boolean | Prisma.Person$registryEntriesArgs<ExtArgs>
   preRegistrationMatches?: boolean | Prisma.Person$preRegistrationMatchesArgs<ExtArgs>
@@ -6453,6 +6772,7 @@ export type $PersonPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     broadcastsAuthored: Prisma.$BroadcastPayload<ExtArgs>[]
     tutorsAsMinor: Prisma.$TutorPayload<ExtArgs>[]
     healthProfile: Prisma.$HealthProfilePayload<ExtArgs> | null
+    photo: Prisma.$PersonPhotoPayload<ExtArgs> | null
     mediaAssets: Prisma.$MediaAssetPayload<ExtArgs>[]
     registryEntries: Prisma.$PersonRegistryEntryPayload<ExtArgs>[]
     preRegistrationMatches: Prisma.$PreRegistrationPayload<ExtArgs>[]
@@ -6889,6 +7209,7 @@ export interface Prisma__PersonClient<T, Null = never, ExtArgs extends runtime.T
   broadcastsAuthored<T extends Prisma.Person$broadcastsAuthoredArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$broadcastsAuthoredArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BroadcastPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tutorsAsMinor<T extends Prisma.Person$tutorsAsMinorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$tutorsAsMinorArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TutorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   healthProfile<T extends Prisma.Person$healthProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$healthProfileArgs<ExtArgs>>): Prisma.Prisma__HealthProfileClient<runtime.Types.Result.GetResult<Prisma.$HealthProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  photo<T extends Prisma.Person$photoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$photoArgs<ExtArgs>>): Prisma.Prisma__PersonPhotoClient<runtime.Types.Result.GetResult<Prisma.$PersonPhotoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   mediaAssets<T extends Prisma.Person$mediaAssetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$mediaAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   registryEntries<T extends Prisma.Person$registryEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$registryEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonRegistryEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   preRegistrationMatches<T extends Prisma.Person$preRegistrationMatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$preRegistrationMatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PreRegistrationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -7890,6 +8211,25 @@ export type Person$healthProfileArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   include?: Prisma.HealthProfileInclude<ExtArgs> | null
   where?: Prisma.HealthProfileWhereInput
+}
+
+/**
+ * Person.photo
+ */
+export type Person$photoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PersonPhoto
+   */
+  select?: Prisma.PersonPhotoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PersonPhoto
+   */
+  omit?: Prisma.PersonPhotoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PersonPhotoInclude<ExtArgs> | null
+  where?: Prisma.PersonPhotoWhereInput
 }
 
 /**

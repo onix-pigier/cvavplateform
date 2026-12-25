@@ -20,9 +20,5 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const session = await getSession();
   if (!session) redirect("/login");
   if (!session.roles.some((role) => ADMIN_AREA_ROLES.has(role.roleCode))) redirect("/militant/dashboard");
-  return <>
-    {/* Sans JavaScript, React ne remplace pas l'écran d'attente : le contenu, déjà envoyé, est montré en CSS. */}
-    <noscript><style>{'template[id^="B:"]+*{display:none!important}div[hidden][id^="S:"]{display:block!important}'}</style></noscript>
-    {children}
-  </>;
+  return children;
 }

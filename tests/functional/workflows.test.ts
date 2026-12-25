@@ -193,7 +193,7 @@ workflowTest("pré-inscription → décision → compte, activité → présence
     assert.equal(passwordForm.valid, true, `formulaire de changement de mot de passe invalide : ${JSON.stringify(passwordForm.fields)}`);
     await browser.evaluate(`document.querySelector('form').requestSubmit(document.querySelector('form button'))`);
     // Après le premier mot de passe, redirection directe vers l'espace du rôle (comme une connexion normale).
-    await browser.waitForText("TABLEAU DE BORD PERSONNEL");
+    await browser.waitForText("Bonjour, ");
     assert.match(await browser.evaluate("location.pathname") as string, /^\/militant\/dashboard$/);
     const updatedAccount = await prisma.account.findUniqueOrThrow({ where: { id: createdAccount.id } });
     assert.equal(updatedAccount.passwordChangeRequired, false, "la première connexion doit consommer le secret temporaire et imposer son remplacement");

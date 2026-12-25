@@ -39,6 +39,23 @@ export type Ville = Prisma.VilleModel
  */
 export type Paroisse = Prisma.ParoisseModel
 /**
+ * Model PublicPage
+ * Ce qu'un lieu (diocèse, doyenné, paroisse) publie sur le portail, écrit par
+ * ses administrateurs. Le nom et la ville restent dans le référentiel.
+ */
+export type PublicPage = Prisma.PublicPageModel
+/**
+ * Model PublicLeader
+ * Responsable présenté au public, avec son accord. Sans lien avec les comptes
+ * ni les mandats : retirer la ligne suffit à ne plus rien publier.
+ */
+export type PublicLeader = Prisma.PublicLeaderModel
+/**
+ * Model PublicImage
+ * Image publique (WebP réencodé). Jamais modifiée : une nouvelle photo a un nouvel identifiant.
+ */
+export type PublicImage = Prisma.PublicImageModel
+/**
  * Model Section
  * 
  */
@@ -62,6 +79,12 @@ export type TeamLeadership = Prisma.TeamLeadershipModel
  * Volume 00 : parrain référencé, enfant trop jeune pour un accès).
  */
 export type Person = Prisma.PersonModel
+/**
+ * Model PersonPhoto
+ * Photo d'une fiche, gardée en base pour être sauvegardée avec elle. Jamais publique :
+ * affichée à la personne et aux responsables qui voient déjà sa fiche.
+ */
+export type PersonPhoto = Prisma.PersonPhotoModel
 /**
  * Model Account
  * Accès applicatif : identifiants, mot de passe, sessions. Distinct de

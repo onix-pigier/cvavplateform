@@ -1,28 +1,22 @@
 import { Panel } from "@/components/admin/AdminUi";
+import { TrendChart } from "@/components/dashboard/TrendChart";
 
-type Point = { month: string; memberships: number; activities: number; presences: number };
+type Point = { label: string; detail: string; memberships: number; activities: number; presences: number };
 const series = [
-  { key: "memberships", title: "Nouveaux membres", unit: "membres", shape: "b" },
-  { key: "activities", title: "Activités", unit: "activités", shape: "c" },
-  { key: "presences", title: "Présences", unit: "présences", shape: "d" },
+  { key: "memberships", title: "Nouveaux membres", unit: "nouveaux membres", shape: "b", wide: true },
+  { key: "activities", title: "Activités", unit: "activités", shape: "c", wide: false },
+  { key: "presences", title: "Présences", unit: "présences", shape: "d", wide: false },
 ] as const;
 
-/** Trois mesures, trois échelles : chacune a son relevé mensuel, lisible sans légende. */
+/** Trois mesures, trois échelles : chacune a sa courbe, lisible sans légende. */
 export function AdminAnalyticsSection({ points }: { points: Point[] }) {
   return (
-    <div className="grid gap-6 xl:grid-cols-3">
-      {series.map(({ key, title, unit, shape }) => {
-        const max = Math.max(1, ...points.map((point) => point[key]));
+    <div className="grid gap-6 xl:grid-cols-2">
+      {series.map(({ key, title, unit, shape, wide }) => {
         const total = points.reduce((sum, point) => sum + point[key], 0);
         return (
-          <Panel key={key} id={`mois-${key}`} title={title} shape={shape} intro={total ? `${total.toLocaleString("fr-FR")} sur la période, par mois.` : "Rien d’enregistré sur la période."}>
-            {total > 0 && <ul className="grid gap-2">{points.map((point) => (
-              <li key={point.month} className="grid grid-cols-[4.5rem_minmax(0,1fr)_3rem] items-center gap-3 text-[14px]">
-                <span>{point.month}</span>
-                <span aria-hidden="true" className="h-3 rounded-full bg-marine-900/10"><span className="block h-full rounded-full bg-marine-900" style={{ width: `${(point[key] / max) * 100}%` }} /></span>
-                <span className="text-right font-bold tabular-nums text-marine-950">{point[key].toLocaleString("fr-FR")}<span className="sr-only"> {unit}</span></span>
-              </li>
-            ))}</ul>}
+          <Panel key={key} id={`courbe-${key}`} title={title} shape={shape} className={wide ? "xl:col-span-2" : ""} action={total > 0 && <p className="leading-none sm:text-right"><strong className="text-[34px] font-extrabold tabular-nums tracking-[-0.03em] text-marine-950">{total.toLocaleString("fr-FR")}</strong><span className="mt-1 block text-[14px]">sur la période</span></p>}>
+            {total > 0 ? <TrendChart unit={unit} height={wide ? 260 : 200} points={points.map((point) => ({ label: point.label, detail: point.detail, value: point[key] }))} /> : <p className="text-[15px] leading-6">Rien d’enregistré sur la période.</p>}
           </Panel>
         );
       })}

@@ -5,7 +5,10 @@ import { adminRoleLabels, getAdminContext } from "@/lib/admin/context";
 import { adminHref } from "@/lib/admin/nav";
 import { getPersonRecord } from "@/lib/admin/portal-data";
 import { getScopeName, scopeLabel } from "@/lib/admin/territory";
+import { isUnder18 } from "@/lib/members/age";
+import { photoSource } from "@/lib/members/photo";
 import { prisma } from "@/lib/prisma";
+import { PhotoForm } from "@/components/account/PhotoForm";
 import { Disclosure, Fact, Notice, PageHeader, Panel } from "@/components/admin/AdminUi";
 import { deaneryLabel, formatDate, personStatusBadges } from "@/components/admin/format";
 import { PersonAvatar } from "@/components/admin/PersonAvatar";
@@ -129,7 +132,7 @@ export default async function PersonProfilePage({ params, searchParams }: { para
 
       <section aria-label="En bref" className="forme-a mb-6 bg-ciel-200 p-5 shadow-pose sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-7">
-          <PersonAvatar size="lg" firstName={person.firstName} lastName={person.lastName} />
+          <PersonAvatar size="lg" firstName={person.firstName} lastName={person.lastName} photo={photoSource(person.photo?.image)} />
           <dl className="grid min-w-0 flex-1 gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
             <Fact label="Paroisse et équipe">{currentMembership ? <>{currentMembership.paroisse.name}<span className="block font-normal">{[currentMembership.section.name, currentMembership.team?.name].filter(Boolean).join(", ")}</span></> : "Sans paroisse"}</Fact>
             <Fact label="Fonction">{currentFunctions.length ? currentFunctions.map((item) => <span key={item} className="block">{item}</span>) : "Aucune"}</Fact>
@@ -189,7 +192,8 @@ export default async function PersonProfilePage({ params, searchParams }: { para
               <Fact label="Adresse" className="sm:col-span-2">{[person.addressLine, person.addressCity, person.addressPostalCode].filter(Boolean).join(", ") || "Non renseignée"}</Fact>
               {guardian && <Fact label="Représentant légal" className="sm:col-span-2">{guardian.firstName} {guardian.lastName} ({guardian.relationship})<span className="block font-normal">{[guardian.phone, guardian.email].filter(Boolean).join(" · ")}</span></Fact>}
             </dl>
-            {context.canUpdateIdentity && <div className="mt-5"><Disclosure label="Corriger le nom ou la naissance"><PersonCivilIdentityForm personId={person.id} role={assignment.roleCode} scopeId={assignment.scopeId ?? ""} firstName={person.firstName} lastName={person.lastName} birthDate={person.birthDate} guardian={guardian ? { id: guardian.id, firstName: guardian.firstName, lastName: guardian.lastName } : undefined} /></Disclosure></div>}
+            {context.canUpdateIdentity && <div className="mt-5"><Disclosure label={person.photo ? "Changer ou supprimer la photo" : "Ajouter une photo"}><PhotoForm hasPhoto={Boolean(person.photo)} minor={isUnder18(person.birthDate)} member={{ personId: person.id, role: assignment.roleCode, scopeId: assignment.scopeId ?? "" }} /></Disclosure></div>}
+            {context.canUpdateIdentity && <div className="mt-3"><Disclosure label="Corriger le nom ou la naissance"><PersonCivilIdentityForm personId={person.id} role={assignment.roleCode} scopeId={assignment.scopeId ?? ""} firstName={person.firstName} lastName={person.lastName} birthDate={person.birthDate} guardian={guardian ? { id: guardian.id, firstName: guardian.firstName, lastName: guardian.lastName } : undefined} /></Disclosure></div>}
           </Panel>
 
           <Panel id="compte" title="Compte de connexion" shape="a">

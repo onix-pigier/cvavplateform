@@ -32,14 +32,6 @@ const deaneryPortraitById: Record<string, { file: string; subject: string }> = {
   "doyenne-doyenne-mgr-pierre-marie-coty": { file: "Mgr Pierre-Marie Coty.jpeg", subject: "Mgr Pierre-Marie Coty" },
 };
 
-/**
- * Portraits des responsables, publiés seulement avec leur autorisation.
- * Aucun n'est fourni pour l'instant : la fiche affiche les initiales sans
- * demander de fichier. Ajouter ici `idPersonne: "fichier.webp"` quand un
- * portrait autorisé est déposé dans `public/assets/public/responsables/`.
- */
-const leaderPortraitById: Record<string, string> = {};
-
 function assetPath(directory: string, filename: string) {
   return `${directory}/${filename.split("/").map(encodeURIComponent).join("/")}`;
 }
@@ -49,11 +41,6 @@ export function getParishCoverPhoto(parishId: string) {
   return filename ? assetPath("/assets/public/paroisse", filename) : null;
 }
 
-export function getLeaderPortrait(personId: string) {
-  const filename = leaderPortraitById[personId];
-  return filename ? assetPath("/assets/public/responsables", filename) : null;
-}
-
 export function getDeaneryPortrait(doyenneId: string) {
   const portrait = deaneryPortraitById[doyenneId];
   return portrait
@@ -61,9 +48,9 @@ export function getDeaneryPortrait(doyenneId: string) {
     : null;
 }
 
-/** `subject` : nom du patron (portrait) ou de la paroisse (église), pour une légende qui ne répète pas `alt`. */
-export type DeaneryCover = { src: string; kind: "portrait" | "eglise"; alt: string; subject: string };
-export type DeaneryCoverParish = { id: string; name: string; confidence: DataConfidence; villeName?: string };
+/** `subject` : nom du patron (portrait) ou de la paroisse (église), pour une légende qui ne répète pas `alt` ; null pour la photo choisie par le doyenné. */
+export type DeaneryCover = { src: string; kind: "portrait" | "eglise"; alt: string; subject: string | null };
+export type DeaneryCoverParish = { id: string; name: string; confidence: DataConfidence; villeName?: string; cover: string | null };
 
 const confidenceRank: Record<DataConfidence, number> = {
   CONFIRMED_CURRENT: 0,
@@ -73,19 +60,20 @@ const confidenceRank: Record<DataConfidence, number> = {
 };
 
 /**
- * Couverture d'un doyenné : le portrait de son patron s'il existe, sinon la
- * photo d'église d'une de ses paroisses (la mieux documentée d'abord), sinon null.
+ * Couverture d'un doyenné : la photo envoyée depuis le panel, sinon le portrait de
+ * son patron, sinon la photo d'église d'une de ses paroisses (la mieux documentée
+ * d'abord), sinon null.
  */
-export function getDeaneryCover(doyenneId: string, parishes: readonly DeaneryCoverParish[]): DeaneryCover | null {
-  const portrait = getDeaneryPortrait(doyenneId);
+export function getDeaneryCover(doyenne: { id: string; name: string; cover?: string | null }, parishes: readonly DeaneryCoverParish[]): DeaneryCover | null {
+  if (doyenne.cover) return { src: doyenne.cover, kind: "eglise", alt: `Photo du ${doyenne.name.replace(/^Doyenné/, "doyenné")}`, subject: null };
+  const portrait = getDeaneryPortrait(doyenne.id);
   if (portrait) return { src: portrait.src, kind: "portrait", alt: `Portrait de ${portrait.subject}`, subject: portrait.subject };
 
   const parish = parishes
-    .filter((candidate) => parishCoverById[candidate.id])
+    .filter((candidate) => candidate.cover)
     .sort((a, b) => confidenceRank[a.confidence] - confidenceRank[b.confidence] || a.name.localeCompare(b.name, "fr"))[0];
   if (!parish) return null;
 
-  const src = getParishCoverPhoto(parish.id)!;
   const place = parish.villeName ? ` (${parish.villeName})` : "";
-  return { src, kind: "eglise", alt: `Église de la paroisse ${parish.name}${place}`, subject: parish.name };
+  return { src: parish.cover!, kind: "eglise", alt: `Église de la paroisse ${parish.name}${place}`, subject: parish.name };
 }

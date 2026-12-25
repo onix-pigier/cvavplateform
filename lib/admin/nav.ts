@@ -15,6 +15,13 @@ export function adminHref({ roleCode, scopeId }: Assignment, path: string, param
   return `${pathname}?${search}${hash ? `#${hash}` : ""}` as Route;
 }
 
+/** Fichier à télécharger, dans le même rôle et le même lieu que l'écran. */
+export function exportHref({ roleCode, scopeId }: Assignment, kind: "membres" | "activites" | "statistiques" | "appel", params: Record<string, string | undefined> = {}): string {
+  const search = new URLSearchParams({ role: roleCode, scopeId: scopeId ?? "" });
+  for (const [key, value] of Object.entries(params)) if (value) search.set(key, value);
+  return `/api/exports/${kind}?${search}`;
+}
+
 /** Page d'arrivée d'un rôle : l'accès de secours n'ouvre que les activités. */
 export function adminHome(assignment: Assignment): Route {
   return adminHref(assignment, assignment.roleCode === "CHEF_TERRAIN" ? "/admin/activites" : "/admin/dashboard");
@@ -25,6 +32,14 @@ export function currentPlace(context: AdminContext): string {
   const { roleCode, scopeId } = context.assignment;
   return context.assignments.find((item) => item.roleCode === roleCode && item.scopeId === scopeId)?.scopeName ?? "Diocèse de Daloa";
 }
+
+/** Pages du compte, les mêmes pour tout le monde : menu du panel, espace militant et onglets de /espace. */
+export const accountPages = [
+  { path: "/espace/profil", label: "Mon profil et ma photo", icon: "user" },
+  { path: "/espace/mot-de-passe", label: "Mon mot de passe", icon: "lock" },
+  { path: "/espace/appareils", label: "Mes appareils et Google", icon: "key" },
+] as const satisfies readonly { path: Route; label: string; icon: AdminIconName }[];
+const accountGroup: AdminNavGroup = { title: "Mon compte", items: accountPages.map((page) => ({ ...page, href: page.path })) };
 
 /** Menu selon docs/PANEL_ADMIN.md, section 2. Les droits viennent de getAdminContext. */
 export function adminNavigation(context: AdminContext, counts: AdminNavCounts): AdminNavGroup[] {
@@ -43,7 +58,7 @@ export function adminNavigation(context: AdminContext, counts: AdminNavCounts): 
       ...(context.canReadPeople ? [item("/admin/personnes", "Mes membres", "people")] : []),
       ...(context.canReviewPreRegistrations ? [preRegistrations] : []),
       ...(context.canReadRequests ? [requests] : []),
-    ] }];
+    ] }, accountGroup];
   }
   return [
     home,
@@ -56,6 +71,7 @@ export function adminNavigation(context: AdminContext, counts: AdminNavCounts): 
     { title: "Le mouvement", items: [
       ...(context.canReadPeople ? [item("/admin/personnes", "Membres", "people")] : []),
       ...(context.canReadOrganisation ? [item("/admin/organisation", scopeType === "DIOCESE" || scopeType === "DOYENNE" ? "Doyennés et paroisses" : "Ma paroisse", "church")] : []),
+      ...(context.canEditPublicPage ? [item("/admin/page-publique", "Ma page publique", "globe")] : []),
     ] },
     { title: "Suivi et accès", items: [
       ...(["SUPER_ADMIN", "ADMIN_DOYENNE", "ADMIN_PAROISSE"].includes(roleCode) ? [item("/admin/acces", "Comptes et accès", "key")] : []),
@@ -63,5 +79,6 @@ export function adminNavigation(context: AdminContext, counts: AdminNavCounts): 
       ...(context.canReadPeople || context.canReadActivities ? [item("/admin/statistiques", "Statistiques", "chart")] : []),
       ...(context.canReadAudit ? [item("/admin/audit", "Journal des actions", "journal")] : []),
     ] },
+    accountGroup,
   ].filter((group) => group.items.length);
 }

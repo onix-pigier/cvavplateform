@@ -4,11 +4,14 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getAdminContext } from "@/lib/admin/context";
 import { getParishOptions } from "@/lib/admin/headcounts";
-import { adminHref } from "@/lib/admin/nav";
+import { adminHref, exportHref } from "@/lib/admin/nav";
 import { getPersonRegistry } from "@/lib/admin/portal-data";
+import { photoSource } from "@/lib/members/photo";
+import { prisma } from "@/lib/prisma";
 import { AdminIcon } from "@/components/admin/AdminIcons";
 import { EmptyState, Notice, PageHeader, Pagination, Panel, rowClass, rowListClass, ScopeInputs } from "@/components/admin/AdminUi";
 import { deaneryLabel, personStatusBadges } from "@/components/admin/format";
+import { ExportLink } from "@/components/admin/ExportLink";
 import { NO_BRANCH } from "@/components/admin/Headcount";
 import { PersonAvatar } from "@/components/admin/PersonAvatar";
 import { fieldClass, labelClass, secondaryButtonClass, textLinkClass, toolButtonClass } from "@/components/portal/form-styles";
@@ -47,6 +50,7 @@ export default async function AdminPeoplePage({ searchParams }: { searchParams: 
   const filters = { q: query.q, membership: query.membership, fonction: query.fonction, deaneryId: query.deaneryId, parishId: query.parishId, branch: query.branch, qualification: query.qualification, access: query.access, status: query.status };
   const { q, ...otherFilters } = filters;
   const [result, deaneries] = await Promise.all([getPersonRegistry(context, { query: q, ...otherFilters, page }), getParishOptions(context)]);
+  const thumbnails = new Map((await prisma.personPhoto.findMany({ where: { personId: { in: result?.people.map(({ id }) => id) ?? [] } }, select: { personId: true, thumbnail: true } })).map((photo) => [photo.personId, photoSource(photo.thumbnail)]));
   const severalParishes = deaneries.length > 1 || (deaneries[0]?.parishes.length ?? 0) > 1;
   const filtered = Object.values(filters).some(Boolean);
   const moreFilters = [query.deaneryId, query.fonction, query.access, query.membership, query.qualification, query.status].filter(Boolean).length;
@@ -55,7 +59,7 @@ export default async function AdminPeoplePage({ searchParams }: { searchParams: 
 
   return (
     <ScopedAdminShell context={context}>
-      <PageHeader title={assignment.roleCode === "CHEF" ? "Mes membres" : "Membres"} intro="Ouvrez une fiche pour voir les coordonnées, la fonction et le compte de connexion." action={createLink} />
+      <PageHeader title={assignment.roleCode === "CHEF" ? "Mes membres" : "Membres"} intro="Ouvrez une fiche pour voir les coordonnées, la fonction et le compte de connexion." action={<>{result && result.total > 0 && <ExportLink href={exportHref(assignment, "membres", filters)} label={filtered ? "Exporter cette liste" : undefined} />}{createLink}</>} />
       {!result ? <Notice>Votre rôle ne donne pas accès aux membres.</Notice> : <>
         <form action="/admin/personnes" className="mb-6">
           <ScopeInputs assignment={assignment} />
@@ -83,7 +87,7 @@ export default async function AdminPeoplePage({ searchParams }: { searchParams: 
             <ul className={`${rowListClass} lg:hidden`}>{result.people.map((person) => {
               const view = personView(person);
               return <li key={person.id}><Link href={personHref(person.id)} className={`${rowClass} flex items-start gap-3 transition-colors hover:bg-sable-100 focus-visible:-outline-offset-4`}>
-                <PersonAvatar firstName={person.firstName} lastName={person.lastName} />
+                <PersonAvatar firstName={person.firstName} lastName={person.lastName} photo={thumbnails.get(person.id)} />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="text-[17px] font-bold leading-snug text-marine-950">{person.firstName} {person.lastName}</span>{person.status !== "ACTIVE" && <StatusBadge tone={personStatusBadges[person.status].tone}>{personStatusBadges[person.status].label}</StatusBadge>}</span>
                   <span className="mt-0.5 block text-[15px] leading-6">{[view.place ?? "Sans paroisse", view.team].filter(Boolean).join(" · ")}</span>
@@ -97,7 +101,7 @@ export default async function AdminPeoplePage({ searchParams }: { searchParams: 
               <tbody className="divide-y divide-marine-900/10 border-t border-marine-900/10">{result.people.map((person) => {
                 const view = personView(person);
                 return <tr key={person.id} className="hover:bg-sable-100">
-                  <td className="py-3 pl-7 pr-4"><span className="flex items-center gap-3"><PersonAvatar firstName={person.firstName} lastName={person.lastName} /><span className="min-w-0"><Link href={personHref(person.id)} className={textLinkClass}>{person.firstName} {person.lastName}</Link>{person.status !== "ACTIVE" && <span className="mt-1 block"><StatusBadge tone={personStatusBadges[person.status].tone}>{personStatusBadges[person.status].label}</StatusBadge></span>}</span></span></td>
+                  <td className="py-3 pl-7 pr-4"><span className="flex items-center gap-3"><PersonAvatar firstName={person.firstName} lastName={person.lastName} photo={thumbnails.get(person.id)} /><span className="min-w-0"><Link href={personHref(person.id)} className={textLinkClass}>{person.firstName} {person.lastName}</Link>{person.status !== "ACTIVE" && <span className="mt-1 block"><StatusBadge tone={personStatusBadges[person.status].tone}>{personStatusBadges[person.status].label}</StatusBadge></span>}</span></span></td>
                   <td className="px-4 py-3">{view.place ?? "Sans paroisse"}{view.team && <span className="block text-[14px]">{view.team}</span>}</td>
                   <td className="px-4 py-3">{view.functions || "Aucune"}</td>
                   <td className="px-4 py-3">{view.branch || "Sans branche"}</td>

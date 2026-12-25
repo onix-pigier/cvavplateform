@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SocialLinks } from "./SocialLinks";
 import { CookieSettingsLink } from "./CookieSettingsLink";
+import { LandingCookieConsent } from "./LandingCookieConsent";
 
 export function PortalFooter() {
   return (
@@ -41,6 +42,7 @@ export function PortalFooter() {
       <div className="mx-auto mt-12 flex w-full max-w-[1440px] flex-col gap-2 border-t border-ciel-200/20 pt-5 text-[13px] sm:flex-row sm:items-center sm:justify-between xl:px-4">
         <span>© {new Date().getFullYear()} CV-AV, Diocèse de Daloa</span>
       </div>
+      <LandingCookieConsent />
     </footer>
   );
 }
