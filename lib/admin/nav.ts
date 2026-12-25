@@ -50,6 +50,7 @@ export function adminNavigation(context: AdminContext, counts: AdminNavCounts): 
     { title: "Au quotidien", items: [
       ...(context.canReviewPreRegistrations ? [preRegistrations] : []),
       ...(context.canReadRequests ? [requests] : []),
+      ...(roleCode === "SUPER_ADMIN" ? [item("/admin/messages", "Messages", "mail", counts.messages)] : []),
       ...(context.canReadActivities ? [activities] : []),
     ] },
     { title: "Le mouvement", items: [

@@ -1,4 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import pg from "pg";
 import { expect as baseExpect, test, type Browser, type Page } from "@playwright/test";
 import { assertTestDatabaseUrl } from "../../scripts/test-db-guard";
@@ -28,7 +30,7 @@ const cathedrale = "paroisse-doyenne-mgr-alphonse-kirmann-cathedrale-christ-roi"
 const testSection = "Section de test";
 
 // Tout ce que ce fichier crée, supprimé à la fin.
-const created = { personIds: [] as string[], requestIds: [] as string[], references: [] as string[], certificateRequestIds: [] as string[], accessRequestIds: [] as string[], emails: [] as string[] };
+const created = { personIds: [] as string[], requestIds: [] as string[], references: [] as string[], certificateRequestIds: [] as string[], accessRequestIds: [] as string[], contactIds: [] as string[], emails: [] as string[] };
 let place: { deaneryId: string; foreignDeaneryId: string; foreignParishId: string; foreignSectionId: string; militantId: string; militantPhone: string | null; militantEmail: string | null };
 
 const letters = (count = 6) => Array.from(randomBytes(count), (byte) => String.fromCharCode(97 + (byte % 26))).join("");
@@ -54,7 +56,7 @@ test.afterAll(async () => {
   const accountIds = accounts.map((row) => row.id);
   const { rows: certificateRequests } = await db.query(`SELECT id FROM certificate_requests WHERE id = ANY($1) OR "requesterId" = ANY($2) OR "createdById" = ANY($2)`, [created.certificateRequestIds, personIds]);
   const certificateIds = certificateRequests.map((row) => row.id);
-  const entityIds = [...personIds, ...accountIds, ...created.requestIds, ...certificateIds, ...created.accessRequestIds];
+  const entityIds = [...personIds, ...accountIds, ...created.requestIds, ...certificateIds, ...created.accessRequestIds, ...created.contactIds];
   await db.query(`DELETE FROM audit_logs WHERE "accountId" = ANY($1) OR "entityId" = ANY($2)`, [accountIds, entityIds]);
   await db.query(`DELETE FROM notifications WHERE "accountId" = ANY($1) OR message LIKE ANY($2) OR "targetLink" LIKE ANY($3)`, [accountIds, created.references.map((reference) => `%${reference}%`), created.accessRequestIds.map((id) => `%${id}`)]);
   await db.query(`DELETE FROM certificates WHERE "certificateRequestId" = ANY($1)`, [certificateIds]);
@@ -210,6 +212,53 @@ test("portail public : le message de contact est enregistré", async ({ browser 
   });
 });
 
+test("messages de contact : le diocèse les lit, les classe et les reprend ; la paroisse n’y a pas accès", async ({ browser }) => {
+  const email = `qa.${letters()}@exemple.ci`;
+  created.emails.push(email);
+  const id = randomUUID();
+  created.contactIds.push(id);
+  const name = `Visiteur ${letters()}`;
+  await db.query(`INSERT INTO public_contact_requests (id, "fullName", email, phone, subject, message, consent, "updatedAt") VALUES ($1,$2,$3,'+225 07 01 02 03 04','PARTNERSHIP',$4,true,now())`, [id, name, email, "Première ligne.\n<b>Deuxième</b> ligne."]);
+  const status = async () => (await db.query(`SELECT status FROM public_contact_requests WHERE id = $1`, [id])).rows[0].status;
+
+  await withHarness(browser, mobile, async ({ tab }) => {
+    const diocese = await tab("test-super-admin");
+    await open(diocese, "/admin/dashboard");
+    await diocese.getByRole("main").getByRole("link", { name: /messages? reçus?/ }).click();
+    await diocese.waitForURL(/\/admin\/messages/);
+    const row = (region: string) => diocese.getByRole("region", { name: region }).getByRole("listitem").filter({ hasText: name });
+    await expect(row("À traiter")).toContainText("Partenariat");
+    await expect(row("À traiter"), "le texte du visiteur reste du texte").toContainText("<b>Deuxième</b> ligne.");
+    await expect(row("À traiter").getByRole("link", { name: email })).toHaveAttribute("href", `mailto:${email}`);
+    await expect(row("À traiter").getByRole("link", { name: "+225 07 01 02 03 04" })).toHaveAttribute("href", "tel:+2250701020304");
+    await expectCleanPage(diocese, both);
+    await shot(diocese, "panel-messages");
+
+    // Requête falsifiée : le formulaire du diocèse, envoyé avec la session d'un administrateur de paroisse.
+    const parish = await tab("test-admin-paroisse");
+    await parish.goto(`${baseUrl}/admin/messages`);
+    await parish.waitForURL(/\/admin\/dashboard/);
+    await expect(parish.getByText(name)).toHaveCount(0);
+    const own = await diocese.context().cookies();
+    await diocese.context().addCookies((await parish.context().cookies()).filter((cookie) => cookie.name === TEST_SESSION_COOKIE));
+    await row("À traiter").getByRole("button", { name: /Marquer comme traité/ }).click();
+    await diocese.waitForURL(/\/admin\/dashboard/);
+    expect(await status(), "la paroisse ne classe pas un message").toBe("NEW");
+    await diocese.context().addCookies(own);
+
+    await open(diocese, "/admin/messages");
+    await row("À traiter").getByRole("button", { name: /Marquer comme traité/ }).click();
+    await expect(row("Traités")).toBeVisible();
+    await expect(row("À traiter")).toHaveCount(0);
+    expect(await status()).toBe("CLOSED");
+    await row("Traités").getByRole("button", { name: /Remettre à traiter/ }).click();
+    await expect(row("À traiter")).toBeVisible();
+    expect(await status()).toBe("NEW");
+    const { rows: journal } = await db.query(`SELECT before->>'status' AS before, after->>'status' AS after FROM audit_logs WHERE "entityId" = $1 AND action = 'UPDATE_CONTACT_MESSAGE' ORDER BY timestamp`, [id]);
+    expect(journal).toEqual([{ before: "NEW", after: "CLOSED" }, { before: "CLOSED", after: "NEW" }]);
+  });
+});
+
 test("contact sans adresse IP transmise : accepté plusieurs fois, même avec un cookie de changement de mot de passe", async ({ browser }) => {
   // Contexte nu, sans X-Forwarded-For : c'est ce que reçoit next dev en local.
   const context = await browser.newContext({ baseURL: baseUrl });
@@ -226,6 +275,123 @@ test("contact sans adresse IP transmise : accepté plusieurs fois, même avec un
   } finally {
     await context.close();
   }
+});
+
+test("notifications push : le diocèse s’abonne, est prévenu et entend un son ; un appareil désabonné est oublié", async ({ browser }) => {
+  // Service d'envoi joué ici : tests/support/fake-google.mjs y renvoie les alertes du serveur.
+  const received: { path: string; headers: Record<string, unknown>; body: string }[] = [];
+  let answer = 201;
+  const service = createServer((request, response) => {
+    let body = "";
+    request.on("data", (chunk) => { body += chunk; }).on("end", () => {
+      received.push({ path: request.url!, headers: request.headers, body });
+      response.writeHead(answer).end();
+    });
+  });
+  await new Promise<void>((resolve) => service.listen(0, "127.0.0.1", resolve));
+  const mark = letters(10);
+  const endpoint = `https://fcm.googleapis.com/fcm/send/essai-${(service.address() as AddressInfo).port}-${mark}`;
+  const mine = () => received.filter((item) => item.path === `/${mark}`);
+  const saved = async () => (await db.query(`SELECT a.username FROM push_subscriptions s JOIN accounts a ON a.id = s."accountId" WHERE s.endpoint = $1`, [endpoint])).rows.map((row) => row.username);
+  const email = `qa.${letters()}@exemple.ci`;
+  created.emails.push(email);
+
+  try {
+    await withHarness(browser, mobile, async ({ tab }) => {
+      const page = await tab("test-super-admin");
+      const send = async () => expect((await page.request.post(`${baseUrl}/api/public/contact`, { data: { fullName: "Visiteur Secret", email, subject: "OTHER", message: "Texte qui ne doit pas sortir.", consent: true, turnstileToken: TURNSTILE_TEST_TOKEN } })).status()).toBe(201);
+      await page.context().grantPermissions(["notifications"], { origin: baseUrl! });
+      // Un navigateur de test ne peut pas s'abonner chez Google : seul cet abonnement est joué, le reste est réel.
+      await page.addInitScript((address) => {
+        let current: { endpoint: string; unsubscribe: () => Promise<boolean> } | null = null;
+        const subscription = { endpoint: address, unsubscribe: async () => { current = null; return true; } };
+        Object.assign(PushManager.prototype, { subscribe: async () => (current = subscription), getSubscription: async () => current });
+        const sounds: number[] = [];
+        Object.assign(window, { sounds });
+        const ramp = GainNode.prototype.connect;
+        GainNode.prototype.connect = function (this: GainNode, ...args: unknown[]) { sounds.push(1); return Reflect.apply(ramp, this, args); } as typeof ramp;
+      }, endpoint);
+      await open(page, "/admin/messages");
+      const panel = page.getByRole("region", { name: "Être prévenu" });
+      await panel.getByRole("button", { name: "Activer les notifications" }).click();
+      await expect(panel.getByRole("status")).toContainText("activées sur cet appareil");
+      expect(await saved()).toEqual(["test-super-admin"]);
+      await expectCleanPage(page, both);
+      await shot(page, "panel-messages-alertes");
+
+      // Un vrai message : l'alerte part signée, et vide.
+      await send();
+      await expect.poll(() => mine().length).toBe(1);
+      expect(mine()[0]!.body, "rien du message ne passe par le service d’envoi").toBe("");
+      expect(mine()[0]!.headers.authorization).toMatch(/^vapid t=.+, k=.+/);
+      expect(mine()[0]!.headers).toMatchObject({ ttl: "86400", topic: "messages", urgency: "high" });
+
+      // Le navigateur la reçoit : notification affichée, son, compteur à jour.
+      const count = page.getByRole("navigation", { name: "Navigation d’administration" }).filter({ visible: true }).getByRole("link", { name: /^Messages/ });
+      await page.setViewportSize(desktop);
+      await page.reload();
+      await page.waitForLoadState("networkidle");
+      await page.getByRole("heading", { level: 1 }).click();
+      const before = Number((await count.innerText()).match(/\d+/)![0]);
+      await db.query(`INSERT INTO public_contact_requests (id, "fullName", email, subject, message, consent, "updatedAt") VALUES ($1,'Visiteur Essai',$2,'OTHER','Un autre message.',true,now())`, [randomUUID(), email]);
+      const devtools = await page.context().newCDPSession(page);
+      const registration = new Promise<string>((resolve) => devtools.on("ServiceWorker.workerRegistrationUpdated", ({ registrations }) => { if (registrations[0]) resolve(registrations[0].registrationId); }));
+      await devtools.send("ServiceWorker.enable");
+      await devtools.send("ServiceWorker.deliverPushMessage", { origin: baseUrl!, registrationId: await registration, data: "" });
+      await expect.poll(() => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((item) => item.title))).toEqual(["Nouveau message reçu"]);
+      await expect.poll(() => page.evaluate(() => (window as unknown as { sounds: number[] }).sounds.length), "le son est joué").toBeGreaterThan(0);
+      await expect.poll(async () => Number((await count.innerText()).match(/\d+/)![0])).toBeGreaterThan(before);
+
+      // Le rôle est relu à chaque envoi : un compte qui n'est pas administrateur diocésain n'est pas prévenu.
+      await db.query(`UPDATE push_subscriptions SET "accountId" = (SELECT id FROM accounts WHERE username = 'test-admin-paroisse') WHERE endpoint = $1`, [endpoint]);
+      await send();
+      await page.waitForTimeout(1_500);
+      expect(mine(), "le compte n’est pas administrateur diocésain").toHaveLength(1);
+
+      // Le service répond que l'appareil n'existe plus : il est oublié.
+      await db.query(`UPDATE push_subscriptions SET "accountId" = (SELECT id FROM accounts WHERE username = 'test-super-admin') WHERE endpoint = $1`, [endpoint]);
+      answer = 410;
+      await send();
+      await expect.poll(saved).toEqual([]);
+
+      await open(page, "/admin/messages");
+      await panel.getByRole("button", { name: "Activer les notifications" }).click();
+      await panel.getByRole("slider").fill("0");
+      await expect(panel.getByText("coupé")).toBeVisible();
+      await expect(panel.getByRole("button", { name: "Écouter le son" })).toBeDisabled();
+      await panel.getByRole("button", { name: "Désactiver sur cet appareil" }).click();
+      await expect(panel.getByRole("button", { name: "Activer les notifications" })).toBeVisible();
+      expect(await saved()).toEqual([]);
+    });
+  } finally {
+    await db.query(`DELETE FROM push_subscriptions WHERE endpoint = $1`, [endpoint]);
+    await new Promise((resolve) => service.close(resolve));
+  }
+});
+
+test("profil et appareils : chacun les trouve dans son menu, au téléphone comme sur ordinateur, et revient à son espace", async ({ browser }) => {
+  await withHarness(browser, mobile, async ({ tab }) => {
+    for (const [username, home] of [["test-super-admin", "/admin/dashboard"], ["test-militant", "/militant/dashboard"]] as const) {
+      const page = await tab(username);
+      for (const viewport of both) {
+        await page.setViewportSize(viewport);
+        for (const [link, path, heading] of [[/^(Profil et coordonnées|Mon profil et mes coordonnées)$/, "/espace/profil", null], ["Mes appareils et Google", "/espace/appareils", "Mes appareils connectés"]] as const) {
+          await open(page, home);
+          const menu = page.locator("summary").filter({ hasText: /^(Menu|Navigation de mon espace \+|.*Administrateur diocésain)$/ }).filter({ visible: true });
+          if (await menu.count()) await menu.click();
+          await page.getByRole("link", { name: link }).filter({ visible: true }).click();
+          await page.waitForURL((url) => url.pathname === path);
+          if (heading) {
+            await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+            await expect(page.getByRole("link", { name: "Lier mon compte Google" })).toBeVisible();
+          }
+          await expectCleanPage(page, [viewport]);
+          await page.getByRole("link", { name: "← Retour à mon espace" }).click();
+          await page.waitForURL((url) => url.pathname === home);
+        }
+      }
+    }
+  });
 });
 
 // ─── 2. Pré-inscription ─────────────────────────────────────────────────────

@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { logout } from "@/app/(auth)/logout/actions";
 import { AdminIcon } from "@/components/admin/AdminIcons";
+import { MessageChime } from "@/components/admin/MessageAlerts";
 import { MenuIcon, SearchIcon } from "@/components/portal/PortalIcons";
 import { AdminNav } from "@/components/dashboard/AdminNav";
 import { MenuDetails } from "@/components/dashboard/MenuDetails";
@@ -39,7 +40,10 @@ function AccountLinks({ context, dark = false }: { context: AdminContext; dark?:
           </ul>
         </div>
       )}
-      {assignment.roleCode !== "CHEF_TERRAIN" && <Link href={"/espace/profil" as Route} className={`${accountItem} ${hover}`}>Profil et coordonnées</Link>}
+      {assignment.roleCode !== "CHEF_TERRAIN" && <>
+        <Link href={"/espace/profil" as Route} className={`${accountItem} ${hover}`}>Profil et coordonnées</Link>
+        <Link href={"/espace/appareils" as Route} className={`${accountItem} ${hover}`}>Mes appareils et Google</Link>
+      </>}
       <Link href="/" className={`${accountItem} ${hover}`}>Portail public</Link>
       <form action={logout}><button type="submit" className={`${accountItem} ${hover}`}>Se déconnecter</button></form>
     </>
@@ -55,6 +59,7 @@ export async function ScopedAdminShell({ context, query, children }: { context: 
 
   return (
     <div className="portail min-h-screen">
+      {assignment.roleCode === "SUPER_ADMIN" && <MessageChime />}
       <a href="#contenu" className="sr-only z-50 rounded-full bg-marine-900 px-5 py-3 font-semibold text-sable-50 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Aller au contenu</a>
       <header className="relative z-30 border-b border-marine-900/10 bg-sable-50 lg:sticky lg:top-0">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">

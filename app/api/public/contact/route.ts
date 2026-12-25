@@ -1,9 +1,11 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { jsonData, jsonError } from "@/lib/http";
 import { errorCode, logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { consumePublicRateLimit } from "@/lib/public-rate-limit";
 import { clientIp } from "@/lib/client-ip";
+import { notifyContactMessage } from "@/lib/push";
 import { TURNSTILE_REFUSED, turnstilePassed } from "@/lib/turnstile";
 
 const contactSchema = z.object({
@@ -45,6 +47,7 @@ export async function POST(request: Request) {
       },
     });
     logger.info("public_contact_received", { subject: input.subject });
+    after(notifyContactMessage);
     return jsonData({ accepted: true }, undefined, { status: 201 });
   } catch (error) {
     logger.error("public_contact_failed", { code: errorCode(error) });

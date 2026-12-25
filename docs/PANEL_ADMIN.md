@@ -32,7 +32,7 @@ Une entrée n'apparaît que si le rôle y a droit (droits de `getAdminContext`, 
 | Groupe | Entrées |
 | --- | --- |
 | (sans titre) | Accueil |
-| Au quotidien | Pré-inscriptions (compteur), Demandes à valider (compteur), Activités et appel |
+| Au quotidien | Pré-inscriptions (compteur), Demandes à valider (compteur), Messages (diocèse seul, compteur), Activités et appel |
 | Le mouvement | Membres, Doyennés et paroisses (diocèse et doyenné) ou Ma paroisse |
 | Suivi et accès | Accès des responsables, Mots de passe oubliés (compteur), Statistiques, Journal des actions |
 
@@ -77,7 +77,7 @@ canManageOrganisation: boolean   // SUPER_ADMIN au diocèse + ORGANISATION/CREAT
 assignments: { roleCode: string; roleLabel: string; scopeId: string | null; scopeName: string }[] // changer de rôle
 
 // lib/admin/nav-counts.ts
-export type AdminNavCounts = { preRegistrations: number; requests: number; forgottenPasswords: number };
+export type AdminNavCounts = { preRegistrations: number; requests: number; forgottenPasswords: number; messages: number };
 export async function getAdminNavCounts(context: AdminContext): Promise<AdminNavCounts>
 
 // lib/admin/search.ts

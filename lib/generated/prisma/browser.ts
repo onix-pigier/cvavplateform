@@ -277,6 +277,11 @@ export type MediaAsset = Prisma.MediaAssetModel
  */
 export type Notification = Prisma.NotificationModel
 /**
+ * Model PushSubscription
+ * Appareil abonné aux notifications push. L'alerte part vide : aucune clé de chiffrement à garder.
+ */
+export type PushSubscription = Prisma.PushSubscriptionModel
+/**
  * Model AccountAccessRequest
  * Demande de réinitialisation traitée manuellement par un administrateur.
  * Aucun jeton ni mot de passe n'est généré automatiquement.

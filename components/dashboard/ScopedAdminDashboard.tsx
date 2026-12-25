@@ -35,6 +35,7 @@ export function ScopedAdminDashboard({ context, counts, analytics, upcoming, rec
     { count: counts.requests, one: "demande à valider", many: "demandes à valider", detail: isDiocese ? "Attestations, cérémonies et autorisations d’activité" : "Autorisations d’activité", href: adminHref(assignment, "/admin/demandes", { status: requestStatusToDecide[assignment.roleCode] }) },
     { count: analytics?.pendingGradeProposals ?? 0, one: "proposition de grade", many: "propositions de grade", detail: "Envoyées par les responsables", href: href("/admin/propositions/grades") },
     { count: counts.forgottenPasswords, one: "mot de passe oublié", many: "mots de passe oubliés", detail: "Vérifiez la personne, puis donnez un nouveau mot de passe", href: href("/admin/access-requests") },
+    { count: counts.messages, one: "message reçu", many: "messages reçus", detail: "Envoyés depuis le formulaire de contact du site", href: href("/admin/messages") },
   ].filter((item) => item.count > 0);
 
   const actions: { href: Route; label: string; icon: AdminIconName }[] = [

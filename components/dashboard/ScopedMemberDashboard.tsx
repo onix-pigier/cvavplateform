@@ -60,6 +60,7 @@ function EmptyState({ children }: { children: React.ReactNode }) {
 export function ScopedMemberDashboard({ person, memberships, currentGrade, presentCount, attendanceTotal, pastoralYear, recentPresences, upcomingActivities, contributions, certificateRequests }: Props) {
   const nav = <nav aria-label="Navigation de mon espace" className="grid gap-1">
     {[["#resume", "Mon tableau de bord"], ["#rattachement", "Mon rattachement"], ["#activites", "Activités et présences"], ["#attestations", "Demandes et attestations"], ["#cotisations", "Cotisations"]].map(([href, label]) => <a key={href} href={href} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{label}</a>)}
+    {[["/espace/profil", "Mon profil et mes coordonnées"], ["/espace/appareils", "Mes appareils et Google"]].map(([href, label]) => <Link key={href} href={href as Route} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{label}</Link>)}
   </nav>;
 
   return <div className="min-h-screen bg-surface text-on-surface">

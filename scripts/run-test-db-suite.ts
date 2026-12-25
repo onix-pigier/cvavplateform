@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from "node:child_process";
+import { generateKeyPairSync } from "node:crypto";
 import { createServer } from "node:net";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -55,6 +56,12 @@ async function purgeLeftovers() {
   }
 }
 
+/** Clés des notifications push, neuves à chaque passage : aucune n'est gardée dans le dépôt. */
+function testPushKeys() {
+  const { x, y, d } = generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ format: "jwk" });
+  return { VAPID_PUBLIC_KEY: Buffer.concat([Buffer.from([4]), Buffer.from(x!, "base64url"), Buffer.from(y!, "base64url")]).toString("base64url"), VAPID_PRIVATE_KEY: d };
+}
+
 async function runFunctional() {
   await purgeLeftovers();
   const testBaseUrl = new URL(process.env.TEST_BASE_URL!);
@@ -66,6 +73,7 @@ async function runFunctional() {
       ...process.env, NODE_ENV: "development", NEXT_DIST_DIR: ".next-test",
       // Google est joué par tests/support/fake-google.mjs : jamais le vrai client OAuth du .env.
       SITE_URL: process.env.TEST_BASE_URL, GOOGLE_CLIENT_ID: "client-essai", GOOGLE_CLIENT_SECRET: "secret-essai",
+      ...testPushKeys(),
       NODE_OPTIONS: `--import=${pathToFileURL(resolve("tests/support/fake-google.mjs"))}`,
     },
     stdio: "inherit",

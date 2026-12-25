@@ -26,6 +26,7 @@ const actionGroups: Record<string, Record<string, string>> = {
   "Attestations et cérémonies": {
     CREATE_CERTIFICATE_REQUEST: "Demande envoyée", APPROVE_CERTIFICATE_REQUEST_LEVEL: "Demande validée", REJECT_CERTIFICATE_REQUEST_LEVEL: "Demande refusée", OVERRIDE_APPROVE_CERTIFICATE_REQUEST_LEVEL: "Demande validée à la place de la personne absente",
   },
+  "Messages": { UPDATE_CONTACT_MESSAGE: "Message de contact suivi" },
   "Organisation": { CREATE_DEANERY: "Doyenné ajouté", UPDATE_DEANERY: "Doyenné corrigé", CREATE_PARISH: "Paroisse ajoutée", UPDATE_PARISH: "Paroisse corrigée" },
 };
 
@@ -38,7 +39,7 @@ const resources: Record<string, string> = {
 };
 
 const entityLabels: Record<string, string> = {
-  ACCOUNT: "Compte", ACCOUNT_ACCESS_REQUEST: "Mot de passe oublié", ACTIVITE: "Activité", ACTIVITY: "Activité", ACTIVITY_PARTICIPANT: "Participant", CERTIFICATE_REQUEST: "Demande",
+  ACCOUNT: "Compte", ACCOUNT_ACCESS_REQUEST: "Mot de passe oublié", ACTIVITE: "Activité", ACTIVITY: "Activité", ACTIVITY_PARTICIPANT: "Participant", CERTIFICATE_REQUEST: "Demande", CONTACT_MESSAGE: "Message de contact",
   DIOCESE_SETTINGS: "Réglages du diocèse", DEANERY: "Doyenné", PARISH: "Paroisse", GRADE_HISTORY: "Grade", GRADE_PROPOSAL: "Proposition de grade", MANDATE: "Fonction", MEMBERSHIP: "Section d’un membre", PERSON: "Membre",
   PRE_REGISTRATION: "Pré-inscription", PRESENCE: "Appel", SESSION: "Connexion", TEAM_LEADERSHIP: "Responsable",
 };

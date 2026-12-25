@@ -7,7 +7,7 @@ import { membershipScopeWhere } from "@/lib/admin/portal-data";
 import { administeredDeaneryIds, administeredParishIds, isDiocesanArbiter, type RoleScope } from "@/lib/members/pre-registration-review";
 import type { Prisma } from "@/lib/generated/prisma/client";
 
-export type AdminNavCounts = { preRegistrations: number; requests: number; forgottenPasswords: number };
+export type AdminNavCounts = { preRegistrations: number; requests: number; forgottenPasswords: number; messages: number };
 
 /** Étape que le rôle doit lui-même décider : c'est aussi le filtre « État » de /admin/demandes. */
 export const requestStatusToDecide: Partial<Record<string, "PENDING" | "SECTION_APPROVED" | "DOYENNE_APPROVED">> = {
@@ -43,10 +43,11 @@ export async function getAdminNavCounts(context: AdminContext): Promise<AdminNav
   const roles = (await getSession())?.roles ?? [];
   const requestStatus = context.canReadRequests ? requestStatusToDecide[roleCode] : undefined;
   const passwordWhere = roleCode === "SUPER_ADMIN" || roleCode === "ADMIN_PAROISSE" ? await forgottenPasswordWhere(roles) : null;
-  const [preRegistrations, requests, forgottenPasswords] = await Promise.all([
+  const [preRegistrations, requests, forgottenPasswords, messages] = await Promise.all([
     context.canReviewPreRegistrations ? prisma.preRegistration.count({ where: preRegistrationWhere(roles) }) : 0,
     requestStatus ? prisma.certificateRequest.count({ where: { status: requestStatus, requester: { memberships: { some: membershipScopeWhere(context) } } } }) : 0,
     passwordWhere ? prisma.accountAccessRequest.count({ where: passwordWhere }) : 0,
+    roleCode === "SUPER_ADMIN" ? prisma.publicContactRequest.count({ where: { status: "NEW" } }) : 0,
   ]);
-  return { preRegistrations, requests, forgottenPasswords };
+  return { preRegistrations, requests, forgottenPasswords, messages };
 }

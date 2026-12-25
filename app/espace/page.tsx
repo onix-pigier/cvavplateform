@@ -26,7 +26,7 @@ export default async function WorkspacePage() {
         {roles.length === 0 && <Link href="/login" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-on-primary">Retour à la connexion</Link>}
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href={"/espace/profil" as Route} className="inline-flex min-h-11 items-center rounded-full border border-outline px-5 text-sm font-semibold text-primary hover:bg-surface-container-low">Mon profil et mes coordonnées</Link>
-          <Link href={"/espace/appareils" as Route} className="inline-flex min-h-11 items-center rounded-full border border-outline px-5 text-sm font-semibold text-primary hover:bg-surface-container-low">Mes appareils connectés</Link>
+          <Link href={"/espace/appareils" as Route} className="inline-flex min-h-11 items-center rounded-full border border-outline px-5 text-sm font-semibold text-primary hover:bg-surface-container-low">Mes appareils et Google</Link>
         </div>
         <ul className="mt-7 divide-y divide-outline-variant border-y border-outline-variant">
           {roles.map((role) => <li key={`${role.roleCode}-${role.scopeId}`}>
