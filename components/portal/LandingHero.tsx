@@ -21,6 +21,7 @@ export function LandingHero({ activityTypes }: { activityTypes: string[] }) {
             alt="Un groupe de jeunes CV-AV en uniforme bleu et foulard, réunis avec un prêtre devant une grotte mariale"
             fill
             priority
+            fetchPriority="high"
             sizes="(max-width: 1024px) 100vw, 56vw"
             className="object-cover object-[50%_40%]"
           />

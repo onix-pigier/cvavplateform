@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", ...(process.env.DEV_ALLOWED_ORIGINS ?? "").split(",").map((origin) => origin.trim()).filter(Boolean)],
   images: {
     qualities: [75, 90],
+    formats: ["image/avif", "image/webp"],
   },
   async headers() {
     return [{
