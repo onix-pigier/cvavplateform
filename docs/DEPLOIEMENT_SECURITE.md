@@ -42,6 +42,37 @@ oublié, contact) et l'IP inscrite au journal d'audit.
   ou `turnstile_unreachable`. Vérifier un envoi réel juste après la mise en ligne.
 - Clés d'essai publiques de Cloudflare en développement et en CI (`.env.example`).
 
+## Notifications push (messages de contact)
+- Chaque administrateur diocésain les active lui-même, appareil par appareil, dans
+  « Messages » → « Être prévenu ». Le site doit être en **HTTPS** (ou `localhost`).
+- L'alerte envoyée est **vide** : ni nom ni texte ne passe par Google, Mozilla, Apple
+  ou Microsoft. Le rôle est relu à chaque envoi.
+- Le serveur doit pouvoir joindre `fcm.googleapis.com`, `updates.push.services.mozilla.com`,
+  `*.push.apple.com` et `*.notify.windows.com`. Aucune autre adresse n'est acceptée.
+- iPhone et iPad (iOS 16.4 ou plus) : ajouter d'abord le site à l'écran d'accueil, puis
+  l'ouvrir depuis cette icône et s'y connecter.
+- Variables `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` (secrète), créées une seule fois :
+  les changer oblige chaque appareil à se réabonner.
+
+```sh
+node -e 'const b=(s)=>Buffer.from(s,"base64url"),k=require("node:crypto").generateKeyPairSync("ec",{namedCurve:"P-256"}).privateKey.export({format:"jwk"});console.log(`VAPID_PUBLIC_KEY="${Buffer.concat([Buffer.from([4]),b(k.x),b(k.y)]).toString("base64url")}"\nVAPID_PRIVATE_KEY="${k.d}"`)'
+```
+
+## Base neuve et premier administrateur diocésain
+Une base neuve contient l'annuaire et les rôles, mais aucun compte. Aucun écran ne crée un
+administrateur diocésain : cela se fait sur le serveur. `DATABASE_URL` désigne la base neuve.
+
+```sh
+npx prisma migrate deploy
+npm run prisma:seed          # base vide seulement, jamais sur une base avec données
+npm run admin:creer -- --base <nom de la base> --prenom "…" --nom "…" --naissance AAAA-MM-JJ --sexe F
+```
+
+- Le matricule et le mot de passe provisoire s'affichent une seule fois. La personne se
+  connecte, choisit son mot de passe, puis lie son compte Google dans « Mes appareils et Google » (menu du compte).
+- Relancer la commande pour le **second** administrateur diocésain, exigé ci-dessous.
+- Jamais `prisma:seed:test-users` sur la base du pilote.
+
 ## Bascule du pilote vers « Google obligatoire »
 Critère de sortie V1 : aucun mot de passe d'administrateur actif. Dans l'ordre :
 

@@ -9,7 +9,7 @@ Référence : `docs/CADRAGE_V1.md`, section 4.
 4. Dans `.env` : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` et `SITE_URL`. Sans ces variables, le bouton renvoie un message « connexion Google non configurée » et le mot de passe reste disponible.
 
 ## Parcours
-- **Premier administrateur et responsables existants** : connexion habituelle, puis « Mes appareils » → « Lier mon compte Google ».
+- **Premier administrateur et responsables existants** : connexion habituelle, puis « Mes appareils et Google » → « Lier mon compte Google ».
 - **Nouveau responsable** : `/admin/acces` → saisir son adresse Google → transmettre le lien (72 h, usage unique). L'adresse choisie chez Google doit être exactement celle de l'invitation.
 - **Connexion** : « Continuer avec Google ». La correspondance se fait sur l'identifiant Google (`sub`), jamais sur l'e-mail. Un compte Google inconnu est refusé : aucun compte n'est créé.
 

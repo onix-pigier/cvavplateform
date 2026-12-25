@@ -45,6 +45,7 @@ Règle, sauf les demandes ci-dessus : aucun travail V1.1 avant que les critères
 | 20 déc. | Attestations et cérémonies avancées en V1 : la section, la paroisse ou le doyenné demande, l'administrateur diocésain décide seul |
 | 20 déc. | Effectifs par doyenné, par paroisse et par branche (Benjamin, Cadet, Aîné, Meneur), avec le total |
 | 25 déc. | Lettre d'information retirée de la V1 : rien n'est envoyé et aucun désabonnement n'existe. La table reste en base |
+| 25 déc. | Écran « Messages » de l'administrateur diocésain (formulaire de contact), avec notifications push et son, ajoutés à la V1. Les notifications par e-mail restent en V1.1 |
 | 25 déc. | Remplacer un mot de passe oublié exige d'être au-dessus de **tous** les rôles du compte : la paroisse s'occupe des militants et responsables de sa seule paroisse, le diocèse de tous les autres |
 | 25 déc. | Pilote sur une seule instance ; compteurs de limite dans PostgreSQL avant tout passage à plusieurs, jamais Redis |
 | 18 déc. | Stabiliser l'existant avant toute nouvelle fonctionnalité ; aucun reset ni réécriture d'architecture |
