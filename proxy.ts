@@ -46,6 +46,8 @@ function contentSecurityPolicy(nonce: string) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     `connect-src 'self'${PRODUCTION ? "" : " ws:"}`,
+    // Le contrôle anti-robot Turnstile s'affiche dans un cadre de Cloudflare.
+    "frame-src https://challenges.cloudflare.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

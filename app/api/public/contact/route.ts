@@ -4,6 +4,7 @@ import { errorCode, logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { consumePublicRateLimit } from "@/lib/public-rate-limit";
 import { clientIp } from "@/lib/client-ip";
+import { TURNSTILE_REFUSED, turnstilePassed } from "@/lib/turnstile";
 
 const contactSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -14,6 +15,7 @@ const contactSchema = z.object({
   consent: z.literal(true),
   // Pot de miel : accepté sans contrainte, pour répondre « reçu » en silence au robot (plus bas), sans révéler le piège.
   website: z.string().max(200).optional(),
+  turnstileToken: z.string().max(2_048).optional(),
 });
 
 export async function POST(request: Request) {
@@ -29,6 +31,7 @@ export async function POST(request: Request) {
 
   // Honeypot silencieux : un robot rempli ce champ, mais l’interface humaine ne l’affiche pas.
   if (input.website) return jsonData({ accepted: true });
+  if (!(await turnstilePassed(input.turnstileToken))) return jsonError("TURNSTILE_REFUSED", TURNSTILE_REFUSED, 403, request);
 
   try {
     await prisma.publicContactRequest.create({

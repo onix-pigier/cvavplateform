@@ -8,6 +8,7 @@ import { deaneryLabel } from "@/components/admin/format";
 import { keepValues } from "@/components/admin/submit";
 import { guardianRelationships } from "@/components/registration/guardian";
 import { ArrowIcon, CheckIcon, SpinnerIcon } from "@/components/portal/PortalIcons";
+import { Turnstile } from "@/components/portal/Turnstile";
 import { buttonDotClass, checkboxClass, errorTextClass, fieldClass, labelClass, primaryButtonClass } from "@/components/portal/form-styles";
 
 type Deanery = { id: string; name: string; paroisses: { id: string; name: string; ville: { name: string } }[] };
@@ -68,7 +69,7 @@ function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="border-b-2 border-marine-900 pb-3 text-[22px] font-extrabold leading-tight text-marine-950">{children}</h2>;
 }
 
-export function PreRegistrationForm({ deaneries, parishId, deaneryId }: { deaneries: Deanery[]; parishId?: string; deaneryId?: string }) {
+export function PreRegistrationForm({ deaneries, parishId, deaneryId, turnstileSiteKey }: { deaneries: Deanery[]; parishId?: string; deaneryId?: string; turnstileSiteKey?: string }) {
   const [state, action, pending] = useActionState(submitPreRegistration, initialState);
   const [kind, setKind] = useState(state.values?.kind ?? "NEW_MEMBER");
   // Un clic avant l'hydratation, ou une radio restaurée par le navigateur, coche le DOM sans passer par React.
@@ -176,6 +177,8 @@ export function PreRegistrationForm({ deaneries, parishId, deaneryId }: { deaner
         </label>
         {field("consent") && <p id="consent-error" className={errorTextClass}>{field("consent")}</p>}
       </div>
+
+      <Turnstile siteKey={turnstileSiteKey} attempt={state} />
 
       {(state.error || errorEntries.length > 0) && (
         <div role="alert" className="rounded-[20px_20px_20px_6px] bg-sable-100 p-4 sm:p-5">

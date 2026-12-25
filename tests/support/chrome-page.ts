@@ -2,6 +2,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "@playwri
 import { mkdtemp, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { TURNSTILE_URLS, serveTurnstileStub } from "./e2e-harness";
 
 export async function openChromePage(initialUrl: string) {
   const browser: Browser = await chromium.launch({
@@ -10,6 +11,7 @@ export async function openChromePage(initialUrl: string) {
   });
   const context: BrowserContext = await browser.newContext();
   await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
+  await context.route(TURNSTILE_URLS, serveTurnstileStub);
   const page: Page = await context.newPage();
   page.on("pageerror", (error) => process.stderr.write(`[Playwright pageerror] ${error.message}\n`));
   page.on("requestfailed", (request) => process.stderr.write(`[Playwright requestfailed] ${request.method()} ${request.url()} ${request.failure()?.errorText ?? ""}\n`));

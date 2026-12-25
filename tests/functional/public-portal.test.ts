@@ -20,10 +20,22 @@ functionalTest("le pot de miel du contact est accepté en silence, sans révéle
 });
 
 functionalTest("un corps JSON malformé renvoie 422, jamais 500", async () => {
-  for (const path of ["/api/public/contact", "/api/public/newsletter"]) {
-    const response = await postJson(path, "{pas du json");
-    assert.equal(response.status, 422, path);
+  assert.equal((await postJson("/api/public/contact", "{pas du json")).status, 422);
+});
+
+functionalTest("le contact sans contrôle anti-robot est refusé", async () => {
+  const message = { fullName: "Visiteur Essai", email: "sans.jeton@example.org", subject: "OTHER", message: "message sans contrôle anti-robot", consent: true };
+  // Pas de jeton inventé ici : la clé d'essai de Cloudflare accepte tout jeton non vide.
+  for (const turnstileToken of [undefined, ""]) {
+    const response = await postJson("/api/public/contact", JSON.stringify({ ...message, turnstileToken }));
+    assert.equal(response.status, 403, `jeton ${turnstileToken}`);
+    assert.equal((await response.json()).error.code, "TURNSTILE_REFUSED");
   }
+});
+
+functionalTest("la lettre d’information est absente de la V1 : ni formulaire ni route", async () => {
+  assert.equal((await postJson("/api/public/newsletter", JSON.stringify({ email: "a@example.org", consent: true }))).status, 404);
+  assert.doesNotMatch(await (await fetch(`${baseUrl}/`)).text(), /newsletter|recevoir les nouvelles/i);
 });
 
 functionalTest("un numéro d’attestation au pourcentage malformé est refusé proprement, sans exposer de données", async () => {

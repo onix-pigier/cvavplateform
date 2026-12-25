@@ -2,13 +2,15 @@
 
 import { FormEvent, useState } from "react";
 import { ArrowIcon, CheckIcon, SpinnerIcon } from "./PortalIcons";
+import { Turnstile, TURNSTILE_FIELD } from "./Turnstile";
 import { buttonDotClass, checkboxClass, fieldClass, labelClass, primaryButtonClass } from "./form-styles";
 
 type ContactStatus = "idle" | "pending" | "success" | "error";
 
-export function PublicContact() {
+export function PublicContact({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
   const [status, setStatus] = useState<ContactStatus>("idle");
   const [serverMessage, setServerMessage] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,6 +30,7 @@ export function PublicContact() {
           message: form.get("message"),
           consent: form.get("consent") === "on",
           website: form.get("website"),
+          turnstileToken: form.get(TURNSTILE_FIELD) ?? undefined,
         }),
       });
       if (!response.ok) {
@@ -40,6 +43,7 @@ export function PublicContact() {
     } catch {
       setStatus("error");
     }
+    setAttempt((count) => count + 1);
   }
 
   const pending = status === "pending";
@@ -78,6 +82,7 @@ export function PublicContact() {
         </label>
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute h-px w-px overflow-hidden opacity-0" />
       </div>
+      <div className="sm:col-span-2"><Turnstile siteKey={turnstileSiteKey} attempt={attempt} /></div>
       <div className="flex flex-col gap-4 border-t-2 border-marine-900 pt-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-sm text-[14px] leading-relaxed text-marine-700">Le motif aide l’équipe à classer votre demande. N’indiquez pas de données médicales ou confidentielles.</p>
         <button type="submit" disabled={pending} className={primaryButtonClass}>

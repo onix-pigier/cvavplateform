@@ -55,7 +55,7 @@ export default async function PreRegistrationPage({ searchParams }: { searchPara
                 <p>Aucune paroisse n’est disponible pour le moment. Contactez le secrétariat diocésain.</p>
                 <Link href="/#contact" className="mt-4 inline-flex min-h-11 items-center font-semibold text-marine-900 underline decoration-foulard-500 decoration-2 underline-offset-[6px]">Nous écrire</Link>
               </div>
-            ) : <PreRegistrationForm deaneries={deaneries} parishId={typeof paroisse === "string" ? paroisse : undefined} deaneryId={typeof doyenne === "string" ? doyenne : undefined} />}
+            ) : <PreRegistrationForm turnstileSiteKey={process.env.TURNSTILE_SITE_KEY} deaneries={deaneries} parishId={typeof paroisse === "string" ? paroisse : undefined} deaneryId={typeof doyenne === "string" ? doyenne : undefined} />}
           </div>
         </div>
       </main>

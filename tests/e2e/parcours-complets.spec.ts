@@ -3,7 +3,7 @@ import pg from "pg";
 import { expect as baseExpect, test, type Browser, type Page } from "@playwright/test";
 import { assertTestDatabaseUrl } from "../../scripts/test-db-guard";
 import { expectCleanPage } from "../support/admin-panel";
-import { e2eHarness, login } from "../support/e2e-harness";
+import { TURNSTILE_TEST_TOKEN, e2eHarness, login } from "../support/e2e-harness";
 import { insertTestSession, TEST_SESSION_COOKIE } from "../support/test-session";
 
 // Parcours joués de bout en bout, en cliquant et en saisissant comme un utilisateur,
@@ -68,7 +68,6 @@ test.afterAll(async () => {
   }
   await db.query(`DELETE FROM persons WHERE id = ANY($1)`, [personIds]);
   await db.query(`DELETE FROM public_contact_requests WHERE email = ANY($1)`, [created.emails]);
-  await db.query(`DELETE FROM newsletter_subscriptions WHERE email = ANY($1)`, [created.emails]);
   await db.query(`UPDATE persons SET phone = $2, email = $3 WHERE id = $1`, [place.militantId, place.militantPhone, place.militantEmail]);
   await db.end();
 });
@@ -192,7 +191,7 @@ test("portail public : chaque page, ses liens et les boutons « Demander une adh
   });
 });
 
-test("portail public : le message de contact et l’inscription à la lettre d’information sont enregistrés", async ({ browser }) => {
+test("portail public : le message de contact est enregistré", async ({ browser }) => {
   await withHarness(browser, mobile, async ({ tab }) => {
     const page = await tab();
     const email = `qa.${letters()}@exemple.ci`;
@@ -208,34 +207,20 @@ test("portail public : le message de contact et l’inscription à la lettre d�
     await expect(page.getByRole("status").filter({ hasText: "Votre message a bien été transmis" })).toBeVisible();
     const { rows: contacts } = await db.query(`SELECT subject FROM public_contact_requests WHERE email = $1`, [email]);
     expect(contacts).toEqual([{ subject: "OTHER" }]);
-
-    await page.getByLabel("Adresse e-mail").fill(email);
-    await page.getByLabel("J’accepte de recevoir les nouvelles du mouvement.").check();
-    await page.getByRole("button", { name: "S’inscrire" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Inscription enregistrée." })).toBeVisible();
-    const { rows: subscriptions } = await db.query(`SELECT status FROM newsletter_subscriptions WHERE email = $1`, [email]);
-    expect(subscriptions).toEqual([{ status: "ACTIVE" }]);
   });
 });
 
-test("formulaires publics sans adresse IP transmise : contact et lettre acceptés plusieurs fois, même avec un cookie de changement de mot de passe", async ({ browser }) => {
+test("contact sans adresse IP transmise : accepté plusieurs fois, même avec un cookie de changement de mot de passe", async ({ browser }) => {
   // Contexte nu, sans X-Forwarded-For : c'est ce que reçoit next dev en local.
   const context = await browser.newContext({ baseURL: baseUrl });
   try {
     const email = `qa.${letters()}@exemple.ci`;
     created.emails.push(email);
-    // Un cookie de changement de mot de passe ne doit pas fermer les formulaires publics.
-    const setup = await browser.newContext({ baseURL: baseUrl });
-    await setup.addCookies([{ name: "cvav_setup", value: randomBytes(16).toString("hex"), url: baseUrl! }]);
-    expect.soft((await setup.request.post("/api/public/newsletter", { data: { email, consent: true } })).status(), "lettre avec cvav_setup").toBe(201);
-    await setup.close();
     for (let attempt = 1; attempt <= 6; attempt++) {
-      const response = await context.request.post("/api/public/contact", { data: { fullName: "Visiteur Essai", email, subject: "OTHER", message: `Demande de renseignements numéro ${attempt}.`, consent: true } });
+      // Un cookie de changement de mot de passe ne doit pas fermer les formulaires publics.
+      if (attempt === 6) await context.addCookies([{ name: "cvav_setup", value: randomBytes(16).toString("hex"), url: baseUrl! }]);
+      const response = await context.request.post("/api/public/contact", { data: { fullName: "Visiteur Essai", email, subject: "OTHER", message: `Demande de renseignements numéro ${attempt}.`, consent: true, turnstileToken: TURNSTILE_TEST_TOKEN } });
       expect.soft(response.status(), `message ${attempt}`).toBe(201);
-    }
-    for (let attempt = 1; attempt <= 4; attempt++) {
-      const response = await context.request.post("/api/public/newsletter", { data: { email, consent: true } });
-      expect.soft(response.status(), `lettre ${attempt}`).toBe(201);
     }
     expect.soft((await db.query(`SELECT count(*)::int AS n FROM public_contact_requests WHERE email = $1`, [email])).rows[0].n).toBe(6);
   } finally {
