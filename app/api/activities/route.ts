@@ -1,4 +1,4 @@
-import { jsonData, jsonError, paginationMeta, parsePagination, UNAUTHENTICATED } from "@/lib/http";
+import { jsonData, jsonError, paginationMeta, parsePagination, UNAUTHENTICATED, readJsonBody } from "@/lib/http";
 import { getSession } from "@/lib/auth";
 import { createActivity, listMyActivities, ActivitiesForbiddenError, ActivitiesValidationError } from "@/modules/activities/service";
 import { logger } from "@/lib/logger";
@@ -23,7 +23,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   if (!(await getSession())) return UNAUTHENTICATED();
   try {
-    return jsonData(await createActivity(await req.json()), undefined, { status: 201 });
+    return jsonData(await createActivity(await readJsonBody(req)), undefined, { status: 201 });
   } catch (error) {
     logger.error("activity_create_failed", { error });
     if (error instanceof ActivitiesValidationError) return jsonError("VALIDATION_ERROR", error.message, 422, req);

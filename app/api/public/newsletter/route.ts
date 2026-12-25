@@ -8,7 +8,8 @@ import { clientIp } from "@/lib/client-ip";
 const newsletterSchema = z.object({
   email: z.string().trim().email().max(160),
   consent: z.literal(true),
-  website: z.string().max(0).optional(),
+  // Pot de miel : accepté sans contrainte, pour répondre « reçu » en silence au robot (plus bas), sans révéler le piège.
+  website: z.string().max(200).optional(),
 });
 
 export async function POST(request: Request) {

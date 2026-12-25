@@ -1,12 +1,12 @@
 import { getSession } from "@/lib/auth";
-import { jsonData, jsonError, UNAUTHENTICATED } from "@/lib/http";
+import { jsonData, jsonError, UNAUTHENTICATED, readJsonBody } from "@/lib/http";
 import { logger } from "@/lib/logger";
 import { ActivitiesAuthorizationPendingError, ActivitiesForbiddenError, ActivitiesValidationError, closeActivityAttendance } from "@/modules/activities/service";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await getSession())) return UNAUTHENTICATED();
   try {
-    return jsonData(await closeActivityAttendance((await params).id, await req.json()));
+    return jsonData(await closeActivityAttendance((await params).id, await readJsonBody(req)));
   } catch (error) {
     logger.error("activity_attendance_close_failed", { error });
     if (error instanceof ActivitiesAuthorizationPendingError) return jsonError("ACTIVITY_AUTHORIZATION_PENDING", error.message, 423, req);

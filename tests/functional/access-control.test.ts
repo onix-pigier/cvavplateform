@@ -77,6 +77,10 @@ accessTest("les accès croisés entre rôles et périmètres sont refusés", asy
     assert.equal(presenceResponse.status, 403, await presenceResponse.text());
     assert.equal(await prisma!.presence.count({ where: { activityId: activity.data.id } }), 0, "aucune présence hors scope ne doit être écrite");
 
+    // Un corps JSON malformé sur une route authentifiée répond 422, jamais 500.
+    const malformedBody = await api("/api/activities", chef.cookie, { method: "POST", body: "{pas du json" });
+    assert.equal(malformedBody.status, 422, "JSON malformé doit donner 422");
+
     // Les demandes déjà en cours gardent le circuit enregistré à leur création,
     // y compris celles qui passent par la paroisse et le doyenné.
     const ongoingRequest = async (typeName: string, requiredValidationLevel: "PAROISSE" | "DOYENNE" | "DIOCESE") => {

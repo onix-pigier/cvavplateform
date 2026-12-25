@@ -12,7 +12,8 @@ const contactSchema = z.object({
   subject: z.enum(["JOIN", "ACTIVITY", "PARTNERSHIP", "OTHER"]),
   message: z.string().trim().min(10).max(2_000),
   consent: z.literal(true),
-  website: z.string().max(0).optional(),
+  // Pot de miel : accepté sans contrainte, pour répondre « reçu » en silence au robot (plus bas), sans révéler le piège.
+  website: z.string().max(200).optional(),
 });
 
 export async function POST(request: Request) {
