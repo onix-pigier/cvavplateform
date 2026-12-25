@@ -23,19 +23,21 @@ type Harness = ReturnType<typeof e2eHarness>;
 type Identity = { firstName: string; lastName: string; birthDate: string; sex: string; phone: string };
 
 // Données créées, supprimées en fin de fichier.
-const created = { requestIds: [] as string[], references: [] as string[], accountIds: [] as string[] };
+const created = { requestIds: [] as string[], references: [] as string[], accountIds: [] as string[], personIds: [] as string[], activityIds: [] as string[] };
 
 test.beforeAll(async () => db.connect());
 test.afterAll(async () => {
   const { rows: requests } = await db.query(`SELECT "createdAccountId" FROM pre_registrations WHERE id = ANY($1)`, [created.requestIds]);
   const accountIds = [...new Set([...requests.map((row) => row.createdAccountId).filter(Boolean), ...created.accountIds])];
   const { rows: accounts } = await db.query(`SELECT "personId" FROM accounts WHERE id = ANY($1)`, [accountIds]);
-  const personIds = accounts.map((row) => row.personId);
+  const personIds = [...accounts.map((row) => row.personId), ...created.personIds];
   await db.query(`DELETE FROM audit_logs WHERE "accountId" = ANY($1) OR "entityId" = ANY($2) OR "entityId" = ANY($1)`, [accountIds, created.requestIds]);
   await db.query(`DELETE FROM notifications WHERE "accountId" = ANY($1) OR message LIKE ANY($2)`, [accountIds, created.references.map((reference) => `%${reference}%`)]);
   await db.query(`DELETE FROM pre_registrations WHERE id = ANY($1)`, [created.requestIds]);
   for (const table of ["membership_cards", "user_roles"]) await db.query(`DELETE FROM ${table} WHERE "accountId" = ANY($1)`, [accountIds]);
   await db.query(`DELETE FROM accounts WHERE id = ANY($1)`, [accountIds]);
+  await db.query(`DELETE FROM activity_participants WHERE "personId" = ANY($1) OR "activityId" = ANY($2)`, [personIds, created.activityIds]);
+  await db.query(`DELETE FROM activities WHERE id = ANY($1)`, [created.activityIds]);
   for (const [table, column] of [["memberships", "personId"], ["tutors", "minorPersonId"], ["person_registry_entries", "personId"]]) {
     await db.query(`DELETE FROM ${table} WHERE "${column}" = ANY($1)`, [personIds]);
   }
@@ -87,6 +89,13 @@ async function notifiedUsernames(reference: string): Promise<string[]> {
   return rows.map((row) => row.username);
 }
 
+/** Le doyenné d'abord : la liste des paroisses reste désactivée tant qu'il n'est pas choisi. */
+async function chooseParish(page: Page, field: "requestedParishId" | "originParishId", id: string) {
+  const { rows: [parish] } = await db.query(`SELECT "doyenneId" FROM paroisses WHERE id = $1`, [id]);
+  await page.locator(`#${field}-doyenne`).selectOption(parish.doyenneId);
+  await page.locator(`#${field}`).selectOption(id);
+}
+
 async function submitPreRegistration(page: Page, step: string, identity = newIdentity()) {
   await page.goto(`${baseUrl}/pre-inscription`);
   await expect(page.getByRole("heading", { name: "Demander à rejoindre le mouvement" })).toBeVisible();
@@ -95,7 +104,7 @@ async function submitPreRegistration(page: Page, step: string, identity = newIde
   await page.getByLabel("Date de naissance *").fill(identity.birthDate);
   await page.getByLabel("Sexe *").selectOption(identity.sex);
   await page.getByLabel("Téléphone de contact *").fill(identity.phone);
-  await page.getByLabel("Paroisse souhaitée *").selectOption(parishId);
+  await chooseParish(page, "requestedParishId", parishId);
   await page.getByLabel(/Je confirme l’exactitude/).check();
   await shot(page, `${step}-01-formulaire`);
   await page.getByRole("button", { name: "Envoyer la demande" }).click();
@@ -280,7 +289,8 @@ test("une demande approuvée par la paroisse donne un compte militant utilisable
     await expect(again.getByText("Numéro de membre ou mot de passe incorrect.").first()).toBeVisible();
     expect(new URL(again.url()).pathname).toBe("/login");
     await shot(again, "d-03-ancien-secret-refuse");
-    await login(again, baseUrl, username, newSecret);
+    // Matricule tapé en minuscules : accepté quand même.
+    await login(again, baseUrl, username.toLowerCase(), newSecret);
     await again.waitForURL(/\/militant\/dashboard/);
   } finally {
     await closeHarness(harness);
@@ -419,12 +429,12 @@ test("le lien d’une paroisse présélectionne cette paroisse et son doyenné",
     await page.goto(`${baseUrl}/paroisses/${parishId}`);
     await page.getByRole("link", { name: /adhésion|rejoindre|pré-inscription/i }).first().click();
     await expect(page.getByLabel("Paroisse souhaitée *")).toHaveValue(parishId);
-    await expect(page.getByLabel("Doyenné", { exact: true })).not.toHaveValue("");
+    await expect(page.getByLabel("Doyenné *", { exact: true })).not.toHaveValue("");
 
     const { rows: [deanery] } = await db.query(`SELECT "doyenneId" FROM paroisses WHERE id = $1`, [parishId]);
     await page.goto(`${baseUrl}/doyennes/${deanery.doyenneId}`);
     await page.getByRole("link", { name: "Demander une adhésion" }).first().click();
-    await expect(page.getByLabel("Doyenné", { exact: true })).toHaveValue(deanery.doyenneId);
+    await expect(page.getByLabel("Doyenné *", { exact: true })).toHaveValue(deanery.doyenneId);
     await expect(page.getByLabel("Paroisse souhaitée *")).toHaveValue("");
   } finally {
     await harness.close();
@@ -435,8 +445,9 @@ test("changement de paroisse sans matricule : refusé tant qu’une fonction res
   test.setTimeout(240_000);
   const harness = e2eHarness(browser, baseUrl);
   try {
-    // Membre existant de la paroisse de provenance, responsable de sa section (préparé en base).
-    const identity = newIdentity();
+    // Membre mineur existant de la paroisse de provenance, responsable de sa section,
+    // avec un représentant connu et une inscription à une activité à venir (préparés en base).
+    const identity = { ...newIdentity(), birthDate: "2013-06-01" };
     const { rows: [member] } = await db.query(`
       WITH p AS (INSERT INTO persons (id, "firstName", "lastName", "birthDate", sex, phone, "updatedAt") VALUES (gen_random_uuid()::text, $1, $2, $3::date, 'F', $4, now()) RETURNING id),
            a AS (INSERT INTO accounts (id, "personId", username, "passwordHash", status) SELECT gen_random_uuid()::text, p.id, $5, 'inutilisable', 'ACTIVE' FROM p RETURNING id, "personId"),
@@ -446,10 +457,17 @@ test("changement de paroisse sans matricule : refusé tant qu’une fonction res
       SELECT a.id AS "accountId", m.id AS "membershipId", r.id AS "roleId" FROM a, m, r`,
       [identity.firstName, identity.lastName, identity.birthDate, identity.phone, `QA-TR-${identity.firstName.slice(2)}`, parishId, sectionName]);
     created.accountIds.push(member.accountId);
+    const { rows: [{ personId }] } = await db.query(`SELECT "personId" FROM accounts WHERE id = $1`, [member.accountId]);
+    await db.query(`INSERT INTO tutors (id, "minorPersonId", "firstName", "lastName", phone, relationship) VALUES (gen_random_uuid()::text, $1, 'Tuteur', 'Connu', '+225 0700000001', 'Mère')`, [personId]);
+    const activityId = `qa-depart-${identity.firstName.slice(2)}`;
+    created.activityIds.push(activityId);
+    await db.query(`INSERT INTO activities (id, name, "activityTypeId", "startDate", "endDate", "scopeType", "scopeId", status, "rosterMode", "rosterStatus", "updatedAt")
+      VALUES ($1, 'Sortie QA à venir', (SELECT id FROM activity_types ORDER BY id LIMIT 1), now() + interval '30 days', now() + interval '30 days 2 hours', 'PAROISSE', $2, 'PLANNED', 'EXPLICIT', 'OPEN', now())`, [activityId, parishId]);
+    await db.query(`INSERT INTO activity_participants (id, "activityId", "personId", status, "registeredAt", "updatedAt") VALUES (gen_random_uuid()::text, $1, $2, 'REGISTERED', now(), now())`, [activityId, personId]);
     const { rows: [destination] } = await db.query(`
       SELECT p.id, p.name, p."doyenneId" FROM paroisses p WHERE p."isActive" AND p.id LIKE 'paroisse-%' AND p."doyenneId" <> (SELECT "doyenneId" FROM paroisses WHERE id = $1)
         AND EXISTS (SELECT 1 FROM sections s WHERE s."paroisseId" = p.id AND s."isActive") ORDER BY p.id LIMIT 1`, [parishId]);
-    const { rows: [origin] } = await db.query(`SELECT "doyenneId" FROM paroisses WHERE id = $1`, [parishId]);
+    const { rows: [origin] } = await db.query(`SELECT "doyenneId", name FROM paroisses WHERE id = $1`, [parishId]);
 
     const page = await harness.open();
     await page.goto(`${baseUrl}/pre-inscription`);
@@ -459,6 +477,11 @@ test("changement de paroisse sans matricule : refusé tant qu’une fonction res
     await page.getByLabel("Date de naissance *").fill(identity.birthDate);
     await page.getByLabel("Sexe *").selectOption(identity.sex);
     await page.getByLabel("Téléphone de contact *").fill(newPhone());
+    // Le formulaire propose un autre représentant : il ne doit pas remplacer celui de la fiche.
+    await page.locator("#guardianFirstName").fill("Autre");
+    await page.locator("#guardianLastName").fill("Representant");
+    await page.locator("#guardianPhone").fill("+225 0700000002");
+    await page.locator("#guardianRelationship").selectOption("Père");
     await page.getByLabel("Doyenné de provenance").selectOption(origin.doyenneId);
     await page.getByLabel("Paroisse de provenance *").selectOption(parishId);
     await expect(page.getByLabel("Matricule actuel (si vous le connaissez)")).not.toHaveAttribute("required");
@@ -487,7 +510,8 @@ test("changement de paroisse sans matricule : refusé tant qu’une fonction res
       await diocese.getByRole("dialog").getByRole("button", { name: "Confirmer le changement" }).click();
     };
     await decide();
-    await expect(card.getByText(/encore des fonctions dans sa paroisse de provenance/)).toBeVisible();
+    // Le message nomme la paroisse quittée : c'est son administrateur (ou le diocèse) qui retire la fonction.
+    await expect(card.getByText(`encore des fonctions dans la paroisse ${origin.name}`)).toBeVisible();
     await shot(diocese, "h-01-fonction-restante");
     expect(await requestStatus(request.id), "rien n’est validé tant qu’une fonction reste").toMatchObject({ status: "ARBITRATION", createdAccountId: null });
 
@@ -506,8 +530,38 @@ test("changement de paroisse sans matricule : refusé tant qu’une fonction res
     const { rows: notices } = await db.query(`SELECT message, "targetLink" FROM notifications WHERE type = 'PRE_REGISTRATION_TRANSFER_OUT' AND message LIKE $1`, [`%${reference}%`]);
     expect(notices.length, "la paroisse quittée est prévenue").toBeGreaterThan(0);
     expect(notices[0]).toMatchObject({ message: expect.stringContaining(destination.name), targetLink: null });
+    const { rows: tutors } = await db.query(`SELECT "firstName", phone FROM tutors WHERE "minorPersonId" = $1`, [personId]);
+    expect(tutors, "le représentant connu n’est pas remplacé par celui du formulaire").toEqual([{ firstName: "Tuteur", phone: "+225 0700000001" }]);
+    const { rows: [participation] } = await db.query(`SELECT status, "withdrawnAt" FROM activity_participants WHERE "activityId" = $1 AND "personId" = $2`, [activityId, personId]);
+    expect(participation.status, "retiré de l’activité à venir de la paroisse quittée").toBe("WITHDRAWN");
+    expect(participation.withdrawnAt).not.toBeNull();
     const { rows: [audit] } = await db.query(`SELECT after FROM audit_logs WHERE "entityId" = $1 AND action = 'TRANSFER_APPROVE'`, [request.id]);
     expect(audit.after, "le journal garde la provenance et l’adhésion close").toMatchObject({ originParishId: parishId, closedMembershipId: member.membershipId });
+  } finally {
+    await closeHarness(harness);
+  }
+});
+
+test("une adhésion validée sur une fiche déjà connue garde son téléphone et son e-mail", async ({ browser }) => {
+  test.setTimeout(180_000);
+  const harness = e2eHarness(browser, baseUrl);
+  try {
+    // Demande sans e-mail, puis la même personne est saisie au panel avant la décision.
+    const request = await submitPreRegistration(await harness.open(), "k");
+    const { rows: [person] } = await db.query(`INSERT INTO persons (id, "firstName", "lastName", "birthDate", sex, phone, email, "updatedAt") VALUES (gen_random_uuid()::text, $1, $2, $3::date, 'F', '+225 0700000003', 'fiche.connue@example.org', now()) RETURNING id`,
+      [request.firstName, request.lastName, request.birthDate]);
+    created.personIds.push(person.id);
+
+    const admin = await harness.open();
+    await loginAs(admin, "test-admin-paroisse");
+    await openQueue(admin);
+    const card = requestCard(admin, request.reference);
+    await card.getByLabel("Section réelle *").selectOption({ label: sectionName });
+    await card.getByRole("button", { name: "Approuver et créer" }).click();
+    await admin.getByRole("dialog", { name: "Approuver et créer le compte ?" }).getByRole("button", { name: "Confirmer l’approbation" }).click();
+    await expect.poll(async () => (await requestStatus(request.id)).status).toBe("ACCOUNT_CREATED");
+    const { rows: [after] } = await db.query(`SELECT phone, email FROM persons WHERE id = $1`, [person.id]);
+    expect(after, "coordonnées de la fiche conservées, rien d’effacé").toEqual({ phone: "+225 0700000003", email: "fiche.connue@example.org" });
   } finally {
     await closeHarness(harness);
   }
@@ -521,14 +575,14 @@ test("revenir à « Nouvelle adhésion » n’envoie aucune provenance", async (
     const page = await harness.open();
     await page.goto(`${baseUrl}/pre-inscription`);
     await page.getByRole("radio", { name: /Changement de paroisse/ }).check();
-    await page.getByLabel("Paroisse de provenance *").selectOption(parishId);
+    await chooseParish(page, "originParishId", parishId);
     await page.getByRole("radio", { name: /Nouvelle adhésion/ }).check();
     await page.getByLabel("Prénom(s) *").fill(identity.firstName);
     await page.getByLabel("Nom *").fill(identity.lastName);
     await page.getByLabel("Date de naissance *").fill(identity.birthDate);
     await page.getByLabel("Sexe *").selectOption(identity.sex);
     await page.getByLabel("Téléphone de contact *").fill(identity.phone);
-    await page.getByLabel("Paroisse souhaitée *").selectOption(parishId);
+    await chooseParish(page, "requestedParishId", parishId);
     await page.getByLabel(/Je confirme l’exactitude/).check();
     await page.getByRole("button", { name: "Envoyer la demande" }).click();
     await expect(page.getByText("Merci. Votre demande est enregistrée.")).toBeVisible();

@@ -10,12 +10,13 @@ import { isPossibleDuplicateCandidate } from "@/lib/members/pre-registration-mat
 import { canDecideForParish, decisionErrorMessage, decisionSchema, isDiocesanArbiter, type RoleScope } from "@/lib/members/pre-registration-review";
 import { decisionNoteError } from "@/lib/members/decision-note";
 import { enrollMember } from "@/lib/members/enrollment";
-import { holdsDutiesInParish, notifyParishLeft } from "@/lib/members/parish-change";
+import { holdsDutiesInParish, leaveParish, notifyParishLeft } from "@/lib/members/parish-change";
 import { clientIp } from "@/lib/client-ip";
 
 export type ReviewState = { error?: string; success?: { username: string; temporaryPassword?: string; reference: string; proposalSubmitted?: boolean; proposalRejected?: boolean; arbitrationResolution?: "LINK_EXISTING" | "FALSE_POSITIVE" | "REJECTED" } };
 
-const dutiesMessage = "Cette personne a encore des fonctions dans sa paroisse de provenance. Retirez-les d’abord dans « Comptes et accès », puis validez le changement.";
+// Seuls l'admin de la paroisse quittée, de son doyenné ou le diocèse peuvent retirer ces fonctions : le message les nomme.
+const dutiesMessage = (parish: string) => `Cette personne a encore des fonctions dans la paroisse ${parish || "de provenance"}. Demandez à son administrateur (ou au diocèse) de les retirer dans « Comptes et accès », puis validez le changement.`;
 
 async function canReview(roles: RoleScope[], parish: { id: string; doyenneId: string }) {
   const arbitration = isDiocesanArbiter(roles);
@@ -72,6 +73,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
     const generatedTemporaryPassword = randomBytes(18).toString("base64url");
     const generatedPasswordHash = await hashPassword(generatedTemporaryPassword);
 
+    let originName = "";
     try {
       const result = await prisma.$transaction(async (tx) => {
         const claim = await tx.preRegistration.updateMany({
@@ -97,9 +99,10 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
 
           const left = person.memberships[0];
           if (left) {
-            const origin = await tx.paroisse.findUniqueOrThrow({ where: { id: left.paroisseId }, select: { id: true, doyenneId: true } });
+            const origin = await tx.paroisse.findUniqueOrThrow({ where: { id: left.paroisseId }, select: { id: true, doyenneId: true, name: true } });
+            originName = origin.name;
             if (await holdsDutiesInParish(tx, person.id, origin, request.requestedParish)) throw new Error("PARISH_DUTIES_ACTIVE");
-            await tx.membership.update({ where: { id: left.id }, data: { isActive: false, endDate: new Date() } });
+            await leaveParish(tx, person.id, left.id, origin, request.requestedParish);
             await notifyParishLeft(tx, origin, `${person.firstName} ${person.lastName} a rejoint la paroisse ${request.requestedParish.name} (dossier ${request.referenceCode}).`);
           }
           personId = person.id;
@@ -155,7 +158,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
         ALREADY_ACTIVE_IN_DESTINATION: "Cette personne possède déjà une appartenance active dans la paroisse demandée.",
         ARBITRATION_ACCOUNT_INACTIVE: "Le compte de cette personne n’est pas actif. L’arbitrage ne peut pas créer un second compte.",
         MEMBER_NUMBER_SEQUENCE_UNAVAILABLE: "La séquence des matricules est indisponible.",
-        PARISH_DUTIES_ACTIVE: dutiesMessage,
+        PARISH_DUTIES_ACTIVE: dutiesMessage(originName),
         MILITANT_ROLE_NOT_CONFIGURED: "Le rôle militant n’est pas configuré. Contactez l’administrateur diocésain.",
       };
       logger.error("pre_registration_arbitration_failed", { requestId: request.id, code });
@@ -209,6 +212,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
   if (permission.isChef) return { error: "Un responsable peut soumettre une proposition, mais la validation finale appartient à l’administrateur de la paroisse ou du doyenné." };
   if (request.status === "PENDING_PROPOSAL" && parsed.data.decision !== "APPROVE") return { error: "Décision de proposition invalide." };
 
+  let originName = "";
   try {
     if (parsed.data.decision === "REJECT") {
       const updated = await prisma.$transaction(async (tx) => {
@@ -266,9 +270,10 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
         const activeOriginMembership = account.person.memberships[0];
         if (account.person.memberships.length !== 1 || !activeOriginMembership || activeOriginMembership.paroisseId !== request.originParishId) throw new Error("TRANSFER_ORIGIN_MISMATCH");
         // Les coordonnées de la fiche ne changent pas : celles de la demande restent sur le dossier, à confirmer par la paroisse.
-        const origin = await tx.paroisse.findUniqueOrThrow({ where: { id: request.originParishId }, select: { id: true, doyenneId: true } });
+        const origin = await tx.paroisse.findUniqueOrThrow({ where: { id: request.originParishId }, select: { id: true, doyenneId: true, name: true } });
+        originName = origin.name;
         if (await holdsDutiesInParish(tx, account.personId, origin, request.requestedParish)) throw new Error("PARISH_DUTIES_ACTIVE");
-        await tx.membership.update({ where: { id: activeOriginMembership.id }, data: { isActive: false, endDate: new Date() } });
+        await leaveParish(tx, account.personId, activeOriginMembership.id, origin, request.requestedParish);
         await notifyParishLeft(tx, origin, `${account.person.firstName} ${account.person.lastName} a rejoint la paroisse ${request.requestedParish.name} (dossier ${request.referenceCode}).`);
         closedMembershipId = activeOriginMembership.id;
         personId = account.personId;
@@ -280,7 +285,8 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
         if (existingPeople[0]?.account && (!permission.arbitration || existingPeople[0].account.status !== "ACTIVE")) throw new Error("POSSIBLE_DUPLICATE_NEEDS_MANUAL_REVIEW");
         const existingPerson = existingPeople[0];
         const person = existingPerson
-          ? await tx.person.update({ where: { id: existingPerson.id }, data: { phone: request.phone, email: request.email } })
+          // Coordonnées existantes jamais écrasées : on complète seulement les champs vides.
+          ? await tx.person.update({ where: { id: existingPerson.id }, data: { phone: existingPerson.phone || request.phone, email: existingPerson.email ?? request.email } })
           : await tx.person.create({ data: { firstName: request.firstName, lastName: request.lastName, birthDate: request.birthDate, sex: request.sex, phone: request.phone, email: request.email } });
         personId = person.id;
       }
@@ -310,7 +316,7 @@ export async function reviewPreRegistration(_previous: ReviewState, formData: Fo
       TRANSFER_ORIGIN_MISMATCH: "Le compte n’a pas un rattachement actif unique dans la paroisse d’origine déclarée.",
       POSSIBLE_DUPLICATE_NEEDS_MANUAL_REVIEW: "Une personne ou un compte correspondant existe déjà. Aucun doublon n’a été créé; vérifiez le dossier manuellement.",
       MILITANT_ROLE_NOT_CONFIGURED: "Le rôle militant n’est pas configuré. Contactez l’administrateur diocésain.",
-      PARISH_DUTIES_ACTIVE: dutiesMessage,
+      PARISH_DUTIES_ACTIVE: dutiesMessage(originName),
     };
     return { error: messages[code] ?? "La décision n’a pas pu être enregistrée. Actualisez la page puis réessayez." };
   }

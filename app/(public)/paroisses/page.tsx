@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { DeaneryBento, PortalFooter, PortalHeader } from "@/components/portal";
-import { confidenceDotClass, confidenceLabels } from "@/components/portal/ConfidenceBadge";
 import { ArrowIcon } from "@/components/portal/PortalIcons";
 import { getPublicDirectoryIndex } from "@/modules/organisation/public";
 import { matchesDirectoryQuery, plural, summarizeDirectory } from "@/lib/portal/directory";
@@ -9,7 +8,7 @@ import { matchesDirectoryQuery, plural, summarizeDirectory } from "@/lib/portal/
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Annuaire des paroisses | CV-AV Daloa",
-  description: "Recherchez les doyennés et paroisses du diocèse de Daloa et consultez le niveau de vérification de chaque paroisse.",
+  description: "Recherchez les doyennés et paroisses du diocèse de Daloa et trouvez la paroisse la plus proche.",
 };
 type SearchParams = Promise<{ q?: string; doyenneId?: string }>;
 
@@ -81,16 +80,11 @@ export default async function ParoissesPage({ searchParams }: { searchParams: Se
                     <li key={parish.id}>
                       <Link
                         href={`/paroisses/${encodeURIComponent(parish.id)}`}
-                        className="group grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-marine-900/15 py-3 transition-colors hover:bg-sable-100 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,1fr)_auto] sm:px-2"
+                        className="group grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-marine-900/15 py-3 transition-colors hover:bg-sable-100 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:px-2"
                       >
                         <span className="text-[17px] font-bold text-marine-950 group-hover:underline group-hover:decoration-foulard-500 group-hover:decoration-2 group-hover:underline-offset-4">{parish.name}</span>
                         <span className="col-start-1 row-start-2 text-[15px] text-marine-800 sm:col-start-auto sm:row-start-auto">
                           {parish.ville.name}
-                          <span className="sm:hidden"> · {confidenceLabels[parish.confidence]}</span>
-                        </span>
-                        <span className="hidden items-center gap-2 text-[15px] text-marine-800 sm:flex">
-                          <span className={`h-2 w-2 shrink-0 rounded-full ${confidenceDotClass[parish.confidence]}`} aria-hidden="true" />
-                          {confidenceLabels[parish.confidence]}
                         </span>
                         <span className="col-start-2 row-span-2 row-start-1 grid h-11 w-11 place-items-center rounded-full bg-sable-100 text-marine-950 transition-colors group-hover:bg-foulard-500 sm:col-start-auto sm:row-span-1 sm:row-start-auto" aria-hidden="true">
                           <ArrowIcon />

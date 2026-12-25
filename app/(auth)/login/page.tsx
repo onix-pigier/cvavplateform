@@ -54,7 +54,7 @@ function LoginForm() {
             onInvalid={() => setClientErrors((errors) => ({ ...errors, username: "Saisissez votre numéro de membre." }))}
             aria-invalid={Boolean(usernameError)}
             aria-describedby={usernameError ? "username-error" : undefined}
-            placeholder="Ex. CVAV-00125"
+            placeholder="Ex. CVAV-2026-000123"
             className={fieldClass(Boolean(usernameError))}
           />
           {usernameError && <p id="username-error" className={errorTextClass}>{usernameError}</p>}

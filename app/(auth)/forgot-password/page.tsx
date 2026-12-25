@@ -25,7 +25,7 @@ export default function ForgotPasswordPage() {
         <form action={action} className="mt-7 space-y-5">
           <div>
             <label htmlFor="username" className={labelClass}>Numéro de membre</label>
-            <input id="username" name="username" required maxLength={40} autoComplete="username" placeholder="Ex. CVAV-00125" aria-invalid={Boolean(state.fieldError)} className={fieldClass(Boolean(state.fieldError))} />
+            <input id="username" name="username" required maxLength={40} autoComplete="username" placeholder="Ex. CVAV-2026-000123" aria-invalid={Boolean(state.fieldError)} className={fieldClass(Boolean(state.fieldError))} />
           </div>
           <div className="hidden" aria-hidden="true"><label htmlFor="website">Site web</label><input id="website" name="website" tabIndex={-1} autoComplete="off" /></div>
           {state.error && <AuthAlert>{state.error}</AuthAlert>}

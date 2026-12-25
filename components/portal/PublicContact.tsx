@@ -8,10 +8,12 @@ type ContactStatus = "idle" | "pending" | "success" | "error";
 
 export function PublicContact() {
   const [status, setStatus] = useState<ContactStatus>("idle");
+  const [serverMessage, setServerMessage] = useState<string | null>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus("pending");
+    setServerMessage(null);
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     try {
@@ -28,7 +30,11 @@ export function PublicContact() {
           website: form.get("website"),
         }),
       });
-      if (!response.ok) throw new Error("contact_failed");
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { error?: { message?: string } } | null;
+        setServerMessage(body?.error?.message ?? null);
+        throw new Error("contact_failed");
+      }
       formElement.reset();
       setStatus("success");
     } catch {
@@ -88,7 +94,7 @@ export function PublicContact() {
       {status === "error" && (
         <p role="alert" className="flex items-start gap-3 rounded-[20px_20px_20px_6px] bg-sable-100 p-4 text-[15px] leading-relaxed text-marine-950 sm:col-span-2">
           <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-laterite-700 font-bold text-sable-50" aria-hidden="true">!</span>
-          Votre message n’a pas pu être transmis. Vos informations sont conservées : réessayez dans quelques instants.
+          {serverMessage ?? "Votre message n’a pas pu être transmis. Vos informations sont conservées : réessayez dans quelques instants."}
         </p>
       )}
     </form>

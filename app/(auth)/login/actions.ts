@@ -26,7 +26,9 @@ export interface LoginState {
 /// reçoit le même message générique (ne jamais révéler si c'est l'identifiant
 /// ou le mot de passe qui est faux).
 export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const username = String(formData.get("username") ?? "").trim();
+  const typed = String(formData.get("username") ?? "").trim();
+  // Matricule militant (CVAV-2026-000123) accepté en minuscules ; les autres identifiants restent tels quels.
+  const username = /^cvav-\d{4}-\d{6}$/i.test(typed) ? typed.toUpperCase() : typed;
   const password = String(formData.get("password") ?? "");
   const nextUrl = String(formData.get("next") ?? "");
 

@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PortalFooter, PortalHeader, PublicPhoto } from "@/components/portal";
-import { confidenceDotClass, confidenceLabels } from "@/components/portal/ConfidenceBadge";
 import { ArrowIcon, ScarfMark } from "@/components/portal/PortalIcons";
 import { getPublicParoisse } from "@/modules/organisation/public";
 import { getLeaderPortrait, getParishCoverPhoto } from "@/lib/portal/public-photos";
@@ -40,7 +39,6 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
   const teams = paroisse.sections.flatMap((section) => section.teams.map((team) => ({ ...team, sectionName: section.name, currentLeaders: latestLeaders(team.leaderships) })));
   const coverPhoto = getParishCoverPhoto(paroisse.id);
   const doyenneHref = `/doyennes/${encodeURIComponent(paroisse.doyenne.id)}` as const;
-  const confirmed = paroisse.confidence === "CONFIRMED_CURRENT";
 
   return (
     <div className="portail flex min-h-screen flex-col overflow-x-clip">
@@ -61,11 +59,6 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
               <p className="mt-5 text-[19px] leading-snug text-marine-800">
                 {paroisse.ville.name} · <Link href={doyenneHref} className="font-semibold text-marine-900 underline decoration-foulard-500 decoration-2 underline-offset-[5px]">{paroisse.doyenne.name}</Link>
               </p>
-              <p className="mt-5 flex items-center gap-2 text-[15px] font-semibold text-marine-900">
-                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${confidenceDotClass[paroisse.confidence]}`} aria-hidden="true" />
-                {confidenceLabels[paroisse.confidence]}
-              </p>
-              {!confirmed && <p className="mt-2 max-w-md text-[15px] leading-relaxed text-marine-700">Le rattachement est affiché à titre documentaire : il doit être confirmé avant d’être présenté comme actuel.</p>}
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link href={`/pre-inscription?paroisse=${encodeURIComponent(paroisse.id)}`} className={primaryButtonClass}>
                   Rejoindre une équipe
@@ -171,10 +164,7 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
                   <p className="mt-2 text-[17px] leading-relaxed text-marine-800">Les actualités apparaîtront ici lorsqu’elles seront renseignées et validées.</p>
                 </div>
               )}
-              <p className="mt-10 text-[14px] leading-relaxed text-marine-700">
-                Source : {paroisse.source ?? "à documenter"}{paroisse.sourceDate ? ` (${formatDate(paroisse.sourceDate)})` : ""}.
-                {paroisse.address && <> Adresse publiée : {paroisse.address}.</>}
-              </p>
+              {paroisse.address && <p className="mt-10 text-[14px] leading-relaxed text-marine-700">Adresse : {paroisse.address}.</p>}
             </div>
           </div>
         </section>

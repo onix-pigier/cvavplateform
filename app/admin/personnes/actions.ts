@@ -17,22 +17,24 @@ import { fieldErrorsOf, identitySchema, optionalEmail as registrationEmail, opti
 import { withSerializationRetry } from "@/modules/requests/serialization-retry";
 import { placeId } from "@/modules/organisation/schema";
 
-export type UpdatePersonState = { error?: string; errors?: Record<string, string>; updated?: boolean };
+export type UpdatePersonState = { error?: string; errors?: Record<string, string>; updated?: boolean; values?: Record<string, string> };
 
-const optionalPhone = z.preprocess((value) => typeof value === "string" && !value.trim() ? undefined : value, z.string().trim().max(24).regex(/^[+0-9 ()-]+$/).optional());
-const optionalEmail = z.preprocess((value) => typeof value === "string" && !value.trim() ? undefined : value, z.string().trim().email().max(160).optional());
-const optionalText = (max: number) => z.preprocess((value) => typeof value === "string" && !value.trim() ? undefined : value, z.string().trim().max(max).optional());
+const optionalPhone = z.preprocess((value) => typeof value === "string" && !value.trim() ? undefined : value, z.string().trim().max(24, "Saisissez un numéro de téléphone valide.").regex(/^[+0-9 ()-]+$/, "Saisissez un numéro de téléphone valide.").optional());
+const optionalEmail = z.preprocess((value) => typeof value === "string" && !value.trim() ? undefined : value, z.string().trim().email("Saisissez une adresse e-mail valide, ou laissez le champ vide.").max(160, "Saisissez une adresse e-mail valide.").optional());
+const optionalText = (max: number) => z.preprocess((value) => typeof value === "string" && !value.trim() ? undefined : value, z.string().trim().max(max, `Limitez ce champ à ${max} caractères.`).optional());
 
 const ownContactSchema = z.object({ phone: optionalPhone, email: optionalEmail, addressLine: optionalText(180), addressCity: optionalText(100), addressPostalCode: optionalText(20) });
 
 export async function updateOwnContact(_previous: UpdatePersonState, formData: FormData): Promise<UpdatePersonState> {
   const session = await getSession();
   if (!session) return { error: "Votre session a expiré. Reconnectez-vous." };
-  const parsed = ownContactSchema.safeParse(Object.fromEntries(["phone", "email", "addressLine", "addressCity", "addressPostalCode"].map((key) => [key, formData.get(key)])));
+  const values = Object.fromEntries(["phone", "email", "addressLine", "addressCity", "addressPostalCode"].map((key) => [key, String(formData.get(key) ?? "")]));
+  const parsed = ownContactSchema.safeParse(values);
   if (!parsed.success) {
     const errors: Record<string, string> = {};
     for (const issue of parsed.error.issues) errors[String(issue.path[0] ?? "form")] = issue.message;
-    return { errors };
+    // React vide le formulaire après l'action : la saisie revient pour être corrigée.
+    return { errors, values };
   }
   const permission = await authorize({ resourceCode: "UTILISATEUR", actionCode: "UPDATE", targetScopeType: "SELF", targetScopeId: session.personId });
   if (!permission.allowed) return { error: "La modification de vos coordonnées n’est pas autorisée." };

@@ -45,10 +45,9 @@ export async function enrollMember(tx: Prisma.TransactionClient, input: {
 
   const { firstName, lastName, phone, email, relationship } = input.guardian;
   if (firstName && lastName && phone && relationship) {
-    const tutorData = { firstName, lastName, phone, email, relationship };
+    // Un représentant déjà connu n'est jamais remplacé depuis un formulaire : sa correction passe par la fiche.
     const existingTutor = await tx.tutor.findFirst({ where: { minorPersonId: personId }, select: { id: true } });
-    if (existingTutor) await tx.tutor.update({ where: { id: existingTutor.id }, data: tutorData });
-    else await tx.tutor.create({ data: { minorPersonId: personId, ...tutorData } });
+    if (!existingTutor) await tx.tutor.create({ data: { minorPersonId: personId, firstName, lastName, phone, email, relationship } });
   }
   return { accountId: account.id, username: account.username, createdNewAccount: !input.account };
 }

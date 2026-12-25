@@ -2,7 +2,7 @@ import { z } from "zod";
 import { jsonData, jsonError } from "@/lib/http";
 import { errorCode, logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
-import { consumeRateLimit } from "@/lib/rate-limit";
+import { consumePublicRateLimit } from "@/lib/public-rate-limit";
 import { clientIp } from "@/lib/client-ip";
 
 const contactSchema = z.object({
@@ -15,12 +15,8 @@ const contactSchema = z.object({
   website: z.string().max(0).optional(),
 });
 
-function clientKey(request: Request) {
-  return clientIp(request.headers) ?? "unknown";
-}
-
 export async function POST(request: Request) {
-  const rate = consumeRateLimit(`public-contact:${clientKey(request)}`, 5, 15 * 60 * 1000);
+  const rate = consumePublicRateLimit("public-contact", clientIp(request.headers), 5, 15 * 60 * 1000);
   if (!rate.allowed) return jsonError("RATE_LIMITED", "Trop de messages. Réessayez dans quelques minutes.", 429, request);
 
   let input: z.infer<typeof contactSchema>;

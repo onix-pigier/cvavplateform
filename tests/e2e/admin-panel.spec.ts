@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import pg from "pg";
 import { expect as baseExpect, test, type Page } from "@playwright/test";
 import { assertTestDatabaseUrl } from "../../scripts/test-db-guard";
-import { expectAdminMenu, lockDirectoryForWriting, unlockDirectory } from "../support/admin-panel";
+import { expectAdminMenu, expectCleanPage as expectCleanPageAt, lockDirectoryForWriting, unlockDirectory } from "../support/admin-panel";
 import { e2eHarness } from "../support/e2e-harness";
 import { insertTestSession, TEST_SESSION_COOKIE } from "../support/test-session";
 
@@ -18,6 +18,7 @@ const expect = baseExpect.configure({ timeout: 30_000 });
 const db = new pg.Client({ connectionString: databaseUrl });
 const mobile = { width: 360, height: 800 };
 const desktop = { width: 1280, height: 900 };
+const expectCleanPage = (page: Page, viewports = [mobile, desktop]) => expectCleanPageAt(page, viewports);
 
 test.beforeAll(async () => db.connect());
 test.afterAll(async () => db.end());
@@ -41,28 +42,6 @@ async function open(page: Page, path: string) {
   const response = await page.goto(`${baseUrl}${path}`);
   expect(response?.status(), path).toBe(200);
   await page.waitForLoadState("networkidle");
-}
-
-/** Blocs repliés compris : ni débordement, ni « chef » (hors nom et matricule du compte de test). */
-async function expectCleanPage(page: Page, viewports = [mobile, desktop]) {
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const path = new URL(page.url()).pathname;
-  for (const viewport of viewports) {
-    await page.setViewportSize(viewport);
-    const seen = await page.evaluate(() => {
-      const overflow = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
-      const folded = [...document.querySelectorAll<HTMLDetailsElement>("details:not([open])")];
-      const closed = overflow();
-      for (const item of folded) item.open = true;
-      const result = { closed, opened: overflow(), text: document.body.innerText };
-      for (const item of folded) item.open = false;
-      return result;
-    });
-    const step = `${path} à ${viewport.width} px`;
-    expect.soft(Math.max(seen.closed, seen.opened), `débordement horizontal : ${step}`).toBeLessThanOrEqual(0);
-    const text = seen.text.replaceAll("Chef Équipe", "").replaceAll("test-chef-equipe", "");
-    expect.soft(text.match(/.*(\bchefs?\b|responsables? d[’']équipe).*/gi), `vocabulaire interdit : ${step}`).toBeNull();
-  }
 }
 
 const menus: Record<string, string[]> = {

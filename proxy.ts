@@ -34,6 +34,8 @@ function loginRedirect(req: NextRequest) {
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  // Formulaires du portail : un visiteur reste public, quels que soient ses cookies.
+  if (isUnder(pathname, "/api/public")) return NextResponse.next();
   const hasSession = req.cookies.has(SESSION_COOKIE);
   const hasPasswordChange = req.cookies.has(PASSWORD_CHANGE_COOKIE);
   const isPasswordChangeRoute = pathname === "/change-password";

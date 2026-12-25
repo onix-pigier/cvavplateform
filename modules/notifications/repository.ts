@@ -14,6 +14,10 @@ export function listForAccount(accountId: string, skip: number, take: number) {
   ]);
 }
 
+export function listUnreadForAccount(accountId: string, take: number) {
+  return prisma.notification.findMany({ where: { accountId, read: false }, orderBy: { createdAt: "desc" }, take, select: { id: true, message: true, targetLink: true, createdAt: true } });
+}
+
 export function markAsRead(accountId: string, notificationId: string) {
   return prisma.notification.updateMany({ where: { id: notificationId, accountId }, data: { read: true } });
 }

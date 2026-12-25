@@ -3,9 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { DataConfidence } from "@/lib/generated/prisma/enums";
 import { matchesDirectoryQuery, plural, stripDeaneryPrefix, type PublicDeanerySummary, type PublicDirectorySummary } from "@/lib/portal/directory";
-import { CONFIRMATION_YEAR, confidenceDotClass, confidenceLabels } from "./ConfidenceBadge";
 import { ArrowIcon, Notch, ScarfMark, SearchIcon } from "./PortalIcons";
 
 type Kind = "eglise" | "portrait" | "aplat";
@@ -16,7 +14,7 @@ type Slot = { kind: Kind; rows: 1 | 2; span: string };
  * l'ordre du DOM, sans `grid-flow-dense` : l'ordre de lecture et de focus
  * suit l'ordre visuel. En mobile, les cases d'une colonne vont par paires.
  * Chaque case préfère un type de couverture. Le remplissage « sans vide »
- * (5 rangées en desktop, avec la tuile titre et la légende) suppose la
+ * (5 rangées en desktop, avec la tuile titre) suppose la
  * répartition actuelle : 4 portraits, 3 églises, 2 aplats pour 9 doyennés.
  * Avec une autre répartition, les doyennés restent tous affichés mais la
  * grille peut laisser un trou. Une rangée s'allonge plutôt que de couper le texte.
@@ -30,7 +28,7 @@ const slots: Slot[] = [
   { kind: "eglise", rows: 1, span: "col-span-2 lg:col-span-5" },
   { kind: "portrait", rows: 1, span: "col-span-1 lg:col-span-3" },
   { kind: "portrait", rows: 1, span: "col-span-1 lg:col-span-3" },
-  { kind: "aplat", rows: 1, span: "col-span-2 lg:col-span-3" },
+  { kind: "aplat", rows: 1, span: "col-span-2 lg:col-span-6" },
 ];
 const shapes = ["forme-b", "forme-c", "forme-a", "forme-d"];
 const portraitGrounds = ["bg-sable-200", "bg-caramel-400", "bg-ciel-200", "bg-sable-100"];
@@ -55,19 +53,6 @@ function planTiles(doyennes: PublicDeanerySummary[]) {
   return plan;
 }
 
-/** Ligne de vérification : la part confirmée, sinon le niveau dominant. */
-function verification(doyenne: PublicDeanerySummary): { label: string; level: DataConfidence } | null {
-  const counts = doyenne.confidenceCounts;
-  if (doyenne.parishCount === 0) return null;
-  if (counts.CONFIRMED_CURRENT > 0) {
-    const n = counts.CONFIRMED_CURRENT;
-    return { label: `${n} sur ${doyenne.parishCount} confirmée${n > 1 ? "s" : ""} en ${CONFIRMATION_YEAR}`, level: "CONFIRMED_CURRENT" };
-  }
-  const levels: DataConfidence[] = ["OFFICIAL_HISTORICAL", "HISTORICAL_TO_VERIFY", "TO_DOCUMENT"];
-  const level = levels.reduce((best, current) => (counts[current] > counts[best] ? current : best));
-  return { label: confidenceLabels[level], level };
-}
-
 function Heading({ level, className, children }: { level: 1 | 2 | 3; className: string; children: ReactNode }) {
   const Tag = `h${level}` as const;
   return <Tag className={className}>{children}</Tag>;
@@ -80,7 +65,6 @@ function DeaneryName({ name }: { name: string }) {
 }
 
 function TileText({ doyenne, level, light = false, clamp = false }: { doyenne: PublicDeanerySummary; level: 2 | 3; light?: boolean; clamp?: boolean }) {
-  const status = verification(doyenne);
   const muted = light ? "text-ciel-200" : "text-marine-800";
   return (
     <div className="min-w-0">
@@ -88,12 +72,6 @@ function TileText({ doyenne, level, light = false, clamp = false }: { doyenne: P
       <p className={`mt-1 text-[14px] tabular-nums ${muted} ${clamp ? "line-clamp-3" : ""}`}>
         {plural(doyenne.parishCount, "paroisse")}{doyenne.villes.length > 0 && ` · ${doyenne.villes.join(", ")}`}
       </p>
-      {status && (
-        <p className="mt-1 flex items-start gap-2 text-[14px] font-semibold">
-          <span className={`mt-[0.4rem] h-2 w-2 shrink-0 rounded-full ${light ? "bg-ciel-300" : confidenceDotClass[status.level]}`} aria-hidden="true" />
-          {status.label}
-        </p>
-      )}
     </div>
   );
 }
@@ -169,9 +147,7 @@ export function DeaneryBento({
         ? `Aucun doyenné ne porte ce nom. Les paroisses trouvées pour « ${query.trim()} » sont listées plus bas.`
         : `Aucun doyenné ne porte ce nom. Lancez la recherche pour chercher « ${query.trim()} » parmi les paroisses.`;
 
-  const legend = (Object.keys(confidenceLabels) as DataConfidence[]).filter((level) => summary.totals.confidenceCounts[level] > 0);
   const titleMotion = motion("titre", 0);
-  const legendMotion = motion("legende", plan.length + 1);
 
   return (
     <div ref={gridRef} className="grid grid-cols-2 gap-3 lg:auto-rows-[minmax(12.5rem,auto)] lg:grid-cols-12 lg:gap-4">
@@ -291,22 +267,6 @@ export function DeaneryBento({
         );
       })}
 
-      {legend.length > 0 && (
-        <div data-tile="legende" style={legendMotion.style} className={`tuile forme-c ${legendMotion.className} col-span-2 justify-between gap-4 bg-white/60 p-5 ring-2 ring-inset ring-marine-900/10 lg:col-span-3`}>
-          <Heading level={tileLevel} className="text-[17px] font-extrabold leading-tight">Ce que l’annuaire sait de chaque paroisse</Heading>
-          <dl className="grid gap-1.5 text-[14px] tabular-nums">
-            {legend.map((level) => (
-              <div key={level} className="flex items-center gap-3">
-                <dt className="order-2 flex items-center gap-3">
-                  <span className={`h-2 w-2 shrink-0 rounded-full ${confidenceDotClass[level]}`} aria-hidden="true" />
-                  {confidenceLabels[level]}
-                </dt>
-                <dd className="order-1 w-7 text-right text-[19px] font-extrabold">{summary.totals.confidenceCounts[level]}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
     </div>
   );
 }

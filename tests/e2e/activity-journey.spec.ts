@@ -50,11 +50,7 @@ async function shot(page: Page, name: string, device = "mobile") {
 const pad = (value: number) => String(value).padStart(2, "0");
 const isoDay = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 const activityDay = new Date();
-activityDay.setDate(activityDay.getDate() + 7);
-const periodFrom = new Date(activityDay);
-periodFrom.setDate(periodFrom.getDate() - 14);
-const periodTo = new Date(activityDay);
-periodTo.setDate(periodTo.getDate() + 14);
+activityDay.setDate(activityDay.getDate() + 30);
 const justification = "Empêchement familial, prévenu la veille";
 
 test("un responsable planifie, inscrit, arrête la liste, pointe et clôture une activité depuis un mobile 360 px", async ({ page }) => {
@@ -186,8 +182,8 @@ test("un responsable planifie, inscrit, arrête la liste, pointe et clôture une
   await expectNoRawEnum(page, "feuille clôturée");
   await shot(page, "10-cloturee");
 
-  // 8. Registre : cartes à 360 px, table à 1280 px (période couvrant l’activité future).
-  await page.goto(`${baseUrl}/admin/activites?${roleQuery}&period=custom&from=${isoDay(periodFrom)}&to=${isoDay(periodTo)}`);
+  // 8. Registre : cartes à 360 px, table à 1280 px (le seul jour de l’activité : la base de test garde des activités d’autres suites, qui rempliraient la première page).
+  await page.goto(`${baseUrl}/admin/activites?${roleQuery}&period=custom&from=${isoDay(activityDay)}&to=${isoDay(activityDay)}`);
   await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
   await expect(page.getByRole("table")).toBeHidden();
   await expectNoHorizontalOverflow(page, "registre cartes");

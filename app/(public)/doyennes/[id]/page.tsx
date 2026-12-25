@@ -3,13 +3,11 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PortalFooter, PortalHeader } from "@/components/portal";
-import { confidenceDotClass, confidenceLabels } from "@/components/portal/ConfidenceBadge";
 import { ArrowIcon, ExternalIcon, Notch, ScarfMark } from "@/components/portal/PortalIcons";
 import { getPublicDoyenne } from "@/modules/organisation/public";
 import { getDeaneryCover, getParishCoverPhoto } from "@/lib/portal/public-photos";
 import { plural, stripDeaneryPrefix } from "@/lib/portal/directory";
 import { buttonDotClass, lightButtonClass } from "@/components/portal/form-styles";
-import type { DataConfidence } from "@/lib/generated/prisma/enums";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +19,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     : { title: "Doyenné introuvable | CV-AV Daloa", robots: { index: false, follow: true } };
 }
 
-const levels: DataConfidence[] = ["CONFIRMED_CURRENT", "OFFICIAL_HISTORICAL", "HISTORICAL_TO_VERIFY", "TO_DOCUMENT"];
 const shapes = ["forme-a", "forme-b", "forme-c", "forme-d"];
 const plainGrounds = ["bg-ciel-200", "bg-sable-200", "bg-caramel-300"];
 
@@ -37,7 +34,6 @@ export default async function DoyenneDetailPage({ params }: { params: Promise<{ 
   const parishes = doyenne.paroisses.map((parish) => ({ ...parish, cover: getParishCoverPhoto(parish.id) }));
   const teamCount = parishes.reduce((total, parish) => total + parish.teamCount, 0);
   const villes = [...new Set(parishes.map((parish) => parish.ville.name))];
-  const tally = levels.map((level) => ({ level, count: parishes.filter((parish) => parish.confidence === level).length })).filter(({ count }) => count > 0);
   const cover = getDeaneryCover(doyenne.id, parishes.map((parish) => ({ id: parish.id, name: parish.name, confidence: parish.confidence, villeName: parish.ville.name })));
   const shortName = stripDeaneryPrefix(doyenne.name);
 
@@ -63,19 +59,6 @@ export default async function DoyenneDetailPage({ params }: { params: Promise<{ 
                   ? `${plural(parishes.length, "paroisse")} du diocèse de Daloa, à ${listing(villes)}.`
                   : "Aucune paroisse n’est encore publiée pour ce doyenné."}
               </p>
-              {tally.length > 0 && (
-                <dl className="mt-6 grid gap-2 text-[15px]" aria-label="Vérification des paroisses">
-                  {tally.map(({ level, count }) => (
-                    <div key={level} className="flex items-center gap-3">
-                      <dt className="order-2 flex items-center gap-2 text-ciel-100">
-                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-sable-50/80 ${confidenceDotClass[level]}`} aria-hidden="true" />
-                        {confidenceLabels[level]}
-                      </dt>
-                      <dd className="order-1 w-6 text-right font-bold tabular-nums">{count}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
               <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-10">
                 <Link href={`/pre-inscription?doyenne=${encodeURIComponent(doyenne.id)}`} className={lightButtonClass}>
                   Demander une adhésion
@@ -128,10 +111,6 @@ export default async function DoyenneDetailPage({ params }: { params: Promise<{ 
                     <div className={`flex flex-1 flex-col gap-1 p-5 pr-[76px] lg:pr-[88px] ${parish.cover ? "min-h-[8.5rem]" : "min-h-[13rem] justify-end"}`}>
                       <h3 className={`font-extrabold leading-tight text-marine-950 ${parish.cover ? "text-[20px]" : "text-balance text-[clamp(1.5rem,2.4vw,2rem)] tracking-[-0.02em]"}`}>{parish.name}</h3>
                       <p className="text-[15px] text-marine-800">{parish.ville.name}</p>
-                      <p className="mt-2 flex items-center gap-2 text-[14px] font-semibold text-marine-900">
-                        <span className={`h-2 w-2 shrink-0 rounded-full ${confidenceDotClass[parish.confidence]}`} aria-hidden="true" />
-                        {confidenceLabels[parish.confidence]}
-                      </p>
                       <p className="text-[14px] tabular-nums text-marine-700">{parish.teamCount > 0 ? plural(parish.teamCount, "équipe") : "Équipes à documenter"}</p>
                     </div>
                     <Notch />

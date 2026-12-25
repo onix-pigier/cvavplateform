@@ -52,6 +52,7 @@ export const getPublicParoisse = cache(async (id: string) => {
             where: { isActive: true },
             include: {
               leaderships: {
+                where: { endedAt: null },
                 orderBy: { pastoralYear: "desc" },
                 include: { person: { select: { id: true, firstName: true, lastName: true, status: true } } },
               },
