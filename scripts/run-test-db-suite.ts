@@ -2,6 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
 import { resolve } from "node:path";
 import { config } from "dotenv";
+import pg from "pg";
 import { assertTestDatabaseUrl } from "./test-db-guard";
 
 const requestedTestBaseUrl = process.env.CVAV_TEST_BASE_URL;
@@ -38,7 +39,23 @@ async function findAvailablePort(preferred: number) {
   }
 }
 
+/** Le seed ne crée ni activité ni demande : celles qui restent viennent d'un passage précédent et faussent les listes. */
+async function purgeLeftovers() {
+  const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  try {
+    await db.query("BEGIN");
+    for (const table of ["presences", "activity_participants", "pilgrimage_logistics", "certificates", "certificate_requests", "activities"]) {
+      await db.query(`DELETE FROM ${table}`);
+    }
+    await db.query("COMMIT");
+  } finally {
+    await db.end();
+  }
+}
+
 async function runFunctional() {
+  await purgeLeftovers();
   const testBaseUrl = new URL(process.env.TEST_BASE_URL!);
   const port = await findAvailablePort(Number(testBaseUrl.port || (testBaseUrl.protocol === "https:" ? 443 : 80)));
   testBaseUrl.port = String(port);
