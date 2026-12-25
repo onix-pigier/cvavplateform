@@ -1,6 +1,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { config } from "dotenv";
 import pg from "pg";
 import { assertTestDatabaseUrl } from "./test-db-guard";
@@ -61,7 +62,12 @@ async function runFunctional() {
   testBaseUrl.port = String(port);
   process.env.TEST_BASE_URL = testBaseUrl.toString().replace(/\/$/, "");
   const server = spawn(process.execPath, [resolve("node_modules/next/dist/bin/next"), "dev", "--hostname", "127.0.0.1", "--port", String(port)], {
-    env: { ...process.env, NODE_ENV: "development", NEXT_DIST_DIR: ".next-test" },
+    env: {
+      ...process.env, NODE_ENV: "development", NEXT_DIST_DIR: ".next-test",
+      // Google est joué par tests/support/fake-google.mjs : jamais le vrai client OAuth du .env.
+      SITE_URL: process.env.TEST_BASE_URL, GOOGLE_CLIENT_ID: "client-essai", GOOGLE_CLIENT_SECRET: "secret-essai",
+      NODE_OPTIONS: `--import=${pathToFileURL(resolve("tests/support/fake-google.mjs"))}`,
+    },
     stdio: "inherit",
   });
 
