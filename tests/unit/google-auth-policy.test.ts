@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assignableRolesFor, checkGoogleClaims, emailDomain, invitableRolesFor, isGoogleDomainAllowed, isPasswordLoginBlocked, normalizeEmail, outranksRole } from "../../lib/google-auth/policy";
+import { assignableRolesFor, checkGoogleClaims, emailDomain, invitableRolesFor, isGoogleDomainAllowed, isPasswordLoginBlocked, normalizeEmail, outranksRole, parseDomains } from "../../lib/google-auth/policy";
 
 const expected = { clientId: "client-cvav", nonce: "nonce-123", nowSeconds: 1_800_000_000 };
 const valid = { iss: "https://accounts.google.com", aud: "client-cvav", exp: 1_800_000_600, sub: "1092", email: "Chef.Equipe@Gmail.com", email_verified: true, nonce: "nonce-123" };
@@ -77,4 +77,10 @@ test("normalisation des adresses", () => {
   assert.equal(emailDomain("a@Sub.Example.ORG"), "sub.example.org");
   assert.equal(emailDomain("sans-arobase"), null);
   assert.equal(emailDomain("fin@"), null);
+});
+
+test("domaines saisis : nettoyés, sans doublon, ou refusés", () => {
+  assert.deepEqual(parseDomains(" @DioceseDaloa.org\ncvav.ci, cvav.ci "), ["diocesedaloa.org", "cvav.ci"]);
+  assert.deepEqual(parseDomains("  "), []);
+  for (const bad of ["diocese", "a@diocesedaloa.org", "https://cvav.ci", "-x.ci", Array.from({ length: 21 }, (_, i) => `d${i}.ci`).join(" ")]) assert.equal(parseDomains(bad), null, bad);
 });

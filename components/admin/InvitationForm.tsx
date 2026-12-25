@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { inviteAction, type InvitationState } from "@/app/admin/acces/actions";
 import { CopyButton } from "@/components/registration/CopyButton";
@@ -28,6 +29,6 @@ export function InvitationForm({ accountId, name, role, scopeId }: { accountId: 
       <input id={`invitation-${accountId}`} name="email" type="email" required autoComplete="off" inputMode="email" placeholder="prenom.nom@gmail.com" aria-invalid={Boolean(error) || undefined} aria-describedby={error ? errorId : undefined} className={`${fieldClass(Boolean(error))} sm:max-w-sm`} />
       <button type="submit" disabled={pending} className={`${toolButtonClass} min-h-12 shrink-0`}>{pending ? "Création…" : "Créer l’invitation"}</button>
     </div>
-    {error && <p id={errorId} role="alert" className={errorTextClass}>{error}</p>}
+    {error && <p id={errorId} role="alert" className={errorTextClass}>{error}{state.reauth && <> <Link href="/login?next=/admin/acces" className="font-semibold underline">Se reconnecter</Link></>}</p>}
   </form>;
 }

@@ -8,6 +8,9 @@ import "./globals.css";
 // next/font auto-héberge Epilogue au build : aucune requête vers Google à l’exécution.
 const epilogue = Epilogue({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-epilogue" });
 
+// La CSP porte un code propre à chaque réponse (proxy.ts) : une page figée au build perdrait ses scripts.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "CVAV Platform — Diocèse de Daloa",
   description:

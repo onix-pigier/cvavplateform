@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { hashSessionToken } from "@/lib/session-policy";
-import { recoveryRoles } from "@/lib/recovery-policy";
+import { isRecentAuthentication, recoveryRoles } from "@/lib/recovery-policy";
 
 // Validation d'une session à partir de son jeton brut, sans next/headers :
 // utilisée par lib/auth.ts (pages, actions, API) et par proxy.ts.
@@ -51,4 +51,13 @@ export async function sessionViewForToken(token: string | undefined, options: { 
   const roles = assignments.map((item) => ({ roleCode: item.role.code, scopeType: item.scopeType, scopeId: item.scopeId }));
   const effective = session.method === "RECOVERY" ? recoveryRoles(roles) : roles;
   return { method: session.method, roles: effective.map((role) => role.roleCode) };
+}
+
+export const REAUTH_MESSAGE = "Reconnectez-vous d’abord : cette action demande une connexion de moins de 15 minutes.";
+
+/** Actions sensibles (inviter, délivrer un accès, régler la connexion) : la session doit venir d'une connexion récente. */
+export async function hasRecentAuthentication(sessionId: string | undefined): Promise<boolean> {
+  if (!sessionId) return false;
+  const session = await prisma.session.findUnique({ where: { id: sessionId }, select: { createdAt: true, method: true } });
+  return Boolean(session && isRecentAuthentication(session, Date.now()));
 }

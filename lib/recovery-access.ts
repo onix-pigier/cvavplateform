@@ -1,6 +1,7 @@
 import "server-only";
 import type { SessionPayload, SessionRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { hasRecentAuthentication } from "@/lib/session-store";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { listInvitableTargets } from "@/lib/google-auth/invitations";
 import {
@@ -10,7 +11,6 @@ import {
   RECOVERY_WINDOW_MS,
   generateRecoveryCode,
   hashRecoveryCode,
-  isRecentAuthentication,
   normalizeRecoveryCode,
   recoveryValidityDays,
 } from "@/lib/recovery-policy";
@@ -57,19 +57,13 @@ export async function listRecoveryTargets(assignment: SessionRole, issuerAccount
   });
 }
 
-async function issuerSessionIsRecent(sessionId: string | undefined): Promise<boolean> {
-  if (!sessionId) return false;
-  const session = await prisma.session.findUnique({ where: { id: sessionId }, select: { createdAt: true, method: true } });
-  return Boolean(session && isRecentAuthentication(session, Date.now()));
-}
-
 export type IssueResult =
   | { ok: true; code: string; expiresAt: Date }
   | { ok: false; error: string; reauth?: boolean };
 
 /** Délivre un nouveau code (le précédent est révoqué). Le code n'est renvoyé qu'ici, une seule fois. */
 export async function issueRecoveryAccess(session: SessionPayload, assignment: SessionRole, input: { accountId: string; reason: string; days: unknown }): Promise<IssueResult> {
-  if (!(await issuerSessionIsRecent(session.sessionId))) {
+  if (!(await hasRecentAuthentication(session.sessionId))) {
     return { ok: false, reauth: true, error: "Pour délivrer un accès de secours, reconnectez-vous d’abord (connexion de moins de 15 minutes)." };
   }
   const reason = input.reason.trim();

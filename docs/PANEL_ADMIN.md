@@ -130,6 +130,10 @@ Un membre compté = personne active, appartenance active dans le lieu, comptée 
 
 Qui peut quoi : section 4 du cadrage. Personne ne se nomme soi-même. L'encadrement se connecte avec Google : si un e-mail est saisi, le lien d'invitation est produit tout de suite et montré une fois. Un mot de passe provisoire est aussi montré, utilisable tant que Google n'est pas lié et que le diocèse ne l'interdit pas. Créer, donner et retirer sont inscrits au journal ; retirer un rôle ferme les sessions du compte.
 
+Produire un lien d'invitation demande une **connexion de moins de 15 minutes**, comme les codes de secours ; sinon rien n'est créé et l'écran propose de se reconnecter.
+
+L'administrateur diocésain y trouve aussi les **règles de connexion** : domaines Google acceptés, rôles qui doivent les utiliser, refus du mot de passe à tout l'encadrement. Le serveur refuse un réglage qui mettrait quelqu'un dehors : son propre compte Google hors des domaines, ou le mot de passe interdit alors qu'un compte d'encadrement n'est pas encore lié à Google. Chaque changement est au journal.
+
 ### 8.5 Attestations et cérémonies
 
 Toute demande qui ne concerne pas une activité est décidée par l'administrateur diocésain, **directement** : pas d'étape paroisse ni doyenné. Le responsable de section, l'administrateur de paroisse ou de doyenné fait la demande pour un membre de son périmètre et suit la réponse. Types : attestation de fin de formation (nouveau), de grade, de réussite, de fonction, cérémonie, nomination, demande exceptionnelle. Un champ « Précisions » est libre, obligatoire pour une cérémonie (date souhaitée, lieu, personnes concernées). Celui qui décide n'est ni le bénéficiaire ni l'auteur de la demande. Un refus porte un motif, que l'auteur lit. Les autorisations d'activité gardent leur circuit.

@@ -12,8 +12,11 @@ import { dangerButtonClass, fieldClass, labelClass, secondaryButtonClass, textLi
 import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
 import { RemoveStaffRole } from "@/components/admin/RemoveStaffRole";
+import { GoogleSettingsForm } from "@/components/admin/GoogleSettingsForm";
 import { InvitationForm } from "@/components/admin/InvitationForm";
 import { inviterAssignment, listInvitableTargets } from "@/lib/google-auth/invitations";
+import { STAFF_ROLES } from "@/lib/google-auth/policy";
+import { getGoogleSettings } from "@/lib/google-auth/settings";
 import { RecoveryAccessForm } from "@/components/admin/RecoveryAccessForm";
 import { listRecoveryTargets } from "@/lib/recovery-access";
 import { RECOVERY_MAX_DAYS } from "@/lib/recovery-policy";
@@ -37,6 +40,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
   if (!context) redirect("/admin/dashboard");
   const search = query.q?.trim() ?? "";
   const [staff, targets] = await Promise.all([listStaff(context, search), listInvitableTargets(assignment, session.accountId)]);
+  const googleSettings = context.isDiocesanAdmin ? await getGoogleSettings(assignment.scopeId!) : null;
   const isParishAdmin = assignment.roleCode === "ADMIN_PAROISSE";
   const recoveryTargets = isParishAdmin ? (await listRecoveryTargets(assignment, session.accountId)).filter((target) => !target.googleLinked) : [];
 
@@ -56,7 +60,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
           </li>)}</ul> : <div className="border-t border-marine-900/10"><EmptyState title={search ? "Personne ne correspond" : "Aucun compte d’encadrement"}>{search ? "Vérifiez l’orthographe, ou affichez toute la liste." : "Créez un premier compte pour une personne qui gère un lieu ou une section."}</EmptyState></div>}
         </Panel>
 
-        <Panel flush id="invitations" title="Connexion avec Google" intro="La personne doit utiliser exactement l’adresse que vous indiquez ici.">
+        <Panel flush id="invitations" title="Connexion avec Google" intro="La personne doit utiliser exactement l’adresse que vous indiquez ici. Si votre connexion date de plus de 15 minutes, elle vous sera redemandée.">
           {targets.length === 0
             ? <EmptyState title="Personne à inviter">Une personne apparaît ici quand elle a un compte et un rôle de responsable.</EmptyState>
             : <ul className={rowListClass}>{targets.map((target) => <li key={target.accountId} className={`${rowClass} grid gap-4`}>
@@ -80,6 +84,10 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
                 </>}
             </li>)}</ul>}
         </Panel>
+
+        {googleSettings && <Panel id="reglages-connexion" title="Règles de connexion" shape="b" intro="Pour tout l’encadrement du diocèse. Les responsables de section et les militants ne sont jamais concernés.">
+          <GoogleSettingsForm assignment={assignment} settings={googleSettings} roles={[...STAFF_ROLES].map((code) => ({ code, label: roleName(code) }))} />
+        </Panel>}
 
         {isParishAdmin && <Panel flush id="acces-secours" title="Accès de secours des responsables" shape="b" intro={`Pour un responsable sans compte Google. Le code ne permet que de faire l’appel de sa section, pendant ${RECOVERY_MAX_DAYS} jours au plus. Il s’arrête dès que la personne lie un compte Google. Si votre connexion date de plus de 15 minutes, elle vous sera redemandée.`}>
           {recoveryTargets.length === 0

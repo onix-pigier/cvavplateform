@@ -3,7 +3,7 @@ const actionGroups: Record<string, Record<string, string>> = {
   "Connexion et accès": {
     LOGIN_SUCCEEDED: "Connexion", LOGOUT: "Déconnexion", SESSION_REVOKED: "Connexion fermée", SESSIONS_REVOKED: "Toutes les connexions fermées",
     INITIAL_PASSWORD_CHANGED: "Premier mot de passe changé", REGENERATE_TEMPORARY_PASSWORD: "Nouveau mot de passe donné", UPDATE_ACCOUNT_ACCESS_REQUEST: "Demande de mot de passe suivie",
-    INVITATION_CREATED: "Invitation Google créée", INVITATION_REVOKED: "Invitation Google annulée", GOOGLE_LINKED_BY_INVITATION: "Compte Google lié par invitation", GOOGLE_LINKED_BY_OWNER: "Compte Google lié par la personne",
+    INVITATION_CREATED: "Invitation Google créée", INVITATION_REVOKED: "Invitation Google annulée", GOOGLE_LINKED_BY_INVITATION: "Compte Google lié par invitation", GOOGLE_LINKED_BY_OWNER: "Compte Google lié par la personne", UPDATE_GOOGLE_SETTINGS: "Réglages de connexion modifiés",
     CREATE_STAFF_ACCOUNT: "Compte de responsable créé", ASSIGN_STAFF_ROLE: "Rôle donné", REMOVE_STAFF_ROLE: "Rôle retiré",
     RECOVERY_ACCESS_ISSUED: "Code de secours délivré", RECOVERY_ACCESS_REVOKED: "Code de secours révoqué", RECOVERY_LOGIN_FAILED: "Échec de connexion avec un code de secours",
   },
@@ -39,7 +39,7 @@ const resources: Record<string, string> = {
 
 const entityLabels: Record<string, string> = {
   ACCOUNT: "Compte", ACCOUNT_ACCESS_REQUEST: "Mot de passe oublié", ACTIVITE: "Activité", ACTIVITY: "Activité", ACTIVITY_PARTICIPANT: "Participant", CERTIFICATE_REQUEST: "Demande",
-  DEANERY: "Doyenné", PARISH: "Paroisse", GRADE_HISTORY: "Grade", GRADE_PROPOSAL: "Proposition de grade", MANDATE: "Fonction", MEMBERSHIP: "Section d’un membre", PERSON: "Membre",
+  DIOCESE_SETTINGS: "Réglages du diocèse", DEANERY: "Doyenné", PARISH: "Paroisse", GRADE_HISTORY: "Grade", GRADE_PROPOSAL: "Proposition de grade", MANDATE: "Fonction", MEMBERSHIP: "Section d’un membre", PERSON: "Membre",
   PRE_REGISTRATION: "Pré-inscription", PRESENCE: "Appel", SESSION: "Connexion", TEAM_LEADERSHIP: "Responsable",
 };
 

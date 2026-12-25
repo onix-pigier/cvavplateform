@@ -58,12 +58,12 @@ Règle, sauf les demandes ci-dessus : aucun travail V1.1 avant que les critères
 - **Qui nomme qui** : SUPER_ADMIN → tous les rôles sauf le sien (décision du 20 décembre) ; ADMIN_DOYENNE → ADMIN_PAROISSE, AUMONIER_PAROISSE (son doyenné) ; ADMIN_PAROISSE → CHEF (sa paroisse). Jamais soi-même, jamais un niveau égal ou supérieur.
 - **Transversal** : `proxy.ts` (redirection optimiste seulement) ; couche `server-only` `requireSession()` + `authorize()` dans chaque server action et route ; CSP à nonce ; limitation de débit partagée avant tout multi-instance ; Turnstile sur pré-inscription et contact ; audit obligatoire des événements d'accès.
 
-## 5. Lots et état au 20 décembre 2026
+## 5. Lots et état au 25 décembre 2026
 
 | Lot | Contenu | État |
 | --- | --- | --- |
 | 0. Stabilisation | Commits propres, sauvegarde, `main` compilable, cadrage dans le dépôt, CI | Terminé ; la CI vérifie aussi le build de production |
-| 1. Accès et sécurité | Section 4 | En cours : sessions en base, connexion Google sur invitation et accès de secours en place. Restent la nomination et le retrait d'un rôle à l'écran, la re-authentification avant d'inviter, l'écran des réglages Google, la CSP et Turnstile |
+| 1. Accès et sécurité | Section 4 | Presque terminé : sessions en base, connexion Google sur invitation, accès de secours, nomination et retrait d'un rôle, re-authentification avant d'inviter, réglages Google et CSP en place. Reste Turnstile, qui attend les clés Cloudflare du diocèse |
 | 2. Design system | Tailwind v4 + tokens OKLCH, Manrope + Source Serif 4, `components/ui`, connexion, coquille admin, sortie de Stitch | Portail public, connexion et panel d'administration refaits ; restent l'espace militant, les polices et la sortie de Stitch |
 | 3. Parcours métier | P2 et P3 complets, espace militant, tableaux de bord | P2 et P3 en place avec e2e ; idempotence et brouillon hors ligne de l'appel à faire |
 | 4. Recette et pilote | Comptes du pilote, pages légales relues, formation des chefs, sauvegarde restaurée | Non commencé |

@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { sessionViewForToken } from "@/lib/session-store";
 import { isRecoveryPathAllowed } from "@/lib/recovery-policy";
@@ -13,6 +14,8 @@ import { isRecoveryPathAllowed } from "@/lib/recovery-policy";
 // sont ouvertes ; tout le reste renvoie vers la liste des activités.
 // Le périmètre reste vérifié par getSession() + authorize() dans chaque page,
 // server action et route API.
+//
+// Toutes les pages reçoivent aussi la politique de sécurité du contenu (CSP).
 
 const PRODUCTION = process.env.NODE_ENV === "production";
 const SESSION_COOKIE = PRODUCTION ? "__Host-cvav_session" : "cvav_session";
@@ -32,10 +35,42 @@ function loginRedirect(req: NextRequest) {
   return NextResponse.redirect(loginUrl);
 }
 
+/**
+ * Seuls les scripts qui portent le code de cette réponse s'exécutent ; Next lit ce code dans l'en-tête de la requête.
+ * Les styles restent permis en ligne : React écrit des attributs `style`.
+ */
+function contentSecurityPolicy(nonce: string) {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${PRODUCTION ? "" : " 'unsafe-eval'"}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    `connect-src 'self'${PRODUCTION ? "" : " ws:"}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
 export async function proxy(req: NextRequest) {
+  const refused = isGuarded(req.nextUrl.pathname) ? await guard(req) : null;
+  if (refused || req.nextUrl.pathname.startsWith("/api/")) return refused ?? NextResponse.next();
+  const policy = contentSecurityPolicy(randomBytes(16).toString("base64"));
+  const headers = new Headers(req.headers);
+  headers.set("Content-Security-Policy", policy);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", policy);
+  return response;
+}
+
+const isGuarded = (pathname: string) => ["/militant", "/admin", "/ecrans", "/espace", "/api", "/change-password"].some((prefix) => isUnder(pathname, prefix));
+
+/** Redirection ou refus ; null : la page peut être rendue. */
+async function guard(req: NextRequest): Promise<NextResponse | null> {
   const { pathname } = req.nextUrl;
   // Formulaires du portail : un visiteur reste public, quels que soient ses cookies.
-  if (isUnder(pathname, "/api/public")) return NextResponse.next();
+  if (isUnder(pathname, "/api/public")) return null;
   const hasSession = req.cookies.has(SESSION_COOKIE);
   const hasPasswordChange = req.cookies.has(PASSWORD_CHANGE_COOKIE);
   const isPasswordChangeRoute = pathname === "/change-password";
@@ -43,7 +78,7 @@ export async function proxy(req: NextRequest) {
 
   // Changement du secret initial en cours : rien d'autre n'est accessible.
   if (hasPasswordChange && !hasSession) {
-    if (isPasswordChangeRoute) return NextResponse.next();
+    if (isPasswordChangeRoute) return null;
     if (isApi) return NextResponse.json({ error: "PASSWORD_CHANGE_REQUIRED" }, { status: 403 });
     return NextResponse.redirect(new URL("/change-password", req.url));
   }
@@ -52,10 +87,10 @@ export async function proxy(req: NextRequest) {
   const isPrivatePage = ["/admin", "/militant", "/espace", "/ecrans"].some((prefix) => isUnder(pathname, prefix));
   if (isPrivatePage && !hasSession) return loginRedirect(req);
 
-  if (!hasSession) return NextResponse.next();
+  if (!hasSession) return null;
   const guarded = isUnder(pathname, "/admin") ? ADMIN_AREA_ROLES : isUnder(pathname, "/ecrans") ? SCREENS_ROLES : null;
   const view = await sessionViewForToken(req.cookies.get(SESSION_COOKIE)?.value, { withRoles: Boolean(guarded) });
-  if (!view) return isPrivatePage ? loginRedirect(req) : NextResponse.next();
+  if (!view) return isPrivatePage ? loginRedirect(req) : null;
 
   if (view.method === "RECOVERY" && !isRecoveryPathAllowed(pathname)) {
     if (isApi) return NextResponse.json({ error: "RECOVERY_SCOPE" }, { status: 403 });
@@ -65,9 +100,10 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL(guarded === SCREENS_ROLES ? "/espace" : "/militant/dashboard", req.url));
   }
 
-  return NextResponse.next();
+  return null;
 }
 
 export const config = {
-  matcher: ["/militant/:path*", "/admin/:path*", "/ecrans", "/ecrans/:path*", "/espace", "/espace/:path*", "/api/:path*", "/change-password"],
+  // Tout sauf les fichiers : ni les ressources de Next, ni /assets.
+  matcher: ["/((?!_next/static|_next/image|assets/|favicon.ico|robots.txt|sitemap.xml).*)"],
 };

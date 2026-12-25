@@ -39,7 +39,7 @@ export function StaffAccountForm({ assignment, person, roles }: { assignment: { 
           <FormField name="targetScopeId" label="Lieu" errors={errors}>{(props) => <select key={roleCode} {...props} required defaultValue={places.length === 1 ? places[0]!.id : ""}><option value="" disabled>Choisir un lieu</option>{shown.map((role) => <optgroup key={role.code} label={role.label}>{role.places.map((place) => <option key={place.id} value={place.id}>{place.label}</option>)}</optgroup>)}</select>}</FormField>
           <FormField name="googleEmail" label="Adresse Google" optional errors={errors} className="sm:col-span-2" hint="Avec cette adresse, un lien de connexion est créé tout de suite, à transmettre à la personne.">{(props) => <input {...props} type="email" inputMode="email" maxLength={160} autoComplete="off" placeholder="prenom.nom@gmail.com" />}</FormField>
         </div>
-        {state.status === "error" && <Notice tone="error" className="mt-5">{state.message ?? "Vérifiez les champs signalés."}</Notice>}
+        {state.status === "error" && <Notice tone="error" className="mt-5">{state.message ?? "Vérifiez les champs signalés."}{state.reauth && <> <Link href="/login?next=/admin/acces" className="font-semibold underline">Se reconnecter</Link></>}</Notice>}
         <div className="mt-6 flex flex-col gap-2 sm:flex-row"><button disabled={pending} className={toolButtonClass}>{pending ? "Enregistrement…" : person ? "Donner ce rôle" : "Créer le compte"}</button><Link href={listHref} className={secondaryButtonClass}>Annuler</Link></div>
       </Panel>
     </div>
