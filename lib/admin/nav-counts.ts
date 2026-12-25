@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import type { AdminContext } from "@/lib/admin/context";
+import { resettableAccountWhere } from "@/lib/admin/password-reset";
 import { membershipScopeWhere } from "@/lib/admin/portal-data";
 import { administeredDeaneryIds, administeredParishIds, isDiocesanArbiter, type RoleScope } from "@/lib/members/pre-registration-review";
 import type { Prisma } from "@/lib/generated/prisma/client";
@@ -31,16 +32,9 @@ function preRegistrationWhere(roles: RoleScope[]): Prisma.PreRegistrationWhereIn
 async function forgottenPasswordWhere(roles: RoleScope[]): Promise<Prisma.AccountAccessRequestWhereInput | null> {
   const open = { status: { not: "CLOSED" } };
   if (isDiocesanArbiter(roles)) return open;
-  const parishId = administeredParishIds(roles)[0];
-  if (!parishId) return null;
-  const now = new Date();
-  const accounts = await prisma.account.findMany({
-    where: {
-      status: "ACTIVE",
-      person: { status: "ACTIVE", memberships: { some: { paroisseId: parishId, isActive: true, startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] } } },
-    },
-    select: { username: true },
-  });
+  const resettable = await resettableAccountWhere(roles);
+  if (!resettable) return null;
+  const accounts = await prisma.account.findMany({ where: resettable, select: { username: true } });
   return { ...open, submittedIdentifier: { in: accounts.map(({ username }) => username) } };
 }
 

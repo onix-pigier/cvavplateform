@@ -4,6 +4,8 @@ import { randomInt } from "node:crypto";
 import { redirect } from "next/navigation";
 import type { Route } from "next";
 import { getSession, hashPassword } from "@/lib/auth";
+import { resettableAccountWhere } from "@/lib/admin/password-reset";
+import { isDiocesanArbiter, type RoleScope } from "@/lib/members/pre-registration-review";
 import { prisma } from "@/lib/prisma";
 
 const TEMPORARY_SECRET_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
@@ -12,33 +14,12 @@ function generateTemporarySecret() {
   return Array.from({ length: 8 }, () => TEMPORARY_SECRET_ALPHABET[randomInt(TEMPORARY_SECRET_ALPHABET.length)]).join("");
 }
 
-function canManageParish(session: NonNullable<Awaited<ReturnType<typeof getSession>>>, parishId: string) {
-  return session.roles.some((role) =>
-    role.roleCode === "SUPER_ADMIN" && role.scopeType === "DIOCESE"
-    || role.roleCode === "ADMIN_PAROISSE" && role.scopeType === "PAROISSE" && role.scopeId === parishId,
-  );
-}
-
-async function findRequestAccount(requestId: string) {
-  const request = await prisma.accountAccessRequest.findUnique({ where: { id: requestId } });
-  if (!request) return null;
-  const account = await prisma.account.findUnique({
-    where: { username: request.submittedIdentifier },
-    include: {
-      person: {
-        select: {
-          status: true,
-          memberships: {
-            where: { isActive: true, startDate: { lte: new Date() }, OR: [{ endDate: null }, { endDate: { gte: new Date() } }] },
-            select: { paroisseId: true },
-            take: 2,
-          },
-        },
-      },
-    },
-  });
-  if (!account || account.status !== "ACTIVE" || account.person.status !== "ACTIVE" || account.person.memberships.length !== 1) return null;
-  return { request, account, parishId: account.person.memberships[0]!.paroisseId };
+/** La demande et son compte, si cette session peut en remplacer le mot de passe. */
+async function findRequestAccount(roles: RoleScope[], requestId: string) {
+  const [request, resettable] = await Promise.all([prisma.accountAccessRequest.findUnique({ where: { id: requestId } }), resettableAccountWhere(roles)]);
+  if (!request || !resettable) return null;
+  const account = await prisma.account.findFirst({ where: { AND: [{ username: request.submittedIdentifier }, resettable] } });
+  return account && { request, account };
 }
 
 export async function updateAccessRequest(formData: FormData) {
@@ -50,9 +31,8 @@ export async function updateAccessRequest(formData: FormData) {
     redirect("/admin/access-requests" as Route);
   }
 
-  const target = await findRequestAccount(id);
-  const isDiocesanAdmin = session.roles.some((role) => role.roleCode === "SUPER_ADMIN" && role.scopeType === "DIOCESE");
-  if (!isDiocesanAdmin && (!target || !canManageParish(session, target.parishId))) redirect("/login");
+  const target = await findRequestAccount(session.roles, id);
+  if (!target && !isDiocesanArbiter(session.roles)) redirect("/login");
 
   await prisma.$transaction(async (tx) => {
     const changed = await tx.accountAccessRequest.updateMany({ where: { id }, data: { status } });
@@ -78,10 +58,8 @@ export async function regenerateTemporarySecret(_previous: TemporarySecretState,
   if (!/^[0-9a-f-]{36}$/i.test(requestId)) return { error: "Cette demande est invalide." };
   if (formData.get("identityVerified") !== "on") return { error: "Confirmez d’abord que l’identité a été vérifiée auprès de la personne." };
 
-  const target = await findRequestAccount(requestId);
-  if (!target || !canManageParish(session, target.parishId)) {
-    return { error: "Compte introuvable, paroisse non vérifiable ou hors de votre paroisse." };
-  }
+  const target = await findRequestAccount(session.roles, requestId);
+  if (!target) return { error: "Vous ne pouvez pas changer le mot de passe de ce compte. Voyez avec le diocèse." };
   if (["CLOSED"].includes(target.request.status)) return { error: "Cette demande est déjà clôturée." };
 
   const temporarySecret = generateTemporarySecret();

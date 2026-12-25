@@ -422,6 +422,59 @@ test("connexion : mot de passe oublié, puis déconnexion de l’administrateur 
   });
 });
 
+test("mot de passe oublié : la paroisse ne peut pas prendre le compte d’un administrateur au-dessus d’elle, le diocèse aide tout l’encadrement", async ({ browser }) => {
+  const passwordOf = async (username: string) => (await db.query(`SELECT "passwordHash" AS hash FROM accounts WHERE username = $1`, [username])).rows[0].hash as string;
+  const ask = async (username: string) => {
+    const id = randomUUID();
+    await db.query(`INSERT INTO account_access_requests (id, "submittedIdentifier", status, "createdAt", "updatedAt") VALUES ($1,$2,'NEW',now(),now())`, [id, username]);
+    created.accessRequestIds.push(id);
+    return id;
+  };
+  const giveRole = (username: string, code: string, scopeType: string, scopeId: string) => db.query(
+    `INSERT INTO user_roles (id, "accountId", "roleId", "scopeType", "scopeId", "startDate") SELECT $1, a.id, r.id, $4::"ScopeType", $5, now() - interval '1 day' FROM accounts a, roles r WHERE a.username = $2 AND r.code = $3`, [randomUUID(), username, code, scopeType, scopeId]);
+  const { rows: [{ id: sectionId }] } = await db.query(`SELECT id FROM sections WHERE name = $1 AND "paroisseId" = $2`, [testSection, cathedrale]);
+  const member = await insertMember(cathedrale, sectionId);
+  // Administrateur du doyenné, et simple membre de la cathédrale.
+  const superior = await insertMember(cathedrale, sectionId);
+  await giveRole(superior.username, "ADMIN_DOYENNE", "DOYENNE", place.deaneryId);
+  // Aumônier sans paroisse : seul le diocèse peut l'aider.
+  const chaplain = await insertMember(cathedrale, sectionId);
+  await db.query(`DELETE FROM memberships WHERE "personId" = $1`, [chaplain.personId]);
+  await giveRole(chaplain.username, "AUMONIER_DOYENNE", "DOYENNE", place.deaneryId);
+  const memberRequest = await ask(member.username);
+  const superiorRequest = await ask(superior.username);
+  await ask(chaplain.username);
+
+  await withHarness(browser, desktop, async ({ tab }) => {
+    const parish = await tab("test-admin-paroisse");
+    await open(parish, "/admin/access-requests");
+    const row = (page: Page, username: string) => page.getByRole("listitem").filter({ hasText: username });
+    // Requête falsifiée : le formulaire du membre, avec le numéro de la demande du supérieur.
+    const form = row(parish, member.username).locator("form").filter({ has: parish.getByRole("checkbox") });
+    await form.locator("input[name=id]").evaluate((input, id) => { (input as HTMLInputElement).value = id; }, superiorRequest);
+    await form.getByRole("checkbox").check();
+    await form.getByRole("button", { name: "Donner un nouveau mot de passe" }).click();
+    await expect(row(parish, member.username).getByRole("alert").or(row(parish, member.username).getByRole("status"))).toBeVisible();
+    expect(await passwordOf(superior.username), "le mot de passe du supérieur n’a pas changé").toBe("x");
+    await open(parish, "/admin/access-requests");
+    await expect(row(parish, superior.username)).toHaveCount(0);
+    await row(parish, member.username).getByRole("checkbox").check();
+    await row(parish, member.username).getByRole("button", { name: "Donner un nouveau mot de passe" }).click();
+    await expect(row(parish, member.username).getByRole("status")).toContainText("Nouveau mot de passe temporaire");
+    expect(await passwordOf(member.username)).not.toBe("x");
+    expect((await db.query(`SELECT status FROM account_access_requests WHERE id = $1`, [memberRequest])).rows[0].status).toBe("CLOSED");
+
+    const diocese = await tab("test-super-admin");
+    await open(diocese, "/admin/access-requests");
+    for (const { username } of [superior, chaplain]) {
+      await row(diocese, username).getByRole("checkbox").check();
+      await row(diocese, username).getByRole("button", { name: "Donner un nouveau mot de passe" }).click();
+      await expect(row(diocese, username).getByRole("status")).toContainText("Nouveau mot de passe temporaire");
+      expect(await passwordOf(username), username).not.toBe("x");
+    }
+  });
+});
+
 // ─── 4. Panel ───────────────────────────────────────────────────────────────
 
 test("inscrire un membre : majeur par la paroisse, doublon signalé, mineur par le diocèse avec son tuteur", async ({ browser }) => {

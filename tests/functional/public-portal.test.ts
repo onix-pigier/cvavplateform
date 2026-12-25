@@ -27,9 +27,9 @@ functionalTest("un corps JSON malformé renvoie 422, jamais 500", async () => {
 });
 
 functionalTest("un numéro d’attestation au pourcentage malformé est refusé proprement, sans exposer de données", async () => {
-  // Next rejette l'URL malformée avant la page (400 en dev, 500 en production) :
+  // Next rejette l'URL malformée avant la page (400 ici ; 500 en production, limite de Next documentée dans docs/DEPLOIEMENT_SECURITE.md) :
   // aucune requête base ni contenu d'attestation n'est atteint.
   const response = await fetch(`${baseUrl}/verify/%E0%A4%A`);
-  assert.ok([200, 400, 404, 500].includes(response.status), `statut ${response.status}`);
-  if (response.status >= 400) assert.doesNotMatch(await response.text(), /uniqueNumber|DAL-\d{4}/, "aucune donnée d'attestation ne doit fuiter");
+  assert.ok([400, 404].includes(response.status), `statut ${response.status}`);
+  assert.doesNotMatch(await response.text(), /uniqueNumber|DAL-\d{4}/, "aucune donnée d'attestation ne doit fuiter");
 });
