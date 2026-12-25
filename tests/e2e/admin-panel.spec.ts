@@ -45,7 +45,7 @@ async function open(page: Page, path: string) {
 }
 
 const menus: Record<string, string[]> = {
-  "test-super-admin": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Activités et appel", "Membres", "Doyennés et paroisses", "Comptes et accès", "Mots de passe oubliés", "Statistiques", "Journal des actions"],
+  "test-super-admin": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Messages", "Activités et appel", "Membres", "Doyennés et paroisses", "Comptes et accès", "Mots de passe oubliés", "Statistiques", "Journal des actions"],
   "test-admin-doyenne": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Activités et appel", "Membres", "Doyennés et paroisses", "Comptes et accès", "Statistiques"],
   "test-admin-paroisse": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Activités et appel", "Membres", "Ma paroisse", "Comptes et accès", "Mots de passe oubliés", "Statistiques"],
   "test-chef-equipe": ["Accueil", "Activités et appel", "Mes membres", "Pré-inscriptions", "Attestations et cérémonies"],

@@ -95,6 +95,7 @@ export const ModelName = {
   LibraryDocument: 'LibraryDocument',
   MediaAsset: 'MediaAsset',
   Notification: 'Notification',
+  PushSubscription: 'PushSubscription',
   AccountAccessRequest: 'AccountAccessRequest',
   Broadcast: 'Broadcast',
   HealthProfile: 'HealthProfile',
@@ -789,6 +790,16 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const PushSubscriptionScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  endpoint: 'endpoint',
+  createdAt: 'createdAt'
+} as const
+
+export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
 
 
 export const AccountAccessRequestScalarFieldEnum = {

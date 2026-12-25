@@ -48,6 +48,8 @@ function contentSecurityPolicy(nonce: string) {
     `connect-src 'self'${PRODUCTION ? "" : " ws:"}`,
     // Le contrôle anti-robot Turnstile s'affiche dans un cadre de Cloudflare.
     "frame-src https://challenges.cloudflare.com",
+    // Le service worker des notifications (public/sw.js).
+    "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

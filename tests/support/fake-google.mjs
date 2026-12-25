@@ -1,5 +1,6 @@
 // Chargé dans le serveur de test (scripts/run-test-db-suite.ts) : joue les deux adresses de Google que l'application
 // appelle, l'échange du code et les clés publiques. Tout le reste, dont la vérification du jeton, est le vrai code.
+// L'envoi des notifications push (fcm.googleapis.com) est renvoyé vers le port local écrit dans l'adresse par le test.
 // Le « code » reçu est la fiche du compte choisi, écrite par le test : { sub, email, nonce, challenge }.
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { EventEmitter } from "node:events";
@@ -36,5 +37,7 @@ globalThis.fetch = async (input, init) => {
     const content = `${encode({ alg: "RS256", kid: "essai" })}.${encode({ iss: "https://accounts.google.com", aud: form.get("client_id"), sub, email, email_verified: true, nonce, iat: now, exp: now + 300 })}`;
     return Response.json({ id_token: `${content}.${sign("sha256", Buffer.from(content), keys().privateKey).toString("base64url")}` });
   }
+  const push = url.match(/^https:\/\/fcm\.googleapis\.com\/fcm\/send\/essai-(\d+)-(.+)$/);
+  if (push) return realFetch(`http://127.0.0.1:${push[1]}/${push[2]}`, init);
   return realFetch(input, init);
 };

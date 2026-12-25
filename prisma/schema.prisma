@@ -490,6 +490,7 @@ model Account {
   invitationsSent              AccountInvitation[]    @relation("InvitationSender")
   recoveryAccesses             RecoveryAccess[]       @relation("RecoveryAccessHolder")
   recoveryAccessesIssued       RecoveryAccess[]       @relation("RecoveryAccessIssuer")
+  pushSubscriptions            PushSubscription[]
 
   @@map("accounts")
 }
@@ -1259,6 +1260,18 @@ model Notification {
 
   @@index([accountId, read])
   @@map("notifications")
+}
+
+/// Appareil abonné aux notifications push. L'alerte part vide : aucune clé de chiffrement à garder.
+model PushSubscription {
+  id        String   @id @default(uuid())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([accountId])
+  @@map("push_subscriptions")
 }
 
 /// Demande de réinitialisation traitée manuellement par un administrateur.

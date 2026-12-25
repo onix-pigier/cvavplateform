@@ -3,6 +3,7 @@ import type { Route } from "next";
 import { redirect } from "next/navigation";
 import { getSession, listActiveSessions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { roleHomePath } from "@/lib/role-home";
 import { revokeDevice, revokeOtherDevices } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export default async function DevicesPage({ searchParams }: { searchParams: Prom
   const others = sessions.filter((item) => item.id !== session.sessionId);
 
   return <main className="min-h-screen bg-sand px-4 py-8 text-on-surface sm:px-8"><div className="mx-auto max-w-3xl">
-    <Link href={"/espace" as Route} className="text-sm font-semibold text-primary underline-offset-4 hover:underline">← Retour à mon espace</Link>
+    <Link href={roleHomePath(session.roles) as Route} className="text-sm font-semibold text-primary underline-offset-4 hover:underline">← Retour à mon espace</Link>
     <h1 className="mt-6 font-headline-lg text-headline-lg text-primary">Mes appareils connectés</h1>
     <p className="mt-2 max-w-prose text-sm leading-6 text-on-surface-variant">Chaque ligne est une connexion encore ouverte à votre compte. Si vous ne reconnaissez pas un appareil, déconnectez-le puis prévenez votre administrateur.</p>
 

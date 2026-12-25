@@ -98,7 +98,7 @@ function LoginForm() {
           <GoogleMark />
           Continuer avec Google
         </a>
-        <p className="mt-3 text-[14px] leading-6 text-marine-700">Administrateurs, aumôniers et responsables : votre compte Google doit d’abord être lié, par l’invitation reçue ou depuis « Mes appareils ».</p>
+        <p className="mt-3 text-[14px] leading-6 text-marine-700">Administrateurs, aumôniers et responsables : votre compte Google doit d’abord être lié, par l’invitation reçue ou depuis « Mes appareils et Google ».</p>
         <p className="mt-2 text-[14px] leading-6 text-marine-700">Responsable sans compte Google ? <Link href={"/acces-secours" as Route} className={linkClass}>Accès de secours</Link></p>
       </section>
 
