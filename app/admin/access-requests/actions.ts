@@ -19,7 +19,7 @@ async function findRequestAccount(roles: RoleScope[], requestId: string) {
   const [request, resettable] = await Promise.all([prisma.accountAccessRequest.findUnique({ where: { id: requestId } }), resettableAccountWhere(roles)]);
   if (!request || !resettable) return null;
   const account = await prisma.account.findFirst({ where: { AND: [{ username: request.submittedIdentifier }, resettable] } });
-  return account && { request, account };
+  return account && { request, account, resettable };
 }
 
 export async function updateAccessRequest(formData: FormData) {
@@ -71,7 +71,8 @@ export async function regenerateTemporarySecret(_previous: TemporarySecretState,
     });
     if (requestUpdate.count !== 1) return false;
     const accountUpdate = await tx.account.updateMany({
-      where: { id: target.account.id, status: "ACTIVE", sessionVersion: target.account.sessionVersion },
+      // Le droit est revérifié dans l'écriture : un rôle a pu être ajouté au compte entre-temps.
+      where: { AND: [{ id: target.account.id, status: "ACTIVE", sessionVersion: target.account.sessionVersion }, target.resettable] },
       data: { passwordHash, passwordChangeRequired: true, sessionVersion: { increment: 1 } },
     });
     if (accountUpdate.count !== 1) throw new Error("ACCOUNT_CHANGED_DURING_RESET");
