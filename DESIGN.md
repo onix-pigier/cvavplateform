@@ -1,6 +1,6 @@
 # DESIGN — Portail et panel CV-AV Daloa
 
-Ce document décrit le système visuel du **portail public** (`app/(public)/`, `components/portal/`) et du **panel d'administration** (`app/admin/`, voir la section du même nom), qui partagent la même charte. Seul l'espace militant (`/espace/*`) garde encore ses tokens d'origine (`primary`, `surface-container-*`…), qui ne sont ni renommés ni modifiés.
+Ce document décrit le système visuel du **portail public** (`app/(public)/`, `components/portal/`) et du **panel d'administration** (`app/admin/`, voir la section du même nom), de l'**espace militant** et des **pages du compte** (`app/militant/`, `app/espace/`), qui partagent la même charte. Les tokens d'origine (`primary`, `surface-container-*`…) ne servent plus qu'aux maquettes de `/ecrans`.
 
 Validé par l'utilisateur le 18 décembre 2026 : hero « L'album » suivi de la bande des activités, branches sans tranches d'âge, bento pour les doyennés et lignes pour les paroisses.
 
@@ -45,7 +45,7 @@ Les niveaux de vérification sont portés par une **pastille** colorée (`confid
 
 **Décision du 18 décembre 2026 (cadrage V1) : Manrope pour l'interface et Source Serif 4 pour les titres institutionnels**, auto-hébergées par next/font. Le passage se fait au lot 2 (design system), en une seule fois pour le portail et l'espace privé.
 
-**État actuel, transitoire** : une seule famille, **Epilogue**, en police variable, chargée une fois par le layout racine (`--font-epilogue`). L'espace militant la fige à 600 (`fontVariationSettings` des familles Tailwind) ; le portail et le panel, sous la classe `.portail`, utilisent toutes ses graisses. Les tailles, graisses et règles ci-dessous restent la référence ; seules les familles changeront.
+**État actuel, transitoire** : une seule famille, **Epilogue**, en police variable, chargée une fois par le layout racine (`--font-epilogue`). Les écrans sous la classe `.portail` utilisent toutes ses graisses. Les tailles, graisses et règles ci-dessous restent la référence ; seules les familles changeront.
 
 À trancher au lot 2 : le titre du hero et les titres de section du portail passent-ils en Source Serif 4, ou gardent-ils une sans à graisse forte (Manrope 800) pour rester dans le registre « chaleureux, photo d'abord » ?
 
@@ -111,6 +111,12 @@ Courbe unique : `--ease-out: cubic-bezier(.16, 1, .3, 1)`.
 | Bento, recherche | Les doyennés qui ne correspondent pas s'estompent (opacité 0,28, noir et blanc, 0,98) | 0,35 s |
 
 `prefers-reduced-motion: reduce` : aucune animation d'entrée ni de survol, bande statique. L'état caché des tuiles n'est posé que par JavaScript, après le rendu, et seulement pour les tuiles situées sous la ligne de flottaison : sans JavaScript, tout est visible et rien ne clignote à l'hydratation.
+
+### Attente
+
+- Le cadre reste, seul le contenu attend : en-tête du portail, en-tête et menu du panel (`AdminFrame`, repris par `AdminLoading`) ne disparaissent jamais entre deux pages.
+- `components/Skeleton.tsx` : des blocs `Bone` à la taille et à la forme de ce qu'ils remplacent, une silhouette par famille de page (accueil, liste, fiche, statistiques, compte, annuaire, lieu). Fondu après 120 ms pour ne pas clignoter, reflet de 1,6 s, immobile si `prefers-reduced-motion`.
+- Une fine barre orange en haut (`NavigationProgress`) couvre les pages sans silhouette et les filtres.
 
 ## Navigateur et accessibilité
 
