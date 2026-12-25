@@ -401,10 +401,14 @@ export const ModelName = {
   Doyenne: 'Doyenne',
   Ville: 'Ville',
   Paroisse: 'Paroisse',
+  PublicPage: 'PublicPage',
+  PublicLeader: 'PublicLeader',
+  PublicImage: 'PublicImage',
   Section: 'Section',
   Team: 'Team',
   TeamLeadership: 'TeamLeadership',
   Person: 'Person',
+  PersonPhoto: 'PersonPhoto',
   Account: 'Account',
   Session: 'Session',
   RecoveryAccess: 'RecoveryAccess',
@@ -472,7 +476,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "diocese" | "doyenne" | "ville" | "paroisse" | "section" | "team" | "teamLeadership" | "person" | "account" | "session" | "recoveryAccess" | "personRegistryEntry" | "role" | "userRole" | "fonction" | "governanceBody" | "mandate" | "grade" | "gradeHistory" | "gradeProposal" | "chefQualification" | "membership" | "preRegistration" | "tutor" | "membershipCard" | "activityType" | "activity" | "pilgrimageLogistics" | "presence" | "ceremonySession" | "ceremonyCandidate" | "spiritualOpinionRecord" | "feeGrid" | "contribution" | "payment" | "financialTransaction" | "requestType" | "certificateRequest" | "certificateValidationStep" | "certificate" | "documentRecord" | "libraryDocument" | "mediaAsset" | "notification" | "pushSubscription" | "accountAccessRequest" | "broadcast" | "healthProfile" | "healthProfileConsent" | "dioceseSettings" | "publicContactRequest" | "newsletterSubscription" | "auditLog" | "backup" | "resource" | "action" | "permission" | "activityParticipant" | "authIdentity" | "accountInvitation"
+    modelProps: "diocese" | "doyenne" | "ville" | "paroisse" | "publicPage" | "publicLeader" | "publicImage" | "section" | "team" | "teamLeadership" | "person" | "personPhoto" | "account" | "session" | "recoveryAccess" | "personRegistryEntry" | "role" | "userRole" | "fonction" | "governanceBody" | "mandate" | "grade" | "gradeHistory" | "gradeProposal" | "chefQualification" | "membership" | "preRegistration" | "tutor" | "membershipCard" | "activityType" | "activity" | "pilgrimageLogistics" | "presence" | "ceremonySession" | "ceremonyCandidate" | "spiritualOpinionRecord" | "feeGrid" | "contribution" | "payment" | "financialTransaction" | "requestType" | "certificateRequest" | "certificateValidationStep" | "certificate" | "documentRecord" | "libraryDocument" | "mediaAsset" | "notification" | "pushSubscription" | "accountAccessRequest" | "broadcast" | "healthProfile" | "healthProfileConsent" | "dioceseSettings" | "publicContactRequest" | "newsletterSubscription" | "auditLog" | "backup" | "resource" | "action" | "permission" | "activityParticipant" | "authIdentity" | "accountInvitation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -772,6 +776,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PublicPage: {
+      payload: Prisma.$PublicPagePayload<ExtArgs>
+      fields: Prisma.PublicPageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PublicPageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicPagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PublicPageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicPagePayload>
+        }
+        findFirst: {
+          args: Prisma.PublicPageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicPagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PublicPageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicPagePayload>
+        }
+        findMany: {
+          args: Prisma.PublicPageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicPagePayload>[]
+        }
+        create: {
+          args: Prisma.PublicPageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicPagePayload>
+        }
+        createMany: {
+          args: Prisma.PublicPageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PublicPageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicPagePayload>[]
+        }
+        delete: {
+          args: Prisma.PublicPageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicPagePayload>
+        }
+        update: {
+          args: Prisma.PublicPageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicPagePayload>
+        }
+        deleteMany: {
+          args: Prisma.PublicPageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PublicPageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PublicPageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicPagePayload>[]
+        }
+        upsert: {
+          args: Prisma.PublicPageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicPagePayload>
+        }
+        aggregate: {
+          args: Prisma.PublicPageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePublicPage>
+        }
+        groupBy: {
+          args: Prisma.PublicPageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublicPageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PublicPageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublicPageCountAggregateOutputType> | number
+        }
+      }
+    }
+    PublicLeader: {
+      payload: Prisma.$PublicLeaderPayload<ExtArgs>
+      fields: Prisma.PublicLeaderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PublicLeaderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicLeaderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PublicLeaderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicLeaderPayload>
+        }
+        findFirst: {
+          args: Prisma.PublicLeaderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicLeaderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PublicLeaderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicLeaderPayload>
+        }
+        findMany: {
+          args: Prisma.PublicLeaderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicLeaderPayload>[]
+        }
+        create: {
+          args: Prisma.PublicLeaderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicLeaderPayload>
+        }
+        createMany: {
+          args: Prisma.PublicLeaderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PublicLeaderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicLeaderPayload>[]
+        }
+        delete: {
+          args: Prisma.PublicLeaderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicLeaderPayload>
+        }
+        update: {
+          args: Prisma.PublicLeaderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicLeaderPayload>
+        }
+        deleteMany: {
+          args: Prisma.PublicLeaderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PublicLeaderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PublicLeaderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicLeaderPayload>[]
+        }
+        upsert: {
+          args: Prisma.PublicLeaderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicLeaderPayload>
+        }
+        aggregate: {
+          args: Prisma.PublicLeaderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePublicLeader>
+        }
+        groupBy: {
+          args: Prisma.PublicLeaderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublicLeaderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PublicLeaderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublicLeaderCountAggregateOutputType> | number
+        }
+      }
+    }
+    PublicImage: {
+      payload: Prisma.$PublicImagePayload<ExtArgs>
+      fields: Prisma.PublicImageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PublicImageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicImagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PublicImageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicImagePayload>
+        }
+        findFirst: {
+          args: Prisma.PublicImageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicImagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PublicImageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicImagePayload>
+        }
+        findMany: {
+          args: Prisma.PublicImageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicImagePayload>[]
+        }
+        create: {
+          args: Prisma.PublicImageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicImagePayload>
+        }
+        createMany: {
+          args: Prisma.PublicImageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PublicImageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicImagePayload>[]
+        }
+        delete: {
+          args: Prisma.PublicImageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicImagePayload>
+        }
+        update: {
+          args: Prisma.PublicImageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicImagePayload>
+        }
+        deleteMany: {
+          args: Prisma.PublicImageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PublicImageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PublicImageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicImagePayload>[]
+        }
+        upsert: {
+          args: Prisma.PublicImageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublicImagePayload>
+        }
+        aggregate: {
+          args: Prisma.PublicImageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePublicImage>
+        }
+        groupBy: {
+          args: Prisma.PublicImageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublicImageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PublicImageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublicImageCountAggregateOutputType> | number
+        }
+      }
+    }
     Section: {
       payload: Prisma.$SectionPayload<ExtArgs>
       fields: Prisma.SectionFieldRefs
@@ -1065,6 +1291,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PersonCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PersonCountAggregateOutputType> | number
+        }
+      }
+    }
+    PersonPhoto: {
+      payload: Prisma.$PersonPhotoPayload<ExtArgs>
+      fields: Prisma.PersonPhotoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PersonPhotoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonPhotoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PersonPhotoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonPhotoPayload>
+        }
+        findFirst: {
+          args: Prisma.PersonPhotoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonPhotoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PersonPhotoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonPhotoPayload>
+        }
+        findMany: {
+          args: Prisma.PersonPhotoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonPhotoPayload>[]
+        }
+        create: {
+          args: Prisma.PersonPhotoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonPhotoPayload>
+        }
+        createMany: {
+          args: Prisma.PersonPhotoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PersonPhotoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonPhotoPayload>[]
+        }
+        delete: {
+          args: Prisma.PersonPhotoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonPhotoPayload>
+        }
+        update: {
+          args: Prisma.PersonPhotoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonPhotoPayload>
+        }
+        deleteMany: {
+          args: Prisma.PersonPhotoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PersonPhotoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PersonPhotoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonPhotoPayload>[]
+        }
+        upsert: {
+          args: Prisma.PersonPhotoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonPhotoPayload>
+        }
+        aggregate: {
+          args: Prisma.PersonPhotoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePersonPhoto>
+        }
+        groupBy: {
+          args: Prisma.PersonPhotoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PersonPhotoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PersonPhotoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PersonPhotoCountAggregateOutputType> | number
         }
       }
     }
@@ -5005,6 +5305,45 @@ export const ParoisseScalarFieldEnum = {
 export type ParoisseScalarFieldEnum = (typeof ParoisseScalarFieldEnum)[keyof typeof ParoisseScalarFieldEnum]
 
 
+export const PublicPageScalarFieldEnum = {
+  scopeType: 'scopeType',
+  scopeId: 'scopeId',
+  presentation: 'presentation',
+  meetings: 'meetings',
+  phone: 'phone',
+  email: 'email',
+  coverId: 'coverId',
+  teamPhotoId: 'teamPhotoId',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PublicPageScalarFieldEnum = (typeof PublicPageScalarFieldEnum)[keyof typeof PublicPageScalarFieldEnum]
+
+
+export const PublicLeaderScalarFieldEnum = {
+  id: 'id',
+  scopeType: 'scopeType',
+  scopeId: 'scopeId',
+  name: 'name',
+  role: 'role',
+  position: 'position',
+  photoId: 'photoId',
+  consentAt: 'consentAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PublicLeaderScalarFieldEnum = (typeof PublicLeaderScalarFieldEnum)[keyof typeof PublicLeaderScalarFieldEnum]
+
+
+export const PublicImageScalarFieldEnum = {
+  id: 'id',
+  data: 'data',
+  createdAt: 'createdAt'
+} as const
+
+export type PublicImageScalarFieldEnum = (typeof PublicImageScalarFieldEnum)[keyof typeof PublicImageScalarFieldEnum]
+
+
 export const SectionScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -5065,6 +5404,17 @@ export const PersonScalarFieldEnum = {
 } as const
 
 export type PersonScalarFieldEnum = (typeof PersonScalarFieldEnum)[keyof typeof PersonScalarFieldEnum]
+
+
+export const PersonPhotoScalarFieldEnum = {
+  personId: 'personId',
+  image: 'image',
+  thumbnail: 'thumbnail',
+  guardianConsent: 'guardianConsent',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PersonPhotoScalarFieldEnum = (typeof PersonPhotoScalarFieldEnum)[keyof typeof PersonPhotoScalarFieldEnum]
 
 
 export const AccountScalarFieldEnum = {
@@ -5933,6 +6283,48 @@ export type ListEnumDataConfidenceFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'ScopeType'
+ */
+export type EnumScopeTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScopeType'>
+    
+
+
+/**
+ * Reference to a field of type 'ScopeType[]'
+ */
+export type ListEnumScopeTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScopeType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Bytes'
+ */
+export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+/**
+ * Reference to a field of type 'Bytes[]'
+ */
+export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
+    
+
+
+/**
  * Reference to a field of type 'RecognitionStatus'
  */
 export type EnumRecognitionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RecognitionStatus'>
@@ -6003,20 +6395,6 @@ export type ListEnumAccountStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
- * Reference to a field of type 'Int'
- */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-/**
- * Reference to a field of type 'Int[]'
- */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
-    
-
-
-/**
  * Reference to a field of type 'SessionKind'
  */
 export type EnumSessionKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SessionKind'>
@@ -6041,20 +6419,6 @@ export type EnumAuthMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
  * Reference to a field of type 'AuthMethod[]'
  */
 export type ListEnumAuthMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AuthMethod[]'>
-    
-
-
-/**
- * Reference to a field of type 'ScopeType'
- */
-export type EnumScopeTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScopeType'>
-    
-
-
-/**
- * Reference to a field of type 'ScopeType[]'
- */
-export type ListEnumScopeTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScopeType[]'>
     
 
 
@@ -6716,10 +7080,14 @@ export type GlobalOmitConfig = {
   doyenne?: Prisma.DoyenneOmit
   ville?: Prisma.VilleOmit
   paroisse?: Prisma.ParoisseOmit
+  publicPage?: Prisma.PublicPageOmit
+  publicLeader?: Prisma.PublicLeaderOmit
+  publicImage?: Prisma.PublicImageOmit
   section?: Prisma.SectionOmit
   team?: Prisma.TeamOmit
   teamLeadership?: Prisma.TeamLeadershipOmit
   person?: Prisma.PersonOmit
+  personPhoto?: Prisma.PersonPhotoOmit
   account?: Prisma.AccountOmit
   session?: Prisma.SessionOmit
   recoveryAccess?: Prisma.RecoveryAccessOmit

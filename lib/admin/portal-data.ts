@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { authorize } from "@/lib/rbac/authorize";
 import { AccountStatus, ScopeType } from "@/lib/generated/prisma/enums";
 import type { Prisma } from "@/lib/generated/prisma/client";
-import type { PeriodFilter } from "@/lib/admin/period";
+import { periodBuckets, type PeriodFilter } from "@/lib/admin/period";
 import { scopedDeaneryWhere } from "@/lib/admin/territory";
 import { CEREMONY_REQUEST_CODE, individualRequestTypeWhere } from "@/modules/requests/schema";
 export { parsePeriod } from "@/lib/admin/period";
@@ -61,7 +61,7 @@ export async function getPersonRegistry(scope: AdminScope, options: PersonRegist
   const targets = await getPersonScopeTargets(scope);
   if (!targets.length) return { people: [], total: 0, grades: [], fonctions: [], qualifications: ["AA", "AC", "AP", "APHG"], page: 1, pageSize: 20, pageCount: 0 };
   const page = Math.max(1, options.page ?? 1);
-  const pageSize = Math.min(50, Math.max(1, options.pageSize ?? 20));
+  const pageSize = Math.max(1, options.pageSize ?? 20);
   const query = options.query?.trim().slice(0, 80);
   const qualificationCodes = ["AA", "AC", "AP", "APHG"] as const;
   const now = new Date();
@@ -114,7 +114,7 @@ export async function getPersonRegistry(scope: AdminScope, options: PersonRegist
         mandatesHeld: { where: inScopeMandate, orderBy: { startDate: "desc" }, take: 2, select: { fonction: { select: { code: true, label: true } }, scopeType: true, startDate: true, endDate: true } },
         gradeHistory: { where: { endedAt: null }, take: 1, orderBy: { obtainedAt: "desc" }, select: { grade: { select: { code: true, name: true } } } },
         chefQualifications: { where: { endedAt: null }, take: 1, orderBy: { obtainedAt: "desc" }, select: { code: true } },
-        account: { select: { status: true, userRoles: { where: inScopeUserRole, select: { role: { select: { code: true } }, scopeType: true, scopeId: true } } } },
+        account: { select: { username: true, status: true, userRoles: { where: inScopeUserRole, select: { role: { select: { code: true } }, scopeType: true, scopeId: true } } } },
       },
     }),
     prisma.person.count({ where }),
@@ -152,6 +152,7 @@ export async function getPersonRecord(scope: AdminScope, personId: string) {
     select: {
       id: true, firstName: true, lastName: true, birthDate: true, sex: true,
       phone: true, email: true, addressLine: true, addressCity: true, addressPostalCode: true, status: true, createdAt: true,
+      photo: { select: { image: true } },
       tutorsAsMinor: { take: 1, orderBy: { createdAt: "asc" }, select: { id: true, firstName: true, lastName: true, phone: true, email: true, relationship: true } },
       registryEntries: { where: { OR: targets }, orderBy: { createdAt: "asc" }, select: { scopeType: true, scopeId: true, createdAt: true } },
       memberships: {
@@ -227,12 +228,12 @@ export async function getDashboardAnalytics(scope: AdminScope, period: PeriodFil
     getTerritoryBreakdown(scope, membershipWhere),
   ]);
   const pendingCertificates = canReadRequests ? await prisma.certificateRequest.count({ where: { status: { in: ["PENDING", "SECTION_APPROVED", "DOYENNE_APPROVED"] }, requester: { memberships: { some: membershipWhere } } } }) : 0;
-  const monthly = buildMonthlySeries(period, history, activityMetrics.events);
+  const series = buildSeries(period, history, activityMetrics.events);
   return {
     activeMembers, allMembers, pendingPreRegistrations, pendingGradeProposals, pendingCertificates,
     teams, activeParishes, activityCount: activityMetrics.activityCount,
     attendanceCount: activityMetrics.attendanceCount,
-    monthly, deaneryBreakdown,
+    series, deaneryBreakdown,
   };
 }
 
@@ -353,7 +354,7 @@ export const AUDIT_CHECKS = "DROITS_VERIFIES";
 export async function getAuditRegistry(scope: AdminScope, options: { query?: string; from?: Date; to?: Date; page?: number; pageSize?: number }) {
   if (scope.assignment.roleCode !== "SUPER_ADMIN" || !(await assertAdminRead(scope, "AUDIT"))) return null;
   const page = Math.max(1, options.page ?? 1);
-  const pageSize = Math.min(50, Math.max(1, options.pageSize ?? 20));
+  const pageSize = Math.max(1, options.pageSize ?? 20);
   const query = options.query?.trim().slice(0, 80);
   // Chaque page ouverte journalise ses contrôles de droits (after.allowed) : montrés seulement sur demande, ils noieraient les vraies actions.
   const checksOnly = query === AUDIT_CHECKS;
@@ -374,23 +375,13 @@ export async function getAuditRegistry(scope: AdminScope, options: { query?: str
   return { items, total, page, pageSize, pageCount: Math.ceil(total / pageSize) };
 }
 
-function buildMonthlySeries(period: PeriodFilter, memberships: { startDate: Date }[], activities: { startDate: Date; presences: number }[]) {
-  const start = new Date(Date.UTC(period.from.getUTCFullYear(), period.from.getUTCMonth(), 1));
-  const points: { month: string; memberships: number; activities: number; presences: number }[] = [];
-  for (let cursor = start; cursor <= period.to; cursor = new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth() + 1, 1))) {
-    const key = `${cursor.getUTCFullYear()}-${String(cursor.getUTCMonth() + 1).padStart(2, "0")}`;
-    const point = { month: cursor.toLocaleDateString("fr-FR", { month: "short", year: "2-digit", timeZone: "UTC" }), memberships: 0, activities: 0, presences: 0 };
-    points.push(point);
-    for (const member of memberships) if (monthKey(member.startDate) === key) point.memberships++;
-    for (const activity of activities) if (monthKey(activity.startDate) === key) {
-      point.activities++;
-      point.presences += activity.presences;
-    }
-  }
-  return points;
+function buildSeries(period: PeriodFilter, memberships: { startDate: Date }[], activities: { startDate: Date; presences: number }[]) {
+  return periodBuckets(period).map(({ start, end, label, detail }) => {
+    const during = (item: { startDate: Date }) => item.startDate >= start && item.startDate <= end;
+    const held = activities.filter(during);
+    return { label, detail, memberships: memberships.filter(during).length, activities: held.length, presences: held.reduce((sum, item) => sum + item.presences, 0) };
+  });
 }
-
-function monthKey(date: Date) { return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`; }
 
 /** Demandes hors activité : celles des activités naissent avec l'activité et gardent leur circuit. */
 export async function getRequestTypes() {

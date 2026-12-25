@@ -4,14 +4,15 @@ import type { Metadata } from "next";
 import {
   ActivityTicker,
   DeaneryBento,
-  LandingCookieConsent,
   LandingHero,
   PortalFooter,
   PortalHeader,
   PublicContact,
 } from "@/components/portal";
 import { ArrowIcon } from "@/components/portal/PortalIcons";
-import { getPublicDirectorySummary } from "@/modules/organisation/public";
+import { PlaceLeaders, PlacePresentation } from "@/components/portal/PlacePublicPage";
+import { DALOA_DIOCESE_ID, getPublicDirectorySummary } from "@/modules/organisation/public";
+import { getPublicPage } from "@/modules/organisation/public-page";
 import { getPublicActivityTypes } from "@/modules/activities/public";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ const branches = [
 ];
 
 export default async function LandingPage() {
-  const [summary, activityTypes] = await Promise.all([getPublicDirectorySummary(), getPublicActivityTypes()]);
+  const [summary, activityTypes, diocese] = await Promise.all([getPublicDirectorySummary(), getPublicActivityTypes(), getPublicPage("DIOCESE", DALOA_DIOCESE_ID)]);
 
   return (
     <div className="portail min-h-screen overflow-x-clip">
@@ -85,6 +86,9 @@ export default async function LandingPage() {
           <DeaneryBento summary={summary} showDirectoryLink />
         </section>
 
+        <PlacePresentation page={diocese} title="Le mouvement dans le diocèse." />
+        <PlaceLeaders page={diocese} title="Celles et ceux qui animent le mouvement." intro="L’équipe diocésaine du CV-AV." />
+
         <section id="faq" className="scroll-mt-20 border-t border-marine-900/10">
           <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-4 py-16 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-12 lg:py-24">
             <div className="lg:col-span-4">
@@ -121,7 +125,6 @@ export default async function LandingPage() {
         </section>
       </main>
       <PortalFooter />
-      <LandingCookieConsent />
     </div>
   );
 }

@@ -57,6 +57,8 @@ export async function getAdminContext(session: SessionPayload, requestedRole?: s
     /** Rôles que cette affectation peut donner et retirer ; vide = pas de gestion des comptes. */
     assignableRoles: assignableRolesFor(assignment),
     canUpdateIdentity: isTerritoryAdmin && updatePerson.allowed,
+    /** Page publique de son lieu et des lieux qui en dépendent (lib/admin/public-page.ts). */
+    canEditPublicPage: isTerritoryAdmin && Boolean(assignment.scopeId),
     // Rattacher une fiche existante se fait depuis la paroisse (createPersonMembership).
     canManageMembership: assignment.roleCode === "ADMIN_PAROISSE" && manageMembership.allowed,
     canCreateMandate: createMandate.allowed,
@@ -100,6 +102,7 @@ async function recoveryContext(session: SessionPayload, assignment: SessionPaylo
     canRegisterMember: false,
     assignableRoles: [],
     canUpdateIdentity: false,
+    canEditPublicPage: false,
     canManageMembership: false,
     canCreateMandate: false,
     canEndMandate: false,

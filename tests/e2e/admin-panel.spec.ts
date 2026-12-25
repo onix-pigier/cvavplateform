@@ -44,17 +44,19 @@ async function open(page: Page, path: string) {
   await page.waitForLoadState("networkidle");
 }
 
+const account = ["Mon profil et ma photo", "Mon mot de passe", "Mes appareils et Google"];
 const menus: Record<string, string[]> = {
-  "test-super-admin": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Messages", "Activités et appel", "Membres", "Doyennés et paroisses", "Comptes et accès", "Mots de passe oubliés", "Statistiques", "Journal des actions"],
-  "test-admin-doyenne": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Activités et appel", "Membres", "Doyennés et paroisses", "Comptes et accès", "Statistiques"],
-  "test-admin-paroisse": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Activités et appel", "Membres", "Ma paroisse", "Comptes et accès", "Mots de passe oubliés", "Statistiques"],
-  "test-chef-equipe": ["Accueil", "Activités et appel", "Mes membres", "Pré-inscriptions", "Attestations et cérémonies"],
+  "test-super-admin": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Messages", "Activités et appel", "Membres", "Doyennés et paroisses", "Ma page publique", "Comptes et accès", "Mots de passe oubliés", "Statistiques", "Journal des actions", ...account],
+  "test-admin-doyenne": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Activités et appel", "Membres", "Doyennés et paroisses", "Ma page publique", "Comptes et accès", "Statistiques", ...account],
+  "test-admin-paroisse": ["Accueil", "Pré-inscriptions", "Attestations et cérémonies", "Activités et appel", "Membres", "Ma paroisse", "Ma page publique", "Comptes et accès", "Mots de passe oubliés", "Statistiques", ...account],
+  "test-chef-equipe": ["Accueil", "Activités et appel", "Mes membres", "Pré-inscriptions", "Attestations et cérémonies", ...account],
 };
 /** Pages de travail ouvertes depuis celles du menu. */
 const doyenneId = "doyenne-doyenne-mgr-alphonse-kirmann";
 const parishPage = "/admin/organisation/paroisses/paroisse-doyenne-mgr-alphonse-kirmann-cathedrale-christ-roi";
+const publicPage = `/admin/page-publique?type=DOYENNE&lieu=${doyenneId}`;
 const otherPages: Record<string, string[]> = {
-  "test-super-admin": ["/admin/personnes/nouvelle", "/admin/acces/nouveau", `/admin/organisation/doyennes/${doyenneId}`, parishPage, "/admin/organisation?ajout=paroisse"],
+  "test-super-admin": ["/admin/personnes/nouvelle", "/admin/acces/nouveau", `/admin/organisation/doyennes/${doyenneId}`, parishPage, "/admin/organisation?ajout=paroisse", publicPage],
   "test-admin-doyenne": ["/admin/personnes/nouvelle", "/admin/acces/nouveau", "/admin/demandes/nouvelle", `/admin/organisation/doyennes/${doyenneId}`, parishPage],
   "test-admin-paroisse": ["/admin/personnes/nouvelle", "/admin/acces/nouveau", "/admin/demandes/nouvelle", parishPage],
   "test-chef-equipe": ["/admin/demandes/nouvelle"],

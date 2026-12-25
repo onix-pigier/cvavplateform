@@ -393,18 +393,15 @@ test("profil et appareils : chacun les trouve dans son menu, au téléphone comm
       const page = await tab(username);
       for (const viewport of both) {
         await page.setViewportSize(viewport);
-        for (const [link, path, heading] of [[/^(Profil et coordonnées|Mon profil et mes coordonnées)$/, "/espace/profil", null], ["Mes appareils et Google", "/espace/appareils", "Mes appareils connectés"]] as const) {
+        for (const [link, path] of [["Mon profil et ma photo", "/espace/profil"], ["Mon mot de passe", "/espace/mot-de-passe"], ["Mes appareils et Google", "/espace/appareils"]] as const) {
           await open(page, home);
-          const menu = page.locator("summary").filter({ hasText: /^(Menu|Navigation de mon espace \+|.*Administrateur diocésain)$/ }).filter({ visible: true });
+          const menu = page.locator("summary").filter({ hasText: /^(Menu|.*Administrateur diocésain)$/ }).filter({ visible: true });
           if (await menu.count()) await menu.click();
-          await page.getByRole("link", { name: link }).filter({ visible: true }).click();
+          await page.getByRole("link", { name: link }).filter({ visible: true }).first().click();
           await page.waitForURL((url) => url.pathname === path);
-          if (heading) {
-            await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
-            await expect(page.getByRole("link", { name: "Lier mon compte Google" })).toBeVisible();
-          }
+          if (path === "/espace/appareils") await expect(page.getByRole("link", { name: "Lier mon compte Google" })).toBeVisible();
           await expectCleanPage(page, [viewport]);
-          await page.getByRole("link", { name: "← Retour à mon espace" }).click();
+          await page.getByRole("link", { name: "Retour à mon espace" }).click();
           await page.waitForURL((url) => url.pathname === home);
         }
       }
@@ -581,7 +578,7 @@ test("connexion : mot de passe oublié, puis déconnexion de l’administrateur 
     await member.waitForURL(/\/militant\/dashboard/);
     await expect(member.getByRole("heading", { level: 1 })).toBeVisible();
     const logout = member.getByRole("button", { name: /Se déconnecter/ }).or(member.getByRole("link", { name: /Se déconnecter/ }));
-    await member.getByText("Navigation de mon espace").click();
+    await member.locator("summary", { hasText: /^Menu$/ }).click();
     await shot(member, "militant-espace-mobile");
     await expect(logout.filter({ visible: true }), "bouton « Se déconnecter » dans l’espace militant").toHaveCount(1);
     await logout.filter({ visible: true }).click();
@@ -915,16 +912,17 @@ test("espace militant : tableau de bord et profil, avec une erreur sous le champ
     await open(page, "/militant/dashboard");
     await expectCleanPage(page, both);
     await page.setViewportSize(mobile);
-    await page.getByRole("link", { name: "Mon profil" }).click();
+    await page.locator("summary", { hasText: /^Menu$/ }).click();
+    await page.getByRole("link", { name: "Mon profil et ma photo" }).filter({ visible: true }).click();
     await page.waitForURL(/\/espace\/profil/);
     await expectCleanPage(page, both);
     await page.setViewportSize(mobile);
     await skipBrowserChecks(page);
     await page.getByLabel("E-mail").fill("pas-une-adresse");
     await page.getByRole("button", { name: "Enregistrer mes coordonnées" }).click();
-    await expect(page.locator("label[for='contact-email'] .text-error"), "erreur sous l’e-mail").toBeVisible();
+    await expect(page.locator("#contact-email-erreur"), "erreur sous l’e-mail").toBeVisible();
     await shot(page, "profil-erreur-email");
-    await expect.soft(page.locator("label[for='contact-email'] .text-error"), "message d’erreur en français").not.toContainText(/invalid/i);
+    await expect.soft(page.locator("#contact-email-erreur"), "message d’erreur en français").not.toContainText(/invalid/i);
     await expect(page.getByLabel("E-mail"), "la saisie reste après l’erreur").toHaveValue("pas-une-adresse");
     const newPhone = phone();
     await page.getByLabel("E-mail").fill("militant.essai@exemple.ci");

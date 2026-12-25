@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { clientIp } from "@/lib/client-ip";
 import { errorCode, logger } from "@/lib/logger";
-import { PUBLIC_DIRECTORY_TAG } from "@/modules/organisation/public";
+import { PUBLIC_DIRECTORY_TAG } from "@/modules/organisation/public-page";
 import * as service from "@/modules/organisation/service";
 
 export type OrganisationFormState = { status: "idle" | "error" | "success"; message?: string; fieldErrors?: Record<string, string> };

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Epilogue } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
+import { NavigationProgress } from "@/components/NavigationProgress";
 
 // Epilogue en police variable (un seul fichier pour toutes les graisses).
 // Espace privé : titres en 600, texte courant en pile système.
@@ -27,8 +29,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={epilogue.variable}>
-      <body>{children}</body>
+    <html lang="fr" data-scroll-behavior="smooth" className={epilogue.variable}>
+      <body>
+        {/* Sans JavaScript, React ne remplace pas l'écran d'attente : le contenu, déjà envoyé, est montré en CSS. */}
+        <noscript><style>{'template[id^="B:"]+*{display:none!important}div[hidden][id^="S:"]{display:block!important}'}</style></noscript>
+        <Suspense><NavigationProgress /></Suspense>
+        {children}
+      </body>
     </html>
   );
 }

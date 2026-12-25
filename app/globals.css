@@ -122,3 +122,31 @@
     box-shadow: none !important;
   }
 }
+
+/* Page suivante en préparation (components/NavigationProgress.tsx). Le court délai évite un éclair quand elle est déjà prête. */
+@keyframes barre-navigation {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.9); }
+}
+.barre-navigation {
+  animation: barre-navigation 8s cubic-bezier(0.1, 0.8, 0.2, 1) 0.15s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .barre-navigation { animation: none; }
+}
+
+/* Écrans d'attente (components/Skeleton.tsx) : ils arrivent en fondu après un court délai, pour ne pas clignoter quand la page est presque prête. */
+@keyframes attente-apparait {
+  from { opacity: 0; }
+}
+@keyframes attente-reflet {
+  to { background-position: -150% 0; }
+}
+.attente { animation: attente-apparait 0.25s ease-out 0.12s both; }
+.attente-bloc {
+  background: linear-gradient(100deg, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0.55) 50%, rgb(255 255 255 / 0) 70%) 150% 0 / 200% 100% no-repeat, var(--attente-teinte, rgb(19 35 74 / 0.1));
+  animation: attente-reflet 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .attente, .attente-bloc { animation: none; }
+}

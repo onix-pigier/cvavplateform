@@ -2,11 +2,12 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { getAdminContext } from "@/lib/admin/context";
-import { adminHref, currentPlace } from "@/lib/admin/nav";
+import { adminHref, currentPlace, exportHref } from "@/lib/admin/nav";
 import { getDashboardAnalytics, parsePeriod } from "@/lib/admin/portal-data";
 import { plural } from "@/lib/portal/directory";
 import { Notice, PageHeader, Panel } from "@/components/admin/AdminUi";
 import { deaneryLabel } from "@/components/admin/format";
+import { ExportLink } from "@/components/admin/ExportLink";
 import { PeriodForm } from "@/components/admin/PeriodForm";
 import { textLinkClass } from "@/components/portal/form-styles";
 import { AdminAnalyticsSection } from "@/components/dashboard/AdminAnalyticsSection";
@@ -28,7 +29,7 @@ export default async function AdminStatisticsPage({ searchParams }: { searchPara
 
   return (
     <ScopedAdminShell context={context}>
-      <PageHeader title="Statistiques" intro={`${currentPlace(context)}. Les chiffres viennent des membres, activités et appels enregistrés.`} />
+      <PageHeader title="Statistiques" intro={`${currentPlace(context)}. Les chiffres viennent des membres, activités et appels enregistrés.`} action={analytics && <ExportLink href={exportHref(assignment, "statistiques", { period: query.period, from: query.from, to: query.to })} />} />
       {!analytics ? <Notice>Votre rôle ne donne pas accès aux statistiques.</Notice> : (
         <div className="grid gap-6">
           <Panel id="aujourdhui" title="Aujourd’hui">
@@ -41,7 +42,7 @@ export default async function AdminStatisticsPage({ searchParams }: { searchPara
             </dl>
           </Panel>
           <PeriodForm key={`${period.value}-${iso(period.from)}`} assignment={assignment} value={period.value} from={iso(period.from)} to={iso(period.to)} />
-          <AdminAnalyticsSection points={analytics.monthly} />
+          <AdminAnalyticsSection points={analytics.series} />
           {analytics.deaneryBreakdown.length > 1 && (
             <Panel id="par-doyenne" title="Membres par doyenné">
               <ul className="grid gap-4">{analytics.deaneryBreakdown.map((item) => (

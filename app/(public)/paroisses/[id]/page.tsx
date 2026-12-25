@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { PortalFooter, PortalHeader, PublicPhoto } from "@/components/portal";
 import { ArrowIcon, ScarfMark } from "@/components/portal/PortalIcons";
 import { getPublicParoisse } from "@/modules/organisation/public";
-import { getLeaderPortrait, getParishCoverPhoto } from "@/lib/portal/public-photos";
+import { getParishCoverPhoto } from "@/lib/portal/public-photos";
+import { getPublicPage } from "@/modules/organisation/public-page";
+import { PlaceLeaders, PlacePresentation } from "@/components/portal/PlacePublicPage";
 import { plural } from "@/lib/portal/directory";
 import { buttonDotClass, primaryButtonClass } from "@/components/portal/form-styles";
 
@@ -37,7 +39,8 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
   if (!paroisse) notFound();
 
   const teams = paroisse.sections.flatMap((section) => section.teams.map((team) => ({ ...team, sectionName: section.name, currentLeaders: latestLeaders(team.leaderships) })));
-  const coverPhoto = getParishCoverPhoto(paroisse.id);
+  const page = await getPublicPage("PAROISSE", paroisse.id);
+  const coverPhoto = page.cover ?? getParishCoverPhoto(paroisse.id);
   const doyenneHref = `/doyennes/${encodeURIComponent(paroisse.doyenne.id)}` as const;
 
   return (
@@ -82,6 +85,9 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
           </div>
         </section>
 
+        <PlacePresentation page={page} title="Le mouvement ici." address={paroisse.address} />
+        <PlaceLeaders page={page} title="Celles et ceux qui animent la section." />
+
         <section id="equipes" aria-labelledby="equipes-titre" className="scroll-mt-20 mx-auto grid w-full max-w-[1440px] gap-8 px-4 py-16 sm:px-8 lg:grid-cols-12 lg:px-12 lg:py-24">
           <div className="lg:col-span-4">
             <h2 id="equipes-titre" className="text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-marine-950">Sections et équipes.</h2>
@@ -106,15 +112,10 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
                     {team.currentLeaders.length > 0 ? (
                       <ul className="grid gap-3" aria-label={`Responsables de l’équipe ${team.name}`}>
                         {team.currentLeaders.map(({ person, role }) => {
-                          const portrait = getLeaderPortrait(person.id);
                           const initials = `${person.firstName[0] ?? ""}${person.lastName[0] ?? ""}`;
                           return (
                             <li key={`${team.id}-${person.id}`} className="flex min-w-0 items-center gap-3">
-                              {portrait ? (
-                                <PublicPhoto src={portrait} alt={`Portrait de ${person.firstName} ${person.lastName}`} label={initials} className="h-12 w-12 shrink-0 rounded-full" sizes="48px" />
-                              ) : (
-                                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ciel-200 text-[15px] font-bold text-marine-950" aria-hidden="true">{initials}</span>
-                              )}
+                              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ciel-200 text-[15px] font-bold text-marine-950" aria-hidden="true">{initials}</span>
                               <span className="min-w-0">
                                 <strong className="block truncate text-[16px] font-bold text-marine-950">{person.firstName} {person.lastName}</strong>
                                 <span className="text-[14px] text-marine-700">{role === "LEADER" ? "Responsable" : "Assistant"}</span>
@@ -164,7 +165,6 @@ export default async function ParoisseDetailPage({ params }: { params: Promise<{
                   <p className="mt-2 text-[17px] leading-relaxed text-marine-800">Les actualités apparaîtront ici lorsqu’elles seront renseignées et validées.</p>
                 </div>
               )}
-              {paroisse.address && <p className="mt-10 text-[14px] leading-relaxed text-marine-700">Adresse : {paroisse.address}.</p>}
             </div>
           </div>
         </section>

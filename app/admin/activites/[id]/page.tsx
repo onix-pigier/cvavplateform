@@ -1,9 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getAdminContext } from "@/lib/admin/context";
-import { adminHref } from "@/lib/admin/nav";
+import { adminHref, exportHref } from "@/lib/admin/nav";
 import { getScopeName } from "@/lib/admin/territory";
 import { Fact, PageHeader } from "@/components/admin/AdminUi";
+import { ExportLink } from "@/components/admin/ExportLink";
 import { formatPeriod } from "@/components/admin/format";
 import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 import { ActivityRosterManager } from "@/components/dashboard/ActivityRosterManager";
@@ -41,7 +42,7 @@ export default async function ActivityAttendancePage({ params, searchParams }: {
   return (
     <ScopedAdminShell context={context}>
       <div className="max-w-5xl">
-        <PageHeader title={activity.name} back={{ href: adminHref(context.assignment, "/admin/activites"), label: "Activités et appel" }}>
+        <PageHeader title={activity.name} back={{ href: adminHref(context.assignment, "/admin/activites"), label: "Activités et appel" }} action={attendance && attendance.members.length > 0 && session.authMethod !== "RECOVERY" && <ExportLink href={exportHref(context.assignment, "appel", { id })} label="Exporter la feuille d’appel" />}>
           <dl className="mt-5 grid gap-x-8 gap-y-3 border-t border-marine-900/15 pt-4 sm:grid-cols-2 lg:grid-cols-4">
             <Fact label="Type">{activity.activityType.name}</Fact>
             <Fact label="Quand">{formatPeriod(activity.startDate, activity.endDate)}</Fact>

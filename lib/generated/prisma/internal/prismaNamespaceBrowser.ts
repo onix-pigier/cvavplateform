@@ -55,10 +55,14 @@ export const ModelName = {
   Doyenne: 'Doyenne',
   Ville: 'Ville',
   Paroisse: 'Paroisse',
+  PublicPage: 'PublicPage',
+  PublicLeader: 'PublicLeader',
+  PublicImage: 'PublicImage',
   Section: 'Section',
   Team: 'Team',
   TeamLeadership: 'TeamLeadership',
   Person: 'Person',
+  PersonPhoto: 'PersonPhoto',
   Account: 'Account',
   Session: 'Session',
   RecoveryAccess: 'RecoveryAccess',
@@ -179,6 +183,45 @@ export const ParoisseScalarFieldEnum = {
 export type ParoisseScalarFieldEnum = (typeof ParoisseScalarFieldEnum)[keyof typeof ParoisseScalarFieldEnum]
 
 
+export const PublicPageScalarFieldEnum = {
+  scopeType: 'scopeType',
+  scopeId: 'scopeId',
+  presentation: 'presentation',
+  meetings: 'meetings',
+  phone: 'phone',
+  email: 'email',
+  coverId: 'coverId',
+  teamPhotoId: 'teamPhotoId',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PublicPageScalarFieldEnum = (typeof PublicPageScalarFieldEnum)[keyof typeof PublicPageScalarFieldEnum]
+
+
+export const PublicLeaderScalarFieldEnum = {
+  id: 'id',
+  scopeType: 'scopeType',
+  scopeId: 'scopeId',
+  name: 'name',
+  role: 'role',
+  position: 'position',
+  photoId: 'photoId',
+  consentAt: 'consentAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PublicLeaderScalarFieldEnum = (typeof PublicLeaderScalarFieldEnum)[keyof typeof PublicLeaderScalarFieldEnum]
+
+
+export const PublicImageScalarFieldEnum = {
+  id: 'id',
+  data: 'data',
+  createdAt: 'createdAt'
+} as const
+
+export type PublicImageScalarFieldEnum = (typeof PublicImageScalarFieldEnum)[keyof typeof PublicImageScalarFieldEnum]
+
+
 export const SectionScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -239,6 +282,17 @@ export const PersonScalarFieldEnum = {
 } as const
 
 export type PersonScalarFieldEnum = (typeof PersonScalarFieldEnum)[keyof typeof PersonScalarFieldEnum]
+
+
+export const PersonPhotoScalarFieldEnum = {
+  personId: 'personId',
+  image: 'image',
+  thumbnail: 'thumbnail',
+  guardianConsent: 'guardianConsent',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PersonPhotoScalarFieldEnum = (typeof PersonPhotoScalarFieldEnum)[keyof typeof PersonPhotoScalarFieldEnum]
 
 
 export const AccountScalarFieldEnum = {

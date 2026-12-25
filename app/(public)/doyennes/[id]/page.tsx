@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { PortalFooter, PortalHeader } from "@/components/portal";
 import { ArrowIcon, ExternalIcon, Notch, ScarfMark } from "@/components/portal/PortalIcons";
 import { getPublicDoyenne } from "@/modules/organisation/public";
-import { getDeaneryCover, getParishCoverPhoto } from "@/lib/portal/public-photos";
+import { getDeaneryCover } from "@/lib/portal/public-photos";
+import { getPublicPage } from "@/modules/organisation/public-page";
+import { PlaceLeaders, PlacePresentation } from "@/components/portal/PlacePublicPage";
 import { plural, stripDeaneryPrefix } from "@/lib/portal/directory";
 import { buttonDotClass, lightButtonClass } from "@/components/portal/form-styles";
 
@@ -31,10 +33,11 @@ export default async function DoyenneDetailPage({ params }: { params: Promise<{ 
   const doyenne = await getPublicDoyenne(decodeURIComponent(id));
   if (!doyenne) notFound();
 
-  const parishes = doyenne.paroisses.map((parish) => ({ ...parish, cover: getParishCoverPhoto(parish.id) }));
+  const page = await getPublicPage("DOYENNE", doyenne.id);
+  const parishes = doyenne.paroisses;
   const teamCount = parishes.reduce((total, parish) => total + parish.teamCount, 0);
   const villes = [...new Set(parishes.map((parish) => parish.ville.name))];
-  const cover = getDeaneryCover(doyenne.id, parishes.map((parish) => ({ id: parish.id, name: parish.name, confidence: parish.confidence, villeName: parish.ville.name })));
+  const cover = getDeaneryCover({ id: doyenne.id, name: doyenne.name, cover: page.cover }, parishes.map(({ ville, ...parish }) => ({ ...parish, villeName: ville.name })));
   const shortName = stripDeaneryPrefix(doyenne.name);
 
   return (
@@ -79,8 +82,8 @@ export default async function DoyenneDetailPage({ params }: { params: Promise<{ 
               </figure>
             ) : cover ? (
               <figure className="forme-b relative flex min-h-[20rem] flex-col justify-end overflow-hidden bg-sable-200 lg:col-span-5 lg:min-h-0">
-                <Image src={cover.src} alt="Photo de l’église" fill priority fetchPriority="high" sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
-                <figcaption className="relative z-10 m-3 max-w-xs rounded-[20px_20px_20px_6px] bg-sable-50 p-4 text-[15px] leading-snug text-marine-800 shadow-pose">Église de la paroisse {cover.subject}.</figcaption>
+                <Image src={cover.src} alt={cover.subject ? "Photo de l’église" : cover.alt} fill priority fetchPriority="high" sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
+                {cover.subject && <figcaption className="relative z-10 m-3 max-w-xs rounded-[20px_20px_20px_6px] bg-sable-50 p-4 text-[15px] leading-snug text-marine-800 shadow-pose">Église de la paroisse {cover.subject}.</figcaption>}
               </figure>
             ) : (
               <div className="forme-b relative h-40 overflow-hidden bg-sable-100 sm:h-auto sm:min-h-[20rem] lg:col-span-5 lg:min-h-0" aria-hidden="true">
@@ -89,6 +92,9 @@ export default async function DoyenneDetailPage({ params }: { params: Promise<{ 
             )}
           </div>
         </section>
+
+        <PlacePresentation page={page} title="Le mouvement dans le doyenné." />
+        <PlaceLeaders page={page} title="Celles et ceux qui animent le doyenné." />
 
         <section aria-labelledby="paroisses-titre" className="mx-auto w-full max-w-[1440px] px-4 py-16 sm:px-8 lg:px-12 lg:py-24">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b-2 border-marine-900 pb-4">

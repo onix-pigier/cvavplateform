@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
+import { photoSource } from "@/lib/members/photo";
 import { prisma } from "@/lib/prisma";
 import { resolveVisibleScopes } from "@/modules/activities/repository";
 import { ScopedMemberDashboard } from "@/components/dashboard/ScopedMemberDashboard";
@@ -12,7 +13,7 @@ export default async function MilitantDashboardPage() {
   if (!session.roles.some((role) => role.roleCode === "MILITANT")) redirect("/espace");
 
   const [person, memberships] = await Promise.all([
-    prisma.person.findUnique({ where: { id: session.personId }, select: { firstName: true, lastName: true, account: { select: { username: true } } } }),
+    prisma.person.findUnique({ where: { id: session.personId }, select: { firstName: true, lastName: true, photo: { select: { image: true } }, account: { select: { username: true } } } }),
     prisma.membership.findMany({
       where: { personId: session.personId, isActive: true, endDate: null },
       include: { paroisse: { select: { id: true, name: true, doyenneId: true, doyenne: { select: { name: true, dioceseId: true } } } }, section: { select: { id: true, name: true } }, team: { select: { id: true, name: true } } },
@@ -56,7 +57,7 @@ export default async function MilitantDashboardPage() {
   ]);
 
   return <ScopedMemberDashboard
-    person={{ firstName: person.firstName, lastName: person.lastName, username: person.account?.username ?? session.username }}
+    person={{ firstName: person.firstName, lastName: person.lastName, username: person.account?.username ?? session.username, photo: photoSource(person.photo?.image) }}
     memberships={memberships.map((membership) => ({ id: membership.id, parish: membership.paroisse.name, deanery: membership.paroisse.doyenne.name, section: membership.section.name, team: membership.team?.name ?? null, pastoralYear: membership.pastoralYear }))}
     currentGrade={currentGrade?.grade.name ?? null}
     presentCount={presentCount}

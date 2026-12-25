@@ -43,7 +43,8 @@ export default async function ParishPage({ params, searchParams }: { params: Pro
         action={<>
           {context.canRegisterMember && <Link href={adminHref(assignment, "/admin/personnes/nouvelle", { parishId: parish.id })} className={toolButtonClass}><AdminIcon name="plus" />Inscrire un membre</Link>}
           {context.canManageOrganisation && <Link href={adminHref(assignment, "/admin/organisation", { modifier: parish.id, ouvert: parish.deanery.id })} className={secondaryButtonClass}>Corriger<span className="sr-only"> {parish.name}</span></Link>}
-          <Link href={`/paroisses/${parish.id}`} className={secondaryButtonClass}>Page publique</Link>
+          {context.canEditPublicPage && <Link href={adminHref(assignment, "/admin/page-publique", { type: "PAROISSE", lieu: parish.id })} className={secondaryButtonClass}>Modifier la page publique</Link>}
+          <Link href={`/paroisses/${parish.id}`} className={secondaryButtonClass}>Voir la page publique</Link>
         </>} />
       <div className="grid gap-6">
         <Panel shape="d" id="effectif" title="Effectif">

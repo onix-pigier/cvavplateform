@@ -2,7 +2,7 @@
 const actionGroups: Record<string, Record<string, string>> = {
   "Connexion et accès": {
     LOGIN_SUCCEEDED: "Connexion", LOGOUT: "Déconnexion", SESSION_REVOKED: "Connexion fermée", SESSIONS_REVOKED: "Toutes les connexions fermées",
-    INITIAL_PASSWORD_CHANGED: "Premier mot de passe changé", REGENERATE_TEMPORARY_PASSWORD: "Nouveau mot de passe donné", UPDATE_ACCOUNT_ACCESS_REQUEST: "Demande de mot de passe suivie",
+    INITIAL_PASSWORD_CHANGED: "Premier mot de passe changé", OWN_PASSWORD_CHANGED: "Mot de passe changé par la personne", REGENERATE_TEMPORARY_PASSWORD: "Nouveau mot de passe donné", UPDATE_ACCOUNT_ACCESS_REQUEST: "Demande de mot de passe suivie",
     INVITATION_CREATED: "Invitation Google créée", INVITATION_REVOKED: "Invitation Google annulée", GOOGLE_LINKED_BY_INVITATION: "Compte Google lié par invitation", GOOGLE_LINKED_BY_OWNER: "Compte Google lié par la personne", UPDATE_GOOGLE_SETTINGS: "Réglages de connexion modifiés",
     CREATE_STAFF_ACCOUNT: "Compte de responsable créé", ASSIGN_STAFF_ROLE: "Rôle donné", REMOVE_STAFF_ROLE: "Rôle retiré",
     RECOVERY_ACCESS_ISSUED: "Code de secours délivré", RECOVERY_ACCESS_REVOKED: "Code de secours révoqué", RECOVERY_LOGIN_FAILED: "Échec de connexion avec un code de secours",
@@ -13,7 +13,7 @@ const actionGroups: Record<string, Record<string, string>> = {
     PRE_REGISTRATION_ARBITRATION_LINK_EXISTING: "Doublon confirmé", PRE_REGISTRATION_ARBITRATION_FALSE_POSITIVE: "Doublon écarté", PRE_REGISTRATION_ARBITRATION_REJECT: "Doublon possible, dossier refusé",
   },
   "Membres et fonctions": {
-    REGISTER_MEMBER: "Membre inscrit, compte créé", CREATE_PERSON_RECORD: "Membre ajouté", UPDATE_PERSON_CIVIL_IDENTITY: "Identité corrigée", UPDATE_OWN_CONTACT: "Coordonnées modifiées par la personne", CREATE_PERSON_MEMBERSHIP: "Section attribuée",
+    REGISTER_MEMBER: "Membre inscrit, compte créé", CREATE_PERSON_RECORD: "Membre ajouté", UPDATE_PERSON_CIVIL_IDENTITY: "Identité corrigée", UPDATE_OWN_CONTACT: "Coordonnées modifiées par la personne", UPDATE_PERSON_PHOTO: "Photo ajoutée ou remplacée", DELETE_PERSON_PHOTO: "Photo supprimée", CREATE_PERSON_MEMBERSHIP: "Section attribuée",
     CREATE_MANDATE: "Fonction attribuée", END_MANDATE: "Fonction terminée", RECORD_DIOCESAN_CHAPLAIN_NOMINATION: "Aumônier diocésain nommé", ASSIGN_TEAM_LEADERSHIP: "Responsable désigné", END_TEAM_LEADERSHIP: "Responsabilité terminée",
     PROPOSE_MILITANT_GRADE: "Grade proposé", APPROVE_MILITANT_GRADE: "Grade validé", APPROVE_MILITANT_GRADE_PROPOSAL: "Grade validé", REJECT_MILITANT_GRADE_PROPOSAL: "Grade refusé",
   },
@@ -26,7 +26,9 @@ const actionGroups: Record<string, Record<string, string>> = {
   "Attestations et cérémonies": {
     CREATE_CERTIFICATE_REQUEST: "Demande envoyée", APPROVE_CERTIFICATE_REQUEST_LEVEL: "Demande validée", REJECT_CERTIFICATE_REQUEST_LEVEL: "Demande refusée", OVERRIDE_APPROVE_CERTIFICATE_REQUEST_LEVEL: "Demande validée à la place de la personne absente",
   },
+  "Exports": { EXPORT_DATA: "Fichier exporté" },
   "Messages": { UPDATE_CONTACT_MESSAGE: "Message de contact suivi" },
+  "Page publique": { UPDATE_PUBLIC_PAGE: "Page publique modifiée", UPDATE_PUBLIC_PHOTO: "Photo publiée sur le portail", DELETE_PUBLIC_PHOTO: "Photo retirée du portail", SAVE_PUBLIC_LEADER: "Responsable présenté au public", DELETE_PUBLIC_LEADER: "Responsable retiré du portail" },
   "Organisation": { CREATE_DEANERY: "Doyenné ajouté", UPDATE_DEANERY: "Doyenné corrigé", CREATE_PARISH: "Paroisse ajoutée", UPDATE_PARISH: "Paroisse corrigée" },
 };
 
@@ -40,8 +42,8 @@ const resources: Record<string, string> = {
 
 const entityLabels: Record<string, string> = {
   ACCOUNT: "Compte", ACCOUNT_ACCESS_REQUEST: "Mot de passe oublié", ACTIVITE: "Activité", ACTIVITY: "Activité", ACTIVITY_PARTICIPANT: "Participant", CERTIFICATE_REQUEST: "Demande", CONTACT_MESSAGE: "Message de contact",
-  DIOCESE_SETTINGS: "Réglages du diocèse", DEANERY: "Doyenné", PARISH: "Paroisse", GRADE_HISTORY: "Grade", GRADE_PROPOSAL: "Proposition de grade", MANDATE: "Fonction", MEMBERSHIP: "Section d’un membre", PERSON: "Membre",
-  PRE_REGISTRATION: "Pré-inscription", PRESENCE: "Appel", SESSION: "Connexion", TEAM_LEADERSHIP: "Responsable",
+  DIOCESE_SETTINGS: "Réglages du diocèse", DEANERY: "Doyenné", PARISH: "Paroisse", GRADE_HISTORY: "Grade", GRADE_PROPOSAL: "Proposition de grade", EXPORT: "Export", MANDATE: "Fonction", MEMBERSHIP: "Section d’un membre", PERSON: "Membre",
+  PRE_REGISTRATION: "Pré-inscription", PRESENCE: "Appel", PUBLIC_PAGE: "Page publique", SESSION: "Connexion", TEAM_LEADERSHIP: "Responsable",
 };
 
 /** Deux codes peuvent porter le même libellé : le filtre n'en montre qu'un si l'autre le contient. */

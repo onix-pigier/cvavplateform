@@ -1,12 +1,11 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { PUBLIC_DIRECTORY_TAG, uploadedCovers } from "@/modules/organisation/public-page";
+import { getParishCoverPhoto } from "@/lib/portal/public-photos";
 import { summarizeDirectory, type PublicDirectorySummary } from "@/lib/portal/directory";
 
 export const DALOA_DIOCESE_ID = "diocese-daloa";
-
-// Invalidé par app/admin/organisation/actions.ts à chaque ajout ou correction.
-export const PUBLIC_DIRECTORY_TAG = "public-directory";
 
 // cache (React) : generateMetadata et la page partagent la même lecture par requête.
 /** Fiche doyenné : paroisses et nombre d'équipes actives, sans aucune personne. */
@@ -30,10 +29,12 @@ export const getPublicDoyenne = cache(async (id: string) => {
     },
   });
   if (!doyenne) return null;
+  const covers = await uploadedCovers("PAROISSE", doyenne.paroisses.map((parish) => parish.id));
   return {
     ...doyenne,
     paroisses: doyenne.paroisses.map(({ sections, ...parish }) => ({
       ...parish,
+      cover: covers.get(parish.id) ?? getParishCoverPhoto(parish.id),
       teamCount: sections.reduce((total, section) => total + section._count.teams, 0),
     })),
   };
@@ -90,19 +91,30 @@ export const getPublicParoisse = cache(async (id: string) => {
  * (nom, ville, niveau de confiance). Mis en cache 5 minutes.
  */
 export const getPublicDirectoryIndex = unstable_cache(
-  async () => prisma.doyenne.findMany({
-    where: { dioceseId: DALOA_DIOCESE_ID, isActive: true },
-    select: {
-      id: true,
-      name: true,
-      paroisses: {
-        where: { isActive: true },
-        select: { id: true, name: true, confidence: true, ville: { select: { name: true } } },
-        orderBy: { name: "asc" },
+  async () => {
+    const doyennes = await prisma.doyenne.findMany({
+      where: { dioceseId: DALOA_DIOCESE_ID, isActive: true },
+      select: {
+        id: true,
+        name: true,
+        paroisses: {
+          where: { isActive: true },
+          select: { id: true, name: true, confidence: true, ville: { select: { name: true } } },
+          orderBy: { name: "asc" },
+        },
       },
-    },
-    orderBy: { name: "asc" },
-  }),
+      orderBy: { name: "asc" },
+    });
+    const [deaneryCovers, parishCovers] = await Promise.all([
+      uploadedCovers("DOYENNE", doyennes.map((doyenne) => doyenne.id)),
+      uploadedCovers("PAROISSE", doyennes.flatMap((doyenne) => doyenne.paroisses.map((parish) => parish.id))),
+    ]);
+    return doyennes.map((doyenne) => ({
+      ...doyenne,
+      cover: deaneryCovers.get(doyenne.id) ?? null,
+      paroisses: doyenne.paroisses.map((parish) => ({ ...parish, cover: parishCovers.get(parish.id) ?? getParishCoverPhoto(parish.id) })),
+    }));
+  },
   ["public-directory-index"],
   { revalidate: 300, tags: [PUBLIC_DIRECTORY_TAG] },
 );

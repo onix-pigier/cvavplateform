@@ -20,7 +20,8 @@ Ouvrir un **pilote** sur 1 doyenné et 2 à 3 paroisses, avec 4 parcours complet
 | Demandes d'attestation (décision du diocèse, PDF, numéro + QR, vérification) | V1, avancé le 20 décembre ; la révocation reste en V1.1 |
 | Demandes de cérémonie (demande et décision du diocèse) | V1, avancé le 20 décembre ; sessions, candidats et avis spirituel restent en V1.1 |
 | Récupération d'accès autonome des militants, notifications e-mail, lettre d'information (avec double confirmation et désabonnement) | V1.1 |
-| Cotisations et paiements, médias (upload), documents, exports | V1.2 |
+| Photo de compte, page publique et photos de chaque lieu, exports CSV | V1, avancé le 25 décembre |
+| Cotisations et paiements, albums de photos, documents | V1.2 |
 | Propositions de grade, statistiques par doyenné, ouverture aux 9 doyennés | V1.3 |
 | NFC, fiche sanitaire, pèlerinage, SMS | Extensions, sous conditions |
 
@@ -47,6 +48,10 @@ Règle, sauf les demandes ci-dessus : aucun travail V1.1 avant que les critères
 | 25 déc. | Lettre d'information retirée de la V1 : rien n'est envoyé et aucun désabonnement n'existe. La table reste en base |
 | 25 déc. | Écran « Messages » de l'administrateur diocésain (formulaire de contact), avec notifications push et son, ajoutés à la V1. Les notifications par e-mail restent en V1.1 |
 | 25 déc. | Remplacer un mot de passe oublié exige d'être au-dessus de **tous** les rôles du compte : la paroisse s'occupe des militants et responsables de sa seule paroisse, le diocèse de tous les autres |
+| 25 déc. | **Photo de compte**, facultative et jamais publiée : un adulte ajoute la sienne ; avant 18 ans, seule la paroisse l'ajoute, avec l'accord écrit d'un parent ou du responsable légal. Chacun peut retirer la sienne |
+| 25 déc. | Chacun change son mot de passe : l'ancien est exigé, ses autres appareils sont déconnectés. Sans objet pour un compte d'encadrement passé à Google |
+| 25 déc. | Exports CSV (membres, activités, appel, statistiques) avancés en V1, avec les mêmes droits que les écrans, sans coordonnées ni date de naissance, notés au journal |
+| 25 déc. | **Page publique** : chaque paroisse, chaque doyenné et le diocèse écrivent la leur (présentation, rencontres, contact, photos, équipe de responsables). Le doyenné et le diocèse peuvent aussi écrire celles des lieux qui dépendent d'eux. Publication directe, sans relecture ; seulement des adultes d'accord, accord confirmé à chaque publication |
 | 25 déc. | Pilote sur une seule instance ; compteurs de limite dans PostgreSQL avant tout passage à plusieurs, jamais Redis |
 | 18 déc. | Stabiliser l'existant avant toute nouvelle fonctionnalité ; aucun reset ni réécriture d'architecture |
 
@@ -67,7 +72,7 @@ Règle, sauf les demandes ci-dessus : aucun travail V1.1 avant que les critères
 | --- | --- | --- |
 | 0. Stabilisation | Commits propres, sauvegarde, `main` compilable, cadrage dans le dépôt, CI | Terminé ; la CI vérifie aussi le build de production |
 | 1. Accès et sécurité | Section 4 | Presque terminé : sessions en base, connexion Google sur invitation, accès de secours, nomination et retrait d'un rôle, re-authentification avant d'inviter, réglages Google, CSP et Turnstile en place (clés d'essai). Restent les vraies clés Cloudflare du diocèse et l'essai avec de vrais comptes Google |
-| 2. Design system | Tailwind v4 + tokens OKLCH, Manrope + Source Serif 4, `components/ui`, connexion, coquille admin, sortie de Stitch | Portail public, connexion et panel d'administration refaits ; restent l'espace militant, les polices et la sortie de Stitch |
+| 2. Design system | Tailwind v4 + tokens OKLCH, Manrope + Source Serif 4, `components/ui`, connexion, coquille admin, sortie de Stitch | Tous les écrans sont à la charte, espace militant et pages légales compris ; restent les polices et la sortie de Stitch |
 | 3. Parcours métier | P2 et P3 complets, espace militant, tableaux de bord | P2 et P3 en place avec e2e ; idempotence et brouillon hors ligne de l'appel à faire |
 | 4. Recette et pilote | Comptes du pilote, pages légales relues, formation des chefs, sauvegarde restaurée | Commencé : sauvegarde quotidienne et restauration vérifiée |
 

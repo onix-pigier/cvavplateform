@@ -20,7 +20,8 @@ export type PublicDirectorySummary = {
 export type DirectorySummarySource = {
   id: string;
   name: string;
-  paroisses: { id: string; name: string; confidence: DataConfidence; ville: { name: string } }[];
+  cover?: string | null;
+  paroisses: { id: string; name: string; confidence: DataConfidence; ville: { name: string }; cover: string | null }[];
 }[];
 
 function emptyCounts(): ConfidenceCounts {
@@ -38,8 +39,8 @@ export function summarizeDirectory(doyennes: DirectorySummarySource): PublicDire
     }
     const villes = [...new Set(doyenne.paroisses.map((parish) => parish.ville.name))].sort((a, b) => a.localeCompare(b, "fr"));
     const cover = getDeaneryCover(
-      doyenne.id,
-      doyenne.paroisses.map((parish) => ({ id: parish.id, name: parish.name, confidence: parish.confidence, villeName: parish.ville.name })),
+      doyenne,
+      doyenne.paroisses.map(({ ville, ...parish }) => ({ ...parish, villeName: ville.name })),
     );
     return { id: doyenne.id, name: doyenne.name, parishCount: doyenne.paroisses.length, villes, confidenceCounts, cover };
   });
@@ -82,4 +83,10 @@ export function matchesDirectoryQuery(query: string, fields: { parish: string; v
   const needle = normalizeSearchText(query);
   if (!needle) return true;
   return normalizeSearchText(`${fields.parish} ${fields.ville} ${fields.doyenne}`).includes(needle);
+}
+
+/** « Marie Ange Kouamé » → « MK ». */
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/);
+  return `${words[0]?.[0] ?? ""}${words.length > 1 ? words.at(-1)![0] : ""}`.toUpperCase();
 }

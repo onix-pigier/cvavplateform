@@ -2,11 +2,12 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { getAdminContext } from "@/lib/admin/context";
-import { adminHref } from "@/lib/admin/nav";
+import { adminHref, exportHref } from "@/lib/admin/nav";
 import { getActivityRegistry, getDashboardUpcomingActivities, parsePeriod } from "@/lib/admin/portal-data";
 import { plural } from "@/lib/portal/directory";
 import { EmptyState, Notice, PageHeader, Pagination, Panel, rowClass, rowListClass } from "@/components/admin/AdminUi";
 import { callAction, formatDate, formatDayTime } from "@/components/admin/format";
+import { ExportLink } from "@/components/admin/ExportLink";
 import { PeriodForm } from "@/components/admin/PeriodForm";
 import { secondaryButtonClass, textLinkClass, toolButtonClass } from "@/components/portal/form-styles";
 import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
@@ -65,7 +66,7 @@ export default async function AdminActivitiesPage({ searchParams }: { searchPara
             </Panel>
           )}
 
-          <PeriodForm key={`${period.value}-${iso(period.from)}`} assignment={assignment} value={period.value} from={iso(period.from)} to={iso(period.to)} />
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between"><PeriodForm key={`${period.value}-${iso(period.from)}`} assignment={assignment} value={period.value} from={iso(period.from)} to={iso(period.to)} />{result.total > 0 && <ExportLink href={exportHref(assignment, "activites", { period: query.period, from: query.from, to: query.to })} />}</div>
 
           <Panel flush id="activites-periode" title={period.value === "custom" ? `Du ${formatDate(period.from)} au ${formatDate(period.to)}` : period.label} intro={`${result.total.toLocaleString("fr-FR")} ${result.total > 1 ? "activités" : "activité"}, la plus récente en premier.`}>
             {rows.length ? <>

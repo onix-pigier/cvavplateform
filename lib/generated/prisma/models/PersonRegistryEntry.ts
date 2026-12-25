@@ -433,10 +433,6 @@ export type PersonRegistryEntryUncheckedUpdateManyWithoutCreatedByNestedInput = 
   deleteMany?: Prisma.PersonRegistryEntryScalarWhereInput | Prisma.PersonRegistryEntryScalarWhereInput[]
 }
 
-export type EnumScopeTypeFieldUpdateOperationsInput = {
-  set?: $Enums.ScopeType
-}
-
 export type PersonRegistryEntryCreateWithoutPersonInput = {
   id?: string
   scopeType: $Enums.ScopeType

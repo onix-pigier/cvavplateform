@@ -1,3 +1,4 @@
+import "../(public)/portail.css";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";

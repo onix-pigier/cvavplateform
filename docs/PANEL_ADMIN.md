@@ -33,8 +33,9 @@ Une entrée n'apparaît que si le rôle y a droit (droits de `getAdminContext`, 
 | --- | --- |
 | (sans titre) | Accueil |
 | Au quotidien | Pré-inscriptions (compteur), Demandes à valider (compteur), Messages (diocèse seul, compteur), Activités et appel |
-| Le mouvement | Membres, Doyennés et paroisses (diocèse et doyenné) ou Ma paroisse |
+| Le mouvement | Membres, Doyennés et paroisses (diocèse et doyenné) ou Ma paroisse, Ma page publique (administrateurs) |
 | Suivi et accès | Accès des responsables, Mots de passe oubliés (compteur), Statistiques, Journal des actions |
+| Mon compte | Mon profil et ma photo, Mon mot de passe, Mes appareils et Google (tous sauf l'accès de secours) |
 
 - Responsable : Accueil, Activités et appel, Mes membres, Pré-inscriptions.
 - Accès de secours : Activités et appel seulement ; pas de recherche.
@@ -188,3 +189,13 @@ export type CreateRequestState = { status: "idle" | "error" | "success"; message
 ```
 
 Pages : `/admin/organisation`, `/admin/organisation/doyennes/[id]`, `/admin/organisation/paroisses/[id]`, `/admin/personnes/nouvelle`, `/admin/acces`, `/admin/acces/nouveau`, `/admin/demandes`, `/admin/demandes/nouvelle`. Mêmes zones qu'en section 7.
+
+## 9. Page publique (décision du 25 décembre)
+
+`/admin/page-publique` : chaque administrateur écrit la page de son lieu sur le portail. Celle d'un lieu qui dépend de lui s'ouvre depuis la fiche du doyenné ou de la paroisse (`?type=…&lieu=…`). Le droit est vérifié par `getEditablePlace` (`lib/admin/public-page.ts`) à l'affichage et à chaque envoi.
+
+- **Informations** : présentation, rencontres, téléphone et e-mail publics, adresse (paroisse). Le nom, la ville et le doyenné restent au diocèse (section 5).
+- **Équipe de responsables** : nom, fonction, portrait facultatif, ordre. Liste sans lien avec les comptes ni les fonctions enregistrées : retirer une ligne suffit à ne plus rien publier.
+- **Photos** : l'équipe, et l'église ou le doyenné. Sans envoi, le portail garde ses images d'origine. Le diocèse n'a pas de photo de lieu : l'accueil garde les siennes.
+
+Un champ vide n'apparaît pas. Chaque envoi est au journal et visible tout de suite. Une photo retirée est effacée de la base ; un navigateur qui l'a déjà lue peut la garder une heure.

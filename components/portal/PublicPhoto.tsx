@@ -11,7 +11,7 @@ export function PublicPhoto({
   imageClassName = "",
   fit = "cover",
   containBackdrop = false,
-  backgroundClassName = "bg-sand",
+  backgroundClassName = "bg-sable-200",
   placeholderPosition = "bottom",
   sizes = "(max-width: 768px) 100vw, 50vw",
   quality = 90,
@@ -64,8 +64,8 @@ export function PublicPhoto({
           />
         </>
       ) : (
-        <div className={`absolute inset-0 flex bg-surface-container-low p-5 sm:p-7 ${placeholderPosition === "center" ? "items-center justify-center" : "items-end"}`} aria-hidden="true">
-          <span className="rounded-full border border-primary/15 bg-surface-container-lowest/90 px-3 py-2 text-xs font-semibold text-primary">
+        <div className={`absolute inset-0 flex bg-sable-100 p-5 sm:p-7 ${placeholderPosition === "center" ? "items-center justify-center" : "items-end"}`} aria-hidden="true">
+          <span className="rounded-full bg-sable-50 px-4 py-2 text-[14px] font-semibold text-marine-950">
             {label}
           </span>
         </div>

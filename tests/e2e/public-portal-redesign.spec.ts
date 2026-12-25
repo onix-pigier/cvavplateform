@@ -131,6 +131,8 @@ function listedParishes(page: Page) {
 }
 
 async function expectList(page: Page, query: string, doyenneId?: string) {
+  // Après un clic, l'écran d'attente précède la liste.
+  await expect(page.locator("#liste")).toBeVisible({ timeout: 30_000 });
   const expected = expectedParishes(query, doyenneId);
   const listed = await listedParishes(page).allInnerTexts();
   expect(listed.map((name) => name.trim()).sort(), `liste pour « ${query} »${doyenneId ? ` (${doyenneId})` : ""}`).toEqual(expected);

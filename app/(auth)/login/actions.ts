@@ -10,7 +10,7 @@ import { consumeLoginAttempt } from "@/lib/login-throttle";
 import { clientIp } from "@/lib/client-ip";
 import { logger } from "@/lib/logger";
 import { roleHomePath, safeNextPath } from "@/lib/role-home";
-import { isPasswordLoginBlocked } from "@/lib/google-auth/policy";
+import { passwordLoginBlocked } from "@/lib/password-login";
 
 // Empreinte factice (calculée une fois) : un compte absent ou inactif coûte le
 // même calcul bcrypt qu'un mauvais mot de passe, sans écart de temps révélateur.
@@ -70,12 +70,8 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
 
   // Encadrement lié à Google (ou tout l'encadrement si le diocèse l'impose) : mot de passe refusé.
   const now = new Date();
-  const [activeRoles, googleIdentity, settings] = await Promise.all([
-    prisma.userRole.findMany({ where: { accountId: account.id, startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] }, select: { role: { select: { code: true } } } }),
-    prisma.authIdentity.findFirst({ where: { accountId: account.id, provider: "google" }, select: { id: true } }),
-    prisma.dioceseSettings.findFirst({ select: { staffPasswordLoginDisabled: true } }),
-  ]);
-  if (isPasswordLoginBlocked(activeRoles.map(({ role }) => ({ roleCode: role.code })), Boolean(googleIdentity), settings?.staffPasswordLoginDisabled ?? false)) {
+  const activeRoles = await prisma.userRole.findMany({ where: { accountId: account.id, startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] }, select: { role: { select: { code: true } } } });
+  if (await passwordLoginBlocked({ accountId: account.id, roles: activeRoles.map(({ role }) => ({ roleCode: role.code })) })) {
     logger.warn("login_rejected", { reason: "google_required" });
     return { error: "Votre fonction impose la connexion avec Google. Utilisez « Continuer avec Google »." };
   }
