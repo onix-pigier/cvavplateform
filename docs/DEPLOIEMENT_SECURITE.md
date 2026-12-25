@@ -42,6 +42,59 @@ oublié, contact) et l'IP inscrite au journal d'audit.
   ou `turnstile_unreachable`. Vérifier un envoi réel juste après la mise en ligne.
 - Clés d'essai publiques de Cloudflare en développement et en CI (`.env.example`).
 
+## Sauvegarde quotidienne et restauration
+```sh
+npm run base:sauvegarder -- --base cvav_pilote   # ~/cvav-backups/quotidien/cvav_pilote, 30 gardées
+npm run base:verifier -- --base cvav_pilote      # restaure la dernière et compare chaque table
+```
+
+- `base:verifier` restaure dans un serveur PostgreSQL temporaire, effacé ensuite : la base de
+  l'application n'est jamais touchée. Il compare le nombre de lignes **et** leur contenu.
+- Il faut `pg_dump`, `pg_restore`, `initdb` et `pg_ctl`, d'une version au moins égale au serveur.
+- Les fichiers contiennent des données de mineurs : lisibles par leur seul propriétaire,
+  **non chiffrés**. Ne les envoyer nulle part sans les chiffrer.
+- **À faire avant le pilote** : une copie hors de cette machine. Un disque perdu emporte
+  la base et ses sauvegardes.
+
+Planification (`~/.config/systemd/user/`, puis `systemctl --user enable --now cvav-sauvegarde.timer`).
+Une machine éteinte à 12 h 30 rattrape la sauvegarde à la connexion suivante. Un échec affiche une alerte.
+
+```ini
+# cvav-sauvegarde.service
+[Unit]
+Description=Sauvegarde de la base CV-AV du pilote, puis essai de restauration
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Documents/cvavplateform/cvav-platform
+Environment=PATH=%h/.local/bin:/usr/bin
+ExecStart=%h/.local/bin/npm run -s base:sauvegarder -- --base cvav_pilote
+ExecStart=%h/.local/bin/npm run -s base:verifier -- --base cvav_pilote
+TimeoutStartSec=15min
+ExecStopPost=/bin/sh -c '[ "$SERVICE_RESULT" = success ] || notify-send -u critical "CV-AV : la sauvegarde a échoué" "Voir : journalctl --user -u cvav-sauvegarde"'
+
+# cvav-sauvegarde.timer
+[Unit]
+Description=Sauvegarde CV-AV chaque jour à 12 h 30
+
+[Timer]
+OnCalendar=*-*-* 12:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+**Après une perte de données**, restaurer à côté, sans rien écraser :
+
+1. Arrêter l'application.
+2. Avec les options `-h` et `-U` du serveur : `createdb cvav_restauree`, puis
+   `pg_restore --exit-on-error --no-owner --no-privileges --dbname=cvav_restauree <fichier.dump>`.
+3. Mettre `cvav_restauree` dans `DATABASE_URL`, lancer `npx prisma migrate status`, redémarrer.
+4. Se connecter et contrôler les dernières saisies. Garder l'ancienne base jusque-là.
+
+Essai du 25 décembre 2026 sur `cvav_pilote` : 63 tables et 578 lignes identiques, en 4 secondes.
+
 ## Notifications push (messages de contact)
 - Chaque administrateur diocésain les active lui-même, appareil par appareil, dans
   « Messages » → « Être prévenu ». Le site doit être en **HTTPS** (ou `localhost`).

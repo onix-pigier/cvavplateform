@@ -259,6 +259,24 @@ test("messages de contact : le diocèse les lit, les classe et les reprend ; la 
   });
 });
 
+test("contact avant le chargement du JavaScript : rien de ce qui est saisi ne passe dans l’adresse", async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: baseUrl });
+  try {
+    const page = await context.newPage();
+    await page.route("**/_next/static/**/*.js*", (route) => route.abort());
+    await page.goto("/");
+    await page.locator("#contact-name").fill("Visiteur Essai");
+    await page.locator("#contact-email").fill("sans.script@exemple.ci");
+    await page.getByLabel("Votre message").fill("Message saisi trop tôt.");
+    await page.getByLabel(/J’accepte que le diocèse utilise/).check();
+    const [request] = await Promise.all([page.waitForRequest((item) => item.isNavigationRequest()), page.getByRole("button", { name: "Envoyer le message" }).click()]);
+    expect(request.method()).toBe("POST");
+    expect(page.url()).not.toMatch(/fullName|exemple\.ci|Message/);
+  } finally {
+    await context.close();
+  }
+});
+
 test("contact sans adresse IP transmise : accepté plusieurs fois, même avec un cookie de changement de mot de passe", async ({ browser }) => {
   // Contexte nu, sans X-Forwarded-For : c'est ce que reçoit next dev en local.
   const context = await browser.newContext({ baseURL: baseUrl });

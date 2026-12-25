@@ -12,6 +12,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "tsx prisma/seed.ts",
     "admin:creer": "tsx scripts/create-diocesan-admin.ts",
+    "base:sauvegarder": "tsx scripts/backup.ts sauvegarder",
+    "base:verifier": "tsx scripts/backup.ts verifier",
     "prisma:seed:test-users": "tsx prisma/seed-test-users.ts",
     "test:db:guard": "node --import tsx scripts/test-db-guard.ts",
     "test:db:setup": "node --import tsx scripts/prepare-test-db.ts setup",
