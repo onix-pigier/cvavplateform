@@ -27,6 +27,6 @@ Référence : `docs/CADRAGE_V1.md`, section 4.
 - **Révocation** : par l'administrateur (bouton « Révoquer le code »), au remplacement, à la liaison Google, ou si le compte n'est plus chef. Chaque révocation ferme aussi les sessions de secours ouvertes.
 - **Audit** : `RECOVERY_ACCESS_ISSUED`, `RECOVERY_ACCESS_REVOKED`, `RECOVERY_LOGIN_FAILED`, `LOGIN_SUCCEEDED` (méthode `RECOVERY`), et chaque contrôle d'accès fait en secours (`via: RECOVERY`).
 
-## À venir (lot 1)
-- Interface d'administration des réglages de domaine (aujourd'hui en base).
-- Re-authentification de moins de 15 minutes avant d'inviter ou d'attribuer un rôle.
+## Tests
+- `tests/e2e/connexion-google.spec.ts` joue le parcours entier : compte Google inconnu, liaison depuis « Mes appareils », mot de passe refusé ensuite, invitation avec le mauvais puis le bon compte, lien à usage unique. Google y est remplacé par `tests/support/fake-google.mjs` ; tout le code de l'application est le vrai.
+- Le vrai Google se vérifie à la main, avec un compte réel. Bascule du pilote : liste à cocher dans `docs/DEPLOIEMENT_SECURITE.md`.
