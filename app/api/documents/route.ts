@@ -5,5 +5,5 @@ import { getSession } from "@/lib/auth";
 export async function GET() {
   const session = await getSession();
   if (!session) return UNAUTHENTICATED();
-  return jsonError("NOT_IMPLEMENTED", "Endpoint à implémenter (modules/documents/service.ts).", 501);
+  return jsonError("NOT_IMPLEMENTED", "La bibliothèque de documents sera bientôt disponible.", 501);
 }

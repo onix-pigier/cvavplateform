@@ -22,7 +22,7 @@ export function PortalHeader({ current }: { current?: Section }) {
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:px-12">
         <Link href="/" className="flex min-h-11 min-w-0 items-center gap-3" aria-label="Accueil CV-AV Daloa">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white p-0.5 shadow-pose">
-            <Image src="/assets/public/logo.png" alt="" width={80} height={80} className="h-full w-full object-contain" priority />
+            <Image src="/assets/public/logo.png" alt="" width={48} height={48} className="h-full w-full object-contain" loading="eager" />
           </span>
           <span className="leading-tight">
             <span className="block whitespace-nowrap text-[17px] font-bold text-marine-950">CV-AV Daloa</span>

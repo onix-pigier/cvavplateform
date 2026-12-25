@@ -137,7 +137,6 @@ function queueCounter(page: Page) {
   return page.getByText(/^\d+ dossiers? à examiner$/);
 }
 
-const counterText = (count: number) => `${count} dossier${count === 1 ? "" : "s"} à examiner`;
 
 // Rejoue l’action serveur envoyée par l’admin, avec la session d’autres
 // comptes. Sans l’identifiant de requête de l’admin : en dev, Next y rattache
@@ -220,14 +219,15 @@ test("une demande approuvée par la paroisse donne un compte militant utilisable
     await expect(dialog).toBeHidden();
     expect(await requestStatus(request.id), "Annuler et Échap ne décident rien").toMatchObject({ status: "PENDING", createdAccountId: null });
 
-    const pendingBefore = Number((await queueCounter(admin).innerText()).match(/\d+/)![0]);
     await approve.click();
     const decision = admin.waitForRequest((sent) => sent.method() === "POST" && Boolean(sent.headers()["next-action"]));
     await dialog.getByRole("button", { name: "Confirmer l’approbation" }).click();
     const outcome = card.getByRole("status");
     await expect(outcome).toContainText("Compte créé · matricule :");
-    // Le compteur baisse sans rechargement, la carte décidée reste affichée.
-    await expect(queueCounter(admin)).toHaveText(counterText(pendingBefore - 1));
+    // Le compteur baisse sans rechargement, la carte décidée reste affichée : une carte de plus que de dossiers à examiner.
+    // Un autre test peut déposer une demande dans cette paroisse au même moment : aucun nombre fixe n'est attendu.
+    const cards = admin.getByRole("region", { name: "Demandes à examiner" }).getByRole("article");
+    await expect.poll(async () => await cards.count() - Number((await queueCounter(admin).innerText()).match(/\d+/)![0]), { message: "la carte décidée ne compte plus" }).toBe(1);
     // Le contrôle de périmètre précède celui du statut : le rejeu doit être refusé.
     const replies = await replayAs(await decision, outsiders);
     expect.soft(replies, "action forcée par autre-paroisse puis autre-doyenne : refus attendu").toEqual([expect.stringContaining(refused), expect.stringContaining(refused)]);

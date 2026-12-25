@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { NewsletterForm } from "./NewsletterForm";
 import { SocialLinks } from "./SocialLinks";
 import { CookieSettingsLink } from "./CookieSettingsLink";
 
 export function PortalFooter() {
   return (
     <footer className="portail bg-marine-950 px-4 py-14 text-[15px] text-ciel-200 sm:px-8">
-      <div className="mx-auto grid w-full max-w-[1440px] gap-10 md:grid-cols-2 xl:grid-cols-[1.35fr_0.8fr_0.8fr_1.15fr] xl:gap-12 xl:px-4">
+      <div className="mx-auto grid w-full max-w-[1440px] gap-10 md:grid-cols-2 xl:grid-cols-[1.35fr_0.8fr_0.8fr] xl:gap-12 xl:px-4">
         <div>
           <Link href="/" className="inline-flex min-h-11 items-center gap-3" aria-label="Accueil CV-AV Daloa">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white p-0.5"><Image src="/assets/public/logo.png" alt="" width={64} height={64} className="h-full w-full object-contain" /></span>
@@ -38,11 +37,6 @@ export function PortalFooter() {
             <CookieSettingsLink />
           </div>
         </nav>
-        <div>
-          <p className="font-bold text-sable-50">Recevoir les nouvelles</p>
-          <p className="mt-3 leading-relaxed">Les informations utiles du mouvement, sans créer de compte membre.</p>
-          <NewsletterForm />
-        </div>
       </div>
       <div className="mx-auto mt-12 flex w-full max-w-[1440px] flex-col gap-2 border-t border-ciel-200/20 pt-5 text-[13px] sm:flex-row sm:items-center sm:justify-between xl:px-4">
         <span>© {new Date().getFullYear()} CV-AV, Diocèse de Daloa</span>

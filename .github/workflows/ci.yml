@@ -68,6 +68,9 @@ jobs:
             echo "CVAV_TEST_PASSWORD=\"$(openssl rand -hex 16)\""
             echo 'TEST_BASE_URL="http://127.0.0.1:3001"'
             echo 'TRUSTED_PROXY_COUNT=1'
+            # Clés d'essai publiques de Cloudflare (Turnstile), pas des secrets.
+            echo 'TURNSTILE_SITE_KEY="1x00000000000000000000AA"'
+            echo 'TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"'
           } > .env.test
       - run: npm run test:db:guard
       - name: Migrations, seed et jeux de test

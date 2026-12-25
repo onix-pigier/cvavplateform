@@ -1,5 +1,5 @@
 import { getSession } from "@/lib/auth";
-import { jsonData, jsonError, UNAUTHENTICATED } from "@/lib/http";
+import { jsonData, jsonError, UNAUTHENTICATED, readJsonBody } from "@/lib/http";
 import { logger } from "@/lib/logger";
 import { listActivityPresences, recordPresence, ActivitiesAuthorizationPendingError, ActivitiesForbiddenError, ActivitiesValidationError } from "@/modules/activities/service";
 
@@ -18,7 +18,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await getSession())) return UNAUTHENTICATED();
   try {
-    return jsonData(await recordPresence((await params).id, await req.json()), undefined, { status: 201 });
+    return jsonData(await recordPresence((await params).id, await readJsonBody(req)), undefined, { status: 201 });
   } catch (error) {
     logger.error("presence_record_failed", { error });
     if (error instanceof ActivitiesAuthorizationPendingError) return jsonError("ACTIVITY_AUTHORIZATION_PENDING", error.message, 423, req);

@@ -32,6 +32,13 @@ export function emailDomain(email: string): string | null {
   return at > 0 && at < email.length - 1 ? normalizeEmail(email.slice(at + 1)) : null;
 }
 
+/** Domaines saisis par l'administrateur (un par ligne ; espaces, virgules et « @ » tolérés). null : saisie invalide. */
+export function parseDomains(raw: string): string[] | null {
+  const domains = [...new Set(raw.toLowerCase().split(/[\s,;]+/).map((item) => item.replace(/^@/, "")).filter(Boolean))];
+  const valid = domains.length <= 20 && domains.every((item) => item.length <= 253 && /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(item));
+  return valid ? domains : null;
+}
+
 export function isStaff(roles: { roleCode: string }[]): boolean {
   return roles.some((role) => STAFF_ROLES.has(role.roleCode));
 }

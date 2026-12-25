@@ -58,6 +58,7 @@ export function PublicPhoto({
             sizes={sizes}
             quality={quality}
             priority={priority}
+            fetchPriority={priority ? "high" : undefined}
             onError={() => setFailedSrc(src)}
             className={`${fitClassName} ${containBackdrop && fit === "contain" ? "z-10" : ""} ${imageClassName}`}
           />

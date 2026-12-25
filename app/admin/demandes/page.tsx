@@ -11,7 +11,7 @@ import { formatDate, requestStatusBadges } from "@/components/admin/format";
 import { fieldClass, labelClass, textLinkClass, toolButtonClass } from "@/components/portal/form-styles";
 import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 import { StatusBadge } from "@/components/dashboard/StatusBadge";
-import { RequestDecisionActions } from "@/components/requests/RequestDecisionActions";
+import { DecisionNotices, RequestDecisionActions } from "@/components/requests/RequestDecisionActions";
 
 export const dynamic = "force-dynamic";
 const ALL = "TOUTES";
@@ -46,7 +46,7 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
           </select></div>
           <button className={`${toolButtonClass} min-h-12`}>Afficher</button>
         </form>
-        <Panel flush id="demandes" title={`${result.total.toLocaleString("fr-FR")} ${result.total > 1 ? "demandes" : "demande"}`}>
+        <DecisionNotices><Panel flush id="demandes" title={`${result.total.toLocaleString("fr-FR")} ${result.total > 1 ? "demandes" : "demande"}`}>
           {result.items.length ? <ul className={rowListClass}>{result.items.map((item) => {
             const badge = requestStatusBadges[item.status];
             return <li key={item.id} className={rowClass}>
@@ -66,7 +66,7 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
             </li>;
           })}</ul> : <EmptyState title={status === toDecide ? "Aucune demande n’attend votre décision" : status === ALL ? "Aucune demande pour l’instant" : "Aucune demande dans cette catégorie"}>{status === ALL ? "Les demandes envoyées au diocèse s’afficheront ici, avec leur réponse." : "Choisissez « Toutes les demandes » pour revoir celles déjà traitées."}</EmptyState>}
           <Pagination page={page} pageCount={result.pageCount} href={(target) => adminHref(assignment, "/admin/demandes", { status, page: target })} />
-        </Panel>
+        </Panel></DecisionNotices>
       </>}
     </ScopedAdminShell>
   );

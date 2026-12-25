@@ -4,6 +4,7 @@ import type { SessionPayload, SessionRole } from "@/lib/auth";
 import { getParishIdsForScope } from "@/lib/admin/territory";
 import { prisma } from "@/lib/prisma";
 import { hashSessionToken } from "@/lib/session-policy";
+import { hasRecentAuthentication, REAUTH_MESSAGE } from "@/lib/session-store";
 import { GOOGLE_PROVIDER, INVITATION_TTL_MS, INVITER_SCOPES, invitableRolesFor, normalizeEmail, outranksRole } from "@/lib/google-auth/policy";
 
 /** Affectation qui autorise à inviter (la demandée si elle est valable, sinon la plus haute). */
@@ -87,10 +88,11 @@ export async function listInvitableTargets(assignment: SessionRole, inviterAccou
   }));
 }
 
-export type InvitationResult = { ok: true; url: string; expiresAt: Date } | { ok: false; error: string };
+export type InvitationResult = { ok: true; url: string; expiresAt: Date } | { ok: false; error: string; reauth?: boolean };
 
 /** Crée une invitation (les précédentes non utilisées sont annulées). Le lien n'est montré qu'une fois. */
 export async function createInvitation(session: SessionPayload, assignment: SessionRole, targetAccountId: string, rawEmail: string): Promise<InvitationResult> {
+  if (!(await hasRecentAuthentication(session.sessionId))) return { ok: false, reauth: true, error: REAUTH_MESSAGE };
   const email = normalizeEmail(rawEmail);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { ok: false, error: "Saisissez une adresse e-mail Google valide." };
   const target = (await listInvitableTargets(assignment, session.accountId)).find((item) => item.accountId === targetAccountId);

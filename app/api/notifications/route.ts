@@ -1,4 +1,4 @@
-import { jsonData, jsonError, paginationMeta, parsePagination, UNAUTHENTICATED } from "@/lib/http";
+import { jsonData, jsonError, paginationMeta, parsePagination, UNAUTHENTICATED, readJsonBody } from "@/lib/http";
 import { getSession } from "@/lib/auth";
 import { listMyNotifications, markMyNotificationRead, NotificationForbiddenError, NotificationValidationError } from "@/modules/notifications/service";
 import { logger } from "@/lib/logger";
@@ -22,7 +22,7 @@ export async function GET(req: Request) {
 export async function PATCH(req: Request) {
   if (!(await getSession())) return UNAUTHENTICATED();
   try {
-    return jsonData(await markMyNotificationRead(await req.json()));
+    return jsonData(await markMyNotificationRead(await readJsonBody(req)));
   } catch (error) {
     logger.error("notification_read_failed", { error });
     if (error instanceof NotificationValidationError) return jsonError("VALIDATION_ERROR", error.message, 422, req);

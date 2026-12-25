@@ -1,5 +1,5 @@
 import { getSession } from "@/lib/auth";
-import { jsonData, jsonError, UNAUTHENTICATED } from "@/lib/http";
+import { jsonData, jsonError, UNAUTHENTICATED, readJsonBody } from "@/lib/http";
 import { logger } from "@/lib/logger";
 import { ActivitiesAuthorizationPendingError, ActivitiesForbiddenError, ActivitiesValidationError, updateRosterParticipant, withdrawOwnRosterParticipation } from "@/modules/activities/service";
 
@@ -7,7 +7,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!(await getSession())) return UNAUTHENTICATED();
   try {
     const { id, participantId } = await params;
-    const body = await req.json() as { action?: string };
+    const body = await readJsonBody(req) as { action?: string };
     try {
       return jsonData(await updateRosterParticipant(id, participantId, body));
     } catch (error) {

@@ -2,7 +2,7 @@
 
 Référence unique pour le périmètre, les décisions et l'ordre de travail. En cas de conflit avec un autre document du dépôt, ce cadrage l'emporte : signaler le conflit, ne pas le trancher seul.
 
-Mis à jour le 20 décembre 2026. Document de travail complet (avec justifications) : artefact « CVAV Platform — Cadrage MVP, refonte frontend et sécurité ».
+Mis à jour le 25 décembre 2026. Document de travail complet (avec justifications) : artefact « CVAV Platform — Cadrage MVP, refonte frontend et sécurité ».
 
 ## 1. Objectif
 
@@ -19,7 +19,7 @@ Ouvrir un **pilote** sur 1 doyenné et 2 à 3 paroisses, avec 4 parcours complet
 | Espace militant, tableaux de bord par rôle | V1, première coupe si le planning glisse |
 | Demandes d'attestation (décision du diocèse, PDF, numéro + QR, vérification) | V1, avancé le 20 décembre ; la révocation reste en V1.1 |
 | Demandes de cérémonie (demande et décision du diocèse) | V1, avancé le 20 décembre ; sessions, candidats et avis spirituel restent en V1.1 |
-| Récupération d'accès autonome des militants, notifications e-mail | V1.1 |
+| Récupération d'accès autonome des militants, notifications e-mail, lettre d'information (avec double confirmation et désabonnement) | V1.1 |
 | Cotisations et paiements, médias (upload), documents, exports | V1.2 |
 | Propositions de grade, statistiques par doyenné, ouverture aux 9 doyennés | V1.3 |
 | NFC, fiche sanitaire, pèlerinage, SMS | Extensions, sous conditions |
@@ -30,7 +30,6 @@ Règle, sauf les demandes ci-dessus : aucun travail V1.1 avant que les critères
 
 | Date | Décision |
 | --- | --- |
-| 17 déc. | Attestations et cérémonies en V1.1, sans retarder pré-inscriptions et présence terrain |
 | 17 déc. | Accès de secours pour les chefs sans Google : individuel, permissions limitées, traçabilité complète |
 | 17 déc. | Illustrations au trait fin monochrome, aplats sobres, jamais de cartoon |
 | 17 déc. | Photos réelles seulement si disponibles et autorisées ; consentement des responsables légaux pour tout mineur identifiable ; visuel de remplacement partout ; aucune ressource supposée disponible |
@@ -45,6 +44,9 @@ Règle, sauf les demandes ci-dessus : aucun travail V1.1 avant que les critères
 | 20 déc. | L'administrateur diocésain crée tous les comptes, aumôniers compris, et inscrit un membre dans la paroisse de son choix. Le compte d'un autre administrateur diocésain reste hors du logiciel |
 | 20 déc. | Attestations et cérémonies avancées en V1 : la section, la paroisse ou le doyenné demande, l'administrateur diocésain décide seul |
 | 20 déc. | Effectifs par doyenné, par paroisse et par branche (Benjamin, Cadet, Aîné, Meneur), avec le total |
+| 25 déc. | Lettre d'information retirée de la V1 : rien n'est envoyé et aucun désabonnement n'existe. La table reste en base |
+| 25 déc. | Remplacer un mot de passe oublié exige d'être au-dessus de **tous** les rôles du compte : la paroisse s'occupe des militants et responsables de sa seule paroisse, le diocèse de tous les autres |
+| 25 déc. | Pilote sur une seule instance ; compteurs de limite dans PostgreSQL avant tout passage à plusieurs, jamais Redis |
 | 18 déc. | Stabiliser l'existant avant toute nouvelle fonctionnalité ; aucun reset ni réécriture d'architecture |
 
 ## 4. Accès et sécurité (lot 1)
@@ -58,12 +60,12 @@ Règle, sauf les demandes ci-dessus : aucun travail V1.1 avant que les critères
 - **Qui nomme qui** : SUPER_ADMIN → tous les rôles sauf le sien (décision du 20 décembre) ; ADMIN_DOYENNE → ADMIN_PAROISSE, AUMONIER_PAROISSE (son doyenné) ; ADMIN_PAROISSE → CHEF (sa paroisse). Jamais soi-même, jamais un niveau égal ou supérieur.
 - **Transversal** : `proxy.ts` (redirection optimiste seulement) ; couche `server-only` `requireSession()` + `authorize()` dans chaque server action et route ; CSP à nonce ; limitation de débit partagée avant tout multi-instance ; Turnstile sur pré-inscription et contact ; audit obligatoire des événements d'accès.
 
-## 5. Lots et état au 20 décembre 2026
+## 5. Lots et état au 25 décembre 2026
 
 | Lot | Contenu | État |
 | --- | --- | --- |
 | 0. Stabilisation | Commits propres, sauvegarde, `main` compilable, cadrage dans le dépôt, CI | Terminé ; la CI vérifie aussi le build de production |
-| 1. Accès et sécurité | Section 4 | En cours : sessions en base, connexion Google sur invitation et accès de secours en place. Restent la nomination et le retrait d'un rôle à l'écran, la re-authentification avant d'inviter, l'écran des réglages Google, la CSP et Turnstile |
+| 1. Accès et sécurité | Section 4 | Presque terminé : sessions en base, connexion Google sur invitation, accès de secours, nomination et retrait d'un rôle, re-authentification avant d'inviter, réglages Google, CSP et Turnstile en place (clés d'essai). Restent les vraies clés Cloudflare du diocèse et l'essai avec de vrais comptes Google |
 | 2. Design system | Tailwind v4 + tokens OKLCH, Manrope + Source Serif 4, `components/ui`, connexion, coquille admin, sortie de Stitch | Portail public, connexion et panel d'administration refaits ; restent l'espace militant, les polices et la sortie de Stitch |
 | 3. Parcours métier | P2 et P3 complets, espace militant, tableaux de bord | P2 et P3 en place avec e2e ; idempotence et brouillon hors ligne de l'appel à faire |
 | 4. Recette et pilote | Comptes du pilote, pages légales relues, formation des chefs, sauvegarde restaurée | Non commencé |
@@ -76,8 +78,8 @@ Ordre : lot 0 terminé → lot 1 complet → lot 2 → lot 3 → lot 4. Pas de n
 - [ ] Aucune route admin ni server action ne répond sans session valide et scope vérifié
 - [ ] Tous les comptes d'encadrement se connectent par Google ; aucun mot de passe d'admin actif
 - [ ] Un changement de rôle ou une suspension coupe les sessions concernées en moins d'une minute
-- [ ] Un accès de secours de chef ne permet que l'appel de son équipe, expire seul et apparaît en entier dans l'audit
-- [ ] LCP < 2,5 s en 4G simulée sur l'accueil et la feuille d'appel ; JS initial < 170 kB sur l'espace chef
+- [ ] Un accès de secours de chef ne permet que l'appel de sa section, expire seul et apparaît en entier dans l'audit
+- [ ] LCP < 2,5 s en 4G simulée sur l'accueil et la feuille d'appel ; JS initial < 170 kB sur l'espace responsable. Mesuré le 25 décembre (Lighthouse mobile, médiane de 5) : accueil 2,42 s, annuaire 2,13 s, doyenné 2,23 s ; reste la feuille d'appel
 - [ ] WCAG AA vérifié sur les écrans V1
 - [ ] Sauvegarde quotidienne et une restauration testée et documentée
 

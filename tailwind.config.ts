@@ -28,6 +28,9 @@ export default {
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
     "./modules/**/*.{ts,tsx}",
+    // Les maquettes ont leur propre feuille : tailwind.ecrans.config.ts.
+    "!./app/ecrans/**",
+    "!./components/ecrans/**",
   ],
   theme: {
     extend: {

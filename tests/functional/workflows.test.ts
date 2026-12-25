@@ -113,7 +113,13 @@ workflowTest("pré-inscription → décision → compte, activité → présence
       return { valid: form.checkValidity(), invalid: [...form.elements].filter((field) => field.willValidate && !field.checkValidity()).map((field) => ({ name: field.name, value: field.value, validity: field.validationMessage })) };
     })()`);
     assert.deepEqual(validity.invalid, [], `champs navigateur invalides : ${JSON.stringify(validity.invalid)}`);
-    await browser.evaluate(`document.querySelector('form').requestSubmit(document.querySelector('form button[type="submit"]'))`);
+    // Le contrôle anti-robot ne se charge qu'à l'approche du bas du formulaire.
+    await browser.evaluate(`(async () => {
+      const form = document.querySelector('form');
+      form.scrollIntoView({ block: 'end' });
+      for (let i = 0; i < 200 && !form.querySelector('[name="cf-turnstile-response"]')?.value; i++) await new Promise((resolve) => setTimeout(resolve, 50));
+      form.requestSubmit(form.querySelector('button[type="submit"]'));
+    })()`);
     await browser.waitForText("Votre demande est enregistrée.");
     const pendingRegistration = await prisma.preRegistration.findFirst({ where: { firstName: testFirstName, lastName: testLastName, phone: testPhone } });
     assert.ok(pendingRegistration, "la pré-inscription soumise depuis le formulaire doit être persistée");

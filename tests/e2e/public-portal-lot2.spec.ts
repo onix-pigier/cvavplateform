@@ -256,7 +256,6 @@ test.describe("contact", () => {
     await page.goto(`${baseUrl}/#contact`);
     const refuse = page.getByRole("button", { name: "Refuser l’optionnel" });
     if (await refuse.isVisible()) await refuse.click();
-    // Le pied de page a aussi un champ « E-mail » (lettre d'information) : on reste dans la section contact.
     const contact = page.locator("#contact");
     await contact.getByLabel("Nom et prénom").fill("Qa Contact");
     await contact.getByLabel("E-mail").fill("qa.contact@example.test");

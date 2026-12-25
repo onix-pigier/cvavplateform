@@ -8,9 +8,10 @@ import { createStaffAccount, removeStaffRole } from "@/lib/admin/staff";
 import { clientIp } from "@/lib/client-ip";
 import { errorCode, logger } from "@/lib/logger";
 import { createInvitation, inviterAssignment, revokeInvitation } from "@/lib/google-auth/invitations";
+import { saveGoogleSettings } from "@/lib/google-auth/settings";
 import { issueRecoveryAccess, recoveryIssuerAssignment, revokeRecoveryAccessByIssuer } from "@/lib/recovery-access";
 
-export interface InvitationState { error?: string; url?: string; expiresAt?: string; accountId?: string }
+export interface InvitationState { error?: string; reauth?: boolean; url?: string; expiresAt?: string; accountId?: string }
 
 export async function inviteAction(_previous: InvitationState, formData: FormData): Promise<InvitationState> {
   const session = await getSession();
@@ -19,7 +20,7 @@ export async function inviteAction(_previous: InvitationState, formData: FormDat
   if (!assignment) return { error: "Votre rôle ne permet pas d'inviter." };
   const accountId = String(formData.get("accountId") ?? "");
   const result = await createInvitation(session, assignment, accountId, String(formData.get("email") ?? ""));
-  if (!result.ok) return { error: result.error, accountId };
+  if (!result.ok) return { error: result.error, reauth: result.reauth, accountId };
   revalidatePath("/admin/acces");
   return { url: result.url, expiresAt: result.expiresAt.toISOString(), accountId };
 }
@@ -56,7 +57,7 @@ export async function revokeRecoveryAction(formData: FormData) {
   revalidatePath("/admin/acces");
 }
 
-export type StaffAccountState = { status: "idle" | "error" | "success"; message?: string; fieldErrors?: Record<string, string>; created?: { name: string; username: string; temporaryPassword?: string; invitationUrl?: string } };
+export type StaffAccountState = { status: "idle" | "error" | "success"; message?: string; reauth?: boolean; fieldErrors?: Record<string, string>; created?: { name: string; username: string; temporaryPassword?: string; invitationUrl?: string } };
 
 async function staffSubmit(formData: FormData, work: (session: SessionPayload, context: AdminContext, ipAddress: string | null) => Promise<StaffAccountState>): Promise<StaffAccountState> {
   const session = await getSession();
@@ -79,4 +80,25 @@ export async function createStaffAccountAction(_previous: StaffAccountState, for
 
 export async function removeStaffRoleAction(_previous: StaffAccountState, formData: FormData): Promise<StaffAccountState> {
   return staffSubmit(formData, (session, context, ipAddress) => removeStaffRole(session, context, String(formData.get("userRoleId") ?? ""), ipAddress));
+}
+
+export type GoogleSettingsState = { status: "idle" | "error" | "success"; message?: string; reauth?: boolean; fieldErrors?: Record<string, string> };
+
+export async function saveGoogleSettingsAction(_previous: GoogleSettingsState, formData: FormData): Promise<GoogleSettingsState> {
+  const session = await getSession();
+  if (!session) return { status: "error", message: "Votre session a expiré. Reconnectez-vous." };
+  const context = await getAdminContext(session, String(formData.get("role") ?? "") || "-", String(formData.get("scopeId") ?? ""));
+  if (!context?.isDiocesanAdmin) return { status: "error", message: "Seul l’administrateur diocésain change ces réglages." };
+  try {
+    const state = await saveGoogleSettings(session, context.assignment.scopeId!, {
+      domains: String(formData.get("domains") ?? ""),
+      roles: formData.getAll("domainRoles").map(String),
+      passwordDisabled: formData.get("passwordDisabled") === "on",
+    }, clientIp(await headers()));
+    if (state.status === "success") revalidatePath("/admin/acces");
+    return state;
+  } catch (error) {
+    logger.error("google_settings_failed", { code: errorCode(error) });
+    return { status: "error", message: "L’enregistrement n’a pas abouti. Réessayez." };
+  }
 }

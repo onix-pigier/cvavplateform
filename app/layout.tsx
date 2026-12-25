@@ -6,13 +6,17 @@ import "./globals.css";
 // Espace privé : titres en 600, texte courant en pile système.
 // Portail public : titres et texte, graisses 400 à 800 (voir DESIGN.md).
 // next/font auto-héberge Epilogue au build : aucune requête vers Google à l’exécution.
-const epilogue = Epilogue({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-epilogue" });
+// `subsets` ne choisit que le fichier préchargé : « latin » couvre le français (œ compris), les autres se chargent au besoin.
+const epilogue = Epilogue({ subsets: ["latin"], display: "swap", variable: "--font-epilogue" });
+
+// La CSP porte un code propre à chaque réponse (proxy.ts) : une page figée au build perdrait ses scripts.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "CVAV Platform — Diocèse de Daloa",
   description:
     "Système d'information diocésain du mouvement Cœurs Vaillants – Âmes Vaillantes, diocèse de Daloa.",
-  icons: { icon: "/assets/public/logo.png", apple: "/assets/public/logo.png" },
+  icons: { icon: "/assets/public/icone.png", apple: "/assets/public/icone.png" },
 };
 
 export const viewport: Viewport = {

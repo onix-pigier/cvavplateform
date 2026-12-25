@@ -72,14 +72,14 @@ export default async function DoyenneDetailPage({ params }: { params: Promise<{ 
 
             {cover?.kind === "portrait" ? (
               <figure className="forme-b relative flex min-h-[24rem] flex-col justify-end overflow-hidden bg-caramel-400 lg:col-span-5 lg:min-h-0">
-                <Image src={cover.src} alt={cover.alt} fill priority sizes="(max-width: 1024px) 100vw, 40vw" className="object-contain object-bottom mix-blend-multiply" />
+                <Image src={cover.src} alt={cover.alt} fill priority fetchPriority="high" sizes="(max-width: 1024px) 100vw, 40vw" className="object-contain object-bottom mix-blend-multiply" />
                 <figcaption className="relative z-10 m-3 max-w-xs rounded-[20px_20px_20px_6px] bg-sable-50 p-4 text-[15px] leading-snug text-marine-800 shadow-pose">
                   {cover.subject}, dont le doyenné porte le nom.
                 </figcaption>
               </figure>
             ) : cover ? (
               <figure className="forme-b relative flex min-h-[20rem] flex-col justify-end overflow-hidden bg-sable-200 lg:col-span-5 lg:min-h-0">
-                <Image src={cover.src} alt="Photo de l’église" fill priority sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
+                <Image src={cover.src} alt="Photo de l’église" fill priority fetchPriority="high" sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
                 <figcaption className="relative z-10 m-3 max-w-xs rounded-[20px_20px_20px_6px] bg-sable-50 p-4 text-[15px] leading-snug text-marine-800 shadow-pose">Église de la paroisse {cover.subject}.</figcaption>
               </figure>
             ) : (

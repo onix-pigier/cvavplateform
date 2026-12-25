@@ -1,4 +1,4 @@
-import { jsonData, jsonError, paginationMeta, parsePagination, UNAUTHENTICATED } from "@/lib/http";
+import { jsonData, jsonError, paginationMeta, parsePagination, UNAUTHENTICATED, readJsonBody } from "@/lib/http";
 import { getSession } from "@/lib/auth";
 import { createCertificateRequest, listMyRequests, RequestForbiddenError, RequestValidationError } from "@/modules/requests/service";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   const rate = consumeRateLimit(`request-create:${session.accountId}`, 20, 60 * 60 * 1000);
   if (!rate.allowed) return jsonError("RATE_LIMITED", "Trop de demandes. Réessayez plus tard.", 429, req);
   try {
-    const result = await createCertificateRequest(await req.json());
+    const result = await createCertificateRequest(await readJsonBody(req));
     return jsonData(result, undefined, { status: 201 });
   } catch (error) {
     logger.error("request_create_failed", { error });

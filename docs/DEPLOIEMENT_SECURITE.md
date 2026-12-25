@@ -1,7 +1,7 @@
 # Déploiement : IP client et limites de débit
 
 Ces règles conditionnent la limite de débit (connexion, pré-inscription, accès
-oublié, contact, newsletter) et l'IP inscrite au journal d'audit.
+oublié, contact) et l'IP inscrite au journal d'audit.
 
 ## Reverse proxy obligatoire
 - L'application n'est jamais exposée directement : un reverse proxy (nginx,
@@ -23,4 +23,49 @@ oublié, contact, newsletter) et l'IP inscrite au journal d'audit.
 - Compteurs gardés dans la mémoire du processus (`lib/rate-limit.ts`) :
   remis à zéro à chaque redémarrage, propres à chaque instance.
 - Tant que c'est le cas : **une seule instance** de l'application.
-- Avant tout passage multi-instance : stockage partagé des compteurs (ex. Redis).
+- **Décision pour le pilote : une seule instance** (1 doyenné, 2 à 3 paroisses).
+  Pas d'exécution « serverless » ni de mise à l'échelle automatique : chaque copie
+  aurait ses propres compteurs, et les limites seraient multipliées d'autant.
+- Avant tout passage multi-instance : compteurs dans PostgreSQL (une table, un
+  `INSERT … ON CONFLICT DO UPDATE` par tentative). Pas de Redis : un service de plus
+  à héberger et à sauvegarder pour un besoin que la base couvre déjà.
+
+## Contrôle anti-robot (Turnstile)
+- Protège la pré-inscription et le contact. Le serveur fait confirmer chaque jeton
+  par Cloudflare (`lib/turnstile.ts`) : le serveur doit pouvoir joindre
+  `https://challenges.cloudflare.com`.
+- Variables : `TURNSTILE_SITE_KEY` (publique) et `TURNSTILE_SECRET_KEY` (secrète),
+  lues au démarrage. Vraies clés du diocèse : tableau de bord Cloudflare → Turnstile
+  → widget de type « Managed », avec le nom de domaine du site.
+- **Tout est refusé par défaut** : clé absente, jeton absent, Cloudflare injoignable,
+  ou clé d'essai laissée en production. Le journal dit alors `turnstile_not_configured`
+  ou `turnstile_unreachable`. Vérifier un envoi réel juste après la mise en ligne.
+- Clés d'essai publiques de Cloudflare en développement et en CI (`.env.example`).
+
+## Bascule du pilote vers « Google obligatoire »
+Critère de sortie V1 : aucun mot de passe d'administrateur actif. Dans l'ordre :
+
+- [ ] Client OAuth de **production** créé, avec l'adresse de retour
+      `https://<domaine>/auth/google/callback` ; écran de consentement publié (en mode
+      « test », Google n'accepte que les adresses inscrites à la main).
+- [ ] `SITE_URL`, `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` en place sur le serveur.
+- [ ] **Deux** administrateurs diocésains liés à Google, avec deux adresses différentes :
+      si l'un perd son compte Google, l'autre peut encore agir.
+- [ ] Chacun s'est déconnecté puis reconnecté avec Google au moins une fois.
+- [ ] Administrateurs de doyenné et de paroisse, et aumôniers, tous invités et liés :
+      « Accès des responsables » n'affiche plus aucun encadrant sans Google.
+- [ ] Responsables sans compte Google : accès de secours essayé une fois.
+- [ ] Sauvegarde de la base faite (`pg_dump`).
+- [ ] « Accès des responsables » → « Règles de connexion » → cocher « Refuser le mot de
+      passe ». L'application refuse tant qu'un encadrant n'est pas lié.
+- [ ] Contrôle : l'ancien mot de passe d'un administrateur est refusé, Google marche.
+- [ ] Contrôle : un militant se connecte toujours avec son matricule et son mot de passe.
+
+Retour en arrière : décocher la même case, depuis une session Google. Un compte lié
+à Google garde son mot de passe refusé, même case décochée.
+
+## Limite connue : `/verify` avec un `%` malformé
+- En production, une adresse comme `/verify/%E0%A4%A` répond 500 au lieu de 400.
+- Next.js rejette l'adresse avant d'appeler la page : aucune requête en base, aucune
+  donnée d'attestation dans la réponse. Un vrai QR code n'en produit jamais.
+- Gravité faible. On ne contourne pas le framework : à revérifier à chaque montée de version.

@@ -10,6 +10,7 @@ import { normalizePhoneDigits } from "@/lib/members/pre-registration-matching";
 import { isUnder18 } from "@/lib/members/age";
 import { parishRecipients } from "@/lib/members/parish-change";
 import { clientIp } from "@/lib/client-ip";
+import { TURNSTILE_REFUSED, turnstilePassed } from "@/lib/turnstile";
 
 /** Saisies renvoyées après un refus, pour que le formulaire les réaffiche. Ni date de naissance, ni champ piège. */
 const echoedFields = [
@@ -99,6 +100,7 @@ async function processPreRegistration(formData: FormData): Promise<PreRegistrati
   if (!consumeRateLimit(`pre-registration:${ip}`, 4, 60 * 60 * 1000).allowed) {
     return { error: "Trop de demandes depuis cet appareil. Réessayez plus tard ou contactez la paroisse." };
   }
+  if (!(await turnstilePassed(formData.get("cf-turnstile-response")))) return { error: TURNSTILE_REFUSED };
 
   try {
     const [destination, origin] = await Promise.all([

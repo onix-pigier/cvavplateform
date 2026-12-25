@@ -2,7 +2,6 @@ export { ActivityTicker } from "./ActivityTicker";
 export { DeaneryBento } from "./DeaneryBento";
 export { LandingCookieConsent } from "./LandingCookieConsent";
 export { LandingHero } from "./LandingHero";
-export { NewsletterForm } from "./NewsletterForm";
 export { PublicContact } from "./PublicContact";
 export { PortalFooter } from "./PortalFooter";
 export { PortalHeader } from "./PortalHeader";

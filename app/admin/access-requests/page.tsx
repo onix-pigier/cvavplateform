@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { updateAccessRequest } from "./actions";
 import { ScopedAdminShell } from "@/components/dashboard/ScopedAdminShell";
 import { getAdminContext } from "@/lib/admin/context";
+import { resettableAccountWhere } from "@/lib/admin/password-reset";
 import { TemporarySecretAction } from "@/components/admin/TemporarySecretAction";
 import { EmptyState, PageHeader, Panel, rowClass, rowListClass } from "@/components/admin/AdminUi";
 import { formatDateTime } from "@/components/admin/format";
@@ -30,14 +31,8 @@ export default async function AccessRequestsPage() {
   const context = await getAdminContext(session, accessRole.roleCode, accessRole.scopeId ?? undefined);
   if (!context) redirect("/admin/dashboard");
   const isDiocesanAdmin = accessRole.roleCode === "SUPER_ADMIN";
-  const now = new Date();
-  const eligibleAccounts = await prisma.account.findMany({
-    where: {
-      status: "ACTIVE",
-      person: { status: "ACTIVE", memberships: { some: { ...(isDiocesanAdmin ? {} : { paroisseId: accessRole.scopeId! }), isActive: true, startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] } } },
-    },
-    select: { username: true },
-  });
+  const resettable = await resettableAccountWhere(session.roles);
+  const eligibleAccounts = resettable ? await prisma.account.findMany({ where: resettable, select: { username: true } }) : [];
   const eligibleUsernames = new Set(eligibleAccounts.map(({ username }) => username));
   const requests = await prisma.accountAccessRequest.findMany({
     where: isDiocesanAdmin ? undefined : { submittedIdentifier: { in: [...eligibleUsernames] } },
@@ -57,7 +52,7 @@ export default async function AccessRequestsPage() {
             const badge = badges[request.status] ?? { label: "À vérifier", tone: "neutral" as const };
             return <li key={request.id} id={request.id} className={`${rowClass} grid gap-4`}>
               <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words text-[17px] font-bold text-marine-950">{request.submittedIdentifier}</h3><p className="text-[15px] leading-6">Demande du <time dateTime={request.createdAt.toISOString()}>{formatDateTime(request.createdAt)}</time></p></div><StatusBadge tone={badge.tone}>{badge.label}</StatusBadge></div>
-              {eligible ? <TemporarySecretAction requestId={request.id} /> : <p className="text-[15px] leading-6">Aucun compte actif ne porte cet identifiant. Vérifiez-le avec la personne, puis terminez la demande.</p>}
+              {eligible ? <TemporarySecretAction requestId={request.id} /> : <p className="text-[15px] leading-6">Aucun compte actif ne porte cet identifiant, ou c’est celui d’un administrateur diocésain. Vérifiez avec la personne, puis terminez la demande.</p>}
               <div className="flex flex-wrap gap-2">
                 {request.status === "NEW" && <StatusButton id={request.id} status="IN_REVIEW">Je m’en occupe</StatusButton>}
                 {request.status !== "TICKET_CREATED" && <StatusButton id={request.id} status="TICKET_CREATED">Transmise à l’assistance</StatusButton>}

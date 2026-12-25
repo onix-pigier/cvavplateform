@@ -193,7 +193,7 @@ export function DeaneryBento({
         if (kind === "eglise" && cover && slot.rows === 2) {
           return (
             <Link key={doyenne.id} {...common} className={`${base} min-h-[24rem] bg-sable-200 lg:min-h-0`}>
-              <Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 1024px) 100vw, 42vw" className="tuile-photo -z-10 object-cover" />
+              <Image src={cover.src} alt={cover.alt} fill {...(headingLevel === 1 && index === 0 ? { priority: true, fetchPriority: "high" as const } : {})} sizes="(max-width: 1024px) 100vw, 42vw" className="tuile-photo -z-10 object-cover" />
               <div className="mx-3 mb-[70px] mt-auto rounded-[24px_24px_24px_8px] bg-sable-50 p-4 shadow-pose sm:max-w-[26rem] lg:mb-3 lg:mr-[84px]">
                 <TileText doyenne={doyenne} level={tileLevel} />
               </div>

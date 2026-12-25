@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { z } from "zod";
+import { resettableAccountWhere } from "@/lib/admin/password-reset";
 import { prisma } from "@/lib/prisma";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { errorCode, logger } from "@/lib/logger";
@@ -34,9 +35,11 @@ export async function requestAccessReset(_previous: ForgotPasswordState, formDat
           person: { select: { status: true, memberships: { where: { isActive: true, startDate: { lte: now }, OR: [{ endDate: null }, { endDate: { gte: now } }] }, select: { paroisseId: true }, take: 2 } } },
         },
       });
-      const parishId = memberAccount?.status === "ACTIVE" && memberAccount.person.status === "ACTIVE" && memberAccount.person.memberships.length === 1
-        ? memberAccount.person.memberships[0]?.paroisseId
-        : undefined;
+      const memberships = memberAccount?.person.memberships ?? [];
+      const onlyParishId = memberships.length === 1 ? memberships[0]!.paroisseId : undefined;
+      // La paroisse n'est prévenue que si elle peut agir : le compte d'un administrateur relève du diocèse.
+      const resettable = onlyParishId ? await resettableAccountWhere([{ roleCode: "ADMIN_PAROISSE", scopeType: "PAROISSE", scopeId: onlyParishId }]) : null;
+      const parishId = resettable && await tx.account.findFirst({ where: { AND: [{ username: identifier }, resettable] }, select: { id: true } }) ? onlyParishId : undefined;
       const parishAdmins = parishId ? await tx.account.findMany({
         where: {
           status: "ACTIVE",

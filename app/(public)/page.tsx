@@ -115,7 +115,7 @@ export default async function LandingPage() {
               <p className="mt-6 max-w-md rounded-[20px_20px_20px_6px] bg-sable-50 p-4 text-[15px] leading-relaxed text-marine-800">Votre message est transmis au responsable concerné. Les coordonnées privées ne sont pas affichées dans l’annuaire.</p>
             </div>
             <div className="rounded-[32px_32px_8px_32px] bg-white p-5 shadow-pose sm:p-8 lg:col-span-7 lg:col-start-6">
-              <PublicContact />
+              <PublicContact turnstileSiteKey={process.env.TURNSTILE_SITE_KEY} />
             </div>
           </div>
         </section>

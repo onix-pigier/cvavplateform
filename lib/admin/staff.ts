@@ -7,6 +7,7 @@ import { adminRoleLabels, type AdminContext } from "@/lib/admin/context";
 import { getPersonRecord, getPersonScopeTargets } from "@/lib/admin/portal-data";
 import { GOOGLE_PROVIDER, STAFF_ROLES, outranksRole } from "@/lib/google-auth/policy";
 import { createInvitation } from "@/lib/google-auth/invitations";
+import { hasRecentAuthentication, REAUTH_MESSAGE } from "@/lib/session-store";
 import { createNumberedAccount, findSamePeople } from "@/lib/members/enrollment";
 import { fieldErrorsOf, identitySchema, optionalEmail } from "@/lib/members/identity";
 import { stripDeaneryPrefix } from "@/lib/portal/directory";
@@ -118,6 +119,8 @@ export async function createStaffAccount(session: SessionPayload, context: Admin
   if (!context.assignableRoles.includes(targetRole)) return refuse("Vous ne pouvez pas donner ce rôle.", { targetRole: "Choisissez un rôle de la liste." });
   const place = (await getAssignablePlaces(context))[targetRole]?.find((item) => item.id === targetScopeId);
   if (!place) return refuse(CHECK_FIELDS, { targetScopeId: "Choisissez un lieu qui dépend de vous." });
+  // Avant toute écriture : sinon le compte serait créé sans son lien d'invitation.
+  if (googleEmail && !(await hasRecentAuthentication(session.sessionId))) return { ...refuse(REAUTH_MESSAGE), reauth: true };
   if (personId === session.personId) return refuse("Vous ne pouvez pas vous donner un rôle à vous-même.");
   if (personId && !(await getPersonRecord(context, personId))) return refuse("Cette personne ne fait pas partie des membres que vous gérez.");
 

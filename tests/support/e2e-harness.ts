@@ -1,5 +1,14 @@
 import { randomBytes } from "node:crypto";
-import type { Browser, BrowserContext, Page } from "@playwright/test";
+import type { Browser, BrowserContext, Page, Route } from "@playwright/test";
+
+/** Remplace le script de Cloudflare : donne aussitôt le jeton des clés d'essai, que le serveur fait vérifier pour de vrai. */
+export const TURNSTILE_TEST_TOKEN = "XXXX.DUMMY.TOKEN.XXXX";
+const turnstileStub = `window.turnstile = {
+  render(box) { box.innerHTML = '<input type="hidden" name="cf-turnstile-response" value="${TURNSTILE_TEST_TOKEN}">'; return "essai"; },
+  remove() {},
+};`;
+export const TURNSTILE_URLS = "https://challenges.cloudflare.com/turnstile/**";
+export const serveTurnstileStub = (route: Route) => route.fulfill({ status: 200, contentType: "text/javascript", body: turnstileStub });
 
 const googleFontHosts = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
 
@@ -24,6 +33,7 @@ export function e2eHarness(browser: Browser, baseUrl: string, viewport = { width
       if (googleFontHosts.has(new URL(route.request().url()).hostname)) googleFontRequests.push(route.request().url());
       return route.fulfill({ status: 200, body: "" });
     });
+    await context.route(TURNSTILE_URLS, serveTurnstileStub);
     const page = await context.newPage();
     page.on("console", (message) => { if (message.type() === "error") errors.push(`[console] ${new URL(page.url()).pathname} : ${message.text().slice(0, 600)}`); });
     page.on("pageerror", (error) => errors.push(`[pageerror] ${new URL(page.url()).pathname} : ${error.message.slice(0, 600)}`));
