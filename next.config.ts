@@ -1,3 +1,4 @@
+import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -5,10 +6,9 @@ const nextConfig: NextConfig = {
   agentRules: false,
   typedRoutes: true,
   poweredByHeader: false,
-  // Dev uniquement : adresses du réseau local autorisées à ouvrir le serveur
-  // (téléphone, autre poste). Séparées par des virgules dans DEV_ALLOWED_ORIGINS.
-  // 127.0.0.1 toujours : sinon Next bloque le JavaScript et la page ne fonctionne qu'en localhost.
-  allowedDevOrigins: ["127.0.0.1", ...(process.env.DEV_ALLOWED_ORIGINS ?? "").split(",").map((origin) => origin.trim()).filter(Boolean)],
+  // Dev uniquement : les adresses de cette machine, pour l'ouvrir depuis un téléphone ou un autre poste.
+  // Sinon Next bloque le JavaScript et la page ne fonctionne qu'en localhost.
+  allowedDevOrigins: Object.values(networkInterfaces()).flatMap((addresses) => addresses ?? []).filter(({ family }) => family === "IPv4").map(({ address }) => address),
   images: {
     qualities: [75, 90],
     formats: ["image/avif", "image/webp"],

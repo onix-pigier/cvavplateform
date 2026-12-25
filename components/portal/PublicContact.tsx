@@ -49,7 +49,8 @@ export function PublicContact({ turnstileSiteKey }: { turnstileSiteKey?: string 
   const pending = status === "pending";
 
   return (
-    <form onSubmit={submit} aria-busy={pending} className="grid gap-5 sm:grid-cols-2">
+    // method="post" : si le JavaScript n'a pas chargé, le message ne part pas dans l'adresse de la page.
+    <form method="post" onSubmit={submit} aria-busy={pending} className="grid gap-5 sm:grid-cols-2">
       <div>
         <label htmlFor="contact-name" className={labelClass}>Nom et prénom</label>
         <input id="contact-name" name="fullName" autoComplete="name" required minLength={2} maxLength={120} placeholder="Votre nom complet" className={fieldClass()} />
